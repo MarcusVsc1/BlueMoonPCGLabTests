@@ -45,6 +45,7 @@ class PuzzleAgentsManager {
 
         // BM_HOSTILE_PROJECTILE_LOTTERY_5D — ticket nativo antes do primeiro sorteio.
         BMHostileProjectileAgent.register(this);
+        BMMirrorNatural4D.register(this);
         this.criarTags(sortedRooms);
         var orderedRooms = this.ordenarPorNivel(this.mapGraph)
         // BM_PATH_AGENT_1B: reserve alternatives after progression tags, before population.
@@ -60,12 +61,16 @@ class PuzzleAgentsManager {
         this.bmPathAgentReport=PathAgent.report(this.mapGraph,orderedRooms,bmPathOptions);
         console.debug('[PathAgent 2] labirintos', {reserved:this.bmPathSlots.length,...this.bmPathStats,rooms:this.bmPathAgentReport});
 
+        const bmMirror4B=BMMirrorIntegration4B.begin(this);
+        BMMirrorNatural4D.begin(this,orderedRooms);
         let bmRoomIndex=0;
         for(var room of orderedRooms){
             const bmPuzzle=room.tag?.auxiliar==='SokobanAgent'?' — Selos Rúnicos':'';
             yield {phase:3,label:'Preparando desafios'+bmPuzzle,done:bmRoomIndex,total:orderedRooms.length};
             bmRoomIndex++;
             if(this.bmHostileProjectileAgent?.populate(room,this.calcularNivel(orderedRooms.indexOf(room),orderedRooms.length - 2)))continue;
+            if(BMMirrorNatural4D.populate(this,room,this.calcularNivel(orderedRooms.indexOf(room),orderedRooms.length-2)))continue;
+            if(bmMirror4B?.populate(this,room,this.calcularNivel(orderedRooms.indexOf(room),orderedRooms.length-2)))continue;
             if(room.tag.auxiliar != 'ignore' && room.tag.auxiliar != null){
                 var agent = this.auxAgents.get(room.tag.auxiliar) ?? this.mainAgents.get(room.tag.auxiliar)
                 if(room.tag.auxiliar==='AbyssFallback')this.bmAbyssFallback(room);
@@ -83,6 +88,8 @@ class PuzzleAgentsManager {
             this.commons.posicionarPoderes(room,this.calcularNivel(orderedRooms.indexOf(room), orderedRooms.length))
         }
 
+        if(bmMirror4B)BMMirrorIntegration4B.report();
+        BMMirrorNatural4D.report();
         console.timeEnd("puzzles")
 
         /*
@@ -151,6 +158,7 @@ class PuzzleAgentsManager {
     criarTagAuxiliar(room, excluded = new Set()) {
         var availableAgents = this.verificarAgentesDisponiveis(room, 'auxiliar', this.auxAgents);
         for(const key of excluded)availableAgents.delete(key);
+        if(this.auxAgents.get('MirrorPuzzleAgent')?.agent?.open===false)availableAgents.delete('MirrorPuzzleAgent');
         if(this.auxAgents.get('HostileProjectileAgent')?.agent?.open===false)availableAgents.delete('HostileProjectileAgent');
         PathAgent.filterAuxiliary(this.mapGraph,room,availableAgents); // BM_PATH_AGENT_1B
         if(room.tag?.tipo==='hub'||room.tag?.subTipo==='Hub'||room.tag?.auxiliar==='Hub')availableAgents.delete('MazeAgent'); // BM_MAZE_NO_HUB_V1

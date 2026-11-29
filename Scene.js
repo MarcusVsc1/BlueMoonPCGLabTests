@@ -547,7 +547,10 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                 const projectile = this.spritesTE[i];
                 const witchImpact = projectile.props.bmDamageOrigin === 'witchFireball' && projectile.props.modelo === 'fireball';
                 /* BM_HOSTILE_PROJECTILE_IMPACT_1B */
-                if (projectile.props.bmDamageOrigin === 'hostileProjectileLab' && projectile.props.modelo === 'fireball') {
+                /* BM_MAGIC_PROJECTILE_IMPACT_1A */
+                if (projectile.props.bmDamageOrigin === 'mirrorPuzzle' && projectile.props.modelo === 'mirrorMagic') {
+                    BMMagicProjectileLab.playerImpact(this, projectile, i);
+                } else if (projectile.props.bmDamageOrigin === 'hostileProjectileLab' && projectile.props.modelo === 'fireball') {
                     BMHostileProjectileLab.playerImpact(this, projectile, i);
                 } else if (witchImpact) {
                     const explosion = new Animation({ x: this.pc.x, y: this.pc.y, imagem: 'explosion' });
@@ -561,7 +564,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                         this.toRemove.push(projectile);
                     }
                 }
-                if (BMGameOver.fatal(this, BMGameOver.projectileName(projectile))) { this.assets.play('damage'); return; }
+                if (BMGameOver.fatal(this, (projectile.props.modelo === 'mirrorMagic' && projectile.props.bmDamageOrigin === 'mirrorPuzzle' ? 'Energia mágica' : BMGameOver.projectileName(projectile)))) { this.assets.play('damage'); return; }
                 this.pc.imune = 2;
             }
         }

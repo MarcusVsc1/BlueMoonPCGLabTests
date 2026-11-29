@@ -93,3 +93,17 @@ assetsMng.loadAudio("sword3", "assets/sword3.ogg");
 assetsMng.loadAudio("combatArenaMagic", "assets/magic.ogg");
 
 assetsMng.loadImage("dungeonMapIcon", "assets/dungeon_map.png"); // BM_DUNGEON_MAP_V1
+
+// BM_MAGIC_ASSETS_1A
+assetsMng.loadImage("object2", "assets/object2.png");
+assetsMng.loadAudio("bmMirrorFlash", "assets/flash.ogg");
+
+assetsMng.loadAudio("bmMirrorReflect", "assets/runeoff.ogg");
+
+assetsMng.loadAudio("bmMirrorImpact", "assets/reflection.ogg");
+
+// BM_MIRROR_RECEIVER_2A
+assetsMng.loadImage("bmMirrorReceiver", "assets/object.png");
+
+// BM_MIRROR_COMPLETE_2B
+assetsMng.loadAudio("bmMirrorComplete", "assets/runecomplete.ogg");

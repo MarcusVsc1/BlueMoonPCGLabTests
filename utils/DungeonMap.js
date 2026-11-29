@@ -36,7 +36,7 @@ class DungeonMapSystem {
         const d=graph.calculateDistancesFromStart(start),ordered=[...rooms].sort((a,b)=>(d.get(a)??Infinity)-(d.get(b)??Infinity)||a.roomId-b.roomId);
         const bounds=this.placementBounds(rooms.length);
         const preferred=new Set(ordered.slice(bounds.min,bounds.max));
-        const eligibleRoom=r=>preferred.has(r)&&r!==start&&r.tag?.tipo!=='pathAgent';
+        const eligibleRoom=r=>preferred.has(r)&&r!==start&&r.tag?.tipo!=='pathAgent'&&!r.bmMirror;
         const z=map.SIZE, candidates=[];
         const roomOf=e=>{const p=this.cell(e,z);return owner.get(this.key(p.x,p.y));};
         const alive=e=>e?.props?.tipo==='npc'&&e.vidas>0&&!e.drop&&!e.props.summoned&&e.imagem!=='flame2';
