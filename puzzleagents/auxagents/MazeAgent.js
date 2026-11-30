@@ -1,11 +1,14 @@
 // Prim aleatorizado por arestas; coordenadas locais x=linha, y=coluna (legado).
-class MazeAgent {
+class MazeAgent extends AuxAgent {
     constructor(){
+        super();
         this.defaultTag='MazeAgent';this.frontierCells=[];this.candidateCount=12;
         this.levelMapper=new Map();
         this.levelMapper.set(1,(r,c)=>this.createEnemy(r,c,2)); // BM_PATH_AGENT_2: inimigo de nivel 1
         for(let i=2;i<=4;i++)this.levelMapper.set(i,(r,c,l)=>this.createEnemy(r,c,l));
     }
+    get lateReplacementEligible() { return false; }
+    elegivel(graph,room) { return graph.getNeighbors(room).length===1&&!AuxAgent.adjacentTraversal(graph,room); }
     gerarTagAuxiliar(graph,room){
         if(graph.getNeighbors(room).length>1||room.cells.length<36||room.terminalCells.length!==1)return false;
         room.tag.auxiliar=this.defaultTag;return true;

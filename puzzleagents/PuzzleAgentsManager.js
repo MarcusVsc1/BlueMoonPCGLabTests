@@ -21,6 +21,7 @@ class PuzzleAgentsManager {
                 ['SwitchAgent', { agent: new SwitchAgent(), chance: 1, factor: 0.5 }]
             ]);
         this.commons = new CommonsFactory();
+        this.auxiliaryOverrides = [];
         if(!deferPopulation)this.populatePuzzles()
     }
 
@@ -44,12 +45,13 @@ class PuzzleAgentsManager {
         */
 
         // BM_HOSTILE_PROJECTILE_LOTTERY_5D — ticket nativo antes do primeiro sorteio.
+        this.auxiliaryOverrides.length=0;
         BMHostileProjectileAgent.register(this);
-        BMMirrorNatural4D.register(this);
+        MirrorPuzzleAgent.register(this);
         this.criarTags(sortedRooms);
         var orderedRooms = this.ordenarPorNivel(this.mapGraph)
         // BM_PATH_AGENT_1B: reserve alternatives after progression tags, before population.
-        this.bmAllocateAbyss(orderedRooms);
+        this.validateReservedAuxiliaries(orderedRooms);
         const bmPathOptions={initialRoom:this.initialRoom,
             exitRoom:orderedRooms.filter(r=>r.tag?.auxiliar==null).at(-1),
             map:gerenciador.estagios[0].mapa.cells};
@@ -61,22 +63,20 @@ class PuzzleAgentsManager {
         this.bmPathAgentReport=PathAgent.report(this.mapGraph,orderedRooms,bmPathOptions);
         console.debug('[PathAgent 2] labirintos', {reserved:this.bmPathSlots.length,...this.bmPathStats,rooms:this.bmPathAgentReport});
 
-        const bmMirror4B=BMMirrorIntegration4B.begin(this);
-        BMMirrorNatural4D.begin(this,orderedRooms);
+        for(const override of this.auxiliaryOverrides)override.beginPopulation?.(this,orderedRooms);
+        for(const {agent} of this.auxAgents.values())agent.beginPopulation?.(this,orderedRooms);
         let bmRoomIndex=0;
         for(var room of orderedRooms){
             const bmPuzzle=room.tag?.auxiliar==='SokobanAgent'?' — Selos Rúnicos':'';
             yield {phase:3,label:'Preparando desafios'+bmPuzzle,done:bmRoomIndex,total:orderedRooms.length};
             bmRoomIndex++;
             if(this.bmHostileProjectileAgent?.populate(room,this.calcularNivel(orderedRooms.indexOf(room),orderedRooms.length - 2)))continue;
-            if(BMMirrorNatural4D.populate(this,room,this.calcularNivel(orderedRooms.indexOf(room),orderedRooms.length-2)))continue;
-            if(bmMirror4B?.populate(this,room,this.calcularNivel(orderedRooms.indexOf(room),orderedRooms.length-2)))continue;
-            if(room.tag.auxiliar != 'ignore' && room.tag.auxiliar != null){
-                var agent = this.auxAgents.get(room.tag.auxiliar) ?? this.mainAgents.get(room.tag.auxiliar)
-                if(room.tag.auxiliar==='AbyssFallback')this.bmAbyssFallback(room);
-                if(agent) {
-                    this.bmGenerateAuxiliary(agent, room, this.calcularNivel(orderedRooms.indexOf(room), orderedRooms.length - 2))
-                }
+            const level=this.calcularNivel(orderedRooms.indexOf(room),orderedRooms.length-2);
+            if(this.auxiliaryOverrides.some(o=>o.populate(room,level)))continue;
+            if(room.tag.auxiliar==='AuxiliaryFallback')this.placeBareReward(room);
+            else if(room.tag.auxiliar!='ignore'&&room.tag.auxiliar!=null){
+                const entry=this.auxAgents.get(room.tag.auxiliar)??this.mainAgents.get(room.tag.auxiliar);
+                if(entry)this.populateAuxiliary(entry,room,level);
             }
         }
 
@@ -88,8 +88,6 @@ class PuzzleAgentsManager {
             this.commons.posicionarPoderes(room,this.calcularNivel(orderedRooms.indexOf(room), orderedRooms.length))
         }
 
-        if(bmMirror4B)BMMirrorIntegration4B.report();
-        BMMirrorNatural4D.report();
         console.timeEnd("puzzles")
 
         /*
@@ -158,12 +156,11 @@ class PuzzleAgentsManager {
     criarTagAuxiliar(room, excluded = new Set()) {
         var availableAgents = this.verificarAgentesDisponiveis(room, 'auxiliar', this.auxAgents);
         for(const key of excluded)availableAgents.delete(key);
-        if(this.auxAgents.get('MirrorPuzzleAgent')?.agent?.open===false)availableAgents.delete('MirrorPuzzleAgent');
-        if(this.auxAgents.get('HostileProjectileAgent')?.agent?.open===false)availableAgents.delete('HostileProjectileAgent');
-        PathAgent.filterAuxiliary(this.mapGraph,room,availableAgents); // BM_PATH_AGENT_1B
-        if(room.tag?.tipo==='hub'||room.tag?.subTipo==='Hub'||room.tag?.auxiliar==='Hub')availableAgents.delete('MazeAgent'); // BM_MAZE_NO_HUB_V1
-        if(AbyssAgent.isRestHub(room))availableAgents.delete('AbyssAgent'); // BM_ABYSS_NO_HUB_V5_1
-        if(this.mapGraph.getNeighbors(room).some(AbyssAgent.hazard)) {availableAgents.delete('MazeAgent');availableAgents.delete('AbyssAgent');}
+        if(AuxAgent.isHub(room))availableAgents.clear();
+        for(const key of availableAgents.keys()){
+            const agent=this.auxAgents.get(key).agent;
+            if(agent.open===false||agent.elegivel?.(this.mapGraph,room)===false)availableAgents.delete(key);
+        }
         while (availableAgents.size > 0) {
             const agentKey = this.sortearAgente(availableAgents);
             var agent = this.auxAgents.get(agentKey).agent;
@@ -179,60 +176,43 @@ class PuzzleAgentsManager {
         }
     }
 
-    // BM_ABYSS_AGENT_V4: a selected auxiliary ticket can move to an empty hub.
-    bmAllocateAbyss(orderedRooms) {
-        // Only treasure/corner mode. Keep original invalid-donor recovery.
-        const graph=this.mapGraph;
+    validateReservedAuxiliaries(orderedRooms){
         for(const room of new Set(orderedRooms)){
-            if(room.tag?.auxiliar!=='AbyssAgent')continue;
-            if(room.bmAbyssPlan?.result?.mode!=='treasure'||graph.getNeighbors(room).length!==1||
-                AbyssAgent.isRestHub(room)||AbyssAgent.lever(room)||!room.tag.collectible||
-                graph.getNeighbors(room).some(AbyssAgent.hazard))this.bmReplaceAbyss(room);
+            const agent=this.auxAgents.get(room.tag?.auxiliar)?.agent;
+            if(agent?.validReservedRoom?.(this.mapGraph,room)===false)this.replaceAuxiliaryTag(room,agent,(agent.replacementPolicy?.(room,undefined,this)??this.defaultReplacementPolicy(room.tag.auxiliar)));
         }
     }
-
-    bmReplaceAbyss(room) {
-        delete room.bmAbyssPlan;
-        if(room.bmAbyssOriginalTag){room.tag=room.bmAbyssOriginalTag;delete room.bmAbyssOriginalTag;delete room.bmAbyssMovedResources;return;}
-        room.tag={...room.tag,auxiliar:null};
-        this.criarTagAuxiliar(room,new Set(['AbyssAgent','MazeAgent']));
-        // Never turn a failed auxiliary into a final exit / power room.
-        if(!room.tag.auxiliar)room.tag.auxiliar='AbyssFallback';
-        room.bmAbyssReallocated=true;
+    replaceAuxiliaryTag(room,agent,policy){
+        if(agent?.prepareReplacement?.(room)===false)return;
+        if(policy.resetTagInPlace)room.tag.auxiliar=null;
+        else room.tag={...room.tag,auxiliar:null};
+        this.criarTagAuxiliar(room,policy.excluded);
+        if(!room.tag.auxiliar)room.tag.auxiliar='AuxiliaryFallback';
+        if(policy.markReallocated)room.auxiliaryReallocated=true;
     }
-    bmAbyssFallback(room) {
+    defaultReplacementPolicy(previousType){
+        return {excluded:new Set([...this.auxAgents].filter(([key,v])=>key===previousType||v.agent.lateReplacementEligible===false).map(([key])=>key)),resetTagInPlace:true};
+    }
+    placeBareReward(room){
         const item=room.tag.collectible;
         if(item){const base=room.cells[0];item.x=(base.x+room.roomWidth/2)*32;item.y=(base.y+room.roomHeight/2)*32;cena1.adicionar(item);}
         room.tag.auxiliar='ignore';return true;
     }
-    bmGenerateAuxiliary(agent,room,level) {
-        const previousType=room.tag.auxiliar;
-        if(previousType==='AbyssFallback')return this.bmAbyssFallback(room);
-        const result=agent.agent.gerarAgenteAuxiliar(room,room.tag.collectible,level);
-        // Sokoban pode falhar na busca sem alterar a geometria (retorna false).
-        // Para uma extremidade realocada, garante um segundo puzzle, nunca outro labirinto.
+    populateAuxiliary(entry,room,level){
+        const agent=entry.agent,previousType=room.tag.auxiliar;
+        const result=agent.gerarAgenteAuxiliar(room,room.tag.collectible,level,this);
         if(result!==false)return result;
-        if(previousType==='AbyssAgent'){
-            this.bmReplaceAbyss(room);
-            const alternative=this.auxAgents.get(room.tag.auxiliar)??this.mainAgents.get(room.tag.auxiliar);
-            if(alternative&&alternative.agent.gerarAgenteAuxiliar(room,room.tag.collectible,level)!==false)return true;
-            return this.bmAbyssFallback(room);
+        let policy=agent.replacementPolicy?.(room,level,this);
+        if(!policy&&room.auxiliaryReallocated){
+            policy=this.defaultReplacementPolicy(previousType);
         }
-        if(!room.bmMazeReallocated&&!room.bmAbyssReallocated&&!room.bmProjectileReallocated)return result;
-        const rejected=new Set(['MazeAgent','AbyssAgent','SokobanAgent',previousType]);
-        room.tag.auxiliar=null;
-        this.criarTagAuxiliar(room,rejected);
-        if(room.tag.auxiliar){
-            const alternative=this.auxAgents.get(room.tag.auxiliar);
-            if(alternative && alternative.agent.gerarAgenteAuxiliar(room,room.tag.collectible,level)!==false)return true;
-        }
-        // Defesa final: nao perder uma chave/alavanca se nenhum puzzle aceitar a sala.
-        const collectible=room.tag.collectible;
-        const base=room.cells[0];
-        collectible.x=(base.x+room.roomWidth/2)*32;
-        collectible.y=(base.y+room.roomHeight/2)*32;
-        room.tag.auxiliar='ignore';
-        cena1.adicionar(collectible);
+        // Legacy agents that handle their own refusal keep their existing result.
+        if(!policy)return result;
+        level=policy.level??level;
+        this.replaceAuxiliaryTag(room,agent,policy);
+        const alternative=this.auxAgents.get(room.tag.auxiliar)??this.mainAgents.get(room.tag.auxiliar);
+        if(!alternative||alternative.agent.gerarAgenteAuxiliar(room,room.tag.collectible,level,this)===false)this.placeBareReward(room);
+        agent.onReplacement?.(room,level,room.tag.auxiliar);
         return true;
     }
     sortearAgente(agents) {
@@ -241,8 +221,8 @@ class PuzzleAgentsManager {
 
     verificarAgentesDisponiveis(room, tipo, agents) {
         const neighbors = this.mapGraph.getNeighbors(room)
-        const jsonString = JSON.stringify([...agents]);
-        return this.filterMainAgents(JSON.parse(jsonString), neighbors, tipo);
+        const candidates=[...agents].map(([key,{chance,factor}])=>[key,{chance,factor}]);
+        return this.filterMainAgents(candidates, neighbors, tipo);
     }
 
     filterMainAgents(mainAgents, rooms, type) {

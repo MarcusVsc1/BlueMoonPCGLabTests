@@ -1,5 +1,6 @@
-class SokobanAgent {
+class SokobanAgent extends AuxAgent {
     constructor(){
+        super();
         this.defaultTag = "SokobanAgent"
         this.defaultSearchTotalMoves = 1000
         this.defaultMaxAttempts = 20
@@ -19,6 +20,8 @@ class SokobanAgent {
         return this.gerarSokoban(room, collectible)
     }
 
+    get lateReplacementEligible() { return false; }
+    elegivel(graph,room) { return graph.getNeighbors(room).length===1; }
     gerarTagAuxiliar(mapGraph, room) {
         if(mapGraph.getNeighbors(room).length > 1 || room.cells.length > 70) return false
         room.tag.auxiliar = this.defaultTag

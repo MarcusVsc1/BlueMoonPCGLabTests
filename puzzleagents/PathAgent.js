@@ -139,7 +139,7 @@ class PathAgent {
                 donor.tag={...oldTag,auxiliar:null};
                 manager.criarTagAuxiliar(donor,new Set(['MazeAgent','AbyssAgent']));
                 if(!donor.tag.auxiliar){donor.tag=oldTag;summary.noReplacement++;break;}
-                donor.bmMazeReallocated=true;
+                donor.auxiliaryReallocated=true;
                 target.bmPathOriginalTag=target.tag;
                 target.tag={tipo:'pathAgent',subTipo:'MazePassage',auxiliar:'MazeAgent'};
                 target.bmPassageMaze=layout;

@@ -9,6 +9,7 @@ const SETTINGS=Object.freeze({chance:1,factor:0.5,passagePreference:0.40,maxPass
 const ticketMaps=new WeakMap();
 class ProjectileTicket {
  constructor(map){this.open=true;this.defaultTag=R.KEY;ticketMaps.set(this,map);}
+ get lateReplacementEligible(){return false;}
  gerarTagAuxiliar(graph,room){
   if(!this.open||room.tag?.auxiliar!=null||room.restricoes?.length)return false;
   const info=A.inspect(graph,room,'corner',{map:ticketMaps.get(this)});
@@ -24,8 +25,8 @@ function replacement(manager,room,allowBare){
  // The other passage allocations already ran. Do not introduce a new ticket or
  // a late geometry-dependent donor. Standard alternative agents keep their own weights.
  manager.criarTagAuxiliar(room,new Set([R.KEY,'MazeAgent','AbyssAgent','SokobanAgent']));
- if(!room.tag.auxiliar){if(!allowBare){room.tag=original;return false;}room.tag.auxiliar='AbyssFallback';}
- room.bmProjectileReallocated=true;return true;
+ if(!room.tag.auxiliar){if(!allowBare){room.tag=original;return false;}room.tag.auxiliar='AuxiliaryFallback';}
+ room.auxiliaryReallocated=true;return true;
 }
 const comparable=x=>JSON.stringify({w:x.w,h:x.h,base:x.base,ports:x.ports,role:x.role});
 class HostileProjectileAgent {

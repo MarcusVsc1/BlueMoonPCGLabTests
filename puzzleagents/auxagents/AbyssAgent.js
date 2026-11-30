@@ -1,6 +1,15 @@
 /* BM_ABYSS_AGENT_V4 — auxiliary puzzle, shared budget for both variants. */
 class AbyssAgent extends AuxAgent {
     constructor(){super();this.defaultTag='AbyssAgent';}
+    get lateReplacementEligible(){return false;}
+    elegivel(graph,room){return graph.getNeighbors(room).length===1&&!AuxAgent.adjacentTraversal(graph,room);}
+    validReservedRoom(graph,room){return room.bmAbyssPlan?.result?.mode==='treasure'&&graph.getNeighbors(room).length===1&&!AbyssAgent.isRestHub(room)&&!AbyssAgent.lever(room)&&!!room.tag.collectible&&!graph.getNeighbors(room).some(AbyssAgent.hazard);}
+    replacementPolicy(){return {excluded:new Set(['AbyssAgent','MazeAgent']), markReallocated:true};}
+    prepareReplacement(room){
+        delete room.bmAbyssPlan;
+        if(room.bmAbyssOriginalTag){room.tag=room.bmAbyssOriginalTag;delete room.bmAbyssOriginalTag;delete room.bmAbyssMovedResources;return false;}
+        return true;
+    }
     static isRestHub(room){const t=room?.tag;return t?.tipo==='hub'||t?.subTipo==='Hub'||t?.auxiliar==='Hub';}
     static hazard(room){return ['MazeAgent','AbyssAgent'].includes(room?.tag?.auxiliar);}
     static lever(room){const t=room?.tag;return t?.subTipo==='LeverAgent'||t?.collectible?.props?.subtipo==='alavanca';}
@@ -63,7 +72,7 @@ class AbyssAgent extends AuxAgent {
         if(!passage){collectible.x=(base.x+r.goal.x+.5)*32;collectible.y=(base.y+r.goal.y+.5)*32;cena1.adicionar(collectible);}
         room.bmAbyss={mode:r.mode,level:AbyssAgent.level(level),path:r.path.map(p=>({x:base.x+p.x,y:base.y+p.y})),metrics:{...r.metrics},expansions:r.expansions};
         BMAbyssCombat.spawn(room,gerenciador,cena1); // BM_ABYSS_COMBAT_V5
-        BMAbyssCombat.placeResources(room,gerenciador,cena1);
+        AbyssResourcePlanner.placeResources(room,gerenciador,cena1);
         delete room.bmAbyssPlan;return true;
     }
 }

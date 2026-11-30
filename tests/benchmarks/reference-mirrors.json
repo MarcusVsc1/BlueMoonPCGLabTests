@@ -1,0 +1,2712 @@
+{
+  "source": "4D2C",
+  "scope": "Recorded historical generation data, excludes timings; not complete map hashes",
+  "summary": {
+    "tickets": 265,
+    "accepted": 245,
+    "rejected": 20,
+    "actualRooms": 8200
+  },
+  "cases": {
+    "12:1": {
+      "roomInfo": "278b59ba5e7e62fe9b6c7cf2779713e1742b1447bbae8858f0b6054001ce22b4",
+      "distribution": "8019179d4d802ae32c892bdda6825c00ac185c4077c9d8ba3c37b79953a4d295",
+      "tickets": "41164c427f4cf681cc1b50eaf1a175e3574a1d015c6c90fbdaf77aea39d24086",
+      "mounted": "d82a930b3513bc9a90757d2992b168d5d4a359981407b7012e20f681881d573f",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "79c372cd1b817cb6b3d23aed3ae758dbcb1be738a7ac133019d43604c3e0c6f7"
+    },
+    "12:2": {
+      "roomInfo": "7b74866b5aa9f040c7018a39d3d1a22c69a75382751b157e980be48e3b9cb069",
+      "distribution": "949558e25281809a5058db439d72b29097badd4807fee88e37576cd2ac553858",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:3": {
+      "roomInfo": "c1521e21e9be3b71a6c16d7a3bbc3e4f22098555d6fed4e460e9eeb4512de9db",
+      "distribution": "027772cfb2a00fd0b69848766f729e6efb6d046f6cfa5863e92a9d0d69edf808",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:4": {
+      "roomInfo": "a6f10e739f1d12f231c7cdc4486c5b0e71d03c8e8d56bd4ff6c10a341dc40316",
+      "distribution": "d011f8325af67d5b182a40c1816a2224f3798ca445fd2a82e641feafe366c154",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:5": {
+      "roomInfo": "75567e0592935847264ffea1fb5d5dc42a52f97148967c190216f855aa251895",
+      "distribution": "9c41d099572f9ade962ccd5bc9c374366ea9e9bc24b9e9c296e5d0826a058436",
+      "tickets": "06d033ece6645de592db973644cf7357255f24536ff7b03c3b2ace10736f7636",
+      "mounted": "1d2068aa233bc3b5443cb9026b0320ad9d8fb9e1231bfd291c418c312d0f0a03",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "cebf2f648b26abae6282f7a166e9853a9206c5a1cab7d8658141d1b0e8d3e9c7"
+    },
+    "12:6": {
+      "roomInfo": "1fc43ebc2827c8f87c9d2e3a2c3c0757f7eb034bbae0f22031513bec65232b64",
+      "distribution": "041d0e2d3c0d973c1761a7c42866f1906b608cc94d6281ea029cfe2bf11fdb37",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:7": {
+      "roomInfo": "804b7d2e874839f2dd2ef8d75cc1384cb64c21980029c4c96bbbbf6c43fd264a",
+      "distribution": "fcc77ab49116a7fdb56868036e778a87d07ca16f7bece110d575d4f285906d63",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:8": {
+      "roomInfo": "55fd7af4e768e2b68ec177b67391e41a3e0265d895fcad72576a08b9c249cdc3",
+      "distribution": "041d0e2d3c0d973c1761a7c42866f1906b608cc94d6281ea029cfe2bf11fdb37",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:9": {
+      "roomInfo": "1641d873305a8983bc40f6aac4fb21007df8760545b2c9c34e49e2b7403a6325",
+      "distribution": "06b069ca4608091491d2378e041688124d4ac382a7529e5324b1ffa0ddd8f5de",
+      "tickets": "1ae3592f8248c3f879b56afe3f2ce6aad45ba898434796d35c565684397fb3e6",
+      "mounted": "06aafc2157ac33f6d4490c59b527c87de10baf50e7d29845249d1d82014ed6e4",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "055885099679cf34f8a25fd697438fd49ae5f01dd237643bbe92830842d72063"
+    },
+    "12:10": {
+      "roomInfo": "2e17988033ef9ae3a42c4ea41801ba4962d67e621f4b333791b013c6c7a96dd9",
+      "distribution": "d4cfee79e4f4c415c754ad94c7191ae1790cba26ed0f94d1dfe984de3e415198",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:11": {
+      "roomInfo": "f71408fe277137b2053f8524807adebc040b2471d8b942143a661c426a67e1b4",
+      "distribution": "9e023411751df5556e21e8c9dca85bf0b41dc80eeff8858847e4032670ac43dc",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:12": {
+      "roomInfo": "95a255e58f18b0800e403b64e26e71ccc622f4a7cef19fb6efe84e5e976c2c17",
+      "distribution": "23cf873aa9e4ce51beed4cd134b70ffd4b8cfa92ff40ed75db53588cb9c4ab3b",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:13": {
+      "roomInfo": "93b8e2f436a42330dba835fae9d3cc8e731b9b20e00026dee28ddff64df42675",
+      "distribution": "6395e0be2cc22b9c73016427c8a3f175974f1ef298ffd4295cecb4579f885d95",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:14": {
+      "roomInfo": "244ed703ec8c8f3f4ba5d5b37ae8dcc06ab0d2b349da134250b6f74e7b5a14ee",
+      "distribution": "5edfbdb1deee613db990836d22fc4332c7d04dbf4220af6368797ef31a40032f",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:15": {
+      "roomInfo": "fb42da8add15249ce2f767184fa83990c5250d22fea721983887c69395f456de",
+      "distribution": "eb35f5176553ab3eeba79734e3aec874e07bbbcc96ceaeb45c4f6c9b88fec2e6",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:16": {
+      "roomInfo": "e28491da8fcd4cdde910d545757facfffd4215d658621a08f3e10bcb00b68192",
+      "distribution": "0212c5beb0e48e65149d7f27c8d3557405a79a77bca7c3134242373ea5846385",
+      "tickets": "46b1884167c4edd308bcf0c04163dd02d05c9742b35e86b57b5f7ed1b82f3850",
+      "mounted": "39d9bbded7996d8d4df01b840c931372bec729711001b036d61cc72f9beff648",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "9a78d96a01c56070cdad0beabd2cf0edbe18cb61d65f78bf7dbb1cd1a35065fb"
+    },
+    "12:17": {
+      "roomInfo": "d73494704a5679aee648555581172d00e61ad8145d678546e2b939304ef3a3b7",
+      "distribution": "78a91f4d9a9a7dba7f9619bf53fec3e622659e1e615c2a368879682e641ab2e0",
+      "tickets": "06d033ece6645de592db973644cf7357255f24536ff7b03c3b2ace10736f7636",
+      "mounted": "755a0fb821c43b5c4573f6843050d62272ea58c504ebc64155673c161a8a7d33",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "607083c6c352641aaa2dbfb29604245d52a699e04001d6aa994d2ac341f82064"
+    },
+    "12:18": {
+      "roomInfo": "4abdf681ebba0cb8073bb1d9fe1206b171b22eb883ff35d6cc0a0fc05bedf001",
+      "distribution": "08dc4cde0065c6a27558c55a78f492706bbcd55b0228250b9eee75e5de3714f4",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:19": {
+      "roomInfo": "17579fb7692507e0ddae9983767e158b6c80196b584d6b8ada73f5be6cf4d9f9",
+      "distribution": "45b9f154061c533ea56e153669d9183643a679a0288deed1ac100aabcdc5bc3c",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:20": {
+      "roomInfo": "b8995b8be4d7ea86995a12a72fd194c9bf885a115153593a513b424fdaa732a7",
+      "distribution": "06caef3d24b4c8dbe9658bd77ae57629ec87eca727d9f4b896fa3956f83c6649",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:21": {
+      "roomInfo": "580bca696d86c8fc1c77c7d57cfac0c332e8fea1c0f4ff0b41f002d75d6bf8e5",
+      "distribution": "b860a634d6513d46279d23e8f7e0136bc60bcf585fec5a4f6548abc50153d820",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:22": {
+      "roomInfo": "3193417a1032a04c88556514c5e47e93c7974e5ebb45c30926bdd808fbd9d477",
+      "distribution": "4cb67988eb63900e17924a252964fbf339a9e2c4f2f018227b5bbfedcaf39c29",
+      "tickets": "038966de9f6b9a901b20b4c6ca8b2a46009feebe031babc842d43690c0bc222b",
+      "mounted": "37b4604757c453b39dcef90af3f86334f973416f31398293350315cd94ffb25a",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "0a1e90e8ccb6a4e571053cc5de53aee919a06ec19e7a7c2b5966eb499fccba27"
+    },
+    "12:23": {
+      "roomInfo": "c7a0034a7e6a5eb71e58a3b3d9bf26a1994511676f1746a35f5df1ced0fa09a9",
+      "distribution": "c8dba6634bf40e96b32ecf83b9ffc05c46e5c808cea141a189e70d1dee627907",
+      "tickets": "fe94b827f0455bee6f4a6a265286f827f18748ede569565ee827058085bad146",
+      "mounted": "17503a6dca4260139d03bcaec7ce98a93e66a36992a2f2d2823c3915f2cb347c",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "949eb29f647fbede3aee9d3ec3a87d0914e12b49e750ed680c42b0d5e85aa08e"
+    },
+    "12:24": {
+      "roomInfo": "872c84b3781cd6b1814c1d0179d3a82840935e397c288a7a96bc50e9d84eb866",
+      "distribution": "3449989dfa5e85845abe088dd2fc03d110297113d38093d72eb3fcef360a3f33",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:25": {
+      "roomInfo": "9c7494d67bcda81007b3f508246d862e079859946e156d37acd0c25a30ba4294",
+      "distribution": "23dfbf5aa3d903b83ae0d984e9a670faa94fbe9091694dfaff8e7af0d335fafc",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:26": {
+      "roomInfo": "e98796485ef2b6006d79960bb96949be43a5c3d3875b39407693c238d9add26b",
+      "distribution": "bcd85f90970926853fc2eddebed89fdfce19802dfd085999ffacf24ac4b40f18",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:27": {
+      "roomInfo": "68ac85e9063be599f277cb105a7639ab87a45c4d4967586d45f72b08bd9e17ac",
+      "distribution": "e39a098318ad664899d2ffc6ea108f023d5d63701afb6e6e03ec0d77a1c55cd2",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:28": {
+      "roomInfo": "18529ff42bf417fcd8a336def7b6f6b91663e932f946911958856043a618763e",
+      "distribution": "57f10360ea2ad608594d1e2750ccf2852349bbd70a3d05fa4721ecd76abed18b",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:29": {
+      "roomInfo": "4bc168add4842e928c5f541c433cd526eae02e7ea7dac40d970d4727be2e89c7",
+      "distribution": "2b6da14e431978efeb9d3e53cd75c700b9b6ee02989c10e95d1f7ee45b7310c6",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:30": {
+      "roomInfo": "f51a33e9b0c10b47ae812eab0287028f1404cdb410f4f1c052e8975aca2d1d22",
+      "distribution": "3252d08b86dd3fac1df1a9c8d515d21b67ec5a53b87506ff25c6255e00eaac5a",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:31": {
+      "roomInfo": "1266a77c39bb149dc4c72d2df4b718814053029420a97a4249672a712a034a3e",
+      "distribution": "580259a84538f1a4b078b7bb8a53a1e5be4019ce3f6d4bff5bb4f5cd7cee54b8",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:32": {
+      "roomInfo": "c2cbbe88416e39d10337392e5cf3e9906004dcb77418e04e014768086c8e62e9",
+      "distribution": "1f1c4978995bdfeaa485c99e97588d0933c5e7605f00d4cecd7ae57e9293894c",
+      "tickets": "a8f2ecf6c811b67c050190173c8b89ce2c99b7993d29235ff3bf656b6a2c505e",
+      "mounted": "659890e5d095e1044bb2299c236acb0df93f4040743a2ac606d038c74cd6c7ce",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "d18a32fe0cc842cfb1e8f301a2171a7094e3fddbee175acd723811aa5f9092c0"
+    },
+    "12:33": {
+      "roomInfo": "8162ad10d6ec54a73edcdd277842cee6a4b7c4ba349bd3cf8d93b9aeef81eac5",
+      "distribution": "cac0910b3318d7f47accee28ea97f8719dde0cb16e1faa31eb44a657f7eb1888",
+      "tickets": "fe94b827f0455bee6f4a6a265286f827f18748ede569565ee827058085bad146",
+      "mounted": "0a86a1982bac318ecf87f46d957764e5ff748e4d73a2b8b8940a8170505e19db",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "fb363078280af529790a33103ccef0b3ec22bf7fa2e91e5603b66a1618665960"
+    },
+    "12:34": {
+      "roomInfo": "fd5ac98eb6c88a5fd5280c29b7590a44424abab4bbd63e0fc1574abfc091586e",
+      "distribution": "f2cdc5610d85a917540b7a8f0ee86c13dd4f705762521e4698550c2074642250",
+      "tickets": "95bce61a71a78185f4b6f8f25fc6986108043727fe9d9c19dbe44b0081ef928a",
+      "mounted": "8f64c2f029cc6d77133142b2b9c080af85900413d498f0e077c165a4d0fe30c0",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "376aa090841f5b3e9ae0fb3fb809c90a5c9843bfb6728f3cb5613f1ee4e277d3"
+    },
+    "12:35": {
+      "roomInfo": "58303fac89bae49f3755df6d7b0d1ea8c14b74077f621e940302ba881acfc21e",
+      "distribution": "9d8311a0e012f9c349889dd635061177833d2ed18086bcf086fa398d4bcab960",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:36": {
+      "roomInfo": "343d8939170933b6fd3f3988de8c89da7777fc193fc5b4e9b97e1f158acd533c",
+      "distribution": "63a3bf8a650e59b9c4393f066065df457a361bea3f05ac7debf570281a484ed2",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:37": {
+      "roomInfo": "16bb4f8fdbb6bce062f8d032f42536ed25977d5f0aa60db6cb3d345ab7fd4da2",
+      "distribution": "d967cfb18c68f86a91f6c703130365676028d1a659dfa641af686b65f424456c",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:38": {
+      "roomInfo": "23fab97deadbc876c05acad077010c57f305f0b984b826550ea4bb1e5e2d0367",
+      "distribution": "064d1abf1428d365f3f60363d0fdfe3374b8f123a4f33d3e2052a6d91b41d094",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:39": {
+      "roomInfo": "8d2bbf0e5b99ec0f1bc55418179472c31af21043339d24ee51b22ad05d04eda7",
+      "distribution": "b52df73d334ce72e7efca8312969fe5ff16d37ac90bb6161d57058b4e2a0dee7",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:40": {
+      "roomInfo": "550053c2d4843a1a43899acde188b0f1759f38f4d8920578f0a18f403afcf392",
+      "distribution": "c762c7a9cdb2547d0142a7a6f3a1553f7f3253a5e5f0722811da6b049816779b",
+      "tickets": "a8f2ecf6c811b67c050190173c8b89ce2c99b7993d29235ff3bf656b6a2c505e",
+      "mounted": "2eb65b276a2326b2b951e2477d9972bb565045a1cf49e95fe0ada7ab82daef89",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "f8abf01e4ed796e700efe277763ffcc59645b38fe450218314dab7cdd462966a"
+    },
+    "12:41": {
+      "roomInfo": "6b7cfd05a712c04d1b90a07b27d136758a66416331ecd7190beb9a6c530581f3",
+      "distribution": "35b1eee4f38e3e3bebc08cf7b9c6767eaf83588ce94894accf07b8df52542b29",
+      "tickets": "06d033ece6645de592db973644cf7357255f24536ff7b03c3b2ace10736f7636",
+      "mounted": "8e1fc30699e21f792e4e3edb5d4e3a5533e4ec50ff7210ca568aba808df1bc47",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "21db8106fd8423e78ee7cab4768d8434946f777b8d1c6543e758246d2bf99db9"
+    },
+    "12:42": {
+      "roomInfo": "128f7b1a379c0374402cb7e535433a8a5ebc9e9445f38644120051e6239b89f7",
+      "distribution": "f89e4e9776c7c190eb8534a346d2fb0651c9a8917a2668f9c7212748641c2c0d",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:43": {
+      "roomInfo": "942e6e6238c790a6ab62088dbe5a253ef476ac40fa9d882522c51e79e1c8b1c7",
+      "distribution": "bd8ed2fa0b9f5256d638e462b0d822ba13e58238e6a3f48bea799ab190b3b58b",
+      "tickets": "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22",
+      "mounted": "f7c3b649b6d0339b15a0e208e9fbca5692ba9902ce993b6556df8a448cc0b779",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "33c812cc78a283d16967613308ee02aab0313b4ee3c56e5dcc81857d18aeaeff"
+    },
+    "12:44": {
+      "roomInfo": "7ff8a57c65d89c5d66a4e1fc2bfe42b08097b870aca79d808abfea82c8808f5b",
+      "distribution": "1d7b0bca0c1ea663ac5e4282c3433cde8f69f91b1f04fa2d885c91b15311e0cd",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:45": {
+      "roomInfo": "eb7e212aca826c8316a592a9aa2fa477586e5b498fdcc770830ca777da77368b",
+      "distribution": "7fe3cdede71bbf373c7a7bfc4cc7958acd0b7e6603aa1fc9575565abb5b44750",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:46": {
+      "roomInfo": "9c2860e2ff3cded676b6d6e0c3468d92ff3303e671a746bbb3c481abfd39d4cd",
+      "distribution": "74158f7451ba275a5239eed94449ec20040d7200d380f039cbeeaac844cc8dcb",
+      "tickets": "fe94b827f0455bee6f4a6a265286f827f18748ede569565ee827058085bad146",
+      "mounted": "05fcc5dbff9a14926d37fa908ea57346253f1cfcfd21b5c07f2ee3dfff3ad641",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "bce1dca4bfe0b81fe43a33026542b7c5b644656f31d4b38bcba81a7cac80b5d3"
+    },
+    "12:47": {
+      "roomInfo": "ff9e4350d8d5b259c5b5d21b471f589f8031fab2eb55c5ef2bbe3dc6bf91db66",
+      "distribution": "bc2b05746b57027d04508dcbe908fd0257882c1661a6069ca797cb2f00544a2d",
+      "tickets": "589ffd3acf522ae81192579f297589e93b0c41f748b224d1b4bb5c857a2f70cb",
+      "mounted": "2d8a6ddc1014bec824e5ae57dfa00b66306786f440e45b14af18090092955820",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "3a55b0dbceddefa04e1d75bb70416a7f5397470388f8cd95ee8081e2e45fc398"
+    },
+    "12:48": {
+      "roomInfo": "17374d1f66ff60f5ec2c5c4fb68637aa99118e0e428c323e9f6b2c80be89f5be",
+      "distribution": "d40748c1540bf97cad29e1d0ab2093f83606eb43ec6c636eccef7e46fbc3b771",
+      "tickets": "41164c427f4cf681cc1b50eaf1a175e3574a1d015c6c90fbdaf77aea39d24086",
+      "mounted": "0b26396aaa5d504f9fad2ddf3640fe29be31e16b8ac1abffbd8dd1b8724b6d3c",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "b687c114460259acca2480d7466c58ffb4c843dfb4af6dcdb1b93f42955aceda"
+    },
+    "12:49": {
+      "roomInfo": "77139a45cefa4ca7e6410f1ebb95f65e95cb8e1dad8657af3f5c80fd2c083396",
+      "distribution": "6b3a90b8b531677f3efc7456786ada911d9cdd6896a0a271c7959cf9c62c9a07",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:50": {
+      "roomInfo": "f9517ff71bd1e15c1a451bf8b6655e4c35d1483bd1bf63d11d935e663132f325",
+      "distribution": "8fec90a80d1c6fcfb196af1d5b7d15f5bb60c7b7e0d2b1bbbb18cd986523209e",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:51": {
+      "roomInfo": "259b33689081b5f0372d8fb78178715b5f42961084d0a83458ba83a9252f2be1",
+      "distribution": "67a4c9ddf7e32f8eb4f10e246bae191fd2f6ade8ad70ad353529499a11ed3847",
+      "tickets": "1ae3592f8248c3f879b56afe3f2ce6aad45ba898434796d35c565684397fb3e6",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "1f15dae70e1245ea9eff27c5b2a5a92172d5b6b1c45d5f166765e9e79f4c45bc",
+      "attempts": "c325424c6d98565c9b9c38c51f01e93b133e28920b3136e4cb66a0f805b44791",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:52": {
+      "roomInfo": "70a3d0b4e5b0df26a186fe920cc903160e3a9c8148f90a58f677e03e9df4d8fd",
+      "distribution": "5ca5ebd5b1a553bae3e544ae8ad3d76c664f169c5e73ea15210615a0f2c1c860",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:53": {
+      "roomInfo": "c80832884279eb8aee3a7963f4466785360856fe8a20dd662cb8c2a7220b2d02",
+      "distribution": "b54b4558716936ad539265fa444afae94a09aef370f1c562502f19cfd77a1b4b",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:54": {
+      "roomInfo": "ef9266043fa2f87932e22265ac5a9ca66100bd8880efedd5503d9892747c0c79",
+      "distribution": "ce62147a23bbaa8d525662c54623b32e324a0e2682c30f898c3df9587bbbb5ec",
+      "tickets": "589ffd3acf522ae81192579f297589e93b0c41f748b224d1b4bb5c857a2f70cb",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "311d40ae9858513d7d5d0b97a11d4bc3028e8459eb86e59f9cb0b17861e4aad1",
+      "attempts": "9adc6d2a1cdc3ee35132d29acb5f783ee449e9e697f87e2534e7a4755d1a22ff",
+      "generation": "a605a4f5e66c4f751e9722c3f0943e56190d3979a858f2ba728d872325f98021"
+    },
+    "12:55": {
+      "roomInfo": "a9e89e89954e9819ca2cfe59e4dbcd4dc492df937249d92495f7eb85e6ff1528",
+      "distribution": "57aac7109a5ee945e43297db0c1a92a7767c4dc35fa802e9d362cb87ae47d4c6",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:56": {
+      "roomInfo": "cb3cbe499547b21d2e175343622721b88620ad637479b8ad83b27b2ca2cc6611",
+      "distribution": "2593e51c26e7b4591aa3c58a37918f1bd6efc82ea96c7bc097f3281dbfad5c3f",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:57": {
+      "roomInfo": "d17e7d29c94114a40533225a052ae0304f6483ad0837149ee06b377cfdd315b6",
+      "distribution": "03a2779d5062763af08038bb8bab1eb83f10f0696db1b4512d5d0b5159ccd6b0",
+      "tickets": "06d033ece6645de592db973644cf7357255f24536ff7b03c3b2ace10736f7636",
+      "mounted": "63c2a7b04548614f0fb5955a28f774c60c1e42c150ec10b1cd89d1b370fba999",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "58277337cc470de08dbb76bff84387fa92bf0fa8cd92abc788efc6e6a609f566"
+    },
+    "12:58": {
+      "roomInfo": "5b9203e813001f2e7bec05f8215fcf4b15ba31b6155327ffd862bc68ad762ac4",
+      "distribution": "8c86e56b6344c5f5d80188eb665a71e478ef44b583af269d6bf58878f1c2f1ca",
+      "tickets": "16390873ae6b6a173fc894a873bab02283debbd320b5f0758849d01afa6ee8b6",
+      "mounted": "8b81ab3bfd514cb650038b7f9a926bac7a19589a446b4f721912c725ec0b6691",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "9fdce1d8761391a9c5b2d93c263d4f0663c895d323973a227c2bec72a944498d"
+    },
+    "12:59": {
+      "roomInfo": "11043369005f0d3fba63a35504d1495e3f273fb180e573985f26c2b8045b7d8f",
+      "distribution": "ddf9bf75a5d8c298ab3699427e02ee1a5b36b11757a367d2c0c6dcc850b1b56f",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:60": {
+      "roomInfo": "72a124335abcd3299550b278f46776732ce7f5dba3e21699b801afe378f0c125",
+      "distribution": "77ffeeb2fac9d5d2871c276f606cc68149252a6e6b3639437d00691c5fa3fce1",
+      "tickets": "46b1884167c4edd308bcf0c04163dd02d05c9742b35e86b57b5f7ed1b82f3850",
+      "mounted": "b4de0e1c84a9da1a2f4c6c2108c1e7467fbbc1084d0ecda3ed2857e588ec4bbb",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "204ab426c9c01fdbfd473f06a5c74643e3be05a8e555d507bf62a2de3a5b6d5b"
+    },
+    "12:61": {
+      "roomInfo": "80389a5d615632bc67650e82a05eb7e74ee84dc8efb071c6d7661ff4239299a3",
+      "distribution": "a4c30d7852ea50d4aeee4e5222542d5ed410f3b6cdac2993b73b5420f52ec845",
+      "tickets": "1ae3592f8248c3f879b56afe3f2ce6aad45ba898434796d35c565684397fb3e6",
+      "mounted": "b46bd678cf5d244962c7e2a5e9c36b77d9e5c2725d6e853451d044e4544e82e3",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "232c9ad9600170389c6e284420c1f0927120a7fde872e2998d2411ec8a276c0b"
+    },
+    "12:62": {
+      "roomInfo": "1f35b637544fe2acc8f5cc1e0461e2593d8ad8bcb81316a097c6ef308ce263f6",
+      "distribution": "fae9990b7f2eca9bdc3aff93b9dbc05ac0466558c927b3d6f6c8b2e6f482c757",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:63": {
+      "roomInfo": "8b486e300a7af12c0e0e977d80d1e396a38a4f03f066f85e573d61fd4de874f9",
+      "distribution": "5e6c41080c4a7895b8fab8e21ab8d80de1463a240319bfae798c51206436d5f3",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:64": {
+      "roomInfo": "953a77faa99cce441220d3a495bcfff4b4139a0e2701f6d9a83f135b1531def2",
+      "distribution": "64e671d6d4daf642351dddff66a28552c438b511cb67f7ea8d38d8ecb1ab8716",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:65": {
+      "roomInfo": "5aabaef10e6f3a586cb76f00a505a7cea3effe6f91a2247ad45e155369e36e74",
+      "distribution": "201158500b315b23966152d9967d5c94962a5b12ced755d0aeb3e8299ce7ace0",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:66": {
+      "roomInfo": "0163b68f6d1dd2fbd48cd6fec8130fe020f271e2c6fe9629e3e88fbeea4578ae",
+      "distribution": "06bdfeef8639ae6999a0334fdc321ea49cd1a01ddc2b483ed58e6965772e3c47",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:67": {
+      "roomInfo": "ab9f412a5adbf6af4a865849f804eed126ba2ecdb8242604e58fd8be3390ba97",
+      "distribution": "371382a554b383a4dcf3ff13023a04e2d8c8892c8b6497fe2ee3ee01f5abbec3",
+      "tickets": "038966de9f6b9a901b20b4c6ca8b2a46009feebe031babc842d43690c0bc222b",
+      "mounted": "54b59c35a19b6c7b41a644e073af9af01a8772a29835da9919dc7c59722757ba",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "88740846478bf75aac94f27f8b8ea895946aae6b1579ca95bcaea839303d5a8a"
+    },
+    "12:68": {
+      "roomInfo": "47f4a6fe16e547da5c2473fc6f401920e9c5ec9d8bead91ff4c2ce44ad4ee626",
+      "distribution": "8de51e3bf4e815f221c12955c9ba26edea8efb328a800841f13656a076aa18b3",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:69": {
+      "roomInfo": "dd61d963e5c48b311b0a0749c138d96969d916e78c4dfaff50755a175ffe9274",
+      "distribution": "cd0b980884e519a7c5aba665e8b4ccaa7f98fcc6da58ecb2642787af9505f5e3",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:70": {
+      "roomInfo": "1e9f85c1d3aecdef22b0cb504adb10ffb8da0abd1c80f20733e4b9d5e099250d",
+      "distribution": "ad24fcbeea6a8cb719f10b53727f36b89bfc767a23beb67e329f0b8aa78dbabc",
+      "tickets": "1ae3592f8248c3f879b56afe3f2ce6aad45ba898434796d35c565684397fb3e6",
+      "mounted": "6da8bd560ab28723f13fafd3ac5e258155a27190b56e227a36fe4984c912bd32",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "925c3cdccca1c55c6e23ce8e69f6cbc7210c71df7cf1f05b7637b108cb04b8b8"
+    },
+    "12:71": {
+      "roomInfo": "37713ae8ed1b425c24ac46a186b9d8a993e0f498857eee07b1e49a8d6f76fbaa",
+      "distribution": "6cde5d38dfe78088b1788bb159aa9fc32afb19a4ed0e5288862e9b94e2aeadc3",
+      "tickets": "1ae3592f8248c3f879b56afe3f2ce6aad45ba898434796d35c565684397fb3e6",
+      "mounted": "7ac1ac093061982a08e18ce2e37ad3938c8b6e45568c54c24c0d930883380f25",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "d991f67f73b881c14aab8eed30556d7d6a9af54f8dbebf598cca7b5384bb8569"
+    },
+    "12:72": {
+      "roomInfo": "e10a8bfe0a7af49b177df7af0b83d5e634e251859232e3e073610c2205c157c1",
+      "distribution": "94e4ced415e837f79d11cc35cecb95c9bfdb35a5f529b50d147a1beba9fda985",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:73": {
+      "roomInfo": "c7bdae7d66ee7a03b7fc5adef81173bbf9e8ba68e0b77a58352d5d377d77a75c",
+      "distribution": "bd64b276247c80fb3d1ece6e7ceffca37dd314c002f2d854a79673a7fc7bcf76",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:74": {
+      "roomInfo": "47641a9b4dcec9e79b55511824b7bc2517d070f9edfec12fbe2d381f0dec342d",
+      "distribution": "e2053265aa2cd092bd415dd0b803f1c85104414901a3e9fb367df1c903db7cdd",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:75": {
+      "roomInfo": "581989c8ffc46880b4cf8a3366b54e5c1ac26dc80b3bdfd1298f417e02a3f59a",
+      "distribution": "00f73b82d3518a7c6f63f354d5e23574c50a9f25259a784aa3ad0ebfddf772e0",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:76": {
+      "roomInfo": "10eed78144d6ed61c15c3dcd142be3c87a356ca2a4dba59b857f2760dae2f189",
+      "distribution": "06328ab6ec4a2fe4fc814d80fb3561e5703a70c40b75b2269abfb6afc9ca97b8",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:77": {
+      "roomInfo": "201e4ab8f7d7578f5a398745f78a783ff722950aabcfd8b0d354b21ef1782fe7",
+      "distribution": "3478714498188e24bb786c9c5a8f614909da52ec8ab8886455486892c9f26c56",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:78": {
+      "roomInfo": "53ec7e3dad2999fea2b225c1ae2f023212dbacfac5acf2c81bd43f1034dc11db",
+      "distribution": "8aaefee95838b98d1c7edc0dd3c17ce6f269850535a28f195ef73d25750e0a58",
+      "tickets": "1ae3592f8248c3f879b56afe3f2ce6aad45ba898434796d35c565684397fb3e6",
+      "mounted": "227f81a4c3e56ca7c71eea39cf210729ea9385ef3d86bfce68bb16e9364cebde",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "8f58e8f95b5a4674686ffccc119cc7b451ed9b70eaf1208e720fe20dc888d9bb"
+    },
+    "12:79": {
+      "roomInfo": "f9145e079cfdb7fed7c00f6cce27640d982f2bc0d40c55db482dddbb7d11608f",
+      "distribution": "7c4ab5dddcb0494c7e0ace130dfe54a0d503aa1c8e20c96697f60aef7edab769",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:80": {
+      "roomInfo": "771137c2de9f0c697c1026e292effdae83445eff2f81b9cb646e26e77fdf964b",
+      "distribution": "b2114b0b93d5e648f5f4772f84abbf7f74fdfda47d7e54ae69d74ec851ff9565",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:81": {
+      "roomInfo": "79fea6a93792c4b9ba76855bbfefe492af211535a17ee7a6fe325c28ee538b27",
+      "distribution": "6ca03bc1e5d1315e6b72d32f970cb1d490ce8db9de508afa8441cefdb01d563b",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:82": {
+      "roomInfo": "db9b0b959c8b8027879dbce9853ff9c1b2146ae9497c9d528532c0bffccd7c7f",
+      "distribution": "60897278e20d51200842d4d178044316c728047a12a0c2bbc2295eae99ffcc6c",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:83": {
+      "roomInfo": "0980b4482058f86f926cc0ec00021fe2d1ad4465512278fccfd8ded3409fc9df",
+      "distribution": "96bae5f30d3329b7fab0e057cc84dc9aab86b48464ce3e76a763a6fa01b127cd",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:84": {
+      "roomInfo": "51e9db172416550047744e60529f3d60b6a882f60eb602aac577f4e1a9ad66c5",
+      "distribution": "0fd02c3b5f0d90b64fcfd1ff8dde85d5be5cfe9d4994e5afd0f171f7ae4f39e5",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:85": {
+      "roomInfo": "48eb474c3407aa27ead0d606a102f5f628754704867b33e70b09cdea91acf689",
+      "distribution": "9488670abc1a09f0efd3fc5245037507b526e822c544f1bcb9189daf17b7fe12",
+      "tickets": "2427d3b4b956661433f415edbd0eb4b76c669ba3ada495cf7e09148ed8baec42",
+      "mounted": "369e34ef9e688e9596429ff563cb08c469df2faa731d840ebf16777842745b2a",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "b0654fd3a0f9c284a165c7572ada8dc1c8b96091578ac10bb479690610d53841"
+    },
+    "12:86": {
+      "roomInfo": "baf2cc0a30a84d1cb0b13e0c01fe79baa3604ef07d8bac4e1f1de5fc3d2c8dee",
+      "distribution": "0f91feffac07d8284a3676ca012f38a137de271c785a4c0f3ea253bc3ee5870a",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:87": {
+      "roomInfo": "1c4e74508385cefcf404f5379658c8d3608a9e1c91b43d0cbe220ff675798cc2",
+      "distribution": "95fcc85c01fac17ea74e34bcc24a155a761d4a2e398047461c517c763711268a",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:88": {
+      "roomInfo": "15a9fe0e45c0f4737091098c2d65af7f76c878c93052ed21600ffb02768272a8",
+      "distribution": "e5f2a70065ff7df4924670fe402540547299286c221d3ead4de49d1d4868f1d3",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:89": {
+      "roomInfo": "db8b12ff0c2820efd35f1dced3e1ac14655736f7bc0461da63948a0ec8dfda3e",
+      "distribution": "6b3a90b8b531677f3efc7456786ada911d9cdd6896a0a271c7959cf9c62c9a07",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:90": {
+      "roomInfo": "699191ea89cccea2228f30f8a8a9b721e251ec86efa88e88c8a48d8a1b9e5330",
+      "distribution": "9530dc010a1412f874b31d6fdf3eedf181a9c0acc85d5be4b778ea28c3e5bf67",
+      "tickets": "1ae3592f8248c3f879b56afe3f2ce6aad45ba898434796d35c565684397fb3e6",
+      "mounted": "b051d0b450c68cf0af0465b86e30cc67de3d524353040b075e4545fa29e523ef",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "e70f2453f9537a1e506b02a1ea88de333f1214afc326c126b87ee0f6ce2ea048"
+    },
+    "12:91": {
+      "roomInfo": "ef9fc7f2b587625a072f61767833761c12b9d14b92f9f1a90ee3dba5b8ce6702",
+      "distribution": "709c39984e9eb00aeca8c8a34e436b7f7beae050c898a720fe06d757b13a3f00",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:92": {
+      "roomInfo": "26760b8ff1d42c09ff62958ad9f92f9db59869a2eb187b1cedf36a0ee25fc4b8",
+      "distribution": "ada249f7c960d5f62bf18f9717323e5ea60703dcaaf75376deff2186d338d85d",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:93": {
+      "roomInfo": "c03c09f89bfe34ce076844b215b45fec609a111fba6f3d3adbdf466054d99e14",
+      "distribution": "965b5cb586a3fbfdd1f3036e6dc2075d3b75b50473e9dbc88318589292f89610",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:94": {
+      "roomInfo": "a9a76ee3b457252f2af0cf628484c8b50cc1dee0944a37cbdfd9bade004fe1e0",
+      "distribution": "e069447d8c754890a97055df61bbee86161c140bb0dd6802af90a304c4298156",
+      "tickets": "1ae3592f8248c3f879b56afe3f2ce6aad45ba898434796d35c565684397fb3e6",
+      "mounted": "489aa06223eee324196c68df98c9de1c71a9cb39be6aa12f013cae90a1d5b5f5",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "f464f2590f8d08ab0f50b28c548662d52ed9d30c3b8c12819a122442df19d879"
+    },
+    "12:95": {
+      "roomInfo": "b77aa52bf8c5e938ee3f277499ebcf6d2b967ab7d49c9083ec1337eaa19cd45b",
+      "distribution": "d415bb96d3b9832fdb64c8456b72f6792674d9408a12aa83d0fe3139937f85ec",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:96": {
+      "roomInfo": "7d0f04678d6d51b80be433ca20c1dda1f3273ec72cd20e5fb00718bf32f65f5a",
+      "distribution": "4e1d326207f2c26c9d784f08c52ff5d067720c331bc03e1e1170496ac63b4034",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:97": {
+      "roomInfo": "0b7e9f2676f27f90e5ec92f9fd550deb9d9b7765b4c987fbf30ab58e54e5adfc",
+      "distribution": "78190fe1aff1d8bcb36ae6ff318a84a8c591d7c7e80958ddfb1c635f19d82b31",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:98": {
+      "roomInfo": "a44ee6bb46da25ab072878939f0e10fce30ac16932dd4d932383fbb2787486fe",
+      "distribution": "818bb41e00c86b9379988c12426a86dbe5645508997317410c8e75c955f469d2",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:99": {
+      "roomInfo": "900e8cc458e8fad5b666ca72441d42d1c20a934f5db2b5e88267d7092f1b152e",
+      "distribution": "4c40d555ab20c0b7cf917b885db4f6e5601f2b18653812cf6c5d16cefa57162d",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "12:100": {
+      "roomInfo": "9c635c9ac92d8d357be4dbe826f605b66e28b72a6a0a9995c8997d4b0fdd8f7c",
+      "distribution": "8f503a6c20dfa5db64233031500c314f9b0ba227213946a2158c8116697022ae",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:1": {
+      "roomInfo": "dc69731d22cda89f024b4a9c457cbb587382e025ae00e5238abaac83db217a78",
+      "distribution": "b41c057e7266acc2f40c511fd5bf3588e51d1f5b772b7ccf9e95522fb6c6434d",
+      "tickets": "b0d939fe538f1949286b919bd2f533ff3e2eb9d4d3e315fd5649a6cfe63cf946",
+      "mounted": "7d3444b82d5de8e422a08ce82040690f511e0d1952b7b42280919dcad78e9e7c",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "8317dc05ce37db135b0c2fbf67566fa68262ed107e627317f27cff7814a1746d"
+    },
+    "30:2": {
+      "roomInfo": "abefb365e6cdb5fbf53ef463e2fb17664a06b7e1fd9d0a9c37673cd812f95190",
+      "distribution": "dfc6c935c311815ef9c805e6fe530f5e2970d041c990446e1457aa3be1e1c9ec",
+      "tickets": "eb648e0eb83c99eac84fc6333b74a1a30c7d6fb734af7251afdaf41c9d6bbd63",
+      "mounted": "dc675fbb8041a72fd95e8fd619809d3701448800e4ff2caef1cbef6c9f61584c",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "c55d9709ba9c0a871a7d668f3e9310dc5ba6cb09c5f982638528ebc5d9d44200"
+    },
+    "30:3": {
+      "roomInfo": "9034a778216ac5e3c2fb9638bfccc09bf62c2b4eb639a0cf0a27175a8c8970b0",
+      "distribution": "184e4bbee9efd067cef38320ba14b2d1155f1ac76bd140a6b53a2308a4e5e870",
+      "tickets": "3bcf2afdb32ea342100e69fd054bb7052791450672fdfa8a269e36a5fa7d5b7a",
+      "mounted": "e55f5dec62364aa837c833a015bc149797b6dab88cedf296c33735856a722303",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "033845c4f9908c108bd210b70dad84c8bfc32c66c3c77e096e93e2a76079f6a7"
+    },
+    "30:4": {
+      "roomInfo": "88e8171d61716e3b236238384593697d66917b936c5f7f345ee3d7f85d09d58b",
+      "distribution": "72376aea9b0511ae00bd4428168cd5f64c606c0f84fcdda5ef3709aa7056147f",
+      "tickets": "b8d52dc8aa20e6a056357c967c95447dd9feb6e3e818e98cb2b9183e8c918cc6",
+      "mounted": "9c3ac31ce07ea89c7f9e5e2c13f48735436b41158e04365dbfda3ecca0c9fabe",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "5b5925dc99c31ba2f45d3f7dcefe5396c3b085c0ccebd06277a29a5c6532a602"
+    },
+    "30:5": {
+      "roomInfo": "89513a01fdb1b97e2b978b5de3c44658f7706130270016ae79037024a6bcca12",
+      "distribution": "58594ba7a0beb4ede62f746ad4ed3183712dcbe67c5ad7188d59c6866fcc67c2",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:6": {
+      "roomInfo": "4ff361f36403192dddf1bfdf8b93b712eea29444cd161e70f3b7e1259d140773",
+      "distribution": "925881f97996757200bfe567f1bf5e9530ea73ca079b87b774a3bd617ff14246",
+      "tickets": "fe3b7b3db0778380f48e04b7f215ea1ac524bf0a846bcf78f8e3da2727707f1a",
+      "mounted": "bc2b39c465c4520807b60a293c352b73df378caed221990ee1bdc633628d1b50",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "caab29657e4640f8b93821e4ea2ee29a22733471a0a7a342854004fc402594ff"
+    },
+    "30:7": {
+      "roomInfo": "06c759d4d05e684d85374bc1345d2ebc1813cc75085035cec0dbfd9689cef90b",
+      "distribution": "31acbb7bbc178c2067b69342028505e359d2d894466ed357c468949b0d90da36",
+      "tickets": "fe94b827f0455bee6f4a6a265286f827f18748ede569565ee827058085bad146",
+      "mounted": "3b0bc412d441965dada9d51e197d1f084d94443bbacf51b6a3a94a829105575e",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "c1d9e7ee2fa21744b15f50152f6fdc56b155d25909fb850148a8e999d0186b3f"
+    },
+    "30:8": {
+      "roomInfo": "f152e160ee1b562389fae1bfe91bdc52332f5a0fb60c23faf7636e991bc5948e",
+      "distribution": "1da6edb3d7e68d5175f01b61b6d7c190b5aab02b9b3e349d75139162c6f5ff7f",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:9": {
+      "roomInfo": "93ff8c6e437353e904d60cb1b2a131a91a203ab97d9276eeefe05f96fae5769d",
+      "distribution": "ff17b212baa45a8ef31bfda31a1bff70f476828328763ae9f5f013d87c66a571",
+      "tickets": "a86009e99fadb890812c5da3cd30ff4dd64b1e56a070f6b2decb5e8ce23218fa",
+      "mounted": "e25fd9ed5419b726f6b5a2f2041f192265b928835cd5873046aa8eed1d0ca690",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "16fb86f7782edb973b6dc47cf756303b3b9560f86fdf643b627ead7b89e64c6e"
+    },
+    "30:10": {
+      "roomInfo": "25e415ec0557e4fa151f9cdc7192c868565085f0c5c251af79d3c0695b6ab334",
+      "distribution": "eb84c2536e0e41a0700cf5117e809bcaa9fe63d05c416c36b594022c36446be6",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:11": {
+      "roomInfo": "3fa2319fa9804ad783f912b6ab1dbcb26103a0a71dcaaf4c232216da8dbffef4",
+      "distribution": "2b8f8bfb5fa87b64e60ed563a26f825346da7a7aaec8a29601a3c2580efe5cfe",
+      "tickets": "eb3c4eb5d08cfdfeccc15734ae86cde2e5f247299e3b6d5742dc35e67da62fad",
+      "mounted": "2a9d060f94258e049c3ad0cf58bfcf40c9988c868ce5b5c799b2a64e520a8367",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "2aee81febea9777c037bd8f10c5628a44f7c44d64a0a74ef80291ef55afa276b"
+    },
+    "30:12": {
+      "roomInfo": "c758ef36527571597133df2009fd743decbc9d73703adc6ca087fd6d88a7a61c",
+      "distribution": "6f89791b61871d44ab940a5f682b4b4f8576aefbcc40a31d18c4e88edf1be677",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:13": {
+      "roomInfo": "5299ae7d9734a42a5df015290a57914052159029245680b35fe072b975835930",
+      "distribution": "6002324475fa8ab354a4b1214e860d51fc0130d46c90d5c24158c84e3ac3c949",
+      "tickets": "735c88484b57ba24002b7d5ffd03b9250af5fe397e1a9850cc3d20b1bb31a545",
+      "mounted": "591c73800cacd18accc53b67ce13622ce24bd50cd309acb13490597256ce79c5",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4e8552a001bb1c2b424fef13d5fa47a518af9ba358ed99488a572b5ee250d013"
+    },
+    "30:14": {
+      "roomInfo": "c55252dc91a76bc3f08c5b8849d8d9798e6bbf0b0efb692f3ab1d03812b862fc",
+      "distribution": "08c5e4fab969c9398c3262d4293ddfc5c3cad0ba8a325502e8ed7aad9e1aa984",
+      "tickets": "da8f7d70aced78a4a28181c1dea3d9f9f568eac2ade71d0df7fcd1f6fcd1b454",
+      "mounted": "0b09fe64a82cd4d1c9657992d1209c9f6a0b1e43a890763bc6b0688722ee8425",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "c9aec801af51d232388d63f1000dc8d823f3ec9be72baef8ba0755501cd91643"
+    },
+    "30:15": {
+      "roomInfo": "6be1bfccf6a1181c131e05ff58550b0d29f669c21727ccec44c0b5043b471ef6",
+      "distribution": "9c639dc195ce8d4ab7babd8c87e1467a0fef843d79d81e17fb5bfc8158fe86c5",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:16": {
+      "roomInfo": "f119d66e308b4caa1fe8ff8aac7b1de9f0cf853ab9dc00b4eb8736e75060b6e4",
+      "distribution": "87ded29d8d5ee31a7612bea4588bed2c3d1e437c60543df4a53ad0c182e190fd",
+      "tickets": "41164c427f4cf681cc1b50eaf1a175e3574a1d015c6c90fbdaf77aea39d24086",
+      "mounted": "72e2a458e997a3c07755d3b774bfb044eb8ab7bdcef959259df60d2403465ef5",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "e3dd56833c3d5932781c1a397a0e49a3f8b7c264cfd3cf7a31896d8dc33718b8"
+    },
+    "30:17": {
+      "roomInfo": "e05cad2a23ea00e3b2eaac5e0fa9c43ae34e33dec72b9d513be77562538e4450",
+      "distribution": "aa0f4cf710e2031e4c5038396397c79942ad278ace534554ce125b6a15b69e34",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:18": {
+      "roomInfo": "e98b42ee4033dbf6b8f4ece36014d95e6689532f7e1d02e0bc4e9f5ab6fd1601",
+      "distribution": "193bab4af45589c4ed3738440f84483aea78d3fda835747fd53b2dfab2e48de6",
+      "tickets": "1597b52590f14f8a1ed7c83d72ea19f4f655eee31800a760acdbfe74ee70f0d1",
+      "mounted": "2510d2bba4b0ae4e337e9a246c3bbe2d1130ecea1b537a499438eaec58920416",
+      "fallbacks": "cbba95d9eeeda33ec26d72a4270284c408cbe595607d91a195095194f3411d7b",
+      "attempts": "7d61ebe137cbcac718105ad1c089bebe16720a29bdd9252937c3f5e24290fcb0",
+      "generation": "015c03b4d8ebfc4ee910648c9e654ea990e894c73d028480a3dd4ac6d8204d21"
+    },
+    "30:19": {
+      "roomInfo": "a44d464a4c5ce44d4a2df85d322d69534e3fe94269c6fe945361a6cb0ac4d0ee",
+      "distribution": "1c4caa2afc6aeeb6fba2798bffb116d025d5b8ff56d67ffa71b99e71e510f48e",
+      "tickets": "fe94b827f0455bee6f4a6a265286f827f18748ede569565ee827058085bad146",
+      "mounted": "b056f07f7c770e15ce635d128dd346d02deffe1a33f21c08a4d4118729180ccc",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "cb67ef2cd26a029c4b45bcfd2392060096913f8ce8b5af6dd06755080127a77a"
+    },
+    "30:20": {
+      "roomInfo": "cf0517a82d18d66b15dbe16f0a1a793a7d74d400ba673060d8ed20ab35f5bd3b",
+      "distribution": "b5cb8ffc37e98f508ecf21551b0534ec820f49ba9bdd58473870dd29f5e985df",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:21": {
+      "roomInfo": "4fa9e720bc9d4fbde8f543ebbac9980132799be8a879514f0f3504e0ebb917e4",
+      "distribution": "1dcaf0562b003a56035d5b29d76e59e7691edd238b2d83d922cf1d2756d3e177",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:22": {
+      "roomInfo": "4800e23b5069f8259aecb695e6fb98d9667b7ee1a9a5ce61a4c98690113f2364",
+      "distribution": "b6b5a4daa95e330c44cb57b9253b078968b3ac348c0ff1deef84ada86a243c8a",
+      "tickets": "5c43cd9d0adb3c014f9d7ce845a81cb207abf73728f482b62681a2129455e9c8",
+      "mounted": "3df7123ce8bd7dad930628840a1f0c2d37b9d0d6831915e03e4848a119b82f60",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "16325a8f3f7d82c75f9c5c287bf52c40e1fb3e4de5341f897435eb8101f4bbe2"
+    },
+    "30:23": {
+      "roomInfo": "adb3a6ffbe60e930f7367e7822b545d2529723fa119a06a61f165e3c51d44a5a",
+      "distribution": "920ed1b936bb4a8c999422c29bec831962c1595476d83c09b042fa7219b98b00",
+      "tickets": "a8f2ecf6c811b67c050190173c8b89ce2c99b7993d29235ff3bf656b6a2c505e",
+      "mounted": "91a39a249fea89d4d38e6fda6f5eae54b3866fe3f922adb37cb952e1ca96fa5c",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4ff7f6f1a4577070b4f5096cefc8d0af3562b59480102f339331190068c86e47"
+    },
+    "30:24": {
+      "roomInfo": "cd12b4d493a0d82dcb1ab00436c11d50021fc3638df2981123487c97c62e1a5c",
+      "distribution": "488d1f494709f877dbaed80833fca34817ac394d3f37b17705906f4f687204b2",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:25": {
+      "roomInfo": "fe819134545b822ebfb7e937764cb4bd6897b578469052e29522c022dacb5e98",
+      "distribution": "d34eeb9e9e21bc11ad63e85d8593d8b2ebb91f45720ed7217d693bbf6a09ecc5",
+      "tickets": "a8f2ecf6c811b67c050190173c8b89ce2c99b7993d29235ff3bf656b6a2c505e",
+      "mounted": "ffe99d4e985f028cb38a12609bb3caa06bbed229c7cbde3a12bd795919376ce9",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "3132ae9b87fddb137050f92ff93315119db609c7d908df47dc1d38f66644db54"
+    },
+    "30:26": {
+      "roomInfo": "6a35b4771e03c6dbf9bbcdf7ccc27b4eb0597550f0c75ed0bdd23c09e4fb28b9",
+      "distribution": "fa0cedde629de60f0fe821638747a344e9e7cfc761294e3fb165c9b95fae3eb0",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:27": {
+      "roomInfo": "7169adfdca8bbf1f59b180800cfcd446f48812021daabbe80f5de590eb6e57ff",
+      "distribution": "4672b5e6d8372b0528388915e17b0fb37b37f62c4c9ee37c3232ef958efa20d2",
+      "tickets": "501376e57c8da536b2be29ebdc7dbeacbd7b9520b4f2250e65b0fc60e72365ec",
+      "mounted": "e30d07c32220809e7abf0df2d5a059d0874313f5994654f5166590aed9b62648",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "9868e73148faab99d97d11f2ca8765d1d2a8dd3791eb3829b9e53c3142c7b121"
+    },
+    "30:28": {
+      "roomInfo": "876a6fb8599bd2da93d10d84e76149547d1ae57190fbc279c1f7ad8a46d64810",
+      "distribution": "a0fde47db9d2c5cc545a4a85a77f251591b254a171d380c970113a26dad5b271",
+      "tickets": "691f362eb14915823efa2d8ac4afde3c22b30cedf95389e4d6c70ae8db9636a3",
+      "mounted": "56e87ce7465bbfdb803a3fea2d9bae4eceb8b1305373145f88b31688bc095d44",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "ca4f51bfeeebdefecf0fa43a861ff28b202c9ac60ab42b798349640b0490fa4c"
+    },
+    "30:29": {
+      "roomInfo": "decad5a8880bfb16e4d1dcb1cc415b0eb2528735b399008716d767635da07e6e",
+      "distribution": "57231ded5a1f7a70d8dea3c695f70fa77e51830484e4d4928363cc665a49a93b",
+      "tickets": "5638b9d04ed84a4ba77e721ac14eb1b74502155bfd4c2e4c1b8542615766b623",
+      "mounted": "79d06ca1f6daa1a1fc00e3cbe8ee79b8873eaf3eca3c228670d293a6d4ca26eb",
+      "fallbacks": "d55b9a86d38946fe91e619ead2237bcb0d7d3a791b69717ea07ce692f54ac497",
+      "attempts": "f10473b846897228d2fc85ab32088bc871647ee5ac3d32c49456341db27d6676",
+      "generation": "c842075359b5d26d9e76365a8ef656625a73e2158c8d60b2f12e52748db154d5"
+    },
+    "30:30": {
+      "roomInfo": "0c97efeab8c6cb7e5cc834c4fc116e6decafcfea9c34f3295fcb9262f8cda81c",
+      "distribution": "ab53a279aca892906d5c81e4cc3b702a0d5088a9b9470dca85d6e89cffb8f4cd",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:31": {
+      "roomInfo": "a08555f5ae106a4072ea9fd4a97a91de65b6ab4463d5c81dae5f3a3d7dcfa875",
+      "distribution": "b5849dd383f830a5cfafcf5baf752e15d781c980f7e2772296dbb41920fa9a8c",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:32": {
+      "roomInfo": "557ffbdd64d00f79268b3ee096a4eb14b9f51322ff9700efe7463efa76bbb234",
+      "distribution": "da5a00f8f23eb0c798ff747837738ab1d981dc53f88cae32345f6891a3e9cf8a",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:33": {
+      "roomInfo": "68119a654daf708557328b7e17815cad9fa2f9ce3906f7039d87a51fdc2da6ba",
+      "distribution": "0e33f9d744a42611898dc62dbcac7462d6764806cbaf1ce57ae155684c578987",
+      "tickets": "fcc1f070a63e386209af446ae93d59f0d7473cfe331f7d4c446c6edceb6309d4",
+      "mounted": "51ce83db7e379e5db80a115fc587d2376e10b8837e3e8aaef104246fe6b85cd7",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "eed7099f68ebe2b4e7bdf9908e44d5e3bced3abf2904d9a2e9fd599452e26ad4"
+    },
+    "30:34": {
+      "roomInfo": "9d8c416497bc912a96aea86de3d92c8f4a1dc201307921eeee164ecc2eb6bb63",
+      "distribution": "c46ad1e240bfa084a26bf02fd3757713019fb872714b415823ca81d0ed55c825",
+      "tickets": "9cab0519f56f13acec86572516e8ebe7b99aa40011ec3171c9c8af90c08cae7a",
+      "mounted": "5abc80e0e623129a99147dfe078049d98b5ee9c51040de3e168e804de5d051e8",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "9ac59dc41aeda1ec21f387c99e928abc3d297a4a0711e88b226047de5ac94ea9"
+    },
+    "30:35": {
+      "roomInfo": "b3bc474b620db4284a4974804fdcd2757656c23ede3973172bf57a59cef1e947",
+      "distribution": "fb75b66fce27f712c2af182401e8d6e863544e2360923385c404fcc3d4420e61",
+      "tickets": "b8d52dc8aa20e6a056357c967c95447dd9feb6e3e818e98cb2b9183e8c918cc6",
+      "mounted": "173269c2db905dfa183de3241809033d4aa1585f66646482e9ce7db1c1640987",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "9c5d62c139822bdf987adeb73003279bf34a7a191f2bf1502a9bcf1d9df5813e"
+    },
+    "30:36": {
+      "roomInfo": "560e6d62e55cd36e65997cb6bb5b83b63e9c9490aa956ec5c73333457cefe0b4",
+      "distribution": "261d40961e9c368179af9180ec8d48a023437b2278cc75af5192bfb22bed8c15",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:37": {
+      "roomInfo": "1949eed45398c5cd9821dfbc878bce35575ceb7b276a3072758ca47b1824fbb2",
+      "distribution": "981dca0b39fff4d62ffe60434ac0148a98af6dad80bdc6058ebde6c4fa96cd46",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:38": {
+      "roomInfo": "c7a22527f69dec916da152c84eda314956c2d125df15019de35d52de6521e841",
+      "distribution": "b9a3d9131816e21dd9f6583e11c87e9972e0427c304909fc4b73d970efd5afe2",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:39": {
+      "roomInfo": "dcd5698dbc0787540ad66b39f525b2bb41b6f406b9b7c524ab5b3bb955afbfc4",
+      "distribution": "08597d25d1abefcdb8e3d89fcb0f441436644ae47512dd4a7d1fc32a5edb9d49",
+      "tickets": "46b1884167c4edd308bcf0c04163dd02d05c9742b35e86b57b5f7ed1b82f3850",
+      "mounted": "a146d5ade3056ae9dbbb23062a3a482d91f68d58e3dbdde7c3433ceff5c1c506",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4635948b3848e82fc86ce9ca0b43a172f373461e8e184b75d7b0319d58b594a0"
+    },
+    "30:40": {
+      "roomInfo": "076ce13829a21230063de4bb9ce3585f92e2371fdfd4a72da7529e1ecdcdbc81",
+      "distribution": "a95726aaf8a03d090747629d6e5448a394f7e1401e460237b7d71a0a909994b4",
+      "tickets": "06549982816e2078591b0c57d8f057d32f2e7a4069345b818a67b8026341af35",
+      "mounted": "b4d192de61d8bee68c4ac77ca7fb5ad0caf5217e619eb1fe7d9ed1e5c4a0631f",
+      "fallbacks": "d55b9a86d38946fe91e619ead2237bcb0d7d3a791b69717ea07ce692f54ac497",
+      "attempts": "f10473b846897228d2fc85ab32088bc871647ee5ac3d32c49456341db27d6676",
+      "generation": "ed78d5a52ac54896cd0617d167ab4fe990971e7e0bfb0a8bf7bdca7c7fdd52e3"
+    },
+    "30:41": {
+      "roomInfo": "97dfc3d550e7fb3642f7f17e4b2084a67f0f5ef44db453201f1ad8b7279175e3",
+      "distribution": "af37c821554507d0e2c2bdab4e99ff835a0beb8e2f7262c8ed58daea656f1bd1",
+      "tickets": "95bce61a71a78185f4b6f8f25fc6986108043727fe9d9c19dbe44b0081ef928a",
+      "mounted": "067c841bbca7240a89e8dda7b6b611b0feb202209a1cac07ae8eee9bc9bae894",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "b99053faa150452929cd701ee7676a4a709c11a961b8f137c191a697d4f7e61e"
+    },
+    "30:42": {
+      "roomInfo": "9132c3974eef06a143c7662cecc9ac7c6b42529137316c283ba6c9c045dea9ee",
+      "distribution": "2294b659925f34e1e0c607950933b48d9bbd82d7444449e3f7a768e981fa10be",
+      "tickets": "3db4e2d15128484c18e33cde50510caf0a36044278b0f9e265f49f31e9bb1ee0",
+      "mounted": "acf578e9376ba10fdc455a2fdd32a668299adbfacd7c572e1f7a70dd045c2178",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "6d8fda8f7263d1d81559f8c7348af47927d5beed4cf09604d2f73c27ae8de640"
+    },
+    "30:43": {
+      "roomInfo": "74a0bec8765ec0af799b079b2859ea4015a005f416f0f91a70c126de6e25077b",
+      "distribution": "21614fa437bf60a19a3fded181ad2ef1feb511d564256ebbe83240b1b8fa8f05",
+      "tickets": "66970e0c4e334995e8f9721bfa797d4323784a31681b2ddcba0f72270bb75749",
+      "mounted": "ff9013f761dd6ed7b1c6f75e65061a579c4cb51840c9b577eee7820864ab1c70",
+      "fallbacks": "37be65c6b64dda3dd3dcb627379eb35346a05ef7bc0a138a6db88a9b1bf9e945",
+      "attempts": "aa09a25b394ce1ce09441dad1aaafff6f9183870b913ef054ab4792af6db7c7a",
+      "generation": "b88f358a09010920ccc276852ee23838546719ba031f917f5bc374aa74e5cb7a"
+    },
+    "30:44": {
+      "roomInfo": "375986c2a036aa9c397919417cab67f1e90b15a0c9b43544dce518502e4f6b5f",
+      "distribution": "c1414fbfba15b13138c8e297d84e125911f4ef83da311aacff01c4393961637c",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:45": {
+      "roomInfo": "7eb765b2f2a0b57f81b8a3c2f75f295a83703e966e556a27d76a9d3184bd68d7",
+      "distribution": "9b2fa6c851f7e0771611e75a5c781487e1ba3d96ffc70e7f1456127daaa8460a",
+      "tickets": "95bce61a71a78185f4b6f8f25fc6986108043727fe9d9c19dbe44b0081ef928a",
+      "mounted": "955b56cd4303c49a5a2222ae574986dc05a7a44b7a479ab7a7314fd9ed429d2b",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "b18a772e4a9a371518545aec2d32c12219bce6123efb3ccd6f3eeae74db95463"
+    },
+    "30:46": {
+      "roomInfo": "697fef7874ede8893a742193076db44cfa51717f4d1003f3a3ab8eb692603fb7",
+      "distribution": "965f77c69f7975d5ae68d7d485992ae09de4be3ec9d8e1e24ed1eb48efa73fcb",
+      "tickets": "501376e57c8da536b2be29ebdc7dbeacbd7b9520b4f2250e65b0fc60e72365ec",
+      "mounted": "8a47fd8aef35e391e9ad0cfd64dbec0b62d9968849d52a13d8ebb8c5af462103",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "70dc395f318672acf518fec83dc4153ef15ebd47b4cd1e67715e35a4b8d36488"
+    },
+    "30:47": {
+      "roomInfo": "7c44dbe70b3eea605d6acece1f967c57d7f89f2fc9d922ed4ec56c71c5a7f13a",
+      "distribution": "848ccaad86825cb92edcc499bdb88af6d2c45980ee027930b453a65b1a911ea8",
+      "tickets": "7f588a904a070e227ac8075d2f813170b3750e6a2286905f3e53a7e751d568c5",
+      "mounted": "5992a6ef297e032824a60b11b0852b7392fec21f5a59b2dc601c08e5e7d9ae9a",
+      "fallbacks": "2b801c166241be855156a486aca0d2f42e1080b586c674e5ad914b01a7df59bb",
+      "attempts": "14e72a3e8ffd0d9e728801072d8c6ff75d4b8be79c7921e0342844b5239f06b9",
+      "generation": "7a48348c6245b4982eb45168b8c1952a9f65c7eddd09cdca5b36eeedaabcd90f"
+    },
+    "30:48": {
+      "roomInfo": "08d2faac6ff683832f98aa17004bd2a1b6d56a9b8c30960060cf3895459688ab",
+      "distribution": "87037a834cb595220488a86d58ac3cc60726257530904272c556fa4d892ad97c",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:49": {
+      "roomInfo": "6a1c4ab233d1188925304fbc8361ff71daa704aadbdc130c6031db3342471663",
+      "distribution": "b8e6b0840a44140b3304182ca364d7aabe771c43dfc2e2415f0fdc31891f1b65",
+      "tickets": "07e6fc10fa7b84d13557806178b62a9e2520302e30045c40a6fed445a1d47da3",
+      "mounted": "f88baa998d35b1664ec5856915c60eb321fa08ff6720984832352148f7b34284",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "f1ebc20887fa4b0d84a0098682fd9fa95de59f2e49de004661125cb2d7cbcf33"
+    },
+    "30:50": {
+      "roomInfo": "5c4e3abf2d00e7871d49d79b7c4541325043946291053df60c59ebf13e679ab8",
+      "distribution": "e8b6c6a36301baf1617400f3877312c1ca69e4a308fcbb49305296547102e552",
+      "tickets": "525ec3b5ad9afc0f09a5f7e0eb865e97f5b4b614a85cf93f3ae644f8e5f874f0",
+      "mounted": "ac62b2e6cbef5a26bc6e8029be9101664fc966aca1b29792304239225ee7cf40",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "277d1776f243204a32288dc9319ebc8c14b48b903afaf509da5af3002d610aff"
+    },
+    "30:51": {
+      "roomInfo": "10ad56cfa599a9b6e00774cec4c84d986229326f910ba52b2a421be406d3f40a",
+      "distribution": "e713a5d7cea69b120bde6928316b942e616ea05628fb4b166461d8b6c7906dc4",
+      "tickets": "6c7b735b3c14d596374ae91d3da401966f2ad67a02f02ef0ee8e975c8069c40b",
+      "mounted": "fbdfded73a8e4f754862c7a417fc06d24f130affdd98b75358af9a6f3fbb278b",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "f003e55a1e8b06b4342929852a9a25c0ca04636298c097a37ddf20fe00f479f1"
+    },
+    "30:52": {
+      "roomInfo": "413dd322057aa1e6ba215225848953f23b9e9ec77ce95e83a57b1238e2f5e582",
+      "distribution": "1e60097d0646ac28c64228f5118a3df62d21340e20287697112d7da2d3ece4c3",
+      "tickets": "a065d358eb004d747570b6eb0471799f55e415348291ca5667426fbe60c9747b",
+      "mounted": "56ebf23179ed87bbe902683fd0a64148aac70670a5b73c656705cb1a907095aa",
+      "fallbacks": "a8689d98eba7ddc9402192f4c89c15f2e5934e8964defa54ead5d6f115cf5e9d",
+      "attempts": "a3c2732ed1b4b3304ba5cc499ebe254c142eb9e62bb2af06dbc7442a33bf9487",
+      "generation": "ffac5320351c66677d1399809001e1673f656e8dac1bf85f60e062407e5ae415"
+    },
+    "30:53": {
+      "roomInfo": "21bbc764e9307a74cc64659c31e23f577c433428d6044d58371d48a379ee4efb",
+      "distribution": "fb0d7020043c1a8a84def74ae2f535775e13eaa62d615aecb228dfcc06492fe7",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:54": {
+      "roomInfo": "78fd99d64da2f454b9cab6fb51eeb7e0a962e9d997622b27a3464be88e36bc5a",
+      "distribution": "972b1432dab07a52b84fc1173c2231fa386174829b0c81efaec875f0941c9dc2",
+      "tickets": "e5b79ea6adf8bbbd78d13f3aa5c2208aff79318cff3af83eb9feb1faa729aa7f",
+      "mounted": "4cbb4769823130adf082eb3d39f7ed7f713a8c321da5a90525b582508a85617a",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "c864c60c139a899ba91a6d6006ff46b46ca9854cbf0ea19c7b10a528c1be7954"
+    },
+    "30:55": {
+      "roomInfo": "21d974a419b65b2c41a5c7c3f9a0818e2355eaf90ccfe9b56f2bb9626333944a",
+      "distribution": "5266313e4c8570c46935addfa22463dccdd78cc7b23e528abc2b05f28803a9fc",
+      "tickets": "fe3b7b3db0778380f48e04b7f215ea1ac524bf0a846bcf78f8e3da2727707f1a",
+      "mounted": "c59903704eaa2695ddb73d7d7e390066a882a96bcdbfe740193453d21183da53",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "c9871d7724d072fe6e3c5da0116a1c17e67d11070eeb957f16a2118c426a0989"
+    },
+    "30:56": {
+      "roomInfo": "2453e9a2b37a97ee8bcbdd353dec41031e5bb2e98d2c79a32afe7261b81c468a",
+      "distribution": "dc58412a71865135c3fead18823ec5ab53c4c13ddf72c98baa5a125475025c88",
+      "tickets": "06d033ece6645de592db973644cf7357255f24536ff7b03c3b2ace10736f7636",
+      "mounted": "b19218c06915cd24eb40a2d3de325974bd3fb55a005d3727ebdd2f1fa0924bac",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "1742f2c1487ad5694b83b497b7bf4bd77277acb254f4443792f0dde854339499"
+    },
+    "30:57": {
+      "roomInfo": "7f482ff593a56bd7ab03dbab7a13c0741f28788e4785a87ff623909655df9a81",
+      "distribution": "9f7727e97354e41364e030cbdbb38f0c97e45816b75c07924ba1055f038df40a",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:58": {
+      "roomInfo": "b1541431b158be7565a893f2b11dd7e8c0cce0dec65bfea6db1030a089f1415f",
+      "distribution": "dc4d05b25b55ccc07c0cd1783fd90f81bd3b6a0979583dc2e14d8dfc1ddf4f87",
+      "tickets": "41164c427f4cf681cc1b50eaf1a175e3574a1d015c6c90fbdaf77aea39d24086",
+      "mounted": "b541ed101a538937e6dc7d0f77992aed45aba9c947898fb4f7017451abbfb59e",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "8a1913424b472340ef435c6f2b8cf6217a9b5fa4e411496e3bbcff56aaa06217"
+    },
+    "30:59": {
+      "roomInfo": "5f658a3de4d521b4a215e4debef245ebef183354ff7209bb35aea3a8ee161c55",
+      "distribution": "bff2bad138e30eb7e8b0680f979c1b358e375319b14bde0b927ad38287ff9d31",
+      "tickets": "a8f2ecf6c811b67c050190173c8b89ce2c99b7993d29235ff3bf656b6a2c505e",
+      "mounted": "82973a5f849c6fcd78c76e9d2a2ce78ebef515328a523623deef7c0f8e1ac55b",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "357ac97b11108e3312490163f3fe1d45ac8cd4b0aa6676f01c5db566bd1e4202"
+    },
+    "30:60": {
+      "roomInfo": "e4060134626754764bc56cb9d27ecd458b3a22385bb1fe8d65bbe01c465fd781",
+      "distribution": "c354a2ffdb63ab1e2fade8796451de00f6c2d5d50e549ed39296a5e8c7504d39",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:61": {
+      "roomInfo": "e81be30ff01e5054eb167246ff620c1f15d4dd34df610f005e8d9341daf0d97f",
+      "distribution": "a88a257149a975754899d01613ce8490bc1fa54f6719445777bd27343cda76cc",
+      "tickets": "038966de9f6b9a901b20b4c6ca8b2a46009feebe031babc842d43690c0bc222b",
+      "mounted": "6822b8615f9fb0a2a4571d7e5c415136a666d7afb4690ccecc3cba0d0ef7336e",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "68fe679b4a21fa78a00fa2a3e26ab308cf78e9036012c4c1f8df382c8651849f"
+    },
+    "30:62": {
+      "roomInfo": "b18e01bba20eec97d66ae570834aaba94a640833d2687de860a1a7687eb5a127",
+      "distribution": "b91cb301f5987ceb49cab82e6a78ca2f35849efffe1b2b7f9a80d67f791232f0",
+      "tickets": "2220816d47bf98b2528546c2c04282946ba542fc957585085f03f154f3c115e8",
+      "mounted": "04d9380ee477b3b0416241d5f27b03515576e4cf03df02e116dc722ae8cfd904",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "101acaeb2da0421fbb32b392848cf08a9a1bed97e95b09aa21aab000df5b0c0c"
+    },
+    "30:63": {
+      "roomInfo": "dda5af6d57975448105958140c89601adb0ba42fcae909f4419b77a750d216a4",
+      "distribution": "ccb789c90bdf67f5db7a6353e396308498787a95a47b409401bfdc54a98f23d1",
+      "tickets": "038966de9f6b9a901b20b4c6ca8b2a46009feebe031babc842d43690c0bc222b",
+      "mounted": "5cd59461ffdce856562920ea8354dac104a42e72f94014237463e97bf3d5b13c",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "479a6c700d88f0f914c9877d1c1fa7bbf012a4c8849e13016b35cc815e5459db"
+    },
+    "30:64": {
+      "roomInfo": "afe8a935a5ae45cdb3e7f02cae42541a0d945d219794f6677377a5afa4fb2212",
+      "distribution": "efdf5f9387653f139f2ec223c81d067876530e1852d1efad88b3f3b7169c8aea",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:65": {
+      "roomInfo": "5ee6a60a2b07ab44191ead2f04ca3ea550ee7acfda1d7e353ff357a127f8be14",
+      "distribution": "cb2e5fe962f3b5d98a7a7650b43cba9877f2b1d48429d3d6e4cd97ae0b7bf188",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:66": {
+      "roomInfo": "ceae6c06591e0bc2d41679198b83c1b19b05c4f45f5cf267b080c9389e427111",
+      "distribution": "ad3014357c0cfed0de3f2269d03770539b600942be723e8ccd482407a1c65925",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:67": {
+      "roomInfo": "b624f52fbccefad4a0a4f507b2e3ebc0e5d06c74754e5ddbe36f4f37ddb93270",
+      "distribution": "109a2422f8ca9c00568d888f15a2e52400348b4fc56f1f2d607e5608d0cfbe3c",
+      "tickets": "b022d439d70bbd7c48638504f94de6a5d91eb216409998615123bfba895f6287",
+      "mounted": "657961c87823517573b02b8efd7cb35dc721048b25488527d871b6048ebe2a04",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "9c200c23b963eb628109f2cc170a576085a1022d5651e36714c5b82d1e628116"
+    },
+    "30:68": {
+      "roomInfo": "01f42b537ab34bbb76d3dfaef19785b30d9513e2e9b8aba95a6e5e69c3364730",
+      "distribution": "7ab692173a2ab7f57707bd01769d21df048979f7571b147d9ebcf4deaedda70e",
+      "tickets": "a8f2ecf6c811b67c050190173c8b89ce2c99b7993d29235ff3bf656b6a2c505e",
+      "mounted": "b10a5b29971b114756650408bd42c5131e5c42b332fcb0f9a53775161a01d3b0",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "e116f7be33e3de670f4adbc271c4aa5ea740fbfecde4fe45f63490138dfc9155"
+    },
+    "30:69": {
+      "roomInfo": "51582f546d30353fb02b8094d2eebda04c913e622e5c04d1a7e0748c93711644",
+      "distribution": "958ffc353dff29988dc9f3e26ee78b95df09745713809b61d9d96facc43cb11b",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:70": {
+      "roomInfo": "25fabd2994841f2895393a75bfab29e319649409408679fe80b39f5834213389",
+      "distribution": "bead6826376d878f7fef76806f9a25d6968f490a2657fec558a8a4fb8081ed08",
+      "tickets": "2dbe74fef49e2e8390183a9bc0e94501bb4a3486e9dfec32a7b685e86acefbab",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "1b53ca4b7aec1d6a29e80e906a9f5280b38d686ff8fdc4f2c053b426b4ac5a8f",
+      "attempts": "b2ef3054a23c8701532fa0d3b7b85fdcca36fdbf09d8aea8e5b61ee429e134cf",
+      "generation": "fe3578bde08d5573c2c1569e62f5c061ab87bb0627eaf1e360e89e20efe425ad"
+    },
+    "30:71": {
+      "roomInfo": "58ef8e0b3b816a9b569724e279296c5dc293af6101324e44f5f9920af2ef6225",
+      "distribution": "edb6567f698c93683b30582c020c75dfbcef72c301a857ceeba849740170a240",
+      "tickets": "46b1884167c4edd308bcf0c04163dd02d05c9742b35e86b57b5f7ed1b82f3850",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "b27d1d75dbfe1345b3c3513db737dca6a3cfe79059ebc9cc3dc8f36118d4b3c1",
+      "attempts": "49e30b9056fdf5fbc71d031acfcb49b8a6133fd2e47a1806870810660690a376",
+      "generation": "65a9b13ce69d049e8c279a95fcef422382856a02ea105300529c16f2f1387bf7"
+    },
+    "30:72": {
+      "roomInfo": "ab8ee1b42210f92205150acad3865098d5d74f26dab1cad4cb15a7641982fde7",
+      "distribution": "bf6fefe8c9ba161645e3273612b528f84794f35dc0661379a4000e091c6fac2d",
+      "tickets": "da18b92802d0338d4887a9110ce702495443ea0cecf156d8a8e75e0f4de930e9",
+      "mounted": "6aa6d03437173bf28175b7ee6f06310979766b57f54e49c9b10aadec59e883e1",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "d79b772f5887d8eba57966ce57dbb81759a543dba4d2f0ec4ba58e5f09951938"
+    },
+    "30:73": {
+      "roomInfo": "12b0fde8419711f0767d9d60d16fdd2aaf3d3b4478da1b41313c52692feae913",
+      "distribution": "bf37a3deeb6e2b0457c19ecd0a901caedc9f09eb9b0d7c2ba8f16fad1afd559e",
+      "tickets": "525ec3b5ad9afc0f09a5f7e0eb865e97f5b4b614a85cf93f3ae644f8e5f874f0",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "9ad5973317c7615f3490527826d4d5b8cdd848c8af70ca52ceffecb24270ce49",
+      "attempts": "14e72a3e8ffd0d9e728801072d8c6ff75d4b8be79c7921e0342844b5239f06b9",
+      "generation": "b62711cb54751f58fd4c05b928f098db3209b8d0e208d4da8eda47b33a31a5dd"
+    },
+    "30:74": {
+      "roomInfo": "51a17ccc83e291594e17ffa00f49d2e9dd173454f2b71ce16813a6626deda204",
+      "distribution": "a40659dd40da7e05bffec0c819fda4cde7977d5c3fc08c243f76a620fcef757b",
+      "tickets": "f0d0e023f9b1a4da91c19ac15cf2ea71427f0e4a8cf70397527d67c360d80af7",
+      "mounted": "872049ef02728008cac1a6fa53bbf8bdd433f61de3beb09d80bb57d82ae43eba",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "d87b0529e0433e22cb1ebb023222b61386567e17ea43f63ce9534a85a08356a9"
+    },
+    "30:75": {
+      "roomInfo": "3352f8b37074e328661c38a30815fe607bd2b2aa33d55c472b300cafbf9aa9da",
+      "distribution": "eaea7f4973ffb7efa5c9a49d30d1ab6aac54583b2f535ad12de8c4d66116d73d",
+      "tickets": "16390873ae6b6a173fc894a873bab02283debbd320b5f0758849d01afa6ee8b6",
+      "mounted": "ba774b863aceaf59846929620b2175d5078614ee0276439aa88a4d6077e19cbe",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "9c6e3249a1cda855b0b78509be136bb33db7e7ba6c62c9ef7a98f7e1abee08ef"
+    },
+    "30:76": {
+      "roomInfo": "cda7e6b8da1802aaadd92b5f176ff9a107becd5a0fc78b379804526160caab65",
+      "distribution": "e297264444372fda4acd1b73366f42d27aa4f452aab7f08fc7c7738a0ab179c5",
+      "tickets": "568f15e9fe7bcf0adbe2836f7b2c521ab414bcb65c1224ee0feda777965886f7",
+      "mounted": "b32fe1ff1dc3b701734313478ae490e725cdd9621a1c2e596d216561e09d917b",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "fbf2ea97f83a4be16075dbc22589c36360f51a97fd32b4376951e409a1f02b52"
+    },
+    "30:77": {
+      "roomInfo": "6c8d2af917d2d8fb7340e36fc85b8eb506aab5152feefd3c4725ba1f98eecce4",
+      "distribution": "2b8c482e65999dda810155caf0bedaad73613802d054e20c19cd2056b8e9f7a2",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:78": {
+      "roomInfo": "ac87867abb86d591edb78b5fda8d75f45a5b02dc45a052b71112938905386fe0",
+      "distribution": "fc3052c39c5568a0ffc019d39711388749c595591bf6d7bf0afa4b7e299aab3e",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:79": {
+      "roomInfo": "e172a79d99b15237f93e25046ed151265597cb4a7202c9f822168c88340ba822",
+      "distribution": "2e483bf13fa7dc0a4631a655548c6727b4d889ac2f65ff6a55bd5068a9129d8e",
+      "tickets": "b0d939fe538f1949286b919bd2f533ff3e2eb9d4d3e315fd5649a6cfe63cf946",
+      "mounted": "8d4f60d42ee570c1bf7be55818857fd9a6616cc3f3391b11f75610a531947402",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "b086e0ae565755e60a7f2ffb22c9247250a071375bb426f801f5019bc874eb29"
+    },
+    "30:80": {
+      "roomInfo": "7b8c3e59c063e4f119aca841813cc2baffc957cfc7eb81c640358e8f0542a405",
+      "distribution": "64eb417ee0b5c480d94e9d9af2b0ca0e349617c270343d5ba523ecf7bfe10228",
+      "tickets": "b8d52dc8aa20e6a056357c967c95447dd9feb6e3e818e98cb2b9183e8c918cc6",
+      "mounted": "4f366f569de118d57b24847a022e6b636ec8dced0459b0d3dbe7b5597f2bbeaa",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "02deb84dfc7631715f7772590f05d3ece717e944285e8856233ff8ea2ac6a81a"
+    },
+    "30:81": {
+      "roomInfo": "7d85e6f2a58369a158dba3550c99291ef842d017b5f8c440a3d393a5b07f2078",
+      "distribution": "09db62a5e89ee0a2b5137f471e916f3a652d88cabab68276445e06d2324a83a4",
+      "tickets": "58f886fa575de73b99ed53118b98b54d3116539ef53ff33b9fc96d6f9c8b1926",
+      "mounted": "06f1d21230da74862efec51a7ea9b47ec034ae7acdf52f12f938ab24b6af5062",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "3b4ecacd65c9d1c9ea88f4dae217095520a82eb829c528ae452463332d0cc510"
+    },
+    "30:82": {
+      "roomInfo": "27e0ec633eae50369524347049928517ff2dc27df895f4682c8e8dbaa0ff278e",
+      "distribution": "94c1de1beb56b1dcb91fcfaeec97487b14b046b900b1c9403902c6ac6b3da7e7",
+      "tickets": "501376e57c8da536b2be29ebdc7dbeacbd7b9520b4f2250e65b0fc60e72365ec",
+      "mounted": "cd94d484e22171d8a417f2f4f9209635aa921961c88d8707a01844116e3575a7",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "56d2cdaee52f0714993bca9d2a015e2640cba2c5b31df10a499cd692613b6b14"
+    },
+    "30:83": {
+      "roomInfo": "a8337db2e48ecf5db703eee1674dc262ca7527753f683393033464ecd27a20b1",
+      "distribution": "54aef4675fd506d135f7812ba1db6e95cd2b2e57da90ff2e5bc085920328ab36",
+      "tickets": "1ae3592f8248c3f879b56afe3f2ce6aad45ba898434796d35c565684397fb3e6",
+      "mounted": "c44be879931813fe20409e1dbc9090579cbbb3b822bef42eb983d6cd0d0a175a",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "567310b3ec2f12ce44d9ac6b5946017a94f2f5625d9e8e24827a2bfe5d0e2311"
+    },
+    "30:84": {
+      "roomInfo": "6fd919b8ca05e89418316706eabc4a987d9a3d785205bd34361205a0347899c4",
+      "distribution": "ab01e9c66db42fe532cb1ffd17e4f647e9d8e05e8a82a209dd9448cb73104083",
+      "tickets": "b8d52dc8aa20e6a056357c967c95447dd9feb6e3e818e98cb2b9183e8c918cc6",
+      "mounted": "d7da4573e282ea1434f7c2f9e11c28e99ef0834cb021ce1ebf5bf54c1ec6e51e",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "7586ddc8367f67c26a34eae18d61b7f21f2a34de582b1ec2bc4424c98d769ed8"
+    },
+    "30:85": {
+      "roomInfo": "ec111e8a8474875d240b62b047a9f40bf0ff2b206c821908d681067c1a664c57",
+      "distribution": "1a52875966a3f33952f6beddd38cb94ae8c315f23233e0ca93ad1967771add2d",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:86": {
+      "roomInfo": "a5d187cb439d08830a0e163f643afd336ae198def4f690a06505ef107b054dc6",
+      "distribution": "a7ddf9dca037a6de4ce725d9dc9683cfd3523462144765c21b4e2d08797d540c",
+      "tickets": "038966de9f6b9a901b20b4c6ca8b2a46009feebe031babc842d43690c0bc222b",
+      "mounted": "5a00168edb9455848ca1db3d52f1fbe707ccfc3de11b83891bd31490392a10c8",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "5ab42267d05e87b9b780e96dba13985e41ef8ba2e22fbe09c5bce8e755be7fe9"
+    },
+    "30:87": {
+      "roomInfo": "b15974a170d7bb39fd82100ddf6d10bcce7393f9f9e20d72bb99ee1f5fd1c85b",
+      "distribution": "5fe44ea0b2e4b6d38fb902f16e338b1ad6a7d839a16c2e12f1c26c6209e0043b",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:88": {
+      "roomInfo": "71f446adae84ef625e9699dcc669fc825ff2bcc9228be166306fc1f0b4c44bd3",
+      "distribution": "d1aa14cc0f70cf904c37facb9fe1d9587f183e60d17e23afbbaefc1c2f7deb44",
+      "tickets": "3db4e2d15128484c18e33cde50510caf0a36044278b0f9e265f49f31e9bb1ee0",
+      "mounted": "ee04a0e37850b4f12eaa03d357deaddf0d2d084007e6527f5b71a6e03118213f",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "670477e5c207ae539352c1f4a0ea639d12af3f8574486c062da03d1caeb9f359"
+    },
+    "30:89": {
+      "roomInfo": "5a82041ef19878488d3b31917e49d12158d402ca5a0d45daddedd2e366dc4516",
+      "distribution": "0dd99121c291fd9e1a96d9f166ef607b6aa523cb3cf7da4d9321bc9183dcdce0",
+      "tickets": "574a5c6a43446f10463b2080a22654aa2ae2e4dbe5752f3e8d2597719a30b7b1",
+      "mounted": "fd7af4db8349ba0c8b111d8ae05dc436df1614925b5852cc3c64b7271d8b3300",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "2e3564c24b051a0fa8f19a0b9c526dba140c3b964b2016d882ffa4474f1d47c4"
+    },
+    "30:90": {
+      "roomInfo": "72c0ca83a78fc9c2c22621b8f91447a4685a880f1a26035d5bfeea379a551110",
+      "distribution": "41f9d807e5f569e5664e83b218a538529ef337aecc2207bc54e0a465b903e1dc",
+      "tickets": "1e70b0f9c7ca2d8f7f44b1083753a30ef11643fae99f525d643ff4b93c42bd00",
+      "mounted": "b5412c3a3565a3d4dd80560d634299ee6c9a47ee4b8ab5b85873509f58327cca",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "780fb07e31c096c3db03b6d0715bc21805b856b0776f627bdeed74915a359647"
+    },
+    "30:91": {
+      "roomInfo": "6cdb91f8721af35e5e93b59100b6a01c77c1b9e6e8b6b862dea48a2d0e31fd56",
+      "distribution": "fb8fb0bc4e70f0cb0200d630b536dab37e113016a7b17524a039d1086cce72a4",
+      "tickets": "a5d0662ca35e6041eb514eef08dd222c1df3252ed890d09ba6ba64d9c1d322ec",
+      "mounted": "a7492bbba890cf580294d5c3fd4ad4adad0710a939fc6a9f45916cbce61a2db0",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "88808d64aa1e6d92255bb68ea968b5de33b421507176e940e16926462e4b871d"
+    },
+    "30:92": {
+      "roomInfo": "a28642368b1bb373ceb26d1888418cb36a962bdbbc83a1518567edf184d17a02",
+      "distribution": "2177998db86d6ce28361cca9cc015a758a0f077d5dc924e69fb5403d98d24a00",
+      "tickets": "b8d52dc8aa20e6a056357c967c95447dd9feb6e3e818e98cb2b9183e8c918cc6",
+      "mounted": "f714d27a35509bcf825131345e5ddf2e64a8cb0884499bab17f7a78ec2e9a29c",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "8e76d2d9b93b9746ef937974da5a31d541c7ca7687282eb1220c5c58d332f4a7"
+    },
+    "30:93": {
+      "roomInfo": "d8a4951b407040fc9906f723fad9190770d60e26403c90c03b6d18a43cf72a5f",
+      "distribution": "d32b519781579d3b2f3ad00d5bef7fa00d78786f50b6f1c0473c3197632e91bf",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:94": {
+      "roomInfo": "9291f68f84982c3383d8fb920accfe07f2a32e65c4319bf4ceb7e2caa0f9858f",
+      "distribution": "cff5b0e283d76f183d3bb49e6f691f2b22c5b1171018624bb08b4236a758a00c",
+      "tickets": "2dbe74fef49e2e8390183a9bc0e94501bb4a3486e9dfec32a7b685e86acefbab",
+      "mounted": "3728851c1f7421ea7d6a5e549fe575f370838f6cf73b9b453467514b89e13cd0",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "6e203b2fc32ec2b6b0883590d820a8938d42929cdd15b3665ba1ce2436478587"
+    },
+    "30:95": {
+      "roomInfo": "5ecf4bd18a04e15fd410f1abb5b0f94ff32fbc9f90bfe913963c396ec3dbd677",
+      "distribution": "81849032930338ff12dc592ecc1d824ba823cd01d9063a0d9d6d3b1e2c0e8740",
+      "tickets": "43a2d66e5f850f64677fc2fae986fcdbdf190e6b6f026167f70b21d8860826b3",
+      "mounted": "fefb9bfa0802175a621f9aef88118eabbffec3e35e5e80d9704be521f1b77073",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "39c0cc1e944ec7e93ff6b5a30bb4d8b2d480de3b7b862cb7524adfae5523725b"
+    },
+    "30:96": {
+      "roomInfo": "ee6cc220cb1a2c0a4cf7a39fabc8d75319c7609ac21d7c559371ee1c3ceefbe6",
+      "distribution": "912c7021eea0a7606aa56dfeb68e592735d56c0d677ec704b8776f4796346a2b",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "30:97": {
+      "roomInfo": "27c4b7aa06a3cd8629a95b80b031e05a400833ea0301fffd046bfec4c40db2dc",
+      "distribution": "cd0f474187d056cd8c6cb9f81cd221943e81c2fd1034eda0d957c306757847fc",
+      "tickets": "bfe09c934ca405fef5b256349bd4e3ab41f03dd3e49d229eb29ab37e1b50cc4c",
+      "mounted": "26f469673c107c52b39b6af7e171dbaa59b2f71d66d867e1290f9f6e50e900d9",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "99e781894f602ec9cc870459d9741185ff07817bdc86bfc678c80b9595118ec9"
+    },
+    "30:98": {
+      "roomInfo": "6603cf4df9ba39a5119e2f1f182b86bacb750c3764a4d262fa763fdf19e31f61",
+      "distribution": "e876e7f83fb470bacdb505b419e5d1f9202425163effa555517a3ac088c3adf8",
+      "tickets": "f96dbfbc7211e59793f97bef1934c309e176709607ae7da0f3228652f3b3c5a6",
+      "mounted": "814346a280060ae9e5f9adb799982201ec42c2b496a0acfec1c951fb55fdba8d",
+      "fallbacks": "59a7a45e26d30825de9946610c5b43cee0b3271218c1e1aa425f82bdc6804f42",
+      "attempts": "2c9a2b2b714c04c17cf74b630de9b2ee30b78f4247e3c0bef81518f8ff35c678",
+      "generation": "e3dbdf3d7656c32c4e9cad1bf9e385657e802030894f42229beec4afc0959e53"
+    },
+    "30:99": {
+      "roomInfo": "95630b0e870d64ca0b938bc9675afa7a7b4769aeabe670c9bfb9b2c1549348c4",
+      "distribution": "0b88f73ed85291b4bf78eada381b590c102e76d2c917e2af110f4131f3d42262",
+      "tickets": "55453be2710a70d7a28eee8ff4c014072b0f5c945f256253b3ea5591f1a40bb3",
+      "mounted": "4b788bdd75a4f09d80e59c28579bf377212fa596d148b4720c7156b8a2de68a3",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "e74d157ec55d700ecd5ae98c14e1c2917fb0c3b927798d153e1fa986ec45bd5f"
+    },
+    "30:100": {
+      "roomInfo": "dfc44c6a1f5162ba64b9e30807450ae1029885bd0b6dd8e08d14cb96790a4f66",
+      "distribution": "bf04acf15961bca7acfb356daefe4420d513ec39b1de712e5ad6d458827ecf18",
+      "tickets": "16390873ae6b6a173fc894a873bab02283debbd320b5f0758849d01afa6ee8b6",
+      "mounted": "f005d5bd6f39541bece3a341c5f784b4ee4cb1bbf669c6bc76fa1e9cfe52d9cd",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "65e7cb29a34d9437e7c3f7cebea4c7f75843b62e4cfd2095cccdc762e332bb24"
+    },
+    "40:1": {
+      "roomInfo": "38809f4436a27ca7eb7c56312e35bcc6416931f52b0d2ccf12189221a1667495",
+      "distribution": "6fc33bd35dfe0ab411be9bb69a5a4beccb10faa7c278900f82bb3f94de63bca1",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:2": {
+      "roomInfo": "a311df2935807baa7a9cff69a0eebacdb68666fd8524db611af7672b4e91b564",
+      "distribution": "a46cf7fed26e93ceeba8e9dfbe0d5998ea39f0fc1bf535844b12f131c5145b83",
+      "tickets": "35e275e6681388e690e85322ccbb6cc03b85b1683a10ea7025e081eb01b4eb75",
+      "mounted": "d625ea791c715ab31273ab766ca3dd6dfd58b26fd31d3996325100446a120503",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "8efee331d2391f4a3c2fe3ad978e36b4c7b0c5071f922579c0c13247728908ae"
+    },
+    "40:3": {
+      "roomInfo": "216610107909b4f171abab8128421f660ebf3152589088480f7dd5f97b579813",
+      "distribution": "199960f5526933b941decd7517a3d712fb3e4d7a850615c4d077af6b73cf968e",
+      "tickets": "46b1884167c4edd308bcf0c04163dd02d05c9742b35e86b57b5f7ed1b82f3850",
+      "mounted": "a6181d5f2b0c5eb7d2330aab0435749cbacd8bca1bb5d1d62e6ef1c59c7c52a6",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "b492de05e5315e69e17c25452ba61a7a544959714ef1b14b6bf62499db03fc1c"
+    },
+    "40:4": {
+      "roomInfo": "1578ab2680ceb6318e020f81d28f95eb2f45e680fcb4831fa6a5f8e35ddc6d28",
+      "distribution": "79ddc664a9e44fd0edbefb7604cc5cf335359133d60185a8445b4c05d272fbd1",
+      "tickets": "0335d182ff9017e50d7718a24407431c7c3d168ac3e94e4e3437567a6ccd926b",
+      "mounted": "f82351c539964349c43e9f92ce68a71f32d1f8c54c92311b36c5137773eb1c61",
+      "fallbacks": "3063c2f994e14e9916eaf57af834c1c02687ef6524883701fd92a535b91ee1a8",
+      "attempts": "b70bbc8ece8aca327ae8adb4a965f3c2739f3026b9774ebfc72aa0427ff7699e",
+      "generation": "597f36a3215d9861dbad583980166486b4e325a74a30f708495efeece0040a43"
+    },
+    "40:5": {
+      "roomInfo": "8e103128b40b8734be7e2496571e083b147dc879833f57ce6264d690a8d7a248",
+      "distribution": "bb7f4668796f3f0b1553b45a5533bdbdff6276febe81c393966e17846d3cfb56",
+      "tickets": "78ce6d1f2da829af310fd537cc9fe0c10e20b103b363d69bb4546898dc450d37",
+      "mounted": "724270ba40bec6b0c243a3bc6a94d75eeb75ee683ce18c517b4e4b15e03fb1ec",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "86c57b1807716a43013fc845d63e5193a299247cdf661a901d5abdb04f07db91"
+    },
+    "40:6": {
+      "roomInfo": "3dffac9d6a0246390623982061977fdb4cf5b34652bc97d8d7557ebb5055130e",
+      "distribution": "7f93d69c9d42f81814c65f2f0c33207b29a561d325c50dd4e5f5875e7c17ba4d",
+      "tickets": "e0bf655e6f1da477ca8396f58a0ac081969463bdccb47a118f65cfd09fcc6dd2",
+      "mounted": "8c20c0b18b99caee2a191dc623afe4a2584dbb7c66a94e013270016b09769a37",
+      "fallbacks": "fde455a78ff97c22bcd716df6b782b6089c48fb8be53ffe437559e8dd6dcad98",
+      "attempts": "a3c2732ed1b4b3304ba5cc499ebe254c142eb9e62bb2af06dbc7442a33bf9487",
+      "generation": "da61411dc63e5763756f379066449e88e287203f58f002242ca2023dd98b29e7"
+    },
+    "40:7": {
+      "roomInfo": "7c90313c2071d394b23566866e97ad49729023fcb8c5723e52b851a0d7f76d7f",
+      "distribution": "662eb6cf52868148714d725dfffc8b720f766dd661ac0c43bccbff1ee21e4227",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:8": {
+      "roomInfo": "c224db25d778936206f0320edcb987f97d7d742f7ed5f77788908b1958cb807d",
+      "distribution": "6ca7b23e9e374f89d5693cdcfc26f993c582f30c6ac866cd5209adcab26ed98e",
+      "tickets": "84bc54dbaadded7860637e8bfcd42dcc7c4a64b4f71fb6ec3c83ecd3613acaa7",
+      "mounted": "8a7ae7742c712c467902195c25f01338849735968aec6e9a3951be999e5cd00c",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "a8cbe07a59f4a4b44a196cc730b0a3241f17228ef84e3cb429454e4dab231ffe"
+    },
+    "40:9": {
+      "roomInfo": "2fa3853ac2f2fa80443c8ab4c5d3abf8b154dad8a885cc38cde854154ee2cb0c",
+      "distribution": "1615f54522472be48b5009af9b9982a873ec1f4866849d7104976953f62ae676",
+      "tickets": "3bcf2afdb32ea342100e69fd054bb7052791450672fdfa8a269e36a5fa7d5b7a",
+      "mounted": "4a248159c45798445a25bafd001501368944c32a05a49cf890aece2c417356fc",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "c51cd8f3acce242d1277699d79aa525008946071ce2b97af27d51f07882365e9"
+    },
+    "40:10": {
+      "roomInfo": "35d208b0e6fdcc476b5338586f07acb44546d73dff813841bfe1a99c2459073a",
+      "distribution": "00a583c316ba68a4a90475ddcfe9f3abd61178564410fe62208ebd3df26d047b",
+      "tickets": "eb3c4eb5d08cfdfeccc15734ae86cde2e5f247299e3b6d5742dc35e67da62fad",
+      "mounted": "abcc55424d03074904ffda858ee87c473256ee647fbaeb23b10a6cb31852c2da",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "b1a61a7ad6b646a1f35fccb77b40ac4e3440bad6d250bb7cdf77377342677232"
+    },
+    "40:11": {
+      "roomInfo": "47e12761d5d09a3b608b985b5dec2b91dd88214b395722f8d7d32d6a28135ed0",
+      "distribution": "0bc0e98df3c63e755125837ea7cbd48500384dab620a6b6b3a5f84a16d6f1dbd",
+      "tickets": "568f15e9fe7bcf0adbe2836f7b2c521ab414bcb65c1224ee0feda777965886f7",
+      "mounted": "f70639a39832249910802174225a62f8a2f5fdc6bfed4b5f609ada31ae594ddb",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "7d5accad7e58448384bd0e57a80d616422428241d5886b4a47ae7608af76ad11"
+    },
+    "40:12": {
+      "roomInfo": "17e5ddad1f4b6c683cf989413c1818e0906dfacffb23bbd2c6ff88887d7ba7ed",
+      "distribution": "39880b6a5925706df46a23246d02a5ba9a6d4c58913314ea17049c02e92f3848",
+      "tickets": "4732b99cd1827ee102c5527dbd864e7a6fbae93a80d701ded047d743edd8f788",
+      "mounted": "5c7406aa1d51e8f06326504b6516aef60717473e0b1dfc0641b87109cdfcf238",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "82d20fabb65a512bb514d500477599911c4ee338afb4078f6afd46a88feb626e"
+    },
+    "40:13": {
+      "roomInfo": "c92ab2604c4caa85e5e5ba48d06e7331ca06fc20ec67e41cae9b77674b22fe3b",
+      "distribution": "968120c680ec65ff9137999d2bad4bb359b7181d7515fff90cad81c6ee0a847a",
+      "tickets": "06d033ece6645de592db973644cf7357255f24536ff7b03c3b2ace10736f7636",
+      "mounted": "a78a780b5bc24723621ccbc55195620563b66163df69b291a925b7dba60f35ca",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "e17fa8bf27f956b679d24aea5a5bc0315f384d66b5431df1d59a5e9eb42558ad"
+    },
+    "40:14": {
+      "roomInfo": "60c23b01a7ff5e9d7626af3f0488676474c5f66bc9e828b21bc3ce1aafbc63f6",
+      "distribution": "bbf4efda5ef5ce8654338e58e53da25c9ac5fd64c997258f8f2fe1fddadf11c9",
+      "tickets": "6fd38cbdf319771b9b9d698f69cdb8dbcf23eab24347f49c09fb9e1f96616e40",
+      "mounted": "2ee133e818c95c2b5b7b5c1abd81fc3791489ff157c2a30c9c53ac3af5a73c9d",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "fc0936bc7e406a7fd342478365551627fef3478bfd4fd6c26e69d920f1fb2d1b"
+    },
+    "40:15": {
+      "roomInfo": "026b1679019a195bc45af82fa1825ec730029dd29455d7abfe18a44e8bf26f64",
+      "distribution": "6c8aa39ef4995a2a9a8eecc67466cf0e379bd2b3787284898794ccd1cd8478ce",
+      "tickets": "b0d939fe538f1949286b919bd2f533ff3e2eb9d4d3e315fd5649a6cfe63cf946",
+      "mounted": "11cad16e792a6f272f3505714ce8dd6f0eba11171bfe00b6f63c75e399d7b0b3",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "6f5844a21f33bdf0f87d189fc09505f2cf9abd1f598da72517c4febc4c3fb18d"
+    },
+    "40:16": {
+      "roomInfo": "a4d39080949f8e91afe00353b7550e388977b356bc26edac45179d5d9fe122cf",
+      "distribution": "17be349723069f88bdf73ad8b36047f21d91dbf257d1dee45097efd2e8130764",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:17": {
+      "roomInfo": "5f74bd0d6113db28d16f2eb36bd45a25989d2f6b20edd5e17b8f4f008fb60948",
+      "distribution": "fb11d52d5c46f9e9a36f6108d4122aee4fc5780cba23715f0be651aa2fa5dfd8",
+      "tickets": "fe94b827f0455bee6f4a6a265286f827f18748ede569565ee827058085bad146",
+      "mounted": "270372f9850e4e9c19b04a0cd4c09668a400eecb245620a21b24affa61e0926b",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4c95b0a8d91c19bc27eb4a7a67fdee4626e9ed36a7840803da960977023507ff"
+    },
+    "40:18": {
+      "roomInfo": "2c55914f9b1f53072a13a955f47c362215d27c8a5a49ed181a373e83f06a3df6",
+      "distribution": "573db3fab277b43340614f01f170da54f276498d793c8627f7428400a7bca07d",
+      "tickets": "317742b0a7a093daf0a1b5a9037f9a21989eb6c6dfd6c37172a8149cc232c804",
+      "mounted": "d0ecc852e58168b32594bc39ab69c61690601c20e990134fe7110120e32b5dc6",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "a1b3eef78a610cdca3c06f45f4eb312f75fd18c67adce1fffb5f779fbeee9915"
+    },
+    "40:19": {
+      "roomInfo": "e65825af3b5b994c49ef9c487134b2a06b01e86473df1b57532307d9e7a50d4a",
+      "distribution": "54ec89c0a3c11d09e3561ec21885397531e15498ca4770ec32805082b31ed051",
+      "tickets": "46b1884167c4edd308bcf0c04163dd02d05c9742b35e86b57b5f7ed1b82f3850",
+      "mounted": "f60f30b949719342048f8123b8568c4723382621181ac30e17d79464bb645676",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "5f6b3d01d5f60282ffa3046c71fff1ee0bd1b30b014561780787ba2f53450383"
+    },
+    "40:20": {
+      "roomInfo": "92fc20809efdf0724f25e3d487cdf902e9f29fde8850af5a5a0598c4b61b98b7",
+      "distribution": "82ed4bc16ab605d557b18d007a5fe9bba781d891e9c6c314d51f31cb894713c0",
+      "tickets": "95ab5558910f92eb49fb15fde2faba1308450443c3efbcf2dfc6a11016f37946",
+      "mounted": "8fc52a02f3b10b9d95612b35e0a8e342897e0032174cc4929580d8e7fde46aff",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "d07b14084f1f9bcd4409a4b201833fe1e4418cfdf422dc92483225b6a06a73de"
+    },
+    "40:21": {
+      "roomInfo": "21b79d625ede282a794ce984115a48c4f67f8b31fc2b9ace510968bcbf4dfbe7",
+      "distribution": "f8dfcf8b875bd5e9fd64c3c58d21fe2f6e0cbcc9a5d40b5c08e6edeafbdcfd76",
+      "tickets": "eb3c4eb5d08cfdfeccc15734ae86cde2e5f247299e3b6d5742dc35e67da62fad",
+      "mounted": "834b30e3aa0d2a1f91da60e93e248b4f70b6d0ffe50e095e67ba5af7025417f2",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "ef91268b12f48329afd2ef23c83c750c4740bcbbfa7c1984efbd9d77f2ef5483"
+    },
+    "40:22": {
+      "roomInfo": "20bdbcb4494247b91102902cc51b868efebfd3c695dc4bfb603e4b29fed33861",
+      "distribution": "d5247b75b53b08708bb7a333d32a55b8ff494e10ad6b5cdc2528fc95458ba349",
+      "tickets": "b8d52dc8aa20e6a056357c967c95447dd9feb6e3e818e98cb2b9183e8c918cc6",
+      "mounted": "d59a5d01e90a6b6306084a19f426247e1f991b2dcfd5d6ccc5e399d0573ef2ee",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "6ddea5b75809a26ea35217fed712a1a47da5bf11665cf5f6395ff5f4dda6a93c"
+    },
+    "40:23": {
+      "roomInfo": "75a6e52703e36cfb575f377b618c0779fe1bbbf72d18d67dabb1a26124c35807",
+      "distribution": "80ab5daea9de9e13e06f2c09e42883289552968bff9011e9abf98bc29e8f2471",
+      "tickets": "d840b6da8fb3c4e04ea46d90a93c9b136ff36c063a3acf25c315a0c010997cd0",
+      "mounted": "0309c759bd0a7fb089cb066baafa9a9690681388e5c1d6d1d7fb1644c0aa0161",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "eae71ccb2df4c5e67e958227e4dafcad2ab6458eec407b4c41ccdf61806b062d"
+    },
+    "40:24": {
+      "roomInfo": "dedb63669868d00a041ba8795f16a6e71e6fe8954d32bc24941cfe1d89ae8bce",
+      "distribution": "0ffb74c395e4b16be4d4b2eb58e26f3f3490a25dce5745be53c3df760d619e72",
+      "tickets": "76b18a37f1ca5eb82f4d293c61ad49315dd67953063f4a0c83f2f3b9f5b2e91e",
+      "mounted": "dd617dd81cf99d6987b072ea67a919a6b78491b092555037926f077d4f86d013",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "3d258e279c8a7ab1a532f0ebd2e568a630cf405840b570c147070e6074ded797"
+    },
+    "40:25": {
+      "roomInfo": "7b69d7a4f21f2391e14b28b1e293a8beb10e7d7e8cc6fb2dc88ab17f658665fd",
+      "distribution": "e7d7757e96e4454fa7d600bb6e9675d639179606dced7ad050f33705a260742d",
+      "tickets": "6429563196e896602424d95a8884d71f53735efd5d8e4f57d9eb6f28793428b5",
+      "mounted": "5fa35e1a2ab8cd5fb27dd1e4ac64aaebfbefea80bb7bc45fa47cc2ad1af78429",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "f78996c43b59b4f81245718297c2530fa81a73831bd9f08794ea03b69dfbcd2a"
+    },
+    "40:26": {
+      "roomInfo": "83a0cfb9ba079d4a114343cce9f366540233aee9f6895fd087b3b71fa6efdc22",
+      "distribution": "f767391b286b070a5a7453a536a6cda6eb002264ee2fd4de4e27f7c558609d4c",
+      "tickets": "cf898e079ee71e303468636c3d556a4b0748b4d896c226e31cbdc1f1c20932e5",
+      "mounted": "8bb9b8cd6bf829ccf29918c2dddca78bd0904c7cebe1b5279dae2efdb8cc5c71",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "d73769e910ece1efe8da2aff3aab821bbbfbab13f37039abf7083842b2594a6f"
+    },
+    "40:27": {
+      "roomInfo": "5dbcef6b7bc8c06b3d0f26df6299714ab10ff901d9863883778cb7e08899d960",
+      "distribution": "dd6d16fabb1522816a2350a3c83c038cb1b8481151f391d28e1471242d6d0c21",
+      "tickets": "1a6129341126afac08883fd045e981867d845c745140a0dc2f5d30e7b3f99781",
+      "mounted": "afcd177244a75537c81ef2389e14cb9463c31dc667b18a11b883781745d97198",
+      "fallbacks": "e85bba04c30ee9b2ce4f51134bbab696476c0c1baec08752893c5ac9a9061a72",
+      "attempts": "d02e05847396e342d7f237c847934ce41a364b4bcbd435d806d1f45492e829f0",
+      "generation": "3fcda40e75056e50b317578149efef90d47653791bf7cec4105040100358148c"
+    },
+    "40:28": {
+      "roomInfo": "d4b5da26bb61e18a89fc838016221394036ebc581deaeb686e0984ad03840d1f",
+      "distribution": "58156ffff407593b28298eee54dce18de01c3e3d3b00e60b26e987a704eebc88",
+      "tickets": "501376e57c8da536b2be29ebdc7dbeacbd7b9520b4f2250e65b0fc60e72365ec",
+      "mounted": "57b6c67b223b859d068eceaa34fb1dd34826d8793e00240ca105a75a07f8e843",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "e6bcdbefea23cd3aee59fc61b115e821beef597928ca8e4c3bb5bb533d225697"
+    },
+    "40:29": {
+      "roomInfo": "d90c8389a7d030a1d7a2322b886c21b937ecbff8395d14e863739809dd5c9a71",
+      "distribution": "d07cf40cecc26326c9718baa74a0109197c754440580fb85c388da5f28e26173",
+      "tickets": "f672c45e4be3dc3ebad533e907912c7dbee0816a51d9d656e78c0845e94b9eb0",
+      "mounted": "641e6455178b18926b0ddee8314aa4b0b1f0e52ccab617a21c010ae9b268816c",
+      "fallbacks": "59a7a45e26d30825de9946610c5b43cee0b3271218c1e1aa425f82bdc6804f42",
+      "attempts": "2c9a2b2b714c04c17cf74b630de9b2ee30b78f4247e3c0bef81518f8ff35c678",
+      "generation": "3623b4dc2f62250be83cfb99467042bd3bbc7f67f8bcdf6be15525a081470875"
+    },
+    "40:30": {
+      "roomInfo": "115cfd435f8270a4f069bc1c86396c4216ce170cabed661649c6e2a8107f0ce0",
+      "distribution": "67f090be51b9ef2b5b89ba2a24fa9e5c4096000b433a8cccfef5f5e7f2c5c73d",
+      "tickets": "7cde9e4b6a6332d53d8f4e1738f1a98a387bc6286e50e47f12286c39b8badd24",
+      "mounted": "48c5432cb47242bf6997fc0c55f09a75d5dcf92486660bcafbd30f3b3231d3c2",
+      "fallbacks": "6f2fb00fce65564cfe0a14585096f979cef0103232cecf5832ffd485b72553c6",
+      "attempts": "67019400d140ce375d4002e786e1092d9b7d80bd5eab0cc613efed3b6d19a85e",
+      "generation": "a7ee43f7448e7bc12fb3a4453779da670446392500c2c597db9fbf8a8501dba8"
+    },
+    "40:31": {
+      "roomInfo": "1c21e36f1312091610012b24b9c154d3b7a0a73d3058cd301ff3609664099f6d",
+      "distribution": "3a8c18b3b52c69e1da1909ee6841526b0d6319f1f3bdbc7c4fd5c05dab396bc8",
+      "tickets": "2dbe74fef49e2e8390183a9bc0e94501bb4a3486e9dfec32a7b685e86acefbab",
+      "mounted": "28e7b946d76e523d0b82f96e7c2c655c2ab3e79e0530ab99a3a2884fc53e22c8",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "edcb8a58720ecfddc2b9667d818e5ad6c8440bfcb7853895531805bec402c057"
+    },
+    "40:32": {
+      "roomInfo": "0db27220e924c5c6d681c49cc804f47b573b4e58ddaf2eca5a62a340d3407b01",
+      "distribution": "675863fb120ea12578cbcdf08aed009839a7c62383d1fec679aad148610eb2ca",
+      "tickets": "2dbe74fef49e2e8390183a9bc0e94501bb4a3486e9dfec32a7b685e86acefbab",
+      "mounted": "cc494437e24a2a2faf7bca7938fb3af9d7fd674992f32a782f48b8d29a91b224",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "9bc39fd962f01bde99d417beb87bc61bf0e780b17cfa5bcdc23b119a84db8249"
+    },
+    "40:33": {
+      "roomInfo": "1ad7316da54b52993f2ac6116ee0c6566c05f2836e6b8bc269a93877f31e5d76",
+      "distribution": "a721831d7a9213fc86c9195e74359f06e6afd52b6f28640df028636960a3300f",
+      "tickets": "8445e8614a5e343ff2c320721f7a9a80b64e3eb0f57a265a22f6cd2e43014c6e",
+      "mounted": "89e22875a52b527f41ba2dee7fac811e1442bfc8fad374f082a9ea16d6aa7e42",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "57c66070fca6fd02716ca4d8550708abc4207491959d7f347af075c7d77fe5fc"
+    },
+    "40:34": {
+      "roomInfo": "465f19700425e58d20c61b766520c6bdfadf87af6ae4cef007b97be37d2c2274",
+      "distribution": "155609b0679474e704b314c17933088e18a137e0728e4b6f0aab1f5ab1b75359",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:35": {
+      "roomInfo": "7e82d7f4f334c7bc0609fde92b7ab8a20ca27c984275c8ee106fd783e40f38c6",
+      "distribution": "9c12393e151091e521ce12db14bcd1ffc907c7dee7eb01424069f7c08cd7697d",
+      "tickets": "06d033ece6645de592db973644cf7357255f24536ff7b03c3b2ace10736f7636",
+      "mounted": "706cb4884b4b5fb37a621c8f03ef3910142e3036f50826cce09d097d585ed4a5",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "db1604aad946bee6236ec838742b7f08931f324f116ec56bade3729655f34b5f"
+    },
+    "40:36": {
+      "roomInfo": "1fff439d0010f862daf782069b15d646330c47d9a1cb4d5a44bb0f39d800f42e",
+      "distribution": "1cbd3426ec2cb63fc12db639cddeb158b322ab807644ae1dbd99db6ee729ad00",
+      "tickets": "fe3b7b3db0778380f48e04b7f215ea1ac524bf0a846bcf78f8e3da2727707f1a",
+      "mounted": "ee89d341a4e9b0392bc17173ab3fabc1b46c3d3b63ae1ff549fa74c972d1a7c1",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "c4ffda18db80abf227dcc22bb16058b13e819970afd40f81ea1d20a361f28f86"
+    },
+    "40:37": {
+      "roomInfo": "36813744c567a47774ba5d28632746da9ed16bda39f031657b8c71844935275b",
+      "distribution": "085876b6b1d2da76fe199bbab819f7057647584bb4091e3760c422bf591d045b",
+      "tickets": "0e4b03c4e40f179cbfd4b332f137ca4c2350036dcd90c1ab0e5ab76f849cdb8b",
+      "mounted": "0c43057354c3c573a2b7a0b667b0dd3de25d2b513c7a62fb3a57577ce4dec36c",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "a955a8c6316e05b870c5b7df81620122797268c9c7c62b85567c5c00ac7d774b"
+    },
+    "40:38": {
+      "roomInfo": "110ce21708bcf5628121aa12993888884c065c69caf4a91fac50b4b92eb74442",
+      "distribution": "d625750741bd8e993f0857445dce759b0d689f165443c16900cc642af368850f",
+      "tickets": "13c77e96659c1378d28750952b6b14d355ff7ee5f207847353507dc07ec61fd7",
+      "mounted": "2cdc06cb3f33986afb43b37abe504a14feef3d8c2b6c11bf08bd0042440c99a7",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "592f91136daf8207ce9e42637fa3b328a484288bc1b77f82032027b2853d4a68"
+    },
+    "40:39": {
+      "roomInfo": "5b4b13bff5ddbe2a569c6b3960914d0231bae2c6090a8f685ae23a141d3fa295",
+      "distribution": "2992fb6d8aa52148da35e2df144c0a87fa7d50998498166b07a1f57a0b0df19d",
+      "tickets": "3bcf2afdb32ea342100e69fd054bb7052791450672fdfa8a269e36a5fa7d5b7a",
+      "mounted": "7f4e79fac7681f3ef9f87a82cb5f1295e42386552cf4eb9f3af6d71fb8355761",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "745862d3e4f4a38bacd685d6e9dd757a4f234dd7309e70f3c4023d76e04e5cc4"
+    },
+    "40:40": {
+      "roomInfo": "ea9f889a494d43140469e27580929d305f0677f4f5c66287d4d3314bf4b41743",
+      "distribution": "8a8ccf1fa4582414ba19d4312157342979fec514f1ec248b0a4f32fefb77a618",
+      "tickets": "6bc7f955ff7b9c37a8f4427b346de9ea6847e89363f585233a30d6dc4d2ee472",
+      "mounted": "e799a140db05276f58ab167136f21be0413380db68fee08109ee5730c4bf6439",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "9f6937a48481c72450e70f7d7679be19d4812bc684fc2eaa03e771d05b01b834"
+    },
+    "40:41": {
+      "roomInfo": "1d813ada3fb6f9da6aca59656b898627221d7275df470b7321a4dc96640e43ac",
+      "distribution": "0349540d738ed07fba58ec1e84fa24ac2e1cb1cc838cb07ceaee941bed4004fe",
+      "tickets": "c08a6c60834029da34865da49e8fedcd012092c85e00a2ee74908da04f6b390d",
+      "mounted": "2df56278b587bb2db91fd61a1b2becf2380854f120541611d1aab2289e32ec74",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "a248dc6b3966625edd069c2e9e01dfdd243503f2048e353e014abd0e5b53d4c1"
+    },
+    "40:42": {
+      "roomInfo": "5e33f5b09aa5e67cfe316934d34e0fb8f4cf1821fa81678a0630ff3299dee3da",
+      "distribution": "86963f02a5d14bcdc72271ac60c287529ca4afae6a9719e1d55a18d5f03cdf03",
+      "tickets": "b90cf31610da2e8e64090a149892b2b6deb74da44a713fbbd0d1311a03d046a3",
+      "mounted": "c1a56c1bedce8f97dbce587cfa57c6ad750a38f7c9bc036e5a732aaffce56d02",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "6d6f3abd2c54a532cb6999996e8c4be00dafb6f0a5b84c72c0710094e88599f6"
+    },
+    "40:43": {
+      "roomInfo": "8ee5ad2ab2478aca72a92ca0462520f8d022f0ce8140674ab00997376bcee7f1",
+      "distribution": "51f60e31cdb07948f503cdb8c7a4a02e80836375a3d2c46bc6b1f08a12ad6775",
+      "tickets": "3bcf2afdb32ea342100e69fd054bb7052791450672fdfa8a269e36a5fa7d5b7a",
+      "mounted": "4cfa157216d8d3b7e13eaa2914ca83c7584ce6cc9667e5f317d911cc19ba462d",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "3c46fbae070a2a7abb48eae37d0b6b4e8250bdf5ae97ba4d809320426fdb1f76"
+    },
+    "40:44": {
+      "roomInfo": "032e25190cbb4e01ca8142e92f69413afbd1ceb5521846afe546e407d639c25f",
+      "distribution": "15e326f24c143ca4243f518207b667a3b14b6dbae0a00caa32e06e0f34eedd34",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:45": {
+      "roomInfo": "3c6f37fac2e2a375f5866c52caf2f665c02addc2ea7c489b70ca3a5ecbf2155b",
+      "distribution": "8e514b94a701351a82e3739935228b6dfc1534c8b7671838ef7653b2be228add",
+      "tickets": "8eefd2920366bc3e63649af9c0f30192857c178059490e64b5e5dcd3c1edba5c",
+      "mounted": "4325ac34a24d78cadcd7cd14dcff4b6532392c5b989933c2b00346982fb467cd",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "2ddf31d49ce5002701b8e816b9af2436a1b837f813e6265e88dc3b3e3df768a8"
+    },
+    "40:46": {
+      "roomInfo": "7bdcde148c7e71d2d9dbfd4db62ec46a3b95799460b4a7c1e9836034e67b4ef8",
+      "distribution": "8b8af104b6d284222e48df7a594dd160399280cd4c3188e945f041062f810cd4",
+      "tickets": "1fe227d51ca258144400602d18b8b08cf3fddb330920f9318c5983441494d06f",
+      "mounted": "d5ab5fe8e644a906a33decde82eb4291e55914b4bf13465cfc1b1d7955f0e264",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "116fa9cea0087eb54da7bd2fbc7b4b720af4f88219781fc36dbef850ffaf2ec1"
+    },
+    "40:47": {
+      "roomInfo": "ff027037477c5e01ab6ca5e625767f58119868072fefb6258b64f49c375c047c",
+      "distribution": "55a2b54c194b120219a17ebb223be345648e98c7a45eb970be592d1907e627ad",
+      "tickets": "cf898e079ee71e303468636c3d556a4b0748b4d896c226e31cbdc1f1c20932e5",
+      "mounted": "9136b954b9e6011d89990540f7896e3d3aa77ec2f0d2c50f7ceb882738f3752b",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "7fd618f6ec4b67068027238ba21ddee1a8a5741cfe2b0931acbc1135bcbe50f9"
+    },
+    "40:48": {
+      "roomInfo": "f53e7f9ee9a496a2d84ac43f768ff2860f12a7c5f5d226cf62fa157b27d79971",
+      "distribution": "f0c43836e434e31b1c5207c3034f1be7d185355556413a32346c38bfc727658d",
+      "tickets": "fefbccdb20a707e945f8403d3e472f650d18eac1fe199a014c20a6a558654fcc",
+      "mounted": "434d8fac8f9283b3fc44e9e581ad0328a0abc59847a57a1d66aa74eb8315acdb",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "128c5821241867905af9ec7bd07545df37f413f6bc23aed13375b378887bda46"
+    },
+    "40:49": {
+      "roomInfo": "c5c7086b46e91e2cad833885cea6ddb70d18f8c1bbf8e533f411dd4bc744829d",
+      "distribution": "18465bd1d78d9fcb98ce4a6d10e48084c25a7f510d0bccd1021de9f181cd4011",
+      "tickets": "d1f188e5ab1d48e70cd05436d8036765399721bd0c777eb6591e4707d28ae236",
+      "mounted": "e958657bac43dc04af5bf59eddfbcda792c2b25723d108ecab3a576091df4f98",
+      "fallbacks": "44533c605091ec4424cec2793829ce19f85ad77a3fd848f592aa03fbfd9bae6e",
+      "attempts": "bbe665aefec15670ec9373940c1569f3416537760b06d925e2b13eb7ba2adbbc",
+      "generation": "a81ed2e120ff9b7f8e2a9b97ba188dd1bb111602c9b377cbc006c42a9fc3a926"
+    },
+    "40:50": {
+      "roomInfo": "5e4d2f8fe404fc1b2c8253b4322d34a9cc14a1a95f882067cb02fef1fa28306e",
+      "distribution": "01a2765dedc54ddce5e8124d5ce408ca3701c1be46a3efd52aaa24a8100e38b8",
+      "tickets": "2099c292ba077ff962483000e2687d9347fd5f9ba80fba01cb5178f0793c8abf",
+      "mounted": "d8d9b76efbb038dfdf8beac81f16e24645037665a69587fb42eaa3e0d11243e0",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "af2fb72ad5215696c8a15a0e75963a46aa3a8976e0f067654c6205de8c2a65a6"
+    },
+    "40:51": {
+      "roomInfo": "88a025aaecff4585cb7649ef05b62be2ac979d7a36f0093ede0c0c2eb83b5298",
+      "distribution": "a8d0820c80dd26be0a652b6295bfc5df29c6e2a85a077f5c85960ec9dbaeb670",
+      "tickets": "c08a6c60834029da34865da49e8fedcd012092c85e00a2ee74908da04f6b390d",
+      "mounted": "403bdda1614d9ddb9dbc4e103a44beb4a7905792a939855e17a061476b37a186",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "d1d615db179e6528a3c70ab2ee320e7dea2933e4c0a6cb2f9d8fd933c2e61eb4"
+    },
+    "40:52": {
+      "roomInfo": "f9e29ce6ed4e255379b2e3b53325c0e66df5faf14fa17dbaf6697b51b8ad5494",
+      "distribution": "da8f8dcf3c4e58eb08bc6199824cdf56d0ff64f43ec71dca8c382d2ad749402b",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:53": {
+      "roomInfo": "e8c7511917bf8794a3938f0ff803ff0530d9de3e6becf458b3aa78b22b4f6989",
+      "distribution": "19aeb56caffe16ede93469b4fd37437dbc68c04b66897c6be3e89e4d9ee98a21",
+      "tickets": "b8647c403858e486fc19cb5396240fa1a99ce8c7eadf1bb6597ea0005eb0eb1c",
+      "mounted": "688b78a154812c87526f1d7cfdff9839b401069819e0dfec332678d695abfab3",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "f67b16d994cb9fd14c3c6690fbf5e16c28fdbf3a83bb659594116397c13e3553"
+    },
+    "40:54": {
+      "roomInfo": "d8c04c134c7caa6a5ac807ffc97c1085b2ce6b8d08739703e5c6af1a58a29093",
+      "distribution": "20478a0eb0c8bff754007912bee571c2bcd4184fa2fa9ffd79d9c739824b1372",
+      "tickets": "cf898e079ee71e303468636c3d556a4b0748b4d896c226e31cbdc1f1c20932e5",
+      "mounted": "36fa56b8448b97283a83982814bb2a2e1dcd04a60e2d0a2f9a1a9dffecb5a444",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "e96c6882793011d54a2373b8882116958ae0d42fe82e75f589382367f7955866"
+    },
+    "40:55": {
+      "roomInfo": "e4b43fdba135cf61803c1f57983c1c00f8f8ac106fdfa764bc75be875c7a9fa7",
+      "distribution": "9b98b1cb65d033048f64a76445b65eb42849d24647356c748730de5a85335280",
+      "tickets": "49e165525ebdb26f765e7bbab7689c4772a55771dd3ce3b1786d75188895cf03",
+      "mounted": "41f02ed522eb26d01f606f057051eb40bedd999dde6f786adfe7fae8a0833e4d",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "52e3d4ede54c01da94ad0c5216ec51ae8c464ecd058fd63a26edf6f7d02a1ea3"
+    },
+    "40:56": {
+      "roomInfo": "3d4486938cb6cc524e5117d887d8d0359f1b7757a5e159a8ef45e5a3f34b3c00",
+      "distribution": "c499a6acf9664f9cb11cd8ed674335eb11a60c0ae3a73f22aae1c53cbd10477c",
+      "tickets": "59767164011e628b77d4db433cd09075096570ca42f3c812409d9edc32797571",
+      "mounted": "9b186ec7883122b40775a1f4a0b9f6e7d27d8cdc6bbf9ea58809eb28ff456144",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "afa4622e11423c14caf00a8c7635d713f2e6ba4b6805f336d21f76c9aa67407a"
+    },
+    "40:57": {
+      "roomInfo": "549a1c19d30daecffdc3f4c41894d1d82aad3558b1cb43c535d20d8e01b7cd6a",
+      "distribution": "bbcd2c26a18b42fc7d94efcc1df373a7bfa69c4706d44ecaaadc5d3ef3e07045",
+      "tickets": "a8f2ecf6c811b67c050190173c8b89ce2c99b7993d29235ff3bf656b6a2c505e",
+      "mounted": "a6617b660100b01ca316861a79c318d1afd9bc6e7bc456d84725841f5e311ac0",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "94c184803ee21c1872f83cfd72c359b13bc257e1b204ccdf7cbba9013b46547f"
+    },
+    "40:58": {
+      "roomInfo": "fd05bc9b44e0d8a514c5373fc6a21e3b23fd10b092c63dc7929222f56c811cae",
+      "distribution": "4d96f780d92c66f0fa6cb3304f549dc3251a476c7b13edc00f7cf35b7772b4c2",
+      "tickets": "170c3fe697397ba156cfe795c73d332592dcf65f9d4f223b2b4bf73ff711362a",
+      "mounted": "0f8af8c4b12ffcd4dd942908524e850825b5dc6dcba22623dca184c4d272114d",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "9a2116b22fb2eaf7221eb0e069b4ef8f70e2205910a835a99d011f37a515f230"
+    },
+    "40:59": {
+      "roomInfo": "14e955810f5d519b34827e24ab5f8987880a7ed1eea96862e6adf707cc66563b",
+      "distribution": "68d6b750f6daac1cc895361b5577bc6dcc6898aaf812b2fe9d493c5e2bdb6744",
+      "tickets": "07b343169a20b9c9a9614bf22a6a5cdf064bbdcd03de8351630a717e5ed9babc",
+      "mounted": "1018a577a76c0686a7e13b05c8fe0ed8f59a5f3329fc84cdc9a9603a7d84ed22",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "b80cbfa1173de3db3f419eacd83b30c601157e8094afb32585e5e9a434585b5a"
+    },
+    "40:60": {
+      "roomInfo": "b6cf0e90bc78ace50ec6bbe2322312997d7b36a0c72f0c3046bbce789c4c2bf5",
+      "distribution": "567fdad8fe10f64b920d530d49e3c261b84d3882ec24080b4bd67ebc59ad3ddd",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:61": {
+      "roomInfo": "3fadbdc1bfb50be43c6ad38d1607cf871347a5b9e08a14255a86a2a2479775db",
+      "distribution": "6d4d8a24ba9040b83ca74f95a3cb92e214ffdc4cd4ae77aa9bba939e7be10df7",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:62": {
+      "roomInfo": "a90260bd39be280b5f6a5739fc3068ef8710c7a8a6ba0a5841df137e325e1e71",
+      "distribution": "f0b708d54c934da277e9d822afa09722b69f784e4783215fbf2673c330fd2100",
+      "tickets": "a36d10f29b48e363bf709eb4bdd8fdf5ff4a45d59fc3c3dcb3ad8dd1af2671d5",
+      "mounted": "50b64480a7345758da23762749dc47190fb7dfbe84af7ead1bbc3d12ef16b3bf",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "eec7610f22f6846a19b1331454f34b4ddec58410bca81c458615ad33b497d1b4"
+    },
+    "40:63": {
+      "roomInfo": "46ce976b0eb56136b5f5f07c5a7f59cfed83f3c547ff23d7aef8e2ba944bea31",
+      "distribution": "f21bf392a34c97748a34b80f07d3ae01481243bce622f9b47471e85e7c74e442",
+      "tickets": "4c041e49ea8b8d481336c374b99843cf64b83ccc5d7e62245a639474461014b1",
+      "mounted": "6306deae94dd1675b6bee9460245730f582c190b62b68186dceba243e8e1f9ef",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "1e71cdaaf0483d6db0cb3c71215a2a83985c4fb36302adcf5c6f863a896d7c74"
+    },
+    "40:64": {
+      "roomInfo": "f5bbe6fb3f825616d68c997c16931853b680ff9cfb2d5242339dbcf8a396e76f",
+      "distribution": "98ef379790a8530c1a22e66958512f61ac435edbe7bf5904b3458660ef41ed5f",
+      "tickets": "d52ed0b50b43b18a876a30063e9df0a4c457cb2fdb42e9a7c46debc28e53239d",
+      "mounted": "eb5e913b90b91297d5f09687d0dc9a1045bce460f92ff78318cbf563c2d0b02e",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "593b78584004ddc9af4ba80c1f510e22036c5c42ece0a43ae392f7f4738583d9"
+    },
+    "40:65": {
+      "roomInfo": "2b79c438d84b7ae5bd40c5b61816b25e157a23e41b2f1ef6db57584d96b02d87",
+      "distribution": "eba4b9b49a906b6209cec6d9d8bb0ae53a0506013bfd7a6b3721751a522bf0cb",
+      "tickets": "f9db1a2b074d4b34b975c26125757cbf8b7e83c1e5f04e38a8192d137d95c617",
+      "mounted": "535d46a705215f73de1ecc1372f66d7e281d98fd1fad26150e56e955c20ed7ab",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "9d3a736a913d0cf22c04fdbf3bd9b6b3adf0f30bd1139fc467dad16634e4eb87"
+    },
+    "40:66": {
+      "roomInfo": "0f7cf43fe2e79caa833236459381534cb5b34b9528ff0312e9f1c18b00387e8b",
+      "distribution": "e8be6f5f8fbf908fb84e473816d4d73376a3da26a34a6d2629593e277d8bd8f2",
+      "tickets": "10062590ae5c6747df29d031ff5ff011cb9724093c6ed3d6e4a10749e81dff4a",
+      "mounted": "87831c7e93d5e02ee89b7f47aec5bc66eaafc15813c6ca5b76f7ac50c3ae1b7e",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "1593456ce46b8dfc270491967fc1708ce5b2a1c6c2a64b58b9b363fbe11e685b"
+    },
+    "40:67": {
+      "roomInfo": "d226dfeb0689a54ac2a909ac6e5f430a98ae1b924b9606135ab5543ec52f63de",
+      "distribution": "5fb4edaec8090da4f73f56cbbe53114f4b156f20dfe0e2f1cbcaa09148a65472",
+      "tickets": "82898c7fdb7c110d9d9cfdfe7627384624798c95460ce2c15b80d15b5efcb316",
+      "mounted": "e498c87bd6cc50a6c7ea3e484f5b68f364d430548826b7e2b8d70a69ba860367",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "0b237fce70352c2ba7a2abb8326f49b0642287539c4da875cbca5e25dd347179"
+    },
+    "40:68": {
+      "roomInfo": "e9c12f15757abbd15ac7d2cb6f900cdfcaaa7ae76d178843ae73c7c4c1259432",
+      "distribution": "313d5fce16f715e9fef918bb487e5f7c14699dc96016befca2bd002d13e4a138",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:69": {
+      "roomInfo": "c8f4eb88e2db0522ef2d710ade418138a435adbf3d42facbd9a4b676633596c8",
+      "distribution": "a967a47e563c9fea06d162cdcf70015cc555cdf3ea94963100b227a150e984da",
+      "tickets": "3db4e2d15128484c18e33cde50510caf0a36044278b0f9e265f49f31e9bb1ee0",
+      "mounted": "ef5fbf66420dfb8429aad6fc2ad459b60e32764ffc9ced02ad949d1baae289f0",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "7077e8b80a22a4f4e1ca46a749be718839c2cf2427c4509b3ed315fe8744d1de"
+    },
+    "40:70": {
+      "roomInfo": "e9e48127cc19f1945e4f6554d0c920affcafdc172505892966b2d105ffe0f841",
+      "distribution": "510f1a999b88fa3e380e97945b3022ae1a448a05b109495ebdcd84b1ced76f62",
+      "tickets": "568f15e9fe7bcf0adbe2836f7b2c521ab414bcb65c1224ee0feda777965886f7",
+      "mounted": "23647b02892716d58a3038af8a905291c46d35a75b5b564d8d263184babdd5ae",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "6a6e87dac64358c702d0c75cdecfd27dc765de7ec5d1a264d6d7b9462bb11e62"
+    },
+    "40:71": {
+      "roomInfo": "7c20f7689e585ce03c00e9bebe0804c4875bcbcd2a577aa657d7d4382c53382c",
+      "distribution": "b0aa773611064c6bcabb56b1cbdd4c962bc56279bf1f5de274d7b655ee5e1111",
+      "tickets": "2316dd5122b809bc6e172c9c5d03bfce73f276dc59d09dadc54eb02b9e6b919f",
+      "mounted": "38689eab182328f7d70c2912fae9c344c6b6cb19af5e489b4f171d8665da5bb9",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "46ca8746dd085e875f78eb9c2c244af544c363de5a21e629f85d837319479103"
+    },
+    "40:72": {
+      "roomInfo": "8677baf1848d0122e8e204c6b9f5a55c439576604adc832c565b39a488485136",
+      "distribution": "e0f4d65c32c12e95dcfdabfb715f06979a75486d8b26afcc9e7055ae1eb23037",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:73": {
+      "roomInfo": "eff50eaa1a8f2d4374e56c6bd9c643cac8343dc043287783c3c88e01b9edf00f",
+      "distribution": "219f48fcd8aff6b2cb5d5ba103346fd074dfb9e0ac667173302fcc7a09e102bc",
+      "tickets": "504fce23487ba52533571a10f79075f47e85072372c0f847ad37c68a058d2ef2",
+      "mounted": "29f2e6cb70877a81e5de0b6c56c818b61352dceaca18f73f0cbfc72bd1db5f9a",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "a7c2b42f5ee637cc764e48f77284eb0763220f3fd535b76e3d6209b89bfbaf77"
+    },
+    "40:74": {
+      "roomInfo": "1ef44297a1a3f62b1d218253cac10193201a52c2bacda6c4f282d8706be4ec90",
+      "distribution": "8a39c736a1aa2aa233179ecb9b60391d1e0f4eb6e7c5804c2fbf6d7b037d5fc2",
+      "tickets": "664650a512e29c43915ff012c8b78af55eb4756ae2b6760d549074cb8390cb81",
+      "mounted": "8ab076c8fbe699f062aed49eef98d59ae9cd7329ed26738bfde521021aa1bc08",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "bb9c24504509fa7dac090ee6b434452dfc356d008afd67501472e9db40f87019"
+    },
+    "40:75": {
+      "roomInfo": "9c97b2a53742b50b6ddafda48931d33e769d679e8dae40651c75e63b025a652c",
+      "distribution": "043b5928b9ef7c2eace53917b0ab4a6e3084cc4ecf5cbdff7c315e5d073ddcd9",
+      "tickets": "6d0be3d9608e486adbcbef482218cfaf7ad7b373a7f483c4083c2a7f09c50034",
+      "mounted": "4606c08c778d3ec082eabf5e0c0f404ca5a78efe0dd4cd456d4e259f68dadef2",
+      "fallbacks": "9f872eb8827d064ab4394350f39116f549db2112e288170d725abee0645beff5",
+      "attempts": "994efcdda8ae359ca9d41fcb3a0f7dd713b76cd045804d781bd063227faceae8",
+      "generation": "227850c9b186e2610bbd2bc7c515e7e493ce1fc6c46b4216af64ba043dbf3198"
+    },
+    "40:76": {
+      "roomInfo": "59e5f4f996f393897aeee662aa2ad2b20faca65538aebf0dba5235eb43449424",
+      "distribution": "97b9c96ecdb8408cd3cde463492d70dfe2381f1be19a68e817410d55b81fd3bf",
+      "tickets": "55453be2710a70d7a28eee8ff4c014072b0f5c945f256253b3ea5591f1a40bb3",
+      "mounted": "0954b3e368fa5d3b1a53202c69e14554ff5bd295bd295b027b8fe41f7bdf9c57",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "9eb5bb9485bdb2b68109023a1de692a5734203b7c576b32f12416f77b5b4312c"
+    },
+    "40:77": {
+      "roomInfo": "e76d455285f45d9756e0f20e91c7c71a2ac894ece9584f943f0258cffadba7e5",
+      "distribution": "158e1f7bb3079841c3c2c17b492cd54089726eb0ccee3d98a21cfc060fce7566",
+      "tickets": "4bebc5a4dbad29606e8c121ddbd45359559c1dc63bd0c51c930d79beae09ba3c",
+      "mounted": "0ce872828961c0aa6f9787353b6dc68a8c5f7f111bfa78b48815ea3d3d167940",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "b6eeb356edbf9d7ec5585e5790003a0f5ac95eb595b7ec371738641618a99546"
+    },
+    "40:78": {
+      "roomInfo": "4a75d685f1dca368b9eceef41d2f6130688ed96411fcc91078e36a391efc2fad",
+      "distribution": "3304bb0b76eac84fbcc81ecb235270497f5c6f5f2e464a4745a969c3442f4a96",
+      "tickets": "db3858ed0d80ad2ddefddf6e88d1ba1d13a3595d97288835adbbd6e52075d78d",
+      "mounted": "1729c8f7dd3e3a4e758a717930b8f5125dfcf21b9d323fd98e4d49880004ab88",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "2e9ed4d0b2fc26161fde81fd7038accb946c32ecf86be971a0ce06033a518553"
+    },
+    "40:79": {
+      "roomInfo": "bdca6187142fbebbd5a0306b40aaa53e11f05de1882641b6e061bbd9a961f90b",
+      "distribution": "02a4c5263b7d516ccc36a6f11119c8969da1d53229065042dd22a540ce86f23f",
+      "tickets": "80bdbdd1dd6b9bd4d80940c7eaaceea5dc2d13b4c8e2328b342d8f07b1efd865",
+      "mounted": "542a6c5b2edcbcf62473dd47115e12e00029760849cdee31662c3bb52b85b1bb",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "5553bb545e545aa0c913490c94826271316c51c49c02f3bc98aca9a3cb0cb99f"
+    },
+    "40:80": {
+      "roomInfo": "3a903d6ce8fdeeb3501d3609d1c375a55c766df6ecae0f65eed0428ab9549a4b",
+      "distribution": "0f5e94245c5c4d195c491948860e5b893f5dc74cb227a40dd286ee410ba5aebe",
+      "tickets": "ee385c7a1fa72f4972695cd6ee7e670b67b2ad9c298af53d09049aabfaea022c",
+      "mounted": "1951aa943d28ae79c47e973c2dc965350c4080abce938440bafb2f3b2d9b7f2b",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "6b9ddd05b0d9cb1fdcc02d568343724906a1ac566bf53650cd6844cdc247c03e"
+    },
+    "40:81": {
+      "roomInfo": "c8a608120ec673e42752db0c23a0a464476fae7ae5535f79332f08a92d45ac14",
+      "distribution": "f5cf6e905477a24bc93dee11d53df37e716ec12b4580f0db965ee571f2eac681",
+      "tickets": "0044bc9d9da44426a522b2c03dea6f6dc79dce3120a71d90a9db491ff6bac0f3",
+      "mounted": "bc70ab0f4cc8605d9c34005c5134bda93cb0a1ee39124d07790d9642fb1f150b",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "26c4fbcb37cbbc5477ad5432659efe5a110f6b0b07663d298bb589d8fe331895"
+    },
+    "40:82": {
+      "roomInfo": "e25c918413a88920dd60de80104de7aef9a9651caf5da1fd5b6338e449816e0f",
+      "distribution": "51ac3b3188cca200e79a9cbecd7b1707e1f6d95672e71256615a44db56815456",
+      "tickets": "589ffd3acf522ae81192579f297589e93b0c41f748b224d1b4bb5c857a2f70cb",
+      "mounted": "bebb7f8605bb449d207ff25a6d4faae3fa3ec6cd0d4c51aa78666db5bcf38269",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "cfc9f0084bb35d30d0b1ead58e2410e529fd62a51d467bc72684abfba7e615b2"
+    },
+    "40:83": {
+      "roomInfo": "60f90808ee1d47758bd9e7e0c0430cfc5aa650655af33b28c0506a2b2064bcf2",
+      "distribution": "8edaf66c3c5b026425919b8f66a696827412919c07473d7dc9ad9721cf90af81",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:84": {
+      "roomInfo": "0e4ed05fe9cc544028ed991df94eb23e53a6e09ceb2d7bd2f37c4cb79788ebd4",
+      "distribution": "e6d972fe7853366d66fbbab6af6c3608d1d62e409ab7a8b270a3f0fdd839a285",
+      "tickets": "66e7ff50b3d423ac1608a1c537613e5b87b1f516283b7bb49c91cd6af1bb412f",
+      "mounted": "b203c2bb8a53b29acc4f0069fd49db3a96f13e356398fdbfb1aa8d4cf0c91109",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "8d43d40574a922d3c19a4e0261f2487e74b7ff0e73d0f6ec1bc9eda8000d5577"
+    },
+    "40:85": {
+      "roomInfo": "3f4d7c0e8d36059d7f2477011ce29fb20f7496b3c6904e155e966515fc7a67cb",
+      "distribution": "78ff4f6e940bfc975e0d9732199baf47ce599111a79258cae12a552e019bfa73",
+      "tickets": "fb943933c16736376fb11a749264631e0950f0b71c2c8bc68002f2f2b4a42dbd",
+      "mounted": "2c3f833c695eef409db2cd2ccbff1d6c3fa66b3dd8e3894430331c28a1092051",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "6e3b32a1aff4a88e870962b5d48dc3b361627667398687b5283dde8ae6e75fff"
+    },
+    "40:86": {
+      "roomInfo": "3ecd58ceffbef034863dfc64d00ca8455ee79991e1f4066da8cc8978f7434643",
+      "distribution": "a2f8eeda27f51d2137aa9775bace063504fba4113951a5efbd1878aaf587ef6c",
+      "tickets": "10062590ae5c6747df29d031ff5ff011cb9724093c6ed3d6e4a10749e81dff4a",
+      "mounted": "f9630f1e9956f38bda6a5f35c1bccf57e9af60ef05ca029f5df3ed698d12e812",
+      "fallbacks": "f379acf573b0cca60276a082c615085d2804da6486a7266a72a1b50d3f5d0969",
+      "attempts": "0677eece0daddfe8093e864fe2d928e5164e35b5f0d8887de7d50ddf9ccef0e5",
+      "generation": "db329ce1d3c6ca74d9f5a94c1ae93d0f7d1072fe1c8607d6c198334f0b88150a"
+    },
+    "40:87": {
+      "roomInfo": "ebc9721e464bdfe1bec11821596c31ce0e87cdd031fa02bda5a6d884179f0bd6",
+      "distribution": "38834bd92e6147bbf3590b245e5b71bea6e7fcea83a1ea78ba149dc5ab6b5341",
+      "tickets": "0d259bfcc8718fc468f35254ebd22701e3fb478a91f1259756cb38f9423bfc7e",
+      "mounted": "3fb8d2b8dab15e36eab2a8047d53da1f7aed9378d8b585960ab5878c479b9cd9",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "f2be6ed2eec0150ab29fa2648267233ca0d162bfaa66b9476cb3d164b295d7b0"
+    },
+    "40:88": {
+      "roomInfo": "b09afac909e16daa7f6cfd19686b5996fcfbeadbc1c6df16a7e4aab4787968ab",
+      "distribution": "cb9cb15d5b50f39a6e977096685754e010d91f268eb299ccb980f686f325372b",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:89": {
+      "roomInfo": "3da104a23b73c87c2dc317326aceb4ddd59867ca850709fc7c9baa393f77960a",
+      "distribution": "476a6e9a70914f6d45ba2ce0c0145f5cee1f6cebe7313d9b4787e6fd661f5225",
+      "tickets": "5d2d4df86f4db1aebb320692d91eb5e3ee4eba91ac68d505ca741ee267589651",
+      "mounted": "ca0b06e5eb1eac406df12368ea1b8cef9f6eb3bccfe5732a2a20ffa2665f229a",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "f540bee745dc684efd6028037390f795a69e4e046a1fcf21b33d49b58a672003"
+    },
+    "40:90": {
+      "roomInfo": "6a84cd263d3644bf6fc75efcb593fc4f53de730e6f40138c8ea7977b0b25ba6a",
+      "distribution": "e8afc63e27321d6fc58b978cecd7377cfc1118b912fb37e9b717cc32d3c68f87",
+      "tickets": "3db4e2d15128484c18e33cde50510caf0a36044278b0f9e265f49f31e9bb1ee0",
+      "mounted": "0f83ff11383747f350dbeed061e57f4d2d9fa00907b80998dbdbf1cfe2cf667f",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "330d50acb3b54db163b39bb0d5fc393aa56e021035d487068bf4612bd02884fb"
+    },
+    "40:91": {
+      "roomInfo": "bce95112a321fb18fefcf273ee3bb923629aed1b5e3e8ce55c06e1e2b9a58129",
+      "distribution": "280eed68bee0c1e974d38b5255776a20f96e3296753c17c99f387c2add1313cc",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:92": {
+      "roomInfo": "27352c4cdec9ee90959a316ad7e5d8833849386c9715d6f9a7e4e0e5ba3bdcc1",
+      "distribution": "5d08add0aff4b176a1316b24e2a2e6db83f3db48725117f71412fd498947f0d1",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:93": {
+      "roomInfo": "05efa5a77ad790cbaf8ca5cc7debe7f280e1477ff1ab57a920e6bea61ab5dfe6",
+      "distribution": "1de4d4098a72fe8f89f7ee7255cab3980f633ebcfe5f4ee4b01fb6652f7af938",
+      "tickets": "bb324eebbc0bd4d47c9e6714b0bb2a152110f0f7000fafb61e2440bf0a2f7ab2",
+      "mounted": "4bc31b6681c7d87df39409a7fbfc90a03c4479c7d89c3cb0916015387dab5b60",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "d9f2a1dc47f111638047e938d183e9a0d086b4e0558147c2972cfd2f6001e247"
+    },
+    "40:94": {
+      "roomInfo": "aab8c7c31b1d4071e33503b6b4f33811e9ef93f584db8753aef78e9215c754d4",
+      "distribution": "73da8c4876112d2a87c52ecc06ae1f8a5b2182fb3ebd8cf03259a9cde5767c1d",
+      "tickets": "691f362eb14915823efa2d8ac4afde3c22b30cedf95389e4d6c70ae8db9636a3",
+      "mounted": "0911b1feb62d5a46f203e51992748a9bac74905e037f3ac052485167f8e3aa9b",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "b145479a233dddf4d5a3b04530ff765627933019fe0d6e579d7c617e58bf4249"
+    },
+    "40:95": {
+      "roomInfo": "919d32f4d8d2f6967e7aa26b1487663b4310df12c13a074efd53b555e3179d82",
+      "distribution": "e08d911aa99f2c395438d42c5057065d4022fe58b8861e5fe793dd3f5137c920",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:96": {
+      "roomInfo": "454d1a91d6996785f565104ab5d20024aaaa2fc5b9067e8651a2d6801f5802be",
+      "distribution": "6515272b00072f30a643f8a234fb9165d7873558162af045803793143ed27b53",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:97": {
+      "roomInfo": "e582afa1a5428aeae8caa1f463f270f3cc844df837ace9d63cf2dc28314ac55a",
+      "distribution": "e64da6d5fd86bb2fc8c1411b6a303eee4e2ef9ed7630d7998b1b94ac747ee1fa",
+      "tickets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "mounted": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "40:98": {
+      "roomInfo": "f83e1379137cab3a2b70d36cf3d1de31aa652b901b72a3cf0d62c420fb4fb510",
+      "distribution": "05b52dcc9e3b5070bd10dda157524dad2c8d93b7a7cc1c8946b7f11a2f8c6571",
+      "tickets": "5c43cd9d0adb3c014f9d7ce845a81cb207abf73728f482b62681a2129455e9c8",
+      "mounted": "2551d95103164e81a3c200176be3f71128fcb7ed3c1b8a8f3579cebc541ef469",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "c56fa4751ad9c3194d14365bffb2e89450c99ec3b6f1c0bd13656d1e01f973bb"
+    },
+    "40:99": {
+      "roomInfo": "949c9ba1754e31a3c94c2b28ba73a20f0abaa40569b01d1554bb19cd6e568244",
+      "distribution": "c2184b200c67927405ff2a4abf7d3771e8a5fd55f46f474886dccb357d954037",
+      "tickets": "0d259bfcc8718fc468f35254ebd22701e3fb478a91f1259756cb38f9423bfc7e",
+      "mounted": "190acafb7e66a003b2fbf4b474e8996d46490bb9f76a5b9742c5fdfbde91f9c8",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "eb52897226f3a6223f24f4d3a1d97606d5e1d02098af2f1d93c2b9dca5a4fca9"
+    },
+    "40:100": {
+      "roomInfo": "ad126cf69465e5a59357ee61dc2f650eb41ab9d0da2e9d0de513823d8ac9ebc1",
+      "distribution": "184806f521f88b5b418929caed5959150cba53596ad2aa4622c6e3595e98c9e7",
+      "tickets": "f0d0e023f9b1a4da91c19ac15cf2ea71427f0e4a8cf70397527d67c360d80af7",
+      "mounted": "70c2387980b9c1d88a3abf2dbd781aa6041991cd4ff29ff566efc12ba47c0591",
+      "fallbacks": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "attempts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "generation": "2368ce7845a62f6cca48f4deca628b60ac3a5a94f58c5d64b51aa79804b457d6"
+    }
+  }
+}

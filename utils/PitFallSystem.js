@@ -1,15 +1,19 @@
 /* BM_ABYSS_FALL_V2 — estado de queda isolado da geração e do autotile. */
-const BMAbyss = (() => {
+const PitFallSystem = (() => {
+    const enabledMaps=new WeakSet();
+    const enabled=(scene,map)=>scene.stageIndex===0||enabledMaps.has(map);
+    const enableMap=map=>{if(!map||typeof map!=='object')throw TypeError('Invalid pit map');enabledMaps.add(map);};
+    const markPit=tile=>{if(!tile||Number(tile.tipo)!==8)throw TypeError('Pit requires tile type 8');tile.fallPit=true;return tile;};
     const states=new WeakMap(), duration=.8, damageAt=.6, immunity=2;
     const clamp=t=>Math.max(0,Math.min(1,t));
     const tile=(map,x,y)=>map?.cells?.[x]?.[y];
     const size=map=>map.SIZE||32;
-    const isPit=t=>t?.bmAbyssTerrain==='pit'&&Number(t.tipo)===8;
-    const player=(pc,map)=>!!pc&&pc.props?.tipo==='pc'&&pc.scene?.pc===pc&&pc.scene.map===map&&pc.scene.stageIndex===0;
+    const isPit=t=>(t?.fallPit===true||t?.bmAbyssTerrain==='pit')&&Number(t.tipo)===8;
+    const player=(pc,map)=>!!pc&&pc.props?.tipo==='pc'&&pc.scene?.pc===pc&&pc.scene.map===map&&enabled(pc.scene,map);
     function current(pc){
         if(!pc)return null;
         const s=states.get(pc),scene=pc.scene;
-        if(s&&(s.scene!==scene||s.map!==scene?.map||s.run!==scene?._bmRun||scene.stageIndex!==0)) {states.delete(pc);return null;}
+        if(s&&(s.scene!==scene||s.map!==scene?.map||s.run!==scene?._bmRun||!enabled(scene,s.map))) {states.delete(pc);return null;}
         return s||null;
     }
     function state(pc){let s=current(pc);if(!s){s={scene:pc.scene,map:pc.scene.map,run:pc.scene._bmRun,safe:null,history:[],fall:null,blockX:0,blockY:0,tracking:false};states.set(pc,s);}return s;}
@@ -122,6 +126,8 @@ const BMAbyss = (() => {
         }finally{ctx.restore();}
         return true;
     }
-    return Object.freeze({isPit,isFalling,allowsPit,afterAxis,movePlayer,filterInput,drawFalling});
+    return Object.freeze({enableMap,markPit,isPit,isFalling,allowsPit,afterAxis,movePlayer,filterInput,drawFalling});
 })();
-if(typeof module!=='undefined'&&module.exports)module.exports=BMAbyss;
+// Compatibility with existing collision and player hooks.
+const BMAbyss=PitFallSystem;
+if(typeof module!=='undefined'&&module.exports)module.exports=PitFallSystem;

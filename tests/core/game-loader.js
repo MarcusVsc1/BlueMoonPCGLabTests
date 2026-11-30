@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{performance}=require('node:perf_hooks');
+function createLoader(root,{skipMirrorLab=false,skipMirrorDiagnostics=false}={}){
+ root=fs.realpathSync(root);const source=n=>fs.readFileSync(path.join(root,n),'utf8'),html=source('index.html');
+const noop=()=>{},ctx2d=new Proxy({measureText:t=>({width:String(t).length*6})},{get:(o,k)=>k in o?o[k]:noop});
+return function loadGame(seed,rooms,control=false){
+ const loc={search:`?seed=${seed}&rooms=${rooms}`+(control?'&bmMirrorNatural=0':'')};
+ const element=()=>({style:{},addEventListener:noop,removeEventListener:noop,getContext:()=>ctx2d,appendChild:noop,setAttribute:noop,focus:noop,width:576,height:384});
+ const storage={getItem:()=>null,setItem:noop,removeItem:noop};
+ class Audio{constructor(){this.paused=true;this.ended=true;this.duration=1;}load(){}play(){return Promise.resolve();}pause(){}addEventListener(){}}
+ class Image{constructor(){this.complete=true;this.naturalWidth=576;this.naturalHeight=384;}addEventListener(k,fn){if(k==='load')fn();}}
+ const logs=[];const sandbox={console:{log:noop,debug:noop,info:(...a)=>logs.push(a),warn:noop,error:console.error,time:noop,timeEnd:noop},URLSearchParams,location:loc,performance,structuredClone,Audio,Image,localStorage:storage,navigator:{getGamepads:()=>[]},document:{querySelector:element,createElement:element,addEventListener:noop,removeEventListener:noop,body:element(),documentElement:element(),hidden:false},addEventListener:noop,removeEventListener:noop,requestAnimationFrame:noop,cancelAnimationFrame:noop,setTimeout:noop,clearTimeout:noop};sandbox.window=sandbox;
+ const c=vm.createContext(sandbox);for(const m of html.matchAll(/<script\s+src="([^"?]+)[^"]*"\s*><\/script>/g)){const name=m[1];if(skipMirrorLab&&name==='utils/MagicProjectileLab.js'||skipMirrorDiagnostics&&name==='utils/MirrorDiagnostics.js')continue;vm.runInContext(source(name),c,{filename:name});}
+ const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1].replace('inicializarComParametroDeSala()','/* disabled automatic startup in headless generation */').replace('BMGameOver.bootTitle(cena1);','/* no title rendering */');
+ vm.runInContext(inline,c,{filename:'index.inline.js'});
+ return c;
+};}
+module.exports={createLoader};

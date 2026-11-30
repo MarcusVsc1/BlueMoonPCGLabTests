@@ -1,0 +1,5 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
+const specs=[['test.js',['tests/load.js','tests/fixtures.js','tests/SeedGenerator.js']],['test-espada.js',[]],['test-espinhos.js',[]],['test-projeteis.js',[]],['test-projeteis-v2.js',[]],['test-regressao.js',[]]];
+function legacy(root){return specs.map(([file,deps])=>{const missing=['tests/'+file,...deps].filter(f=>!fs.existsSync(path.join(root,f)));if(missing.length){console.error(`SKIP ${file}: ${missing.join(', ')}`);return {file,status:'skipped',missing};}const r=spawnSync(process.execPath,[path.join(root,'tests',file)],{cwd:root,encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024});const checks=(r.stdout||'').split(/\r?\n/).filter(l=>l.startsWith('OK ')).length;const status=r.status===0&&!r.error&&checks>0?'passed':'failed';console.log(`${status.toUpperCase()} legado ${file}: ${checks} verificacoes`);if(status==='failed')console.error(r.error?.message||r.stderr||r.stdout);return {file,status,checks,exitCode:r.status,...(status==='failed'?{error:r.error?.message||r.stderr||r.stdout}: {})};});}
+module.exports={legacy};

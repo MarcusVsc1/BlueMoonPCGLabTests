@@ -1,16 +1,13 @@
 'use strict';
-const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
-const {patchDrawing}=require('./aplicar-espada.js');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {collision}=require('./core/isolated-loader');
 let reads=0;
 class Canvas {
   constructor(w,h){this.width=w;this.height=h;}
-  getContext(){const canvas=this;let img,src;return {drawImage(i,...args){img=i;src=args.slice(0,4);},getImageData(){reads++;if(img.tainted)throw Error('tainted');const [sx,sy,w,h]=src;const data=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++)data[(y*w+x)*4+3]=img.alpha(x,y,sx,sy)?255:0;return {data};}};}
+  getContext(){let img,src;return {drawImage(i,...args){img=i;src=args.slice(0,4);},getImageData(){reads++;if(img.tainted)throw Error('tainted');const [sx,sy,w,h]=src;const data=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++)data[(y*w+x)*4+3]=img.alpha(x,y,sx,sy)?255:0;return {data};}};}
 }
-const ctx={OffscreenCanvas:Canvas,console:{warn(){}}};
-const C=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../utils/CollisionSystem.js'),'utf8')+'\nCollisionSystem',ctx);
+const {C}=collision({OffscreenCanvas:Canvas,console:{warn(){}}});
 const image=(alpha,tainted=false)=>({width:1024,height:1024,complete:true,alpha,tainted});
-// Synthetic 48px sprites: narrow blade and wider guard. Each direction has the
-// same transparent margins as a sheet with isolated weapon frames.
 const swordImage=image((x,y,sx,sy)=>{const d=Math.round((sy-191)/48),p=d===0?y:d===1?47-x:d===2?x:47-y,q=d===0||d===3?x:y;return p>=4&&p<42&&Math.abs(q-24)<(p>=10&&p<14?7:2);});
 const leverImage=image((x,y)=>x>=14&&x<34&&y>=17&&y<32);
 const scene={assets:{img(k){return k==='object'?swordImage:leverImage;}},toRemove:[]};
@@ -27,5 +24,5 @@ test('alavanca: cabo nao aciona',()=>{const s=sword(2);C.swordPose(s);const a=s.
 test('interruptor 24px usa origem visual propria',()=>{const l=lever(100,100,{w:24,h:24,imgX:10,imgY:1});const rs=C.leverRects(l);assert.ok(rs.length);approx(rs[0].x,100);});
 test('fallback CORS: geometria reduzida e jogavel',()=>{const img=image(()=>true,true),sc={assets:{img(){return img;}},toRemove:[]},s={...sword(0),scene:sc};C.swordPose(s);assert.equal(s._swordBlade.length,1);const b=s._swordBlade[0];const l=lever(b.x+4,b.y+4,{scene:sc});assert.equal(C.intersects(s,l),true);l.y+=24;assert.equal(C.intersects(s,l),false);});
 test('espada expirada nao ativa a alavanca',()=>{const s=sword(0);C.swordPose(s);const b=s._swordBlade[0];s._collisionExpired=true;assert.equal(C.intersects(s,lever(b.x+4,b.y+4)),false);});
-test('patch de desenho preserva demais funcoes e nao reaplica',()=>{const src='function desenhaEspada() {\n    ctx.save();\n    ctx.translate(this.x - this.scene.cameraX, this.y - this.scene.cameraY);\n    const offset = this.renderOffsetSword || { x: 0, y: 0 };\n    ctx.restore();\n}\nfunction outra(){return 1;}';const out=patchDrawing(src);assert.ok(out.includes('CollisionSystem.swordPose(this)'));assert.ok(out.endsWith('function outra(){return 1;}'));new vm.Script(out);assert.throws(()=>patchDrawing(out));});
-console.log(`${count} testes especificos aprovados.`);
+test('desenho real usa pose da espada e respeita expiracao',()=>{const calls=[],ctx={save(){},restore(){},translate(){},drawImage(){calls.push(1);}};const {run}=collision({ctx,OffscreenCanvas:Canvas,console:{warn(){}}},['utils/DrawingUtils.js']);const draw=run('desenhaEspada');const s=sword(0);s.scene.cameraX=0;s.scene.cameraY=0;draw.call(s);assert.equal(calls.length,1);assert.ok(s._swordBlade.length);s._collisionExpired=true;draw.call(s);assert.equal(calls.length,1);});
+console.log(count+' testes de espada aprovados.');

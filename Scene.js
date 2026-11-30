@@ -549,7 +549,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                 /* BM_HOSTILE_PROJECTILE_IMPACT_1B */
                 /* BM_MAGIC_PROJECTILE_IMPACT_1A */
                 if (projectile.props.bmDamageOrigin === 'mirrorPuzzle' && projectile.props.modelo === 'mirrorMagic') {
-                    BMMagicProjectileLab.playerImpact(this, projectile, i);
+                    MirrorPuzzleRuntime.playerImpact(this, projectile, i);
                 } else if (projectile.props.bmDamageOrigin === 'hostileProjectileLab' && projectile.props.modelo === 'fireball') {
                     BMHostileProjectileLab.playerImpact(this, projectile, i);
                 } else if (witchImpact) {
