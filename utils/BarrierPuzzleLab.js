@@ -1,0 +1,29 @@
+/* Loaded only by the separate laboratory HTML. Uses real Blue Moon player and sword. */
+(function(root){'use strict';
+const R=root.BarrierPuzzleRuntime,F=root.BarrierPuzzleFixtures,C=CollisionSystem;
+const q=new URLSearchParams(location.search);let selected=Math.max(0,Math.min(5,(parseInt(q.get('case'),10)||1)-1)),side=q.get('side')==='right'?1:0,active=null,pending=true,held=false,notice='',noticeAge=0;
+R.installCollision(C);
+const p=Scene.prototype,nativeDefine=p.gameDefiner,nativeMove=p.mover,nativeMap=p.desenharMapa,nativeDraw=p.desenhar,nativeClear=p.limparCena,nativeSolid=C.solid;
+function valid(s){return s.stageIndex===1&&s.map&&s.pc&&C.bounds(s.map).w===13&&C.bounds(s.map).h===10&&C.size(s.map)===32;}
+function msg(t){notice=t;noticeAge=2.5;}
+function sound(s,k){try{s.assets?.play(k);}catch(_){} }
+function place(r,C){const b=R.box(r,r.state.terminals[r.startSide]);Object.assign(r.scene.pc,{x:b.x,y:b.y,vx:0,vy:0,onTP:false,atravessa:0});C.sync(r.scene.pc,r.map);r.scene.spritesT.length=0;r.scene.spritesTE.length=0;}
+function unmount(){if(active){R.unmount(active);active=null;}}
+function mount(s){unmount();const f=F.get(selected);const r=R.mountRegion(s,f,{x:1,y:1},C,{onFeedback(event){if(event==='toggle'){sound(s,'runereset');msg('Barreiras alternadas');}else if(event==='blocked')msg('Uma barreira está ocupada.');else if(event==='reset'){sound(s,'runereset');msg('Configuração inicial restaurada.');}else{sound(s,'bmMirrorComplete');msg('Concluído! Retorno livre.');}}});r.startSide=f.mode==='path'?side:0;r.entry=r.startSide;r.fixture=f;
+ // The lobby is dedicated to this HTML only; remove its original portals and objects.
+ for(const k of ['spritesTP','spritesE','spritesO','spritesPoder','spritesSpike','spritesTE','spritesT','spritesEV','spritesXP','toRemove'])if(Array.isArray(s[k]))s[k].length=0;
+ s.spriteCounter=s.estagio?.sprites?.length||0;s.dialogo='';active=r;place(r,C);s.pc.mana=5;pending=false;msg('Use a espada nos cristais.');}
+// A lab-only enclosure stops the unused 11th lobby column and all bypasses.
+C.solid=function(map,x,y,s){if(active&&active.map===map&&(x<active.x||y<active.y||x>=active.x+active.state.w||y>=active.y+active.state.h))return true;return nativeSolid.call(this,map,x,y,s);};
+p.gameDefiner=function(...args){const result=nativeDefine.apply(this,args);if(valid(this)){if(pending||!active||active.map!==this.map||active.pc!==this.pc)mount(this);this.sceneMessages.length=0;this.dialogo='';}else if(active){unmount();pending=true;}return result;};
+p.mover=function(dt,...args){const r=active;if(r&&r.scene===this&&valid(this)&&!this.paused&&this.theEnd<=0){const pressed=typeof input!=='undefined'&&!!input.comandos?.resetSokoban?.valor;if(pressed&&!held&&!r.state.completed){place(r,C);R.reset(r,C);}held=pressed;}
+ const result=nativeMove.call(this,dt,...args);if(r&&r===active&&valid(this)&&!this.paused&&this.theEnd<=0&&this.pc.vidas>0){R.update(r,dt);noticeAge=Math.max(0,noticeAge-(Number.isFinite(dt)?dt:0));const t=r.state.terminals[1-r.startSide],b=R.box(r,t);if(Math.abs(this.pc.x-b.x)<10&&Math.abs(this.pc.y-b.y)<10)R.complete(r);}return result;};
+p.desenharMapa=function(...args){const result=nativeMap.apply(this,args);const r=active;if(!r||r.scene!==this||!valid(this))return result;const ctx=this.ctx,z=r.z,x=r.x*z-this.cameraX,y=r.y*z-this.cameraY;
+ ctx.save();try{ctx.fillStyle='#121720';ctx.fillRect(x-z,y-z,(r.state.w+2)*z,(r.state.h+2)*z);for(let j=0;j<r.state.h;j++)for(let i=0;i<r.state.w;i++){ctx.fillStyle=(i+j)%2?'#333b46':'#303843';ctx.fillRect(x+i*z,y+j*z,z,z);ctx.strokeStyle='#252c36';ctx.strokeRect(x+i*z+.5,y+j*z+.5,z-1,z-1);}R.draw(r,ctx,this.cameraX,this.cameraY);
+ for(let i=0;i<2;i++){const b=R.box(r,r.state.terminals[i]),bx=b.x-this.cameraX,by=b.y-this.cameraY;ctx.strokeStyle=i===r.startSide||r.state.completed?'#77cc93':'#f1ce70';ctx.lineWidth=2;ctx.strokeRect(bx-12,by-12,24,24);if(i!==r.startSide&&!r.state.completed){ctx.fillStyle='#f1ce70';ctx.beginPath();ctx.moveTo(bx,by-9);ctx.lineTo(bx+9,by);ctx.lineTo(bx,by+9);ctx.lineTo(bx-9,by);ctx.closePath();ctx.fill();}else{ctx.fillStyle='#77cc93';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.fillText(i===r.startSide?'E':'✓',bx,by+5);}}
+ }finally{ctx.restore();}return result;};
+p.desenhar=function(...args){const result=nativeDraw.apply(this,args);const r=active;if(!r||r.scene!==this||!valid(this))return result;const ctx=this.ctx,x=24,y=350;ctx.save();try{ctx.fillStyle='#fff';ctx.font='bold 19px Arial';ctx.textAlign='left';ctx.fillText(`Laboratório ${selected+1}/6 — ${r.fixture.name}`,x,y);ctx.font='14px Arial';ctx.fillStyle='#b9c2ce';ctx.fillText(r.fixture.description,x,y+24);ctx.fillText('1–6: cenário  |  7: repetir cenário  |  8: trocar lado (cenário 3)',x,y+48);ctx.fillText('Espada: alternar  |  Reset de Sokoban/R2: restaurar antes da conclusão',x,y+68);ctx.fillStyle=r.state.completed?'#83d7a0':'#e4c477';ctx.fillText(`Acionamentos: ${r.state.actions}  |  ${r.state.completed?'Concluído — saída livre':'Objetivo: '+(r.state.mode==='path'?'terminal oposto':'marcador dourado')}`,x,y+94);if(noticeAge>0){ctx.fillStyle='#fff';ctx.fillText(notice,x,y+117);}}finally{ctx.restore();}return result;};
+p.limparCena=function(...args){if(active?.scene===this){unmount();pending=true;}return nativeClear.apply(this,args);};
+root.addEventListener('keydown',e=>{if(e.repeat)return;if(/^[1-6]$/.test(e.key)){selected=Number(e.key)-1;pending=true;e.preventDefault();}else if(e.key==='7'){pending=true;e.preventDefault();}else if(e.key==='8'){if(selected===2){side=1-side;pending=true;}e.preventDefault();}});
+root.BMBarrierLab={select(n,start='left'){if(!Number.isInteger(n)||n<1||n>6)throw Error('Cenário 1–6');selected=n-1;side=start==='right'?1:0;pending=true;},status(){return active?{case:selected+1,side:active.startSide,mask:active.state.mask,actions:active.state.actions,completed:active.state.completed}:null;}};
+})(globalThis);

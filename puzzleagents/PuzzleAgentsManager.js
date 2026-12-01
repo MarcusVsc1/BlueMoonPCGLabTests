@@ -48,6 +48,7 @@ class PuzzleAgentsManager {
         this.auxiliaryOverrides.length=0;
         BMHostileProjectileAgent.register(this);
         MirrorPuzzleAgent.register(this);
+        globalThis.BarrierPuzzleAgent?.register(this);
         this.criarTags(sortedRooms);
         var orderedRooms = this.ordenarPorNivel(this.mapGraph)
         // BM_PATH_AGENT_1B: reserve alternatives after progression tags, before population.
@@ -60,6 +61,8 @@ class PuzzleAgentsManager {
         this.bmPathStats=PathAgent.allocate(this,orderedRooms,bmPathOptions,random);
         // BM_HOSTILE_PROJECTILE_AGENT_5C2 — sem ticket no sorteio; reserva explicita apos o PathAgent nativo.
         this.bmHostileProjectileAgent=BMHostileProjectileAgent.allocate(this,orderedRooms,bmPathOptions);
+        if(globalThis.BarrierPuzzlePolicy?.config().natural)this.bmBarrierBudget=new BarrierPuzzlePolicy.Budget(this,orderedRooms,seedValueURL);
+        this.bmBarrierPathAgent=globalThis.BarrierPathAgent?.allocate(this,orderedRooms,bmPathOptions);
         this.bmPathAgentReport=PathAgent.report(this.mapGraph,orderedRooms,bmPathOptions);
         console.debug('[PathAgent 2] labirintos', {reserved:this.bmPathSlots.length,...this.bmPathStats,rooms:this.bmPathAgentReport});
 
@@ -71,6 +74,7 @@ class PuzzleAgentsManager {
             yield {phase:3,label:'Preparando desafios'+bmPuzzle,done:bmRoomIndex,total:orderedRooms.length};
             bmRoomIndex++;
             if(this.bmHostileProjectileAgent?.populate(room,this.calcularNivel(orderedRooms.indexOf(room),orderedRooms.length - 2)))continue;
+            if(this.bmBarrierPathAgent?.populate(room))continue;
             const level=this.calcularNivel(orderedRooms.indexOf(room),orderedRooms.length-2);
             if(this.auxiliaryOverrides.some(o=>o.populate(room,level)))continue;
             if(room.tag.auxiliar==='AuxiliaryFallback')this.placeBareReward(room);
