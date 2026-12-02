@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{performance}=require('node:perf_hooks');
 function createLoader(root,{skipMirrorLab=false,skipMirrorDiagnostics=false}={}){
  root=fs.realpathSync(root);const source=n=>fs.readFileSync(path.join(root,n),'utf8'),html=source('index.html');
-const noop=()=>{},ctx2d=new Proxy({measureText:t=>({width:String(t).length*6})},{get:(o,k)=>k in o?o[k]:noop});
+const noop=()=>{},gradient=()=>({addColorStop:noop}),ctx2d=new Proxy({measureText:t=>({width:String(t).length*6}),createLinearGradient:gradient,createRadialGradient:gradient},{get:(o,k)=>k in o?o[k]:noop});
 return function loadGame(seed,rooms,control=false){
  const loc={search:`?seed=${seed}&rooms=${rooms}`+(control?'&bmMirrorNatural=0':'')};
  const element=()=>({style:{},addEventListener:noop,removeEventListener:noop,getContext:()=>ctx2d,appendChild:noop,setAttribute:noop,focus:noop,width:576,height:384});

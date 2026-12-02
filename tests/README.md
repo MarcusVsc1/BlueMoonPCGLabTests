@@ -6,13 +6,15 @@ Node.js 22 ou superior, sem dependências externas. Executar na raiz do reposit�
 node tests/run-all.js --list
 node tests/run-all.js
 node tests/run-all.js --suite mirrors,abyss
+node tests/run-all.js --suite adventure
 node tests/run-all.js --suite integration --reference
 node tests/run-all.js --output ../BlueMoon-testes.json
 ```
 
 - `core/game-loader.js`: carrega os scripts e o HTML reais em VM com canvas, áudio, eventos e entrada simulados.
 - `core/native-runner.js`: cria uma masmorra real, verifica invariantes e produz hash do estado, tags, espelhos, abismos e demais dados. `createRunner(root)(seed, rooms, control)`; `control=true` desabilita os espelhos. Opções `skipMirrorLab`/`skipMirrorDiagnostics` para testar independência.
-- `mirrors/`, `abyss/`, `mechanics/`, `agents/`: testes unitários e de runtime. Os dois antigos caminhos de runner são aliases de uma linha para o núcleo, não executores duplicados. Os seeds de teste existentes mantêm seus nomes literais para não alterar a referência determinística.
+- `mirrors/`, `abyss/`, `mechanics/`, `agents/`, `adventure/`: testes unitários e de runtime. Os dois antigos caminhos de runner são aliases de uma linha para o núcleo, não executores duplicados. Os seeds de teste existentes mantêm seus nomes literais para não alterar a referência determinística.
+- `adventure/mode.test.js`: valida a seleção de modos, a sala experimental, colisões, ações básicas, retorno, reinicialização e isolamento do fluxo tradicional.
 - `integration/dungeons.test.js`: 16 casos (394 salas), incluindo controles e recusas. `--reference` compara o resultado com os hashes do relatório 4E.4 aprovado. Os testes também são executáveis sem essa flag, permitindo mudanças intencionais.
 - `legacy`: executa os seis scripts de regressão originais, modernizados em 4E.5B. `core/isolated-loader.js` carrega dependências reais de colisão (incluindo PitFallSystem) e do labirinto; `core/projectile-fixtures.js` compartilha fixtures e a função real de desenho. Nenhum teste exige instaladores antigos. Scripts de patch históricos permanecem fora da execução. Falha ou ausência de qualquer um dos seis scripts faz a execução geral retornar código diferente de zero.
 - Contratos certificados: espinho 24×24, pés 10×10, projéteis atravessam tipos -1/8/9, param e dissipam em paredes por 0,35 s, caixas Sokoban tipo 7 com interpolação visual. Estes valores estão no código de produção anterior à refatoração, não são mudanças de balanceamento. As verificações de renderização usam canvas simulado.

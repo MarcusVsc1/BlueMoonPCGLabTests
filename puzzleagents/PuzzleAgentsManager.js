@@ -48,6 +48,7 @@ class PuzzleAgentsManager {
         this.auxiliaryOverrides.length=0;
         BMHostileProjectileAgent.register(this);
         MirrorPuzzleAgent.register(this);
+        globalThis.MimicPuzzleAgent?.register(this);
         globalThis.BarrierPuzzleAgent?.register(this);
         this.criarTags(sortedRooms);
         var orderedRooms = this.ordenarPorNivel(this.mapGraph)
