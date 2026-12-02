@@ -1038,6 +1038,7 @@ Scene.prototype.desenharMensagensPersistentes = function () {
 
 Scene.prototype.updateCameraPosition = function () {
     if(BMAbyss.isFalling(this.pc)) return;
+    if(BMAdventureMode.updateCamera(this)) return;
     // BM_CAMERA_PIXEL_V1: alinhar a camera visual ao pixel interno do Canvas, sem arredondar o jogador.
     // Ajuste a posição da câmera conforme a movimentação do elemento central
     const cameraCenterX = this.pc.x;

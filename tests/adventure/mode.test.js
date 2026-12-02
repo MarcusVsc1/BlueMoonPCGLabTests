@@ -48,7 +48,12 @@ function mode(root) {
             height: cena1.map.LINES * cena1.map.SIZE,
             cells: cena1.map.cells.map(column => column.map(cell => cell.tipo))
         },
-        viewport: { width: cena1.w, height: cena1.h, canvasWidth: cena1.ctx.canvas.width, canvasHeight: cena1.ctx.canvas.height },
+        viewport: { width: cena1.w, height: cena1.h, canvasWidth: canvas.width, canvasHeight: canvas.height },
+        camera: { x: cena1.cameraX, y: cena1.cameraY },
+        rendered: {
+            player: { x: cena1.pc.x - cena1.cameraX, y: cena1.pc.y - cena1.cameraY },
+            room: { x: -cena1.cameraX, y: -cena1.cameraY, width: cena1.map.COLUMNS * cena1.map.SIZE, height: cena1.map.LINES * cena1.map.SIZE }
+        },
         objects: {
             stage: cena1.estagio.sprites.length,
             enemies: cena1.spritesE.length,
@@ -65,7 +70,10 @@ function mode(root) {
     assert.equal(initial.map.lines, 12);
     assert.equal(initial.map.width, 576);
     assert.equal(initial.map.height, 384);
-    assert.deepEqual(initial.viewport, { width: 576, height: 384, canvasWidth: 576, canvasHeight: 384 });
+    assert.deepEqual(initial.viewport, { width: 860, height: 640, canvasWidth: 860, canvasHeight: 640 });
+    assert.deepEqual(initial.camera, { x: -142, y: -128 });
+    assert.deepEqual(initial.rendered.player, { x: 430, y: 320 });
+    assert.deepEqual(initial.rendered.room, { x: 142, y: 128, width: 576, height: 384 });
     for (let x = 0; x < initial.map.columns; x++) {
         for (let y = 0; y < initial.map.lines; y++) {
             const border = x === 0 || y === 0 || x === initial.map.columns - 1 || y === initial.map.lines - 1;
@@ -92,9 +100,17 @@ function mode(root) {
         input.comandos.fireball.valor = 0;
         cena1.pc.comportar();
         input.comandos.espada.valor = 0;
-        return cena1.spritesT.map(sprite => sprite.props.modelo);
+        BMAdventureMode.updateCamera(cena1);
+        const shot = cena1.spritesT[0];
+        return {
+            models: cena1.spritesT.map(sprite => sprite.props.modelo),
+            viewport: [cena1.w, cena1.h, canvas.width, canvas.height],
+            screen: [shot.x - cena1.cameraX, shot.y - cena1.cameraY]
+        };
     })()`, adventure);
-    assert.deepEqual(plain(sword), ['espada']);
+    assert.deepEqual(plain(sword.models), ['espada']);
+    assert.deepEqual(plain(sword.viewport), [860, 640, 860, 640]);
+    assert.deepEqual(plain(sword.screen), [430, 320]);
 
     const fire = vm.runInContext(`(()=>{
         BMAdventureMode.restart(cena1);
@@ -102,14 +118,28 @@ function mode(root) {
         input.comandos.fireball.valor = 1;
         cena1.pc.comportar();
         input.comandos.fireball.valor = 0;
-        return {models:cena1.spritesT.map(sprite => sprite.props.modelo),mana:cena1.pc.mana};
+        BMAdventureMode.updateCamera(cena1);
+        const shot = cena1.spritesT[0];
+        return {
+            models:cena1.spritesT.map(sprite => sprite.props.modelo),
+            mana:cena1.pc.mana,
+            viewport:[cena1.w,cena1.h,canvas.width,canvas.height],
+            screen:[shot.x-cena1.cameraX,shot.y-cena1.cameraY],
+            expectedScreen:[
+                cena1.pc.x + cena1.pc.renderOffset.x + 15 - cena1.cameraX,
+                cena1.pc.y + cena1.pc.renderOffset.y + 15 - cena1.cameraY
+            ]
+        };
     })()`, adventure);
-    assert.deepEqual(plain(fire), { models: ['fireball'], mana: 4 });
+    assert.deepEqual(plain(fire.models), ['fireball']);
+    assert.equal(fire.mana, 4);
+    assert.deepEqual(plain(fire.viewport), [860, 640, 860, 640]);
+    assert.deepEqual(plain(fire.screen), plain(fire.expectedScreen));
 
     const reset = vm.runInContext(`(()=>{
         cena1.pc.x = 100;
         BMAdventureMode.returnToSelection(cena1);
-        const selection = {stageIndex:cena1.stageIndex,mode:cena1._bmMode,player:{x:cena1.pc.x,y:cena1.pc.y},viewport:{width:cena1.w,height:cena1.h,canvasWidth:cena1.ctx.canvas.width,canvasHeight:cena1.ctx.canvas.height}};
+        const selection = {stageIndex:cena1.stageIndex,mode:cena1._bmMode,player:{x:cena1.pc.x,y:cena1.pc.y},viewport:{width:cena1.w,height:cena1.h,canvasWidth:canvas.width,canvasHeight:canvas.height}};
         BMGameOver.bootTitle(cena1);
         BMGameOver.selectTitleMode(cena1, 'adventure');
         return {selection};
@@ -140,7 +170,7 @@ function mode(root) {
         room: { width: 576, height: 384, walls: true, empty: true },
         player: initial.player,
         collision: plain(collision),
-        actions: { sword: sword.length, fireball: fire.models.length },
+        actions: { sword: sword.models.length, fireball: fire.models.length },
         reset: restarted.lists,
         isolation: initial.stageIdentityPreserved,
         traditionalRegression: { rooms: traditional.actualRooms, control: traditional.control }

@@ -30,10 +30,9 @@
     const COLUMNS = 18;
     const LINES = 12;
     const TILE_SIZE = 32;
-    const WIDTH = COLUMNS * TILE_SIZE;
-    const HEIGHT = LINES * TILE_SIZE;
-    const START = Object.freeze({ x: WIDTH / 2, y: HEIGHT / 2 });
-    const viewports = new WeakMap();
+    const MAP_WIDTH = COLUMNS * TILE_SIZE;
+    const MAP_HEIGHT = LINES * TILE_SIZE;
+    const START = Object.freeze({ x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2 });
 
     function createRoomMap(assets) {
         const matrix = Array.from({ length: LINES }, (_, y) =>
@@ -65,34 +64,11 @@
         return player;
     }
 
-    function applyViewport(scene) {
-        if (!viewports.has(scene)) {
-            const canvas = scene.ctx?.canvas;
-            viewports.set(scene, {
-                width: scene.w,
-                height: scene.h,
-                canvasWidth: canvas?.width ?? scene.w,
-                canvasHeight: canvas?.height ?? scene.h
-            });
-        }
-        scene.w = WIDTH;
-        scene.h = HEIGHT;
-        if (scene.ctx?.canvas) {
-            scene.ctx.canvas.width = WIDTH;
-            scene.ctx.canvas.height = HEIGHT;
-        }
-    }
-
-    function restoreViewport(scene) {
-        const viewport = viewports.get(scene);
-        if (!viewport) return;
-        scene.w = viewport.width;
-        scene.h = viewport.height;
-        if (scene.ctx?.canvas) {
-            scene.ctx.canvas.width = viewport.canvasWidth;
-            scene.ctx.canvas.height = viewport.canvasHeight;
-        }
-        viewports.delete(scene);
+    function updateCamera(scene) {
+        if (!active(scene)) return false;
+        scene.cameraX = Math.round((MAP_WIDTH - scene.w) / 2);
+        scene.cameraY = Math.round((MAP_HEIGHT - scene.h) / 2);
+        return true;
     }
 
     function installAdventure(scene) {
@@ -106,7 +82,6 @@
             eventos: []
         };
         manager.estagios[STAGE_INDEX] = stage;
-        applyViewport(scene);
         const player = dependencies.createPlayer();
         dependencies.installPlayer(player, manager);
         resetScene(scene, { index: STAGE_INDEX, stage }, player);
@@ -115,11 +90,12 @@
         delete scene._bmRun;
         scene._bmAdventure = {
             stageIndex: STAGE_INDEX,
-            width: WIDTH,
-            height: HEIGHT,
+            width: MAP_WIDTH,
+            height: MAP_HEIGHT,
             start: { ...START },
             roomId: 'experimental-room'
         };
+        updateCamera(scene);
         scene.paused = false;
         return status(scene);
     }
@@ -128,7 +104,6 @@
         const manager = scene.gamer;
         const stage = manager?.estagios?.[1];
         if (!stage) throw new Error('Seleção de fases indisponível para o Modo Aventura.');
-        restoreViewport(scene);
         const player = dependencies.createPlayer();
         player.x = 206;
         player.y = 176;
@@ -151,8 +126,8 @@
             stageIndex: STAGE_INDEX,
             columns: COLUMNS,
             lines: LINES,
-            width: WIDTH,
-            height: HEIGHT,
+            width: MAP_WIDTH,
+            height: MAP_HEIGHT,
             roomId: scene._bmAdventure?.roomId,
             start: { x: scene.pc?.x, y: scene.pc?.y },
             enemies: scene.spritesE?.length || 0,
@@ -169,12 +144,13 @@
         STAGE_INDEX,
         COLUMNS,
         LINES,
-        WIDTH,
-        HEIGHT,
+        MAP_WIDTH,
+        MAP_HEIGHT,
         START,
         start: installAdventure,
         restart: installAdventure,
         returnToSelection: installSelection,
+        updateCamera,
         active,
         status
     });
