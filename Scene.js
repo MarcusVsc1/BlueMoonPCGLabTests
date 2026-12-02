@@ -771,6 +771,11 @@ Scene.prototype.gameDefiner = function () {
 
 
 Scene.prototype.desenharHUD = function () {
+    // BM_ADVENTURE_HUD_V1: o renderer tradicional permanece intacto.
+    if (typeof BMAdventureHUD !== "undefined" && BMAdventureMana.active(this)) {
+        BMAdventureEquipmentMenu.drawOffers(this);
+        if (BMAdventureHUD.draw(this)) return;
+    }
 
     //desenha o nome da personagem
     ctx.font = "30px Medieval";

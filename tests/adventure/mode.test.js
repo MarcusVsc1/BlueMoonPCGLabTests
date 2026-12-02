@@ -65,7 +65,7 @@ function mode(root) {
     assert.equal(initial.mode, 'adventure');
     assert.equal(initial.stageIndex, 4);
     assert.equal(initial.stageIdentityPreserved, true);
-    assert.deepEqual(initial.player, { x: 288, y: 192, vidas: 7, mana: 5 });
+    assert.deepEqual(initial.player, { x: 288, y: 192, vidas: 7, mana: 50 });
     assert.equal(initial.map.columns, 18);
     assert.equal(initial.map.lines, 12);
     assert.equal(initial.map.width, 576);
@@ -132,7 +132,7 @@ function mode(root) {
         };
     })()`, adventure);
     assert.deepEqual(plain(fire.models), ['fireball']);
-    assert.equal(fire.mana, 4);
+    assert.equal(fire.mana, 45);
     assert.deepEqual(plain(fire.viewport), [860, 640, 860, 640]);
     assert.deepEqual(plain(fire.screen), plain(fire.expectedScreen));
 

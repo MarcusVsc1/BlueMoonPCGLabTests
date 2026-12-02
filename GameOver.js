@@ -181,9 +181,12 @@ const BMGameOver = (() => {
             txt(menuHint(),430,555,15,'#a3b5d1');
         }finally{c.restore();}
     }
-    const pauseLabels=['Continuar','Controles','Reiniciar esta run','Abandonar run','Configurações'];
-    const adventurePauseLabels=['Continuar','Controles','Reiniciar sala experimental','Voltar à seleção de modos','Configurações'];
-    function pauseItems(owner){return owner?.adventure?adventurePauseLabels:pauseLabels;}
+    const pauseOptions=[['continue','Continuar'],['controls','Controles'],['restart','Reiniciar esta run'],['leave','Abandonar run'],['settings','Configurações']];
+    const adventurePauseOptions=[['continue','Continuar'],['character','Personagem'],['settings','Configurações'],['controls','Controles'],['restart','Reiniciar sala experimental'],['leave','Voltar à seleção de modos']];
+    function pauseOptionsFor(owner){return owner?.adventure?adventurePauseOptions:pauseOptions;}
+    function pauseItems(owner){return pauseOptionsFor(owner).map(option=>option[1]);}
+    function pauseOptionId(owner,index=owner.choice){return pauseOptionsFor(owner)[index]?.[0];}
+    function pauseIsRestart(owner){return pauseOptionId(owner,owner.mainChoice)==='restart';}
     // BM_CONTROLS_V1 / BM_CONTROLS_V2 — editor modal compartilhado.
     function openBindings(owner,kind){owner.screen='bindings';owner.bindingKind=kind;owner.bindingChoice=0;owner.capture=null;owner.bindingMessage='';}
     function bindingItems(owner){return [...(owner.bindingKind==='keyboard'?BMControls.keyNames:BMControls.padNames),'defaults','return'];}
@@ -262,6 +265,18 @@ const BMGameOver = (() => {
     }
     function resumePause(){const p=pausedMenu;if(!p||p.failed)return;pausedMenu=null;pauseRelease=p;neutralize();}
     function pauseAction(name){const p=pausedMenu;if(!p||!p.armed||p.exit||!name||focusLost)return;
+        if(p.screen==='equipmentOffer'){
+            const result=BMAdventureEquipmentMenu.action(p.scene,p.offer,name);
+            if(result==='cursor')playCursor(p.scene);
+            if(result==='close'){if(name==='confirm')playDecision(p.scene);else playCursor(p.scene);p.screen='equipmentRelease';resumePause();}
+            return;
+        }
+        if(p.screen==='character'){
+            const result=BMAdventureCharacterMenu.action(p.scene,p.character,name);
+            if(result==='close'){p.screen='main';p.choice=p.mainChoice;p.character=null;p.armed=false;playCursor(p.scene);}
+            else if(result==='cursor')playCursor(p.scene);else if(result==='decision')playDecision(p.scene);
+            return;
+        }
         if(p.screen==='bindings'){bindingAction(p.scene,p,name);return;}
         if(p.screen==='settings'){settingsAction(p.scene,p,name,p);return;}
         if(p.failed){if(name==='confirm'){playDecision(p.scene);p.exit={retry:false,elapsed:0};}return;}
@@ -269,16 +284,31 @@ const BMGameOver = (() => {
             if(p.screen==='main')resumePause();else{p.screen='main';p.choice=p.mainChoice??0;playCursor(p.scene);}return;
         }
         if(p.screen==='main'&&name==='right'&&!p.adventure){copySeed(p,p.scene._bmRun?.seed);playDecision(p.scene);return;}
-        if(p.screen==='controls'){if(name==='confirm'){playDecision(p.scene);p.screen='main';p.choice=1;}return;}
+        if(p.screen==='controls'){if(name==='confirm'){playDecision(p.scene);p.screen='main';p.choice=p.mainChoice;}return;}
         if(name==='up'||name==='down'){const n=p.screen==='confirm'?2:pauseItems(p).length;p.choice=(p.choice+(name==='up'?-1:1)+n)%n;playCursor(p.scene);return;}
         if(name!=='confirm')return;
         playDecision(p.scene);
         if(p.screen==='confirm'){
-            if(p.choice===0){p.screen='main';p.choice=p.mainChoice;}else p.exit={retry:p.mainChoice===2,elapsed:0};return;
+            if(p.choice===0){p.screen='main';p.choice=p.mainChoice;}else p.exit={retry:pauseIsRestart(p),elapsed:0};return;
         }
-        if(p.choice===0)resumePause();else if(p.choice===1){p.mainChoice=1;p.screen='controls';}else if(p.choice===4){openSettings(p);}else{p.mainChoice=p.choice;p.screen='confirm';p.choice=0;}
+        switch(pauseOptionId(p)){
+            case 'continue':resumePause();break;
+            case 'character':p.mainChoice=p.choice;p.character=BMAdventureCharacterMenu.open(p.scene);if(p.character){p.screen='character';p.armed=false;}break;
+            case 'controls':p.mainChoice=p.choice;p.screen='controls';break;
+            case 'settings':openSettings(p);break;
+            case 'restart':case 'leave':p.mainChoice=p.choice;p.screen='confirm';p.choice=0;break;
+        }
     }
-    function drawPause(scene,p){const c=scene.ctx,w=scene.w,h=scene.h;
+    function drawPause(scene,p){
+        if(p.screen==='equipmentOffer'&&BMAdventureEquipmentMenu.draw(scene,p.offer,{hint:'← →: selecionar • '+BMControls.combo('confirm')+': confirmar • Esc / '+BMControls.padLabel(preferredPad(),'fire')+': manter'}))return;
+        if(p.screen==='equipmentRelease'){const c=scene.ctx;c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;if(p.frame)c.drawImage(p.frame,0,0,scene.w,scene.h);else{c.fillStyle='#090b12';c.fillRect(0,0,scene.w,scene.h);}}finally{c.restore();}return;}
+        if(p.screen==='character'&&BMAdventureCharacterMenu.draw(scene,p.character,{
+            level:BMAdventureHUD.snapshot(scene).level,
+            equipmentActions:'↑ ↓: consultar • Esc / '+BMControls.padLabel(preferredPad(),'fire')+': voltar',
+            tabs:'← → / '+BMControls.combo('previous')+' / '+BMControls.combo('next')+': abas',
+            actions:'↑ ↓: selecionar • '+BMControls.combo('confirm')+': aplicar • Esc / '+BMControls.padLabel(preferredPad(),'fire')+': voltar'
+        }))return;
+        const c=scene.ctx,w=scene.w,h=scene.h;
         c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
             if(p.frame)c.drawImage(p.frame,0,0,w,h);else{c.fillStyle='#080b13';c.fillRect(0,0,w,h);}
             c.fillStyle='rgba(4,8,16,.72)';c.fillRect(0,0,w,h);
@@ -292,23 +322,28 @@ const BMGameOver = (() => {
             text(p.failed?(p.initialFailure?'FALHA AO INICIAR':'FALHA AO REINICIAR'):p.screen==='controls'?'CONTROLES':p.screen==='confirm'?'CONFIRMAR':'P A U S A D O',-208,32,'#c8dcfa');
             if(p.failed){text(p.initialFailure?'Não foi possível gerar a run. Confira o console (F12).':'Não foi possível recriar a run. Confira o console (F12).',-110,16);item('Voltar à seleção de fases',0,true);}
             else if(p.screen==='controls'){controlRows().forEach(([a,b],i)=>{text(a,-151+i*37,16,'#b3c9ed',-250,'left');text(b,-151+i*37,16,'#e3e9f5',250,'right');});text(menuHint(),204,15,'#a3b5d1');}
-            else if(p.screen==='confirm'){text(p.mainChoice===2?(p.adventure?'Reiniciar a sala experimental?':'Reiniciar esta run com a mesma seed?'):(p.adventure?'Voltar à seleção de modos?':'Abandonar a run e voltar à seleção?'),-132,19);text('Todo o progresso atual será perdido.',-97,16,'#e7b6a8');item('Cancelar',-30,p.choice===0);item(p.mainChoice===2?'Reiniciar desde o início':p.adventure?'Voltar aos modos':'Abandonar run',26,p.choice===1);}
-            else{const r=scene._bmRun;const reason=({blur:'Janela sem foco — retome quando estiver pronto.',disconnect:'Controle desconectado — use o teclado ou reconecte.'})[p.reason];text(p.seedMessage||reason||(p.adventure?'Modo Aventura  •  Sala experimental':'Seed: '+(r?.seed??'—')+'  •  Tempo: '+time(r?.seconds||0)+'  •  →: copiar seed'),-151,15,'#a8bad6');pauseItems(p).forEach((s,i)=>item(s,-115+i*60,p.choice===i));}
+            else if(p.screen==='confirm'){text(pauseIsRestart(p)?(p.adventure?'Reiniciar a sala experimental?':'Reiniciar esta run com a mesma seed?'):(p.adventure?'Voltar à seleção de modos?':'Abandonar a run e voltar à seleção?'),-132,19);text('Todo o progresso atual será perdido.',-97,16,'#e7b6a8');item('Cancelar',-30,p.choice===0);item(pauseIsRestart(p)?'Reiniciar desde o início':p.adventure?'Voltar aos modos':'Abandonar run',26,p.choice===1);}
+            else{const r=scene._bmRun;const reason=({blur:'Janela sem foco — retome quando estiver pronto.',disconnect:'Controle desconectado — use o teclado ou reconecte.'})[p.reason];text(p.seedMessage||reason||(p.adventure?'Modo Aventura  •  Sala experimental':'Seed: '+(r?.seed??'—')+'  •  Tempo: '+time(r?.seconds||0)+'  •  →: copiar seed'),-151,15,'#a8bad6');pauseItems(p).forEach((s,i)=>item(s,-115+i*(p.adventure?52:60),p.choice===i));}
             if(p.screen!=='controls')text(p.failed?'Enter / X: confirmar':menuHint(),205,14,'#a3b5d1');
         }finally{c.restore();}}
     function pauseTick(scene,dt){lastScene=scene;const g=preferredPad(),id=padIdentity(g),now=pausePad(g);
+        if(pausedMenu?.screen==='character'){for(const a of ['previous','next'])if(BMControls.pressed(g,a))now.add(a);}
         const disconnected=activePad!==null&&!connectedPads().some(q=>padIdentity(q)===activePad);activePad=id;
         const start=now.has('start')&&!pauseLast.has('start');
         if(!pausedMenu&&!pauseRelease){if(disconnected)openPause(scene,'disconnect');else if(focusLost)openPause(scene,'blur');else if(start)openPause(scene);}
         if(pauseRelease){const p=pauseRelease;
-            if(focusLost||disconnected){pauseRelease=null;pausedMenu=p;p.armed=false;p.reason=disconnected?'disconnect':'blur';}
+            if(focusLost||disconnected){pauseRelease=null;pausedMenu=p;if(p.screen==='equipmentRelease'){p.screen='main';p.choice=0;}p.armed=false;p.reason=disconnected?'disconnect':'blur';}
             else if(!keys.size&&!pauseHeld(g)){neutralize();scene.paused=p.previousPaused;pauseRelease=null;if(p.theme)p.theme.volume=p.volume;if(p.frame){const c=scene.ctx;c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(p.frame,0,0);}finally{c.restore();}}pauseLast=now;return true;}
             else{drawPause(scene,p);pauseLast=now;return true;}
+        }
+        if(!pausedMenu&&!focusLost&&pauseEligible(scene)&&!scene.paused){
+            const offer=BMAdventureEquipment.nearby(scene);
+            if(offer&&openPause(scene,'equipment')){pausedMenu.offer=BMAdventureEquipmentMenu.open(scene,offer);pausedMenu.screen='equipmentOffer';pausedMenu.armed=false;}
         }
         if(!pausedMenu){pauseLast=now;return false;}
         const p=pausedMenu;
         if(!focusLost&&!keys.size&&!pauseHeld(g))p.armed=true;
-        if(!bindingPoll(scene,p,g,dt)&&p.armed&&!focusLost)for(const name of ['start','back','up','down','left','right','confirm'])if(now.has(name)&&!pauseLast.has(name)){pauseAction(name);break;}
+        if(!bindingPoll(scene,p,g,dt)&&p.armed&&!focusLost)for(const name of ['start','back','up','down','left','right','previous','next','confirm'])if(now.has(name)&&!pauseLast.has(name)){pauseAction(name);break;}
         pauseLast=now;
         if(!pausedMenu)return true;
         drawPause(scene,p);

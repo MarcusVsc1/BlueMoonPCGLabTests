@@ -1,5 +1,8 @@
 var assetsMng = new AssetsManager();
         assetsMng.loadImage("hero", "assets/hero.png");
+        assetsMng.loadImage("lyraAdventurePortrait", "assets/lyra_adventure_portrait.png");
+        assetsMng.loadImage("lyraAdventureFull", "assets/lyra_adventure_full.png");
+        assetsMng.loadImage("lyraAdventureSword", "assets/lyra_adventure_sword.png");
         assetsMng.loadImage("hud", "assets/hud.png");
         assetsMng.loadImage("bluemoon", "assets/bluemoon.png");
         assetsMng.loadImage("mana", "assets/mana.png");

@@ -85,7 +85,7 @@
         const player = dependencies.createPlayer();
         dependencies.installPlayer(player, manager);
         resetScene(scene, { index: STAGE_INDEX, stage }, player);
-        player.mana = 5;
+        BMAdventureMana.initialize(player);
         scene._bmMode = 'adventure';
         delete scene._bmRun;
         scene._bmAdventure = {
