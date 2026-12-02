@@ -1,9 +1,9 @@
-/* Native AuxAgent: experimental registration; progression item stays owned by native inventory. */
+/* Native AuxAgent; progression item stays owned by native inventory. */
 class MimicPuzzleAgent extends AuxAgent {
- constructor({map,stage,scene,seed,maxAttempts=48}={}){super();this.defaultTag='MimicPuzzleAgent';Object.assign(this,{map,stage,scene,seed,maxAttempts});this.open=true;this.rooms=[];this.attempts=[];this.fallbacks=[];}
+ constructor({map,stage,scene,seed,maxAttempts=48}={}){super();this.defaultTag='MimicPuzzleAgent';Object.assign(this,{map,stage,scene,seed,maxAttempts});this.open=true;this.rooms=[];this.attempts=[];this.fallbacks=[];this.reservations=new Set();}
  get lateReplacementEligible(){return false;}
  elegivel(graph,room){const t=room.tag||{};return !AuxAgent.isHub(room)&&t.tipo==='colecionável'&&['KeyAndDoorAgent','LavaRoomAgent'].includes(t.subTipo)&&t.collectible?.props?.tipo==='objeto'&&t.collectible.props.subtipo==='colecionavel'&&!t.collectible.onGet&&!room.restricoes?.length&&graph.getNeighbors(room).length===1&&room.terminalCells?.length===1;}
- gerarTagAuxiliar(graph,room){if(!this.open||room.tag.auxiliar!=null||!this.elegivel(graph,room))return false;room.tag.auxiliar=this.defaultTag;return true;}
+ gerarTagAuxiliar(graph,room){if(!this.open||room.tag.auxiliar!=null||!this.elegivel(graph,room))return false;room.tag.auxiliar=this.defaultTag;this.reservations.add(room.roomId);return true;}
  validReservedRoom(graph,room){return this.elegivel(graph,room);}
  beginPopulation(manager,ordered){this.open=false;this.tickets=ordered.filter(r=>r.tag?.auxiliar===this.defaultTag).map(r=>r.roomId);}
  replacementPolicy(room,level,manager){return {...manager.defaultReplacementPolicy(this.defaultTag),level:Math.max(1,Math.min(4,Math.ceil(Number(level)||1)))};}
@@ -25,7 +25,7 @@ class MimicPuzzleAgent extends AuxAgent {
  gerarAgenteAuxiliar(room,item,level,manager){const start=Date.now();level=Math.max(1,Math.min(4,Math.ceil(Number(level)||1)));const g=this.geometry(manager.mapGraph,room,item),record={roomId:room.roomId,level,w:room.roomWidth,h:room.roomHeight};if(!g){this.attempts.push({...record,reason:'geometry',ms:Date.now()-start});return false;}
  const pc=this.scene.pc,body={w:pc.w,h:pc.h,standardSpd:pc.standardSpd||135,collisionBox:{...pc.collisionBox},hurtBox:{...pc.hurtBox}};const result=BMMimicCornerPlanner.plan({...g,level,seed:`${this.seed}:mimic:${room.roomId}:${level}`,collision:CollisionSystem,body,maxAttempts:this.maxAttempts});if(!result.accepted){this.attempts.push({...record,reason:result.reason,attempts:result.attempts,failures:result.failures,ms:Date.now()-start});return false;}
  const f=result.layout;for(const [x,y] of [...f.walls,f.gate])this.map.cells[x][y].tipo=6;BMMimicDungeonRuntime.mount(this.scene,this.stage,room,f,item);room.bmMimic={level,layout:f,portalType:g.portalType,inputs:result.inputs,native:result.native,difficulty:result.difficulty};this.rooms.push({...record,entry:g.entry,portalType:g.portalType,attempts:result.attempts,failures:result.failures,style:f.style,mode:f.mode,kind:f.objective.kind,metrics:result.metrics,ms:Date.now()-start});return true;}
- report(){return {tickets:this.tickets||[],rooms:this.rooms,attempts:this.attempts,fallbacks:this.fallbacks};}
- static register(manager){MimicPuzzleAgent.current=null;const q=new URLSearchParams(globalThis.location.search);if(q.get('bmMimicAux')!=='1'||q.has('bmMagicLab')||q.has('bmProjectileLab'))return;const stage=gerenciador.estagios[0],a=new MimicPuzzleAgent({map:stage.mapa,stage,scene:cena1,seed:seedValueURL});MimicPuzzleAgent.current=a;manager.auxAgents.set(a.defaultTag,{agent:a,chance:1,factor:.5});}
+ report(){return {tickets:this.tickets||[],rooms:this.rooms,attempts:this.attempts,fallbacks:this.fallbacks,...(this.budget?{lottery:this.budget.report()}:{} )};}
+ static register(manager){MimicPuzzleAgent.current=null;const policy=MimicPuzzlePolicy;if(!policy.config().aux)return;const stage=gerenciador.estagios[0],a=new MimicPuzzleAgent({map:stage.mapa,stage,scene:cena1,seed:seedValueURL});MimicPuzzleAgent.current=a;manager.auxAgents.set(a.defaultTag,{agent:a,chance:policy.settings.chance,factor:policy.settings.factor});}
 }
 globalThis.MimicPuzzleAgent=MimicPuzzleAgent;

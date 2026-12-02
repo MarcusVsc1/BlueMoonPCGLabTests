@@ -34,10 +34,10 @@
     <!-- BLUEMOON_PERSISTENT_INVENTORY_V1 -->
     <script src="model/Inventory.js"></script>
     <script src="Controls.js?bmControls=2&bmRuneSeals=1"></script>
-    <script src="utils/InventoryHUD.js?bmControls=2"></script>
+    <script src="utils/InventoryHUD.js?bmControls=2&bmAdventureConsolidation=1"></script>
     <!-- BM_DUNGEON_MAP_V1 -->
     <script src="utils/DungeonMap.js?bmMapGamepad=2&bmControls=2&bmTutorial=1&bmKnownHoles=1&bmAbyssAgent=4&bmMapCarrier=3&bmMirror4B=1&bmMirror4D1=1"></script>
-    <script src="Scene.js?bmAdventureHUD=1&bmEquipment=1&refactor=3&bmEnemyAggro=2&bmGameOver=1&bmCameraPixel=1&bmDeathCause=6&bmVictory=1&bmSettings=1&bmWitchImpact=1&bmWitchAI=2&bmEnemySpacing=2&bmNecromancerRoom=1&bmWitchGhostSpacing=1&bmRuneComplete=4&bmAbyssFall=2&bmAbyssCombat=5.1&bmHostileImpact=1B&bmMagic1A=1"></script>
+    <script src="Scene.js?bmAdventureHUD=1&bmEquipment=1&bmAdventureConsolidation=1&refactor=3&bmEnemyAggro=2&bmGameOver=1&bmCameraPixel=1&bmDeathCause=6&bmVictory=1&bmSettings=1&bmWitchImpact=1&bmWitchAI=2&bmEnemySpacing=2&bmNecromancerRoom=1&bmWitchGhostSpacing=1&bmRuneComplete=4&bmAbyssFall=2&bmAbyssCombat=5.1&bmHostileImpact=1B&bmMagic1A=1"></script>
     <script src="Settings.js?bmSettings=1"></script>
     <script src="AssetsManager.js?bmGameOver=3&bmMenuAudio=2&bmSettings=1"></script>
     <script src="GameManager.js?bmArena=13&bmGameOver=3&bmFireWave=1&bmVictory=1&bmRun=1&bmTutorial=1&bmLoading=1"></script>
@@ -84,14 +84,14 @@
     <script src="puzzleagents/commonagents/Hub.js"></script>
     <script src="RunManager.js?bmRun=1&bmSeed=1&bmLoading=1&bmMirror4B=1&bmMirror4D1=1"></script>
     <script src="Tutorial.js?bmTutorial=1&bmRuneSeals=1"></script>
-    <script src="model/AdventureMana.js"></script>
-    <script src="model/AdventureEquipment.js"></script>
+    <script src="model/AdventureMana.js?bmAdventureConsolidation=1"></script>
+    <script src="model/AdventureEquipment.js?bmAdventureConsolidation=1"></script>
     <script src="utils/AdventureEquipmentMenu.js"></script>
-    <script src="AdventureMode.js?bmEquipment=1"></script>
-    <script src="model/AdventureAttributePreview.js?bmCharacterPolish=1&bmCharacterFeedback=1&bmMana=1"></script>
+    <script src="AdventureMode.js?bmEquipment=1&bmAdventureConsolidation=1"></script>
+    <script src="model/AdventureAttributePreview.js?bmCharacterPolish=1&bmCharacterFeedback=1&bmMana=1&bmAdventureConsolidation=1"></script>
     <script src="utils/AdventureCharacterMenu.js?bmCharacterFeedback=1&bmEquipment=1"></script>
-    <script src="utils/AdventureHUD.js?bmAdventureHUD=1&bmMana=1"></script>
-<script src="GameOver.js?bmCharacterMenu=1&bmCharacterPolish=1&bmEquipment=1&bmGameOver=6&bmVictory=1&bmPause=2.1&bmRun=1&bmTitle=2&bmSettings=1&bmControls=2&bmSeed=1&bmTutorial=1&bmLoading=1&bmWitchImpact=1&bmLeverDistance=1&bmRuneSeals=1&bmPassageMaze=2.1&bmAbyssAgent=4&bmAbyssCombat=5.1&bmPathAgent=2"></script>
+    <script src="utils/AdventureHUD.js?bmAdventureHUD=1&bmMana=1&bmAdventureConsolidation=1"></script>
+<script src="GameOver.js?bmCharacterMenu=1&bmCharacterPolish=1&bmEquipment=1&bmAdventureConsolidation=1&bmGameOver=6&bmVictory=1&bmPause=2.1&bmRun=1&bmTitle=2&bmSettings=1&bmControls=2&bmSeed=1&bmTutorial=1&bmLoading=1&bmWitchImpact=1&bmLeverDistance=1&bmRuneSeals=1&bmPassageMaze=2.1&bmAbyssAgent=4&bmAbyssCombat=5.1&bmPathAgent=2"></script>
 
     <script src="utils/PitFallSystem.js?refactor=3&bmAbyssFall=2"></script>
     <script src="utils/HostileProjectileLab.js?bmProjectile5C2=1"></script>
@@ -123,8 +123,11 @@
     <script src="utils/MimicDifficulty.js?mimicAux=3a"></script>
     <script src="utils/MimicCalibratedGenerator.js?mimicAux=3a"></script>
     <script src="utils/MimicCornerPlanner.js?mimicAux=3a"></script>
-    <script src="utils/MimicDungeonRuntime.js?mimicAux=3a2"></script>
-    <script src="puzzleagents/auxagents/MimicPuzzleAgent.js?mimicAux=3a"></script>
+    <script src="utils/MimicDungeonRuntime.js?mimicAux=3b"></script>
+    <script src="utils/MimicPathPlanner.js?mimicPath=3b"></script>
+    <script src="utils/MimicPuzzlePolicy.js?mimic=4b"></script>
+    <script src="puzzleagents/MimicPathAgent.js?mimicPath=4b"></script>
+    <script src="puzzleagents/auxagents/MimicPuzzleAgent.js?mimicAux=4b"></script>
     <script src="utils/BarrierPuzzleState.js?barrierDungeon=3b1"></script>
     <script src="utils/BarrierPuzzleRuntime.js?barrierDungeon=4b3"></script>
     <script src="utils/BarrierPuzzleSolver.js?barrierDungeon=3b1"></script>
@@ -262,10 +265,13 @@
                             assetsMng.play("shot");
                             this.mana -= manaCost;
                             this.spCD = 2;
+                            this.globalCD = 0.2;
+                            this.charStop = 0.3;
+                        } else if (!BMAdventureMana.active(this.scene)) {
+                            // Preserve a resposta original do modo tradicional.
+                            this.globalCD = 0.2;
+                            this.charStop = 0.3;
                         }
-
-                        this.globalCD = 0.2;
-                        this.charStop = 0.3;
                     }
 
                 }
@@ -578,7 +584,7 @@
                 bmGamepadActionsHeld[name]=pressed;
             }
             if(BMMapGamepad.update(scene,controller,elapsed))return;
-            if(scene.pc?.vidas>0&&scene.theEnd<=0&&(scene.stageIndex===0||scene.stageIndex===3)&&!scene.paused) {
+            if(scene.pc?.vidas>0&&scene.theEnd<=0&&(scene.stageIndex===0||scene.stageIndex===3||BMAdventureMode.active(scene))&&!scene.paused) {
                 const direction=Number(rising.itemProximo)-Number(rising.itemAnterior);
                 if(direction)scene.inventoryHUD.select(direction);
             }

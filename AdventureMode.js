@@ -95,6 +95,8 @@
             start: { ...START },
             roomId: 'experimental-room'
         };
+        BMAdventureMana.syncCapacity(scene);
+        player.mana = player.maxMana;
         updateCamera(scene);
         scene.paused = false;
         return status(scene);

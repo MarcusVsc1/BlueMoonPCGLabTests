@@ -1,21 +1,23 @@
 /* Blue Moon — HUD exclusivo do Modo Aventura. Etapa 2: apresentação, sem progressão. */
 (function (root, factory) {
-    const api = factory(typeof module === 'object' && module.exports ? require('../model/AdventureMana') : root.BMAdventureMana);
+    const commonJS = typeof module === 'object' && module.exports;
+    const api = factory(commonJS ? require('../model/AdventureMana') : root.BMAdventureMana,
+        commonJS ? () => require('../model/AdventureAttributePreview') : () => root.BMAdventureAttributePreview);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.BMAdventureHUD = api;
-})(globalThis, function (BMAdventureMana) {
+})(globalThis, function (BMAdventureMana, getAttributes) {
     'use strict';
     const PORTRAIT = 'lyraAdventurePortrait';
     const layout = Object.freeze({ margin: 20, portraitW: 76, portraitH: 79, barX: 107, barW: 224,
         lifeY: 38, lifeH: 22, manaY: 64, manaH: 17, ultimateY: 85, ultimateH: 13, xpH: 8, xpY: 102 });
     // Dados de demonstração, separados do jogador e do inventário reais.
     const profiles = Object.freeze({
-        base: Object.freeze({ level: 1, hp: 85, maxHp: 100, xp: 35, nextXp: 100, gold: 0, ultimate: false, acquired: false, energy: 0, demoItem: 0 }),
-        locked: Object.freeze({ level: 1, hp: 85, maxHp: 100, xp: 35, nextXp: 100, gold: 125, ultimate: true, acquired: false, energy: 70, demoItem: 3 }),
-        charged: Object.freeze({ level: 1, hp: 85, maxHp: 100, xp: 35, nextXp: 100, gold: 125, ultimate: true, acquired: false, energy: 100, demoItem: 3 }),
-        active: Object.freeze({ level: 5, hp: 85, maxHp: 100, xp: 35, nextXp: 100, gold: 125, ultimate: true, acquired: true, energy: 70, demoItem: 3 }),
-        ready: Object.freeze({ level: 5, hp: 85, maxHp: 100, xp: 35, nextXp: 100, gold: 125, ultimate: true, acquired: true, energy: 100, demoItem: 3 }),
-        items: Object.freeze({ level: 1, hp: 85, maxHp: 100, xp: 35, nextXp: 100, gold: 125, ultimate: false, acquired: false, energy: 0, demoItem: 3 })
+        base: Object.freeze({ level: 1, hp: 85, xp: 35, nextXp: 100, gold: 0, ultimate: false, acquired: false, energy: 0, demoItem: 0 }),
+        locked: Object.freeze({ level: 1, hp: 85, xp: 35, nextXp: 100, gold: 125, ultimate: true, acquired: false, energy: 70, demoItem: 3 }),
+        charged: Object.freeze({ level: 1, hp: 85, xp: 35, nextXp: 100, gold: 125, ultimate: true, acquired: false, energy: 100, demoItem: 3 }),
+        active: Object.freeze({ level: 5, hp: 85, xp: 35, nextXp: 100, gold: 125, ultimate: true, acquired: true, energy: 70, demoItem: 3 }),
+        ready: Object.freeze({ level: 5, hp: 85, xp: 35, nextXp: 100, gold: 125, ultimate: true, acquired: true, energy: 100, demoItem: 3 }),
+        items: Object.freeze({ level: 1, hp: 85, xp: 35, nextXp: 100, gold: 125, ultimate: false, acquired: false, energy: 0, demoItem: 3 })
     });
     const overrides = new WeakMap();
     const requested = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('bmAdventureHUD') : null;
@@ -29,7 +31,12 @@
         return true;
     }
     function snapshot(scene) {
-        return profiles[overrides.get(scene?._bmAdventure) || defaultProfile];
+        const profile = profiles[overrides.get(scene?._bmAdventure) || defaultProfile];
+        if (!active(scene)) return profile;
+        // A capacidade inclui os pontos investidos e os equipamentos atuais.
+        // Resolver o módulo no momento da leitura: a ordem dos scripts pode variar.
+        const maxHp = getAttributes().value(scene, 'hp');
+        return { ...profile, maxHp, hp: Math.min(profile.hp, maxHp) };
     }
     const clamp = n => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
     function text(c, value, x, y, size, color, align = 'left', bold = false) {

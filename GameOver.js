@@ -62,7 +62,7 @@ const BMGameOver = (() => {
     function beginDeath(scene){
         if(dying||menu)return;
         const player=scene.pc;
-        dying={elapsed:0,hold:Math.max(DEATH_HOLD,Number(player.atingido)||0)};
+        dying={elapsed:0,hold:Math.max(DEATH_HOLD,Number(player.atingido)||0),themeWasPlaying:!!scene.gamer?.tema&&!scene.gamer.tema.paused&&!scene.gamer.tema.ended};
         scene.gamer?.tema?.pause();
         DungeonMapSystem.close(scene,scene.map?._bmDungeonMap);
         scene.paused=true;player.vx=player.vy=0;player.vidas=0;
@@ -101,14 +101,27 @@ const BMGameOver = (() => {
         drawDeath(scene);
         const duration=dying.hold+(dying.victory?WIN_FADE:DEATH_FADE);
         if(dying.elapsed+1e-9>=duration){
-            const victory=!!dying.victory;dying=null;begin(scene,victory);updateDefeatMusic(menu);draw(scene);return;
+            const victory=!!dying.victory,themeWasPlaying=dying.themeWasPlaying;dying=null;begin(scene,victory,themeWasPlaying);updateDefeatMusic(menu);draw(scene);return;
         }
         dying.elapsed=Math.min(duration,dying.elapsed+delta);
     }
     function stopAudio(scene,theme=true,preserveDecision=false){if(theme)scene.gamer?.tema?.pause();const decision=scene.assets?.audios?.[DECISION_KEY];for(const channel of scene.assets?.channels||[]){if(preserveDecision&&decision&&channel.audio.src===decision.src&&channel.fim>=0&&!channel.audio.ended)continue;channel.audio.pause();channel.fim=-1;}for(const a of Object.values(scene.assets?.audios||{}))a.pause?.();}
-    function begin(scene,victory=false){if(menu)return;const r=BMRun.snapshot(scene);menu={victory,health:scene.pc.vidas,elapsed:0,choice:0,armed:false,error:null,stats:{option:r?.option,seed:r?.seed,seconds:r?.seconds||0,kills:r?.kills||0,visited:r?.visited||0,total:r?.total||0,cause:r?.cause||'Desconhecida'}};
+    function begin(scene,victory=false,themeWasPlaying=false){if(menu)return;const r=BMRun.snapshot(scene);const adventure=scene._bmMode==='adventure'&&!!scene._bmAdventure;const theme=scene.gamer?.tema;menu={adventure,previousTheme:adventure&&theme?{src:theme.getAttribute?.('src')??theme.src??'',loop:theme.loop,wasPlaying:themeWasPlaying}:null,victory,health:scene.pc.vidas,elapsed:0,choice:0,armed:false,error:null,stats:{option:r?.option,seed:r?.seed,seconds:r?.seconds||0,kills:r?.kills||0,visited:r?.visited||0,total:r?.total||0,cause:r?.cause||'Desconhecida'}};
         BMRun.finish(scene,victory?'victory':'defeat');DungeonMapSystem.close(scene,scene.map?._bmDungeonMap);scene.pc.vx=scene.pc.vy=0;if(!victory)scene.pc.vidas=0;menu.theme=scene.gamer?.tema;menu.volume=menu.theme?.volume??1;menu.musicStarted=false;stopAudio(scene,false);scene.stageIndex=2;scene.paused=true;lastPad=pad();}
-    function restart(scene,retry){const {option,seed}=menu.stats;if(retry&&!Number.isInteger(option))return;
+    function restart(scene,retry){
+        if(menu.adventure){
+            const m=menu, a=m.theme, previous=m.previousTheme;
+            try{
+                neutralize();stopAudio(scene,true,true);
+                if(a){a.pause();a.volume=m.exit?.volume??m.volume;if(previous?.src)a.src=previous.src;else if(a.removeAttribute)a.removeAttribute('src');else a.src='';a.loop=!!previous?.loop;}
+                if(retry){BMAdventureMode.restart(scene);if(a&&previous?.src&&previous.wasPlaying)playAudio(a,'tema da aventura');}
+                else BMAdventureMode.returnToSelection(scene);
+                menu=null;resumeBlocked=!!retry;entryFade=retry?{elapsed:0}:null;
+                if(!retry)openTitle(scene);
+            }catch(e){console.error('[Blue Moon Adventure Game Over]',e);menu=m;m.error='Falha ao reiniciar. Confira o console (F12).';m.exit=null;m.armed=false;scene.paused=true;scene.stageIndex=2;if(scene.pc)scene.pc.vidas=0;if(a){a.volume=m.volume;m.musicStarted=false;updateDefeatMusic(m);}}
+            return;
+        }
+        const {option,seed}=menu.stats;if(retry&&!Number.isInteger(option))return;
         // Manter a identidade de cena1: os listeners de inventario e mapa capturam essa referencia.
         if(retry){beginLoading(scene,{mode:'retry',option,seed},menu);return;}
         try{neutralize();BMRun.rebuild(scene,{mode:'selection',option,seed},stopAudio);
@@ -116,11 +129,11 @@ const BMGameOver = (() => {
         }catch(e){console.error('[Blue Moon Game Over]',e);menu.error='Falha ao reiniciar. Confira o console (F12).';scene.paused=true;scene.stageIndex=2;if(scene.pc)scene.pc.vidas=(menu.victory||menu.pauseOrigin)?menu.health:0;const oldVolume=menu.exit?.volume;menu.exit=null;menu.armed=false;if(menu.theme&&oldVolume!==undefined){menu.theme.volume=oldVolume;playAudio(menu.theme,menu.victory?'vitória':'game over');}}}
     function action(scene,name){
         if(!menu?.armed||menu.elapsed<1.5||menu.exit)return;
-        if(name==='right'){copySeed(menu,menu.stats.seed);playDecision(scene);return;}
+        if(name==='right'){if(!menu.adventure){copySeed(menu,menu.stats.seed);playDecision(scene);}return;}
         if(name==='up'||name==='down'){menu.choice=1-menu.choice;playCursor(scene);return;}
         if(name==='back'||name==='confirm'){
             if(name==='confirm')playDecision(scene);
-            const retry=name==='confirm'&&menu.choice===0&&Number.isInteger(menu.stats.option);
+            const retry=name==='confirm'&&menu.choice===0&&(menu.adventure||Number.isInteger(menu.stats.option));
             menu.exit={retry,elapsed:0,blackFrame:false,volume:menu.theme?.volume??1};
             menu.armed=false;
         }
@@ -408,8 +421,8 @@ const BMGameOver = (() => {
         const scale=Math.min(w/860,h/640),cx=w/2;function text(t,y,size,color='#e1e5f0',font='Georgia'){c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.font=`${size*scale}px ${font}`;c.fillText(t,cx,y*h/640);}
         text('G A M E  O V E R',340,38);text('A pequena Lyra caiu antes de salvar seu pai...',380,19,'#b6bfd5');
         c.strokeStyle='#52617d';c.beginPath();c.moveTo(w*.23,h*402/640);c.lineTo(w*.77,h*402/640);c.stroke();
-        text(menu.seedMessage||`Seed: ${r.seed??'—'}    •    Fase: ${r.total||'—'} salas    •    →: copiar`,423,17);text(`Tempo: ${time(r.seconds)}    •    Inimigos derrotados: ${r.kills}    •    Salas: ${r.visited}/${r.total}`,450,15,'#b6bfd5','Arial');text(`Causa da morte: ${r.cause}`,474,15,'#b6bfd5','Arial');
-        if(m.elapsed>=1.1){for(let i=0;i<2;i++){const y=h*(493+i*44)/640,hh=37*h/640,bw=w*.53;c.fillStyle=m.choice===i?'#25344f':'#111a29';c.fillRect(cx-bw/2,y,bw,hh);c.strokeStyle=m.choice===i?'#b9cbe9':'#3a465f';c.strokeRect(cx-bw/2,y,bw,hh);text((m.choice===i?'›  ':'')+labels[i],512+i*44,18);}
+        if(m.adventure){text('Modo Aventura • Sala experimental',435,17);text('Causa da morte: '+r.cause,474,15,'#b6bfd5','Arial');}else{text(menu.seedMessage||`Seed: ${r.seed??'—'}    •    Fase: ${r.total||'—'} salas    •    →: copiar`,423,17);text(`Tempo: ${time(r.seconds)}    •    Inimigos derrotados: ${r.kills}    •    Salas: ${r.visited}/${r.total}`,450,15,'#b6bfd5','Arial');text(`Causa da morte: ${r.cause}`,474,15,'#b6bfd5','Arial');}
+        if(m.elapsed>=1.1){for(let i=0;i<2;i++){const y=h*(493+i*44)/640,hh=37*h/640,bw=w*.53;c.fillStyle=m.choice===i?'#25344f':'#111a29';c.fillRect(cx-bw/2,y,bw,hh);c.strokeStyle=m.choice===i?'#b9cbe9':'#3a465f';c.strokeRect(cx-bw/2,y,bw,hh);text((m.choice===i?'›  ':'')+(m.adventure?['Reiniciar sala experimental','Voltar à seleção de modos'][i]:labels[i]),512+i*44,18);}
         text(m.error||menuHint(),603,14,'#a2aec6','Arial');}
     }finally{c.restore();}}
     // BM_TITLE_V1: menu modal anterior ao lobby, sem simular a cena.

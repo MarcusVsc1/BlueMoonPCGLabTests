@@ -4,6 +4,8 @@ const path = require('node:path');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const HUD = require('../../utils/AdventureHUD');
+const Attributes = require('../../model/AdventureAttributePreview');
+const Character = require('../../utils/AdventureCharacterMenu');
 
 function unit(root = path.resolve(__dirname, '../..')) {
     const portrait = {complete:true,naturalWidth:256,naturalHeight:266};
@@ -24,7 +26,23 @@ function unit(root = path.resolve(__dirname, '../..')) {
     const ultRect = ()=>calls.find(a=>a[0]==='rect'&&a[1]==='#30263e');
     const xpRect = ()=>calls.find(a=>a[0]==='rect'&&a[1]==='#25332e');
     const portraitCall=()=>calls.find(a=>a[0]==='image'&&a[1]===portrait);
-    render();assert(hasText('LYRA'));assert(hasText('Nv. 1'));assert(hasText('85 / 100'));assert(hasText('50 / 50'));assert(hasText('XP 35 / 100'));assert(hasText('0'));assert(hasText('—'));assert(!ultRect());
+    render();assert(hasText('LYRA'));assert(hasText('Nv. 1'));assert(hasText('85 / 105'));assert(hasText('50 / 50'));assert(hasText('XP 35 / 100'));assert(hasText('0'));assert(hasText('—'));assert(!ultRect());
+    // Aumentos pelo menu devem alterar o número e o preenchimento, sem curar.
+    const fillWidth=()=>calls.find(a=>a[0]==='rect'&&a[1]==='#ae3949')[4];
+    const initialFill=fillWidth();
+    let character=Character.open(scene);
+    assert.equal(Character.action(scene,character,'confirm'),'decision');
+    assert.equal(Character.action(scene,character,'confirm'),'decision');
+    assert.equal(Character.action(scene,character,'back'),'close');
+    render();assert(hasText('85 / 115'));assert.equal(HUD.snapshot(scene).maxHp,115);
+    assert.equal(Attributes.value(scene,'hp'),115);assert.equal(fillWidth(),Math.round((HUD.layout.barW-4)*85/115));assert(fillWidth()<initialFill);
+    assert(HUD.setPreview(scene,'locked'));render();assert(hasText('85 / 115'));assert(hasText('70% — Bloqueada'));
+    character=Character.open(scene);assert.equal(character.initialValues.hp,115);
+    Character.action(scene,character,'down');assert.equal(Character.action(scene,character,'confirm'),'decision');
+    render();assert(hasText('85 / 115'));assert.equal(Attributes.snapshot(scene).points,0);
+    character=Character.open(scene);Character.action(scene,character,'up');assert.equal(Character.action(scene,character,'confirm'),'decision');
+    render();assert(hasText('85 / 105'));assert.equal(fillWidth(),initialFill);assert.equal(Attributes.snapshot(scene).points,3);
+    assert(HUD.setPreview(scene,'base'));render();
     const initialPortrait=portraitCall().slice(2); assert(Math.abs(initialPortrait[2]/initialPortrait[3]-256/266)<1e-9);
     assert(hpRect()[2]===xpRect()[2] && hpRect()[4]===xpRect()[4]);
     for (const [name,label] of [['locked','70% — Bloqueada'],['charged','100% — Bloqueada'],['active','70%'],['ready','100%']]) {
@@ -34,10 +52,11 @@ function unit(root = path.resolve(__dirname, '../..')) {
     }
     assert.deepEqual(scene.pc,{vidas:7,mana:50,maxMana:50});assert.equal(scene.inventory.consumables.selected,null);assert.deepEqual([scene.w,scene.h],[860,640]);
     let inventoryDraws=0; scene.inventory.consumables.selected={};scene.inventoryHUD={draw(s){assert.equal(s,scene);inventoryDraws++;}};render();assert.equal(inventoryDraws,1);assert(!hasText('×3'));assert(!calls.some(a=>a[0]==='image'&&a[1]===heart));
-    scene._bmAdventure={stageIndex:4};assert.equal(HUD.snapshot(scene),HUD.profiles.base);assert(!HUD.setPreview(scene,'unknown'));
+    assert(Attributes.allocate(scene,'hp'));assert.equal(HUD.snapshot(scene).maxHp,110);
+    scene._bmAdventure={stageIndex:4};assert.deepEqual(HUD.snapshot(scene),{...HUD.profiles.base,maxHp:105});assert.equal(Attributes.snapshot(scene).points,3);assert(!HUD.setPreview(scene,'unknown'));
     scene._bmMode='traditional';calls.length=0;assert.equal(HUD.draw(scene),false);assert.equal(calls.length,0);assert(!HUD.setPreview(scene,'ready'));
     const png=fs.readFileSync(path.join(root,'assets/lyra_adventure_portrait.png'));assert.equal(png.subarray(1,4).toString(),'PNG');assert.equal(png.readUInt32BE(16),256);assert.equal(png.readUInt32BE(20),266);assert.equal(png[25],6);
-    return {profiles:6,alignment:true,portraitRGBA:true,contextRestored:true,inventoryReuse:true,isolated:true};
+    return {profiles:6,alignment:true,portraitRGBA:true,contextRestored:true,inventoryReuse:true,isolated:true,hpMenuSync:true};
 }
 function test(root) {
     const result=unit(root);
@@ -59,18 +78,26 @@ function test(root) {
             BMAdventureHUD.setPreview(cena1,'locked');const locked=capture();
             BMAdventureHUD.setPreview(cena1,'ready');const ready=capture();
             const stateAfter=[cena1.pc.vidas,cena1.pc.mana,cena1.inventory.consumables.size];
+            const character=BMAdventureCharacterMenu.open(cena1);
+            BMAdventureCharacterMenu.action(cena1,character,'confirm');
+            BMAdventureCharacterMenu.action(cena1,character,'confirm');
+            BMAdventureCharacterMenu.action(cena1,character,'back');
+            const increased=capture();
+            const unchanged=[cena1.pc.vidas,cena1.pc.mana,cena1.inventory.consumables.size];
             const viewport=[cena1.w,cena1.h,canvas.width,canvas.height];
             BMAdventureMode.restart(cena1);const reset=capture();
             BMAdventureMode.returnToSelection(cena1);const returned=capture();
-            return {traditional,initial,locked,ready,reset,returned,stateBefore,stateAfter,viewport};
+            return {traditional,initial,locked,ready,increased,unchanged,reset,returned,stateBefore,stateAfter,viewport};
         } finally {ctx.fillText=originalText;ctx.drawImage=originalImage;}
     })()`,c);
     const has=(list,type,value)=>list.some(x=>x[0]===type&&x[1]===value);
     for(const list of [native.traditional,native.returned]){assert(has(list,'text','Lyra'));assert(!has(list,'text','LYRA'));assert(!has(list,'image','assets/lyra_adventure_portrait.png'));}
-    for(const list of [native.initial,native.locked,native.ready,native.reset]){assert(has(list,'text','LYRA'));assert(has(list,'text','85 / 100'));assert(has(list,'text','50 / 50'));assert(has(list,'image','assets/lyra_adventure_portrait.png'));assert(!has(list,'text','Lyra'));}
+    for(const list of [native.initial,native.locked,native.ready,native.reset]){assert(has(list,'text','LYRA'));assert(has(list,'text','85 / 105'));assert(has(list,'text','50 / 50'));assert(has(list,'image','assets/lyra_adventure_portrait.png'));assert(!has(list,'text','Lyra'));}
+    assert(has(native.increased,'text','85 / 115'));assert(has(native.increased,'text','50 / 50'));
+    assert.deepEqual(Array.from(native.unchanged),Array.from(native.stateBefore));
     assert(!has(native.initial,'text','70% — Bloqueada'));assert(has(native.locked,'text','70% — Bloqueada'));assert(has(native.ready,'text','100%'));assert(!has(native.reset,'text','100%'));
     assert.deepEqual(Array.from(native.viewport),[860,640,860,640]);assert.deepEqual(Array.from(native.stateBefore),Array.from(native.stateAfter));
-    return {...result,nativeTransitions:true,nativeViewport:true,nativeAsset:true};
+    return {...result,nativeTransitions:true,nativeViewport:true,nativeAsset:true,nativeHpMenuSync:true};
 }
 if(require.main===module)console.log(JSON.stringify(process.argv.includes('--unit')?unit():test(path.resolve(__dirname,'../..')),null,2));
 module.exports={unit,test};

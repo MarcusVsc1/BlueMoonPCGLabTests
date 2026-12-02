@@ -64,6 +64,7 @@ class PuzzleAgentsManager {
         this.bmHostileProjectileAgent=BMHostileProjectileAgent.allocate(this,orderedRooms,bmPathOptions);
         if(globalThis.BarrierPuzzlePolicy?.config().natural)this.bmBarrierBudget=new BarrierPuzzlePolicy.Budget(this,orderedRooms,seedValueURL);
         this.bmBarrierPathAgent=globalThis.BarrierPathAgent?.allocate(this,orderedRooms,bmPathOptions);
+        this.bmMimicPathAgent=globalThis.MimicPathAgent?.allocate(this,orderedRooms,bmPathOptions);
         this.bmPathAgentReport=PathAgent.report(this.mapGraph,orderedRooms,bmPathOptions);
         console.debug('[PathAgent 2] labirintos', {reserved:this.bmPathSlots.length,...this.bmPathStats,rooms:this.bmPathAgentReport});
 
@@ -76,6 +77,7 @@ class PuzzleAgentsManager {
             bmRoomIndex++;
             if(this.bmHostileProjectileAgent?.populate(room,this.calcularNivel(orderedRooms.indexOf(room),orderedRooms.length - 2)))continue;
             if(this.bmBarrierPathAgent?.populate(room))continue;
+            if(this.bmMimicPathAgent?.populate(room))continue;
             const level=this.calcularNivel(orderedRooms.indexOf(room),orderedRooms.length-2);
             if(this.auxiliaryOverrides.some(o=>o.populate(room,level)))continue;
             if(room.tag.auxiliar==='AuxiliaryFallback')this.placeBareReward(room);

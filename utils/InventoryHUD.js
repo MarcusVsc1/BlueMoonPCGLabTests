@@ -91,7 +91,7 @@ class InventoryHUD {
             const k=key(e); if (!k || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
             if (e.target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||'')) return;
             e.preventDefault(); if (e.repeat||held.has(k)) return; held.add(k);
-            if (scene.pc?.vidas>0 && scene.theEnd<=0 && (scene.stageIndex===0||scene.stageIndex===3) && !scene.paused) scene.inventoryHUD.select(BMControls.keyAction(k)==='previous'?-1:1);
+            if (scene.pc?.vidas>0 && scene.theEnd<=0 && (scene.stageIndex===0||scene.stageIndex===3||(typeof BMAdventureMode!=='undefined'&&BMAdventureMode.active(scene))) && !scene.paused) scene.inventoryHUD.select(BMControls.keyAction(k)==='previous'?-1:1);
         });
         target.addEventListener('keyup',e=>{ const k=key(e); if (k) held.delete(k); });
         target.addEventListener('blur',()=>held.clear());

@@ -1,9 +1,9 @@
 /* Um equipamento por categoria. Dados de teste, sem efeitos sobre combate. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureEquipment=api;})(globalThis,function(){
+(function(root,factory){const commonJS=typeof module==='object'&&module.exports;const api=factory(commonJS?()=>require('./AdventureMana'):()=>root.BMAdventureMana);if(commonJS)module.exports=api;else root.BMAdventureEquipment=api;})(globalThis,function(getMana){
  'use strict';
  const slots=Object.freeze(['sword','body','boots','bracelet']);
  const labels=Object.freeze({sword:'Espada',body:'Tronco',boots:'Botas',bracelet:'Bracelete'});
- const stats=Object.freeze({physicalAttack:'Ataque físico',magicAttack:'Ataque mágico',physicalDefense:'Defesa',hp:'Vida máxima',movementSpeed:'Velocidade',attackSpeed:'Destreza',cooldownReduction:'Redução de recarga'});
+ const stats=Object.freeze({physicalAttack:'Ataque físico',magicAttack:'Ataque mágico',physicalDefense:'Defesa',hp:'Vida máxima',maxMana:'Mana máxima',movementSpeed:'Velocidade',attackSpeed:'Destreza',cooldownReduction:'Redução de recarga'});
  const percent=Object.freeze(['movementSpeed','attackSpeed','cooldownReduction']);
  const item=(id,slot,name,description,bonuses)=>Object.freeze({id,slot,name,description,bonuses:Object.freeze(bonuses)});
  const initial=Object.freeze([
@@ -25,6 +25,6 @@
  function nearby(scene){const s=state(scene);if(!s||!scene.pc)return null;const offer=available(scene).find(o=>Math.hypot(scene.pc.x-o.x,scene.pc.y-o.y)<=18);if(!offer){s.near=null;return null;}return s.near===offer.item.id?null:offer;}
  function begin(scene,offer){const s=state(scene);if(!s||!available(scene).includes(offer))return false;s.near=offer.item.id;return true;}
  function compare(scene,offer){const s=state(scene);if(!s||!available(scene).includes(offer))return null;const current=s.equipped[offer.item.slot],candidate=offer.item;const changes=Object.keys(stats).filter(k=>Object.hasOwn(current.bonuses,k)||Object.hasOwn(candidate.bonuses,k)).map(k=>({id:k,label:stats[k],before:current.bonuses[k]||0,after:candidate.bonuses[k]||0,delta:(candidate.bonuses[k]||0)-(current.bonuses[k]||0),percent:percent.includes(k)}));return {current,candidate,changes};}
- function replace(scene,offer){const s=state(scene),comparison=compare(scene,offer);if(!s||!comparison)return false;s.equipped[offer.item.slot]=offer.item;s.taken.add(offer.item.id);return true;}
+ function replace(scene,offer){const s=state(scene),comparison=compare(scene,offer);if(!s||!comparison)return false;s.equipped[offer.item.slot]=offer.item;s.taken.add(offer.item.id);getMana().syncCapacity(scene);return true;}
  return Object.freeze({slots,labels,stats,percent,active,snapshot,available,nearby,begin,compare,replace,offers});
 });

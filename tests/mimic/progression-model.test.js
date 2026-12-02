@@ -1,0 +1,9 @@
+'use strict';const assert=require('node:assert/strict'),{compare,search}=require('./progression-model');let checks=0;const ok=(x,m)=>{assert(x,m);checks++;};
+const r=(id,extra={})=>({id,...extra}),e=(from,to,extra={})=>({from,to,...extra}),key={subTipo:'KeyAndDoorAgent',id:1},lock={tipo:'KeyAndDoorAgent',id:1},lever={subTipo:'LeverAgent',id:2};
+let m={start:0,exit:4,rooms:[r(0),r(1,{mimic:{kind:'path',ingress:0}}),r(2,{resource:key,mimic:{kind:'aux'}}),r(3),r(4)],edges:[e(0,1),e(1,2,{gates:[1]}),e(1,3,{gates:[1]}),e(3,4,{restrictions:[lock]})]};
+let v=compare(m);ok(v.passed);ok(v.actual.goal);ok(v.actual.solved.length===2);ok(v.actual.reached.length===5);
+m=structuredClone(m);m.rooms[1].mimic.ingress=3;v=compare(m);ok(!v.passed,'wrong ingress');ok(v.lostRooms.includes(2));ok(v.lostResources.includes('KeyAndDoorAgent:1'));ok(!v.actual.exitReached);
+m={start:0,exit:3,rooms:[r(0,{resource:lever}),r(1,{resource:key}),r(2),r(3)],edges:[e(0,1,{tags:[{...lever,holeNumber:2}]}),e(0,2,{tags:[{...lever,holeNumber:1}],restrictions:[{tipo:'LeverAgent',id:2}]}),e(2,3,{restrictions:[lock]})]};v=compare(m);ok(v.passed);ok(v.actual.goal,'collect key before toggle');ok(v.actual.reached.length===4);
+m.rooms[0].resource=null;m.rooms[1].resource=lever;v=compare(m);ok(v.passed);ok(!v.actual.exitReached,'lever behind corridor it closes on return');ok(!v.actual.goal);
+m={start:0,exit:2,rooms:[r(0),r(1,{resource:{subTipo:'LavaRoomAgent'}}),r(2,{restrictions:[{tipo:'LavaRoomAgent'}]})],edges:[e(0,1),e(0,2)]};ok(search(m).goal);m.rooms[1].restrictions=[{tipo:'LavaRoomAgent'}];v=compare(m);ok(v.passed&&!v.baseline.goal&&!v.actual.goal,'baseline defect separate'); m.rooms[1].restrictions=[];ok(!compare(m,{maxStates:1}).passed,'cutoff not accepted');
+console.log(JSON.stringify({passed:true,checks},null,2));

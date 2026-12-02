@@ -574,19 +574,37 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
     for (var i = 0; i < this.spritesPoder.length; i++) {
         if (this.spritesPoder[i].colidiuCom(this.pc)) {
             this.assets.play("heal");
-            switch (this.spritesPoder[i].props.modelo) {
-                case 'hp':
-                    this.pc.vidas = 7;
-                    break
-                case 'heart':
-                    if (this.pc.vidas < 7) { this.pc.vidas++ }
-                    break
-                case 'manaHeart':
-                    if (this.pc.mana < 5) { this.pc.mana++ }
-                    break
-                case 'mana':
-                    this.pc.mana = 5
-                    break
+            if (BMAdventureMana.active(this)) {
+                // A mana já é real. HP ainda usa a escala de combate antiga até a Etapa 7.
+                switch (this.spritesPoder[i].props.modelo) {
+                    case 'hp':
+                        this.pc.vidas = Math.max(this.pc.vidas, this.pc.maxVidas);
+                        break;
+                    case 'heart':
+                        if (this.pc.vidas < this.pc.maxVidas) this.pc.vidas = Math.min(this.pc.maxVidas, this.pc.vidas + 1);
+                        break;
+                    case 'manaHeart':
+                        BMAdventureMana.restore(this, BMAdventureMana.COST);
+                        break;
+                    case 'mana':
+                        BMAdventureMana.restore(this, BMAdventureMana.snapshot(this).max);
+                        break;
+                }
+            } else {
+                switch (this.spritesPoder[i].props.modelo) {
+                    case 'hp':
+                        this.pc.vidas = 7;
+                        break
+                    case 'heart':
+                        if (this.pc.vidas < 7) { this.pc.vidas++ }
+                        break
+                    case 'manaHeart':
+                        if (this.pc.mana < 5) { this.pc.mana++ }
+                        break
+                    case 'mana':
+                        this.pc.mana = 5
+                        break
+                }
             }
             var idx = this.estagio.sprites.indexOf(this.spritesPoder[i]);
             this.estagio.sprites.splice(idx, 1);
