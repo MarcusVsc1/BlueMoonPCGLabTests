@@ -1,0 +1,104 @@
+{
+  "stage": "12B.2",
+  "passed": true,
+  "backup": "C:\\Users\\Marcus\\AppData\\Local\\Temp\\bluemoon-12b2-RWkoeV",
+  "files": [
+    "model/AdventurePhases.js",
+    "model/AdventureMapGenerator.js",
+    "model/AdventureGeometryComposition.js",
+    "tests/adventure/geometry-composition.test.js",
+    "index.html"
+  ],
+  "results": [
+    {
+      "label": "Sintaxe: model/AdventurePhases.js",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "Sintaxe: model/AdventureMapGenerator.js",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "Sintaxe: model/AdventureGeometryComposition.js",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "Sintaxe: tests/adventure/geometry-composition.test.js",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "geometry-composition",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "geometry",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "map-generation",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "phases",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "mode",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "progression",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "equipment",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "skills",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "combat",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "status",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "temporal-combat-clock",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "temporal",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "eruption",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "arcane-convergence",
+      "passed": true,
+      "status": 0
+    }
+  ]
+}

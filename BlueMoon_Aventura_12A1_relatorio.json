@@ -1,0 +1,107 @@
+{
+  "stage": "12A.1",
+  "passed": true,
+  "backup": "C:\\Users\\Marcus\\AppData\\Local\\Temp\\bluemoon-12a1-0gCHER",
+  "files": [
+    "model/AdventurePhases.js",
+    "tests/adventure/phases.test.js",
+    "model/AdventureUltimate.js",
+    "model/AdventureUltimateRuntime.js",
+    "AdventureMode.js",
+    "Scene.js",
+    "GameOver.js",
+    "index.html"
+  ],
+  "results": [
+    {
+      "label": "Sintaxe: model/AdventurePhases.js",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "Sintaxe: tests/adventure/phases.test.js",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "Sintaxe: model/AdventureUltimate.js",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "Sintaxe: model/AdventureUltimateRuntime.js",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "Sintaxe: AdventureMode.js",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "Sintaxe: Scene.js",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "Sintaxe: GameOver.js",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "phases",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "mode",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "progression",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "equipment",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "skills",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "combat",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "status",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "temporal-combat-clock",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "temporal",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "eruption",
+      "passed": true,
+      "status": 0
+    },
+    {
+      "label": "arcane-convergence",
+      "passed": true,
+      "status": 0
+    }
+  ]
+}

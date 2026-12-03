@@ -768,6 +768,7 @@ const BMGameOver = (() => {
         }
         if(pauseTick(scene,delta))return;
         if(resumeBlocked){if(keys.size||anyPadHeld()){black(scene,1);return;}resumeBlocked=false;}
+        if (BMAdventureMode.active(scene) && BMAdventureMode.transitionActive(scene)) { BMAdventureMode.tickTransition(scene,delta); return; }
         const tutorialStage=scene.stageIndex;
         observe(scene,entryFade?delta:dt);scene.passo(entryFade?delta:dt);
         if(!entryFade&&!scene.paused&&BMAdventureUltimateMenu.pending(scene))BMUIRewardTransition.glow(scene,ultimatePreludes.get(scene._bmAdventure));

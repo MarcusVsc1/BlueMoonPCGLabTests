@@ -58,5 +58,6 @@
   }
  }finally{c.restore();}}
  function snapshot(scene){return (state(scene)?.items||[]).map(x=>({...x}));}
- return Object.freeze({palette,tint,glyph,atlases,emit,update,draw,snapshot,bounds,duration,fatalDuration,trace,diagnostics,beginFrame,schedule,finishFrame,changedPixels});
+ function clearForPhase(scene){const s=state(scene);if(!s)return false;s.items.length=0;s.queued=false;return true;}
+ return Object.freeze({palette,tint,glyph,atlases,emit,update,draw,snapshot,bounds,duration,fatalDuration,trace,diagnostics,beginFrame,schedule,finishFrame,changedPixels,clearForPhase});
 });

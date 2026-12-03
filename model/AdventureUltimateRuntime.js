@@ -17,7 +17,8 @@
  function suspend(scene){const s=state(scene);if(s)s.held=true;}
  function resolveImpact(scene,onDeath){const s=state(scene);if(!s||!allowed(scene))return 0;return E.impact(scene,s.eruption,onDeath);}
  // Chamador explícito de fim de fase/run. Não usar em portas ou troca de sala.
- function endPhase(scene){const s=scene?._bmAdventure&&runs.get(scene._bmAdventure);if(s){s.held=true;s.outro=null;s.eruption=null;}return U.clearForPhase(scene);}
+ function endPhase(scene,preserveCharge=false){const s=scene?._bmAdventure&&runs.get(scene._bmAdventure);if(s){s.held=true;s.outro=null;s.eruption=null;}return U.clearForPhase(scene,preserveCharge);}
+ function leaveMap(scene){const s=state(scene);if(s){s.held=true;s.eruption=null;}}
  // 20 quadros visuais, sem alterar os 30 ticks lógicos da Erupção.
  function eruptionFrame(age){const impact=E.config.impactFrame/E.config.fps,total=E.config.frames/E.config.fps;if(!Number.isFinite(age)||age<0||age>=total)return null;return age<impact?Math.min(8,Math.floor(age/impact*9)):Math.min(19,9+Math.floor((age-impact)/(total-impact)*11));}
  function eruptionVisual(scene){if(!allowed(scene))return null;const cast=state(scene)?.eruption;if(!cast||cast.map!==scene.map)return null;const index=eruptionFrame(cast.age);return index===null?null:{index,x:cast.x,y:cast.y,alpha:.86*Math.min(1,Math.max(0,(E.config.frames/E.config.fps-cast.age)/.22))};}
@@ -44,5 +45,5 @@
   return layers;
  }
  function draw(scene){const e=eruptionVisual(scene);if(e){const img=scene.assets?.img?.('ultimateEruption'),ctx=scene.ctx;if(!ctx||!img||img.complete===false||(img.naturalWidth||img.width)!==960||(img.naturalHeight||img.height)!==1344)return false;const x=e.x-(scene.cameraX||0),y=e.y-(scene.cameraY||0);ctx.save();try{const base=Number.isFinite(ctx.globalAlpha)?ctx.globalAlpha:1;for(const l of eruptionLayers(state(scene).eruption.age)){ctx.globalAlpha=base*l.alpha;ctx.drawImage(img,(l.frame%5)*192,Math.floor(l.frame/5)*192,192,192,x+l.x-l.w*l.ax/192,y+l.y-l.h*l.ay/192,l.w,l.h);}}finally{ctx.restore();}return true;}const v=visual(scene);if(!v)return false;const p=scene.pc;return FX.draw(scene.ctx,scene.assets?.img?.('ultimateArcane'),v.index,{x:p.x-(scene.cameraX||0),y:p.y-(scene.cameraY||0)-8,size:96,alpha:v.alpha});}
- return Object.freeze({activate,step,suspend,visual,eruptionVisual,resolveImpact,endPhase,draw,eruptionFrame,eruptionLayers});
+ return Object.freeze({activate,step,suspend,visual,eruptionVisual,resolveImpact,endPhase,leaveMap,draw,eruptionFrame,eruptionLayers});
 });

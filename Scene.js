@@ -1153,6 +1153,7 @@ Scene.prototype.bmSpikeTransitions = function (period, after = this._bmSpikeTick
     return Math.max(0, Math.floor((this._bmSpikeTick ?? 0) / period) - Math.floor(after / period));
 };
 Scene.prototype.passo = function (dt) {
+    if (BMAdventureMode.active(this) && BMAdventureMode.tickTransition(this,dt)) return; // BM_ADVENTURE_MAP_FADE
     // BM_DUNGEON_MAP_V1: pausa a simulacao inteira, sem acumular dt.
     if (DungeonMapSystem.pause(this)) return;
     // BM_TIMING_60_V1: segundos de simulacao (o limite de dt do loop permanece).
@@ -1183,6 +1184,7 @@ Scene.prototype.passo = function (dt) {
         }
         this.removeSprites();
         CombatArena.afterCombat(this);
+        if (BMAdventureMode.active(this) && BMAdventureMode.stepPhase(this)) return; // BM_ADVENTURE_PHASES_V1
         if (currentStage === 3 && this.stageIndex === 3 && BMGameOver.win(this)) return; // BM_VICTORY_V1
         // Em uma troca de fase, gameDefiner carregara o novo mapa no proximo frame.
         if (this.stageIndex === currentStage) {
@@ -1190,6 +1192,7 @@ Scene.prototype.passo = function (dt) {
             DungeonMapSystem.observe(this, dt);
             this.limpar();
             this.desenharMapa();
+            if (BMAdventureMode.active(this)) BMAdventureMode.drawPhase(this);
             CombatArena.draw(this);
             this.desenhar();
             BMAdventureUltimateRuntime.draw(this);

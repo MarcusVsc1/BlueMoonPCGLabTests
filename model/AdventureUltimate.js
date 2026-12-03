@@ -35,7 +35,7 @@
  // API de ciclo de vida. Na 11A nenhum controle chama activate/tick e nenhum efeito é aplicado.
  function activate(scene){const s=state(scene);if(!s||!alive(scene)||!snapshot(scene).ready)return null;const d=byId.get(s.acquired);s.energy=0;s.remaining=d.duration;return d;}
  // dt em segundos de simulação ativa (não usar tempo de parede; menus não devem chamar tick).
- function clearForPhase(scene){const run=scene?._bmAdventure,s=run&&sessions.get(run);if(!s)return false;s.energy=0;s.remaining=0;return true;}
+ function clearForPhase(scene,preserveCharge=false){const run=scene?._bmAdventure,s=run&&sessions.get(run);if(!s)return false;if(!preserveCharge||s.remaining>0)s.energy=0;s.remaining=0;return true;}
  function tick(scene,dt){if(!Number.isFinite(dt)||dt<0)throw new RangeError('Delta de tempo inválido');const s=state(scene);if(!s||!alive(scene))return false;const was=s.remaining>0;s.remaining=Math.max(0,s.remaining-dt);if(s.remaining<1e-9)s.remaining=0;return was&&s.remaining===0;}
  return Object.freeze({config,catalog,active,globallyUnlocked,unlockAfterVictory,initialize,snapshot,offer,acquire,awardEnemy,awardPuzzle,activate,tick,clearForPhase,arcaneActive,magicManaMultiplier,magicCooldownMultiplier});
 });

@@ -67,9 +67,7 @@
 
     function updateCamera(scene) {
         if (!active(scene)) return false;
-        scene.cameraX = Math.round((MAP_WIDTH - scene.w) / 2);
-        scene.cameraY = Math.round((MAP_HEIGHT - scene.h) / 2);
-        return true;
+        return BMAdventurePhases.camera(scene);
     }
 
     function installAdventure(scene) {
@@ -94,6 +92,8 @@
             width: MAP_WIDTH,
             height: MAP_HEIGHT,
             start: { ...START },
+            phaseIndex: 0,
+            mapIndex: 0,
             roomId: 'experimental-room'
         };
         BMAdventureSkills.initialize(scene);
@@ -132,11 +132,12 @@
         return active(scene) ? {
             mode: 'adventure',
             stageIndex: STAGE_INDEX,
-            columns: COLUMNS,
-            lines: LINES,
-            width: MAP_WIDTH,
-            height: MAP_HEIGHT,
+            columns: scene.map.COLUMNS,
+            lines: scene.map.LINES,
+            width: scene.map.COLUMNS * TILE_SIZE,
+            height: scene.map.LINES * TILE_SIZE,
             roomId: scene._bmAdventure?.roomId,
+            phase: BMAdventurePhases.status(scene),
             start: { x: scene.pc?.x, y: scene.pc?.y },
             enemies: scene.spritesE?.length || 0,
             objects: scene.spritesO?.length || 0,
@@ -159,6 +160,12 @@
         restart: installAdventure,
         returnToSelection: installSelection,
         updateCamera,
+        stepPhase: scene => BMAdventurePhases.advance(scene, dependencies.createMap),
+        drawPhase: scene => BMAdventurePhases.draw(scene),
+        transitionActive: scene => BMAdventurePhases.transitioning(scene),
+        tickTransition: (scene,dt) => BMAdventurePhases.tickTransition(scene,dt),
+        phaseStatus: scene => BMAdventurePhases.status(scene),
+        spawnEnemy: (scene, ...args) => BMAdventurePhases.spawnEnemy(scene, ...args),
         active,
         status
     });
