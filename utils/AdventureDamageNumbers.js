@@ -1,7 +1,7 @@
 /* Floating values using the original bitmap, palette cache and simulation time. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureDamageNumbers=api;})(globalThis,function(){
  'use strict';
- const palette=Object.freeze({physical:[255,255,255],magic:[130,186,255],burn:[255,159,68],received:[255,86,86],critical:[255,211,78],heal:[104,229,128],mana:[189,149,255]});
+ const palette=Object.freeze({physical:[255,255,255],magic:[130,186,255],eruption:[255,196,91],burn:[255,159,68],received:[255,86,86],critical:[255,211,78],heal:[104,229,128],mana:[189,149,255]});
  const sessions=new WeakMap(),cache=new WeakMap(),duration=.8,fatalDuration=1.1;
  const lifespan=item=>item.fatal?fatalDuration:duration;
  const diagnostic=typeof location!=='undefined'&&new URLSearchParams(location.search).get('bmAdventureDamageTrace')==='1';

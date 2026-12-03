@@ -35,13 +35,14 @@
  function magicCooldown(scene,base){return active(scene)?math.cooldown(config.magicCooldown,value(scene,'cooldownReduction'))*ultimate.magicCooldownMultiplier(scene):base;}
  function recoverMana(scene,amount){const delta=mana.restore(scene,amount);if(delta>0)numbers.emit(scene,scene.pc,delta,'mana');return delta;}
  // All player-originated damage uses one HP/indicator/reward transaction.
- function applyEnemyDamage(scene,e,damage,kind,source){if(!(e.vidas>0)||!(damage>0))return 0;const applied=Math.min(e.vidas,damage);e.vidas-=applied;const fatal=e.vidas===0;
+ function applyEnemyDamage(scene,e,damage,kind,source){if(!(e.vidas>0)||!(damage>0))return 0;const received=Math.round(damage*(1+(status.modifiers(scene,e).damageTakenPercent||0)/100));const applied=Math.min(e.vidas,received);e.vidas-=applied;const fatal=e.vidas===0;
   numbers.trace(scene,'hit',{kind,damage:applied,hpAfter:e.vidas,fatal,x:e.x,y:e.y});numbers.emit(scene,e,applied,kind,{fatal});
   if(fatal){effects.clear(scene,e);progression.awardEnemy(scene,e,source);ultimate.awardEnemy(scene,e,source);}return applied;
  }
  function hitEnemy(scene,e,shot){if(!active(scene)){e.vidas--;return 1;}if(!(e.vidas>0))return 0;const magic=shot.props.modelo==='fireball',sword=shot.props.modelo==='espada',kind=magic?'magic':'physical',base=value(scene,magic?'magicAttack':'physicalAttack'),damage=math.damage(roll(base,rng(scene)),Math.max(0,(e._bmAdventureDefense||0)+(status.modifiers(scene,e).physicalDefense||0)));
   const applied=applyEnemyDamage(scene,e,damage,kind,{owner:'player'});if(sword&&e.vidas>0)effects.ignite(scene,e,applied);return applied;
  }
+ function eruptionHit(scene,e,d){if(!active(scene)||!(e.vidas>0)||!d||d.id!=='eruption')return 0;const base=value(scene,'physicalAttack')*d.physicalMultiplier+value(scene,'magicAttack')*d.magicMultiplier;const defense=Math.max(0,(e._bmAdventureDefense||0)+(status.modifiers(scene,e).physicalDefense||0));const damage=math.damage(roll(base,rng(scene)),defense);const dealt=applyEnemyDamage(scene,e,damage,'eruption',{owner:'player',origin:'ultimate',id:d.id});if(dealt>0&&e.vidas>0)status.apply(scene,e,'fragility',{intensity:Math.round((d.fragilityMultiplier-1)*100),duration:d.fragilityDuration,source:{owner:'player',id:d.id}});return dealt;}
  function tickEffects(scene,dt,onDeath){if(!active(scene))return 0;return effects.tick(scene,dt,(target,amount,source,id)=>{if(target===scene.pc){const applied=Math.min(target.vidas,amount);target.vidas-=applied;numbers.emit(scene,target,applied,'received',{fatal:target.vidas===0});if(target.vidas===0)status.clear(scene,target);}else if(applyEnemyDamage(scene,target,amount,id,source)>0&&target.vidas===0)onDeath(target);});}
  function prepareShot(scene,shot){return effects.prepareShot(scene,shot);}
  function projectileImpact(scene,shot,enemy){return effects.impact(scene,shot,enemy);}
@@ -50,5 +51,5 @@
  function projectile(scene,e){return hurt(scene,e?._bmAdventureDamage??config.projectileDamage);}
  function trap(scene){return hurt(scene,config.trapDamage);}
  function heal(scene,full=false){if(!active(scene))return 0;const {current,max}=sync(scene);if(current<=0)return 0;const amount=Math.min(max-current,full?max:config.heartHeal);scene.pc.vidas+=amount;numbers.emit(scene,scene.pc,amount,'heal');return amount;}
- return Object.freeze({config,active,roll,initialize,spawnExperimentalEnemies,removeEnemy,sync,speed,swordInterval,magicCooldown,hitEnemy,tickEffects,prepareShot,projectileImpact,contact,projectile,trap,heal,recoverMana,lootKind,queueLoot});
+ return Object.freeze({config,active,roll,initialize,spawnExperimentalEnemies,removeEnemy,sync,speed,swordInterval,magicCooldown,hitEnemy,eruptionHit,tickEffects,prepareShot,projectileImpact,contact,projectile,trap,heal,recoverMana,lootKind,queueLoot});
 });

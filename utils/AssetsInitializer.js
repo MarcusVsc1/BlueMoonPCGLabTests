@@ -1,6 +1,8 @@
 var assetsMng = new AssetsManager();
         assetsMng.loadImage("hero", "assets/hero.png");
         assetsMng.loadImage("ultimateArcane", "assets/Magic1.png");
+        assetsMng.loadImage("ultimateEruption", "assets/EruptionLayers.png");
+        assetsMng.loadAudio("ultimateTime", "assets/time.ogg");
         assetsMng.loadImage("adventureDialogue", "font/dialogue.png");
         assetsMng.loadImage("lyraAdventurePortrait", "assets/lyra_adventure_portrait.png");
         assetsMng.loadImage("lyraAdventureFull", "assets/lyra_adventure_full.png");

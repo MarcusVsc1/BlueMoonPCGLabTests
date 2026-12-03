@@ -61,6 +61,7 @@ const BMGameOver = (() => {
     // de dano durante a pausa dramatica. Nenhum passo de gameplay e executado.
     function beginDeath(scene){
         if(dying||menu)return;
+        BMAdventureUltimateRuntime.endPhase(scene);
         const player=scene.pc;
         dying={elapsed:0,hold:Math.max(DEATH_HOLD,Number(player.atingido)||0),themeWasPlaying:!!scene.gamer?.tema&&!scene.gamer.tema.paused&&!scene.gamer.tema.ended};
         scene.gamer?.tema?.pause();

@@ -4,6 +4,7 @@
  const EPS=1e-9;
  const catalog=Object.freeze({
   burn:Object.freeze({id:'burn',name:'Queimadura',category:'negative',color:'#ed963e',type:'periodicDamage',policy:'strongerRefresh',interval:1,ticks:3}),
+  fragility:Object.freeze({id:'fragility',name:'Fragilidade',category:'negative',color:'#e6b46b',type:'modifier',policy:'strongerRefresh',attribute:'damageTakenPercent',duration:6}),
   fortification:Object.freeze({id:'fortification',name:'Fortificação',category:'positive',color:'#dfc28b',type:'modifier',policy:'strongerRefresh',attribute:'physicalDefense',duration:20})
  });
  function createSystem(definitions=catalog){

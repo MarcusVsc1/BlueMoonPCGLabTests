@@ -60,16 +60,16 @@ class ShieldEnemy extends Sprite {
         // Usar a celula interna mais proxima da posicao sorteada, sem RNG extra.
         return inner.reduce((a,b) => Math.hypot(b.x-posX,b.y-posY) < Math.hypot(a.x-posX,a.y-posY) ? b : a);
     }
-    mover(dt) {
+    mover(dt, combatDt = dt) {
         if (!Number.isFinite(dt) || dt <= 0 || this.vidas <= 0 || !this.scene?.pc) return;
         const r = ShieldEnemy.rules, pc = this.scene.pc;
         this.moving = false;
         this.vx = this.vy = 0;
-        this.blockFlash = Math.max(0, this.blockFlash-dt);
+        this.blockFlash = Math.max(0, this.blockFlash-combatDt);
         this.turnCooldown = Math.max(0, this.turnCooldown-dt);
-        this.imune = Math.max(0, this.imune-dt);
+        this.imune = Math.max(0, this.imune-combatDt);
         if (this.blockRemaining > 0) {
-            this.blockRemaining = Math.max(0,this.blockRemaining-dt);
+            this.blockRemaining = Math.max(0,this.blockRemaining-combatDt);
             this.frame = 1;
             return;
         }

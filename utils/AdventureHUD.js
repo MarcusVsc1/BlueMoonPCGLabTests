@@ -87,7 +87,7 @@
             if(fill>0){c.fillStyle=state.acquired?'#a17ad9':'#75658e';c.fillRect(x+2,y+h-2-fill,w-4,fill);}
             if(fill>0 && state.acquired)skin.texture(c,scene.assets,'flat-purple',{x:x+2,y:y+2,w:w-4,h:h-4},fill,true);
             skin.frame(c,scene.assets,{x,y,w,h},'ultimate',{borderSize:6,frameOpacity:state.acquired?1:.55});
-            text(c,state.ultimateActive?`${Math.ceil(state.ultimateRemaining)}s`:`${state.energy}%`,x,y+h+12,11,ready?'#ead6ff':'#bca1d9','left',true);
+            if(!state.ultimateActive)text(c,`${state.energy}%`,x,y+h+12,11,ready?'#ead6ff':'#bca1d9','left',true);
             if(!state.realUltimate&&!state.acquired)text(c,'Bloqueada',x,y+h+25,10,'#9c8fae');
         }finally{c.restore();}
     }

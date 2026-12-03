@@ -38,9 +38,9 @@ const BMAbyssCombat = (()=>{
         enemy.props={...enemy.props,bmAbyssEnemy:true};enemy.atravessa=0;
         enemy.bmAbyssRoute=route;enemy.bmAbyssIndex=indices.get(key(tile(enemy,32)));
         enemy.comportar=function(){this.provocou=true;};
-        enemy.mover=function(dt){
+        enemy.mover=function(dt, combatDt = dt){
             const pc=this.scene?.pc,map=this.scene?.map,z=map?.SIZE||32;
-            if(!(dt>0)||!Number.isFinite(dt)||!pc||!map||this.scene!==scene)return original.call(this,dt);
+            if(!(dt>0)||!Number.isFinite(dt)||!pc||!map||this.scene!==scene)return original.call(this,dt,combatDt);
             this.vx=this.vy=0;
             const i=indices.get(key(tile(this,z))),j=indices.get(key(tile(pc,z)));
             if(i!==undefined)this.bmAbyssIndex=i;
@@ -63,7 +63,7 @@ const BMAbyssCombat = (()=>{
                 const dx=target.x-this.x,dy=target.y-this.y,d=Math.hypot(dx,dy);
                 if(d>.01){const v=Math.min(this.vm,d/dt);this.vx=dx/d*v;this.vy=dy/d*v;if(dy>.1)this.direcao=0;else if(dy<-.1)this.direcao=3;}
             }
-            const x=this.x,y=this.y;const result=original.call(this,dt);
+            const x=this.x,y=this.y;const result=original.call(this,dt,combatDt);
             if(!indices.has(key(tile(this,z)))){this.x=x;this.y=y;this.vx=this.vy=0;this.mc=Math.floor(x/z);this.ml=Math.floor(y/z);}
             return result;
         };

@@ -221,7 +221,7 @@ Scene.prototype.bmEnemyShouldAct = function (enemy) {
     }
     return false;
 };
-Scene.prototype.bmEnemyWait = function (enemy, dt = 0) {
+Scene.prototype.bmEnemyWait = function (enemy, dt = 0, combatDt = dt) {
     enemy.vx = 0;
     enemy.vy = 0;
     // Escudeiro: a perseguicao reside no proprio mover(). Cancela a virada
@@ -233,7 +233,7 @@ Scene.prototype.bmEnemyWait = function (enemy, dt = 0) {
         enemy.turnRemaining = 0;
         if (Number.isFinite(dt) && dt > 0) {
             for (const key of ['blockFlash','turnCooldown','imune','blockRemaining']) {
-                enemy[key] = Math.max(0, (enemy[key] || 0) - dt);
+                enemy[key] = Math.max(0, (enemy[key] || 0) - (key === 'turnCooldown' ? dt : combatDt));
             }
         }
         return;
@@ -241,7 +241,7 @@ Scene.prototype.bmEnemyWait = function (enemy, dt = 0) {
     if (!(Number.isFinite(dt) && dt > 0)) return;
     // Replica apenas os relogios de Sprite.mover/Ortogonal, sem deslocamento,
     // aceleracao circular, IA ou novas invocacoes.
-    if (enemy.imune > 0 && enemy.atingido <= 0) enemy.imune -= dt;
+    if (enemy.imune > 0 && enemy.atingido <= 0) enemy.imune -= combatDt;
     // BM_ENEMY_AGGRO_ANIMATION_V2: replica o relogio de Sprite.moverOrtogonal, sem mover ou atacar.
     // A chamada de comportar() sem dt nao avanca nem reinicia a animacao.
     const normal = enemy.charStop <= 0 && enemy.atingido <= 0;
@@ -255,7 +255,7 @@ Scene.prototype.bmEnemyWait = function (enemy, dt = 0) {
             if (Number.isFinite(enemy[key])) enemy[key] -= dt;
         }
     } else {
-        if (enemy.atingido > 0) enemy.atingido -= dt;
+        if (enemy.atingido > 0) enemy.atingido -= combatDt;
         if (enemy.charStop > 0) enemy.charStop -= dt;
     }
 };
@@ -274,7 +274,7 @@ Scene.prototype.bmSeparateEnemies = function(dt, moved) {
             (e.props?.modelo !== 'escudeiro' || e.moving) && e !== this.boss && e !== this.bruxa && e.imagem !== 'bruxa' && !e.props?.boss;
         // BM_WITCH_GHOST_SPACING_V1: fantasmas da Bruxa <= 25%; demais <= 50%.
         const ratio = e.props?.bmDamageOrigin === 'witchSummon' ? .25 : .5;
-        const limit = movable ? Math.min(80, e.vm*ratio) * step : 0;
+        const limit = movable ? Math.min(80, e.vm*ratio) * BMAdventureTemporal.delta(this, e, "enemy", step) : 0;
         return {e,i,b,r:radius(b),limit,inside:arena?CombatArena.fullInside(arena,e):false,dx:0,dy:0};
     }).filter(p=>[p.b.x,p.b.y,p.r].every(Number.isFinite));
     if (!entries.some(p=>p.limit>0)) return;
@@ -327,9 +327,9 @@ Scene.prototype.mover = function (dt) {
         const enemy = this.spritesE[i];
         if (!CombatArena.canContact(this, enemy)) continue;
         if (this.bmEnemyAggroExempt(enemy) || this.bmEnemyShouldAct(enemy)) {
-            enemy.mover(dt);
+            enemy.mover(BMAdventureTemporal.delta(this, enemy, "enemy", dt), dt);
             bmMovedEnemies.add(enemy);
-        } else this.bmEnemyWait(enemy, dt);
+        } else this.bmEnemyWait(enemy, BMAdventureTemporal.delta(this, enemy, "enemy", dt), dt);
     }
     this.bmSeparateEnemies(dt, bmMovedEnemies);
     for (var i = 0; i < this.spritesT.length; i++) {
@@ -342,7 +342,9 @@ Scene.prototype.mover = function (dt) {
         this.spritesTP[i].mover(dt);
     }
     for (var i = 0; i < this.spritesTE.length; i++) {
-        if (!CollisionSystem.tickStationaryProjectile(this.spritesTE[i], dt)) this.spritesTE[i].mover(dt);
+        const projectile = this.spritesTE[i];
+        const projectileDt = BMAdventureTemporal.delta(this, projectile, "projectile", dt);
+        if (!CollisionSystem.tickStationaryProjectile(projectile, projectileDt)) projectile.mover(projectileDt);
     }
     for (var i = 0; i < this.spritesO.length; i++) {
         this.spritesO[i].mover(dt);
@@ -355,7 +357,7 @@ Scene.prototype.mover = function (dt) {
     }
 
     if (this.bruxa != null) {
-        this.bruxa.mover(dt);
+        this.bruxa.mover(BMAdventureTemporal.delta(this, this.bruxa, "enemy", dt), dt);
     }
 
     for (var i = 0; i < this.spritesEV.length; i++) {
@@ -412,7 +414,7 @@ Scene.prototype.comportar = function () {
         const enemy = this.spritesE[i];
         if (!CombatArena.canContact(this, enemy)) continue;
         if (this.bmEnemyShouldAct(enemy)) {
-            if (enemy.comportar) enemy.comportar();
+            if (enemy.comportar) BMAdventureTemporal.behavior(this, enemy, "enemy");
         } else if (!this.bmEnemyAggroExempt(enemy)) {
             this.bmEnemyWait(enemy);
         }
@@ -424,7 +426,7 @@ Scene.prototype.comportar = function () {
     }
     for (var i = 0; i < this.spritesTE.length; i++) {
         if (!this.spritesTE[i]._stationaryFade && this.spritesTE[i].comportar) {
-            this.spritesTE[i].comportar();
+            BMAdventureTemporal.behavior(this, this.spritesTE[i], "projectile");
         }
     }
     for (var i = 0; i < this.spritesO.length; i++) {
@@ -438,7 +440,7 @@ Scene.prototype.comportar = function () {
     }
 
     if (this.bruxa != null && this.bruxa.comportar) {
-        this.bruxa.comportar();
+        BMAdventureTemporal.behavior(this, this.bruxa, "enemy");
     }
 
 };
@@ -492,6 +494,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
     // BM_GAMEOVER_V1: a morte e definitiva, antes de curas/teleportes no mesmo tick.
     if (BMGameOver.fatal(this, 'Lava')) return;
     if (BMAdventureCombat.active(this)) {
+        BMAdventureUltimateRuntime.resolveImpact(this, enemy => this.bmResolveEnemyDeath(enemy));
         BMAdventureCombat.tickEffects(this, dt, enemy => this.bmResolveEnemyDeath(enemy));
         if (BMGameOver.fatal(this, 'Status')) return;
     }
@@ -1173,6 +1176,7 @@ Scene.prototype.passo = function (dt) {
         if (inventoryTrack) this.inventory.metrics.track(this, dt, inventoryFrom, this.pc);
         CombatArena.update(this, dt);
         this.checaColisao(dt);
+        if (this.stageIndex !== currentStage || this.theEnd > 0) BMAdventureUltimateRuntime.endPhase(this);
         if (this.pc.vidas <= 0) return;
         if (currentStage === 0 && this.stageIndex !== 0) {
             this.inventory.metrics.finish(this.stageIndex === 2 ? 'defeat' : 'dungeon_exit');

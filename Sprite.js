@@ -127,16 +127,16 @@ Sprite.prototype.desenhar = function (ctx) {
 
 };
 
-Sprite.prototype.mover = function (dt) {
+Sprite.prototype.mover = function (dt, combatDt = dt) {
     if (this.imune > 0 && this.atingido <= 0) {
-        this.imune = this.imune - 1 * dt;
+        this.imune = this.imune - 1 * combatDt;
     }
     if (this.charStop <= 0 && this.atingido <= 0) {
         if (this.ortogonal == 0) { this.moverOrtogonal(dt); }
         else this.moverCircular(dt);
     } else {
         if (this.imune <= 0) { this.frame += 8 * dt; }
-        if (this.atingido > 0) { this.atingido = this.atingido - 1 * dt; }
+        if (this.atingido > 0) { this.atingido = this.atingido - 1 * combatDt; }
         this.vx = 0;
         this.vy = 0;
         this.x = this.x + this.vx * dt;

@@ -44,6 +44,7 @@
     }
 
     function resetScene(scene, stage, player) {
+        BMAdventureUltimateRuntime.endPhase(scene);
         scene.limparCena();
         scene.toRemove = [];
         scene.extras = [];
