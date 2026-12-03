@@ -1,0 +1,132 @@
+{
+  "passed": true,
+  "backup": "C:\\Users\\Marcus\\AppData\\Local\\Temp\\bluemoon-12b41-MhvhLn",
+  "results": [
+    {
+      "name": "Sintaxe: model/AdventurePhases.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: Scene.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: GameOver.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: utils/AdventureHUD.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: utils/AdventureDamageNumbers.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: utils/InventoryHUD.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: tests/adventure/mode.test.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: tests/adventure/hud.test.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: model/AdventureViewport.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: tests/adventure/viewport.test.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "viewport",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "mode",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "hud",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "phases",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "map-graph",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "combat",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "status",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "ultimate-menu",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "arcane-convergence",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "temporal",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "eruption",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    }
+  ]
+}

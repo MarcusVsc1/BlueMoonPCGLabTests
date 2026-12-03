@@ -68,7 +68,8 @@ class InventoryHUD {
         if(skin)skin.slot(ctx,scene.assets,{x:24,y:h-98,w:64,h:64});
         for (const p of this.frame()) {
             // Somente o slot central possui moldura fixa; as previas sao apenas icones.
-            this.drawIcon(ctx,scene.assets,p.node.item,p.x,h+p.y,p.size,p.alpha);
+            const y=typeof BMAdventureViewport!=='undefined'?BMAdventureViewport.bottomIconY(scene,h+p.y,p.size):h+p.y;
+            this.drawIcon(ctx,scene.assets,p.node.item,p.x,y,p.size,p.alpha);
         }
         const selected=this.inventory.consumables.selected;
         if (selected?.quantity>1) {

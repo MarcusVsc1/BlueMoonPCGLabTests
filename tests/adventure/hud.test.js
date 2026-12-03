@@ -49,10 +49,10 @@ function unit(root = path.resolve(__dirname, '../..')) {
         assert(HUD.setPreview(scene,name));render();assert(hasText(label));assert(hasText('125'));assert(hasText('×3'));assert(calls.some(a=>a[0]==='image'&&a[1]===heart));
         const [hp,u,xp]=[hpRect(),ultRect(),xpRect()];const mana=calls.find(a=>a[0]==='rect'&&a[1]==='#1b2d47');
         assert(mana&&hp&&u&&xp);assert.equal(hp[2],mana[2]);assert.equal(hp[2],xp[2]);assert.equal(hp[4],mana[4]);assert.equal(hp[4],xp[4]);assert(hp[3]<mana[3]&&mana[3]<xp[3]);
-        assert.equal(u[2],HUD.layout.margin);assert(u[3]>=19+HUD.layout.portraitH);assert(u[5]>u[4]);
+        assert.equal(u[2],HUD.layout.margin);assert.equal(u[3],19);assert.equal(u[5],HUD.layout.portraitH);assert(u[5]>u[4]);
         const fill=calls.find(a=>a[0]==='rect'&&a[1]===(name==='locked'||name==='charged'?'#75658e':'#a17ad9'));assert(fill);assert.equal(fill[3]+fill[5],u[3]+u[5]-2);assert.equal(fill[5],Math.round((u[5]-4)*HUD.profiles[name].energy/100));
         assert.equal(hasText('Bloqueada'),!HUD.profiles[name].acquired);
-        assert.deepEqual(portraitCall().slice(2),initialPortrait);
+        assert.deepEqual(portraitCall().slice(2),[initialPortrait[0]+34,...initialPortrait.slice(1)]);assert.equal(hp[2],HUD.layout.barX+34);
     }
     assert.deepEqual(scene.pc,{vidas:7,mana:50,maxMana:50});assert.equal(scene.inventory.consumables.selected,null);assert.deepEqual([scene.w,scene.h],[860,640]);
     let inventoryDraws=0; scene.inventory.consumables.selected={};scene.inventoryHUD={draw(s){assert.equal(s,scene);inventoryDraws++;}};render();assert.equal(inventoryDraws,1);assert(!hasText('×3'));assert(!calls.some(a=>a[0]==='image'&&a[1]===heart));

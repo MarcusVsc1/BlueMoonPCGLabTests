@@ -838,9 +838,11 @@ Scene.prototype.gameDefiner = function () {
 Scene.prototype.desenharHUD = function () {
     // BM_ADVENTURE_HUD_V1: o renderer tradicional permanece intacto.
     if (typeof BMAdventureHUD !== "undefined" && BMAdventureMana.active(this)) {
-        BMAdventureEquipmentMenu.drawOffers(this);
-        BMAdventureSkillChoiceMenu.drawMarkers(this);
-        BMAdventureStatusHUD.drawEnemies(this);
+        BMAdventureViewport.world(this,()=>{
+            BMAdventureEquipmentMenu.drawOffers(this);
+            BMAdventureSkillChoiceMenu.drawMarkers(this);
+            BMAdventureStatusHUD.drawEnemies(this);
+        });
         if (BMAdventureHUD.draw(this)) {
             if (BMAdventureCombat.active(this)) BMAdventureDamageNumbers.schedule(this);
             return;
@@ -1191,12 +1193,14 @@ Scene.prototype.passo = function (dt) {
             this.updateCameraPosition();
             DungeonMapSystem.observe(this, dt);
             this.limpar();
-            this.desenharMapa();
-            if (BMAdventureMode.active(this)) BMAdventureMode.drawPhase(this);
-            CombatArena.draw(this);
-            this.desenhar();
-            BMAdventureUltimateRuntime.draw(this);
-            CollisionDebug.draw(this);
+            BMAdventureViewport.world(this,()=>{
+                this.desenharMapa();
+                if (BMAdventureMode.active(this)) BMAdventureMode.drawPhase(this);
+                CombatArena.draw(this);
+                this.desenhar();
+                BMAdventureUltimateRuntime.draw(this);
+                CollisionDebug.draw(this);
+            });
             this.desenharHUD();
         }
     }

@@ -53,6 +53,7 @@ function mode(root) {
         },
         viewport: { width: cena1.w, height: cena1.h, canvasWidth: canvas.width, canvasHeight: canvas.height },
         camera: { x: cena1.cameraX, y: cena1.cameraY },
+        gameplayViewport: BMAdventureViewport.area(cena1),
         rendered: {
             player: { x: cena1.pc.x - cena1.cameraX, y: cena1.pc.y - cena1.cameraY },
             room: { x: -cena1.cameraX, y: -cena1.cameraY, width: cena1.map.COLUMNS * cena1.map.SIZE, height: cena1.map.LINES * cena1.map.SIZE }
@@ -77,9 +78,10 @@ function mode(root) {
     assert.equal(initial.map.width, 576);
     assert.equal(initial.map.height, 384);
     assert.deepEqual(initial.viewport, { width: 860, height: 640, canvasWidth: 860, canvasHeight: 640 });
-    assert.deepEqual(initial.camera, { x: -142, y: -128 });
-    assert.deepEqual(initial.rendered.player, { x: 430, y: 320 });
-    assert.deepEqual(initial.rendered.room, { x: 142, y: 128, width: 576, height: 384 });
+    assert.deepEqual(initial.gameplayViewport, {x:0,y:152,w:860,h:384});
+    assert.deepEqual(initial.camera, { x: -142, y: -152 });
+    assert.deepEqual(initial.rendered.player, { x: 430, y: 344 });
+    assert.deepEqual(initial.rendered.room, { x: 142, y: 152, width: 576, height: 384 });
     for (let x = 0; x < initial.map.columns; x++) {
         for (let y = 0; y < initial.map.lines; y++) {
             const border = x === 0 || y === 0 || x === initial.map.columns - 1 || y === initial.map.lines - 1;
@@ -116,7 +118,7 @@ function mode(root) {
     })()`, adventure);
     assert.deepEqual(plain(sword.models), ['espada']);
     assert.deepEqual(plain(sword.viewport), [860, 640, 860, 640]);
-    assert.deepEqual(plain(sword.screen), [430, 320]);
+    assert.deepEqual(plain(sword.screen), [430, 344]);
 
     const fire = vm.runInContext(`(()=>{
         BMAdventureMode.restart(cena1);

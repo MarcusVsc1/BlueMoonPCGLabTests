@@ -1,5 +1,5 @@
 /* Floating values using the original bitmap, palette cache and simulation time. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureDamageNumbers=api;})(globalThis,function(){
+(function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(common?require('../model/AdventureViewport'):root.BMAdventureViewport);if(common)module.exports=api;else root.BMAdventureDamageNumbers=api;})(globalThis,function(V){
  'use strict';
  const palette=Object.freeze({physical:[255,255,255],magic:[130,186,255],eruption:[255,196,91],burn:[255,159,68],received:[255,86,86],critical:[255,211,78],heal:[104,229,128],mana:[189,149,255]});
  const sessions=new WeakMap(),cache=new WeakMap(),duration=.8,fatalDuration=1.1;
@@ -41,12 +41,12 @@
  function sample(c,x,y,w,h){try{const data=c.getImageData(x,y,w,h)?.data;return data&&data.length===w*h*4?new Uint8ClampedArray(data):null;}catch(_){return null;}}
  function changedPixels(a,b){if(!a||!b||a.length!==b.length)return null;let changed=0;for(let i=0;i<a.length;i+=4){if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3])changed++;}return changed;}
  function draw(scene){const s=state(scene);if(!s?.items.length)return;const c=scene.ctx,image=scene.assets.img('adventureDialogue'),maps=atlases(image,()=>document.createElement('canvas'));c.save();try{
-  c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;if('filter' in c)c.filter='none';
+  c.setTransform(1,0,0,1,0,0);V.clipPath(scene);const view=V.bounds(scene);c.imageSmoothingEnabled=false;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;if('filter' in c)c.filter='none';
   for(const item of [...s.items.filter(v=>recovery(v.kind)),...s.items.filter(v=>!recovery(v.kind))]){
    const b=bounds(item),h=b.h,w=b.cellWidth,width=b.w;
    const rawX=Math.round(b.x-(scene.cameraX||0)),rawY=Math.round(b.y-(scene.cameraY||0));
    const x=Number.isFinite(scene.w)?Math.max(1,Math.min(scene.w-width-1,rawX)):rawX;
-   const y=Number.isFinite(scene.h)?Math.max(1,Math.min(scene.h-h-1,rawY)):rawY;
+   const y=Number.isFinite(view.h)?Math.max(view.y+1,Math.min(view.y+view.h-h-1,rawY)):rawY;
    c.globalAlpha=Math.max(0,Math.min(1,(lifespan(item)-item.age)/.3));
    // In trace mode measure the actual destination, not merely drawImage calls.
    // Read back only the first frame of each indicator; never every animation tick.

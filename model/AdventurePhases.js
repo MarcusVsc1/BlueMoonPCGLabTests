@@ -1,6 +1,6 @@
 /* Phase topology and map lifecycle; the partida identity is never replaced. */
 (function(root,factory){
-    if(typeof module==='object'&&module.exports)module.exports=api=>factory(api,require('./AdventureMapGenerator'),require('./AdventureMapGraph'));
+    if(typeof module==='object'&&module.exports)module.exports=api=>factory(api,require('./AdventureMapGenerator'),require('./AdventureMapGraph'),require('./AdventureViewport'));
     else root.BMAdventurePhases=factory({
         active:s=>BMAdventureMode.active(s),
         combat:s=>BMAdventureCombat.active(s),
@@ -19,8 +19,8 @@
         algorithm:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureGeometry')||'multiregion-refined',
         graphMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureGraph')||'procedural',
         seed:()=>new URLSearchParams(root.location?.search||'').get('seed')??String(Math.floor(Math.random()*4294967296))
-    },root.BMAdventureMapGenerator,root.BMAdventureMapGraph);
-})(globalThis,function(api,G,Graph){
+    },root.BMAdventureMapGenerator,root.BMAdventureMapGraph,root.BMAdventureViewport);
+})(globalThis,function(api,G,Graph,V){
     'use strict';
     const SIZE=32;
     const catalog=Object.freeze([
@@ -46,7 +46,7 @@
     function matrix(d){return Array.from({length:d.lines},(_,y)=>Array.from({length:d.columns},(_,x)=>x===0||y===0||x===d.columns-1||y===d.lines-1||d.walls.some(([x1,y1,x2,y2])=>x>=x1&&x<=x2&&y>=y1&&y<=y2)?6:0));}
     const live=s=>[...new Set([...(s.spritesE||[]),...(s.estagio?.sprites||[])])].filter(e=>e?.props?.tipo==='npc'&&e.vidas>0);
     function status(s){if(!api.active(s))return null;const d=current(s);if(!d)return null;const i=index(s),t=state(s),p=portals(s),next=p.find(v=>v.kind!=='back'),phase=phaseOf(s,i);return {index:i+1,total:(t.graph?.count??3)+1,id:d.id,phaseIndex:phase+1,mapIndex:phase?1:i+1,columns:d.columns,lines:d.lines,remainingEnemies:live(s).length,exit:next?{x:next.x,y:next.y}:null,exitOpen:!!next?.open,portals:p,transition:t.transition?.leg??null,seed:t.seed,generated:!!d.generated,generation:d.generation??null,graph:t.graph&&phase===0?{...t.graph,current:i,visited:[...t.visited].sort((a,b)=>a-b)}:null};}
-    function camera(s){if(!api.active(s))return false;const axis=(length,view,position)=>Math.round(length<=view?(length-view)/2:Math.max(0,Math.min(length-view,position-view/2)));s.cameraX=axis(s.map.COLUMNS*s.map.SIZE,s.w,s.pc.x);s.cameraY=axis(s.map.LINES*s.map.SIZE,s.h,s.pc.y);return true;}
+    function camera(s){if(!api.active(s))return false;return V.camera(s);}
     function advance(s,createMap){if(!api.active(s)||!api.combat(s)||api.blocked(s)||!(s.pc?.vidas>0)||api.falling(s.pc))return false;
         const t=state(s);if(t.transition)return false;const near=portals(s).find(p=>Math.hypot(s.pc.x-p.x,s.pc.y-p.y)<=15);
         if(!near){t.latch=false;return false;}if(t.latch||!near.open)return false;
@@ -67,7 +67,7 @@
         if(tr.cached){for(const k of lists)s[k]=tr.cached.arrays[k];s.spriteCounter=tr.cached.cursor;s.boss=tr.cached.boss;s.bruxa=tr.cached.bruxa;t.maps.delete(tr.to);}else if(!api.empty())api.spawn(s);
         camera(s);t.latch=true;
     }
-    function render(s,alpha){const c=s.ctx;if(!c)return; s.limpar();s.desenharMapa();draw(s);s.desenhar();api.drawUltimate?.(s);s.desenharHUD();api.cancelDamageDraw?.(s);c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=alpha;c.fillStyle='#000';c.fillRect(0,0,s.w,s.h);}finally{c.restore();}}
+    function render(s,alpha){const c=s.ctx;if(!c)return; s.limpar();V.world(s,()=>{s.desenharMapa();draw(s);s.desenhar();api.drawUltimate?.(s);});s.desenharHUD();api.cancelDamageDraw?.(s);c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=alpha;c.fillStyle='#000';c.fillRect(0,0,s.w,s.h);}finally{c.restore();}}
     function tickTransition(s,dt){if(!transitioning(s))return false;const t=state(s),tr=t.transition;api.suspendUltimate?.(s);if(s.paused)return true;const step=Number.isFinite(dt)?Math.max(0,Math.min(dt,.1)):0;
         if(tr.leg==='black'){swap(s,t,tr);tr.leg='in';tr.elapsed=0;render(s,1);return true;}
         tr.elapsed=Math.min(FADE,tr.elapsed+step);const q=tr.elapsed/FADE,alpha=q*q*(3-2*q);render(s,tr.leg==='out'?alpha:1-alpha);

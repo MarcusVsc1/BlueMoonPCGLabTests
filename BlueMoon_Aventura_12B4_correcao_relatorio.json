@@ -1,0 +1,38 @@
+{
+  "stage": "12B.4-repair",
+  "htmlRestored": true,
+  "sha256": "1e203fa721bb0af7135cd50a80a10339e1042e95be6c05c276f5242d394cc2e8",
+  "baseCommit": "666a4b47a6b5987da2ec02058805cf2b932d77bd",
+  "baseBlob": "2fd307681b74b19ac2e9c98aed1ae3c775ece9b0",
+  "backup": "C:\\Users\\Marcus\\AppData\\Local\\Temp\\bluemoon-12b4-repair-hEkQLS",
+  "scripts": 142,
+  "bytes": 37649,
+  "lines": 728,
+  "passed": true,
+  "results": [
+    {
+      "label": "Inicialização e tela de título",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "label": "mode",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "label": "map-graph",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "label": "phases",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    }
+  ]
+}

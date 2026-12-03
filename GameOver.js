@@ -92,9 +92,11 @@ const BMGameOver = (() => {
             }
         }
         if(scene.map&&scene.stageIndex!==2){
-            scene.limpar();scene.desenharMapa();
-            if(typeof CombatArena!=='undefined')CombatArena.draw(scene);
-            scene.desenhar();
+            scene.limpar();BMAdventureViewport.world(scene,()=>{
+                scene.desenharMapa();
+                if(typeof CombatArena!=='undefined')CombatArena.draw(scene);
+                scene.desenhar();
+            });
         }else black(scene,1);
         black(scene,ease((dying.elapsed-dying.hold)/(dying.victory?WIN_FADE:DEATH_FADE)));
     }

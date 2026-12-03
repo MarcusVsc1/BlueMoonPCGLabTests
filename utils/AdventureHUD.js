@@ -6,15 +6,16 @@
         commonJS ? require('./AdventureStatusHUD') : root.BMAdventureStatusHUD,
         commonJS ? require('./UIHUDRenderer') : root.BMUIHUDRenderer,
         commonJS ? () => require('../model/AdventureProgression') : () => root.BMAdventureProgression,
-        commonJS ? () => require('../model/AdventureUltimate') : () => root.BMAdventureUltimate);
+        commonJS ? () => require('../model/AdventureUltimate') : () => root.BMAdventureUltimate,
+        commonJS ? require('../model/AdventureViewport') : root.BMAdventureViewport);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.BMAdventureHUD = api;
-})(globalThis, function (BMAdventureMana, getAttributes, statusHUD, skin, getProgression, getUltimate) {
+})(globalThis, function (BMAdventureMana, getAttributes, statusHUD, skin, getProgression, getUltimate, V) {
     'use strict';
     const PORTRAIT = 'lyraAdventurePortrait';
     const layout = Object.freeze({ margin: 20, portraitW: 76, portraitH: 79, barX: 107, barW: 224,
         lifeY: 38, lifeH: 22, manaY: 64, manaH: 17, xpH: 8, xpY: 85,
-        ultimateX: 20, ultimateY: 110, ultimateW: 26, ultimateH: 102 });
+        ultimateX: 20, ultimateY: 19, ultimateW: 26, ultimateH: 79 });
     // Dados de demonstração, separados do jogador e do inventário reais.
     const profiles = Object.freeze({
         base: Object.freeze({ level: 1, hp: 85, xp: 35, nextXp: 100, gold: 0, ultimate: false, acquired: false, energy: 0, demoItem: 0 }),
@@ -59,8 +60,8 @@
         c.fillStyle = bg; c.fillRect(x, y, w, h);
         c.strokeStyle = edge; c.lineWidth = 1; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     }
-    function bar(c, assets, y, h, fraction, bg, fg, edge, label, textureId, glow = 0) {
-        const x = layout.barX, w = layout.barW;
+    function bar(c, assets, l, y, h, fraction, bg, fg, edge, label, textureId, glow = 0) {
+        const x = l.barX, w = l.barW;
         c.save();
         try {
             if (glow > 0) { c.shadowColor = '#bd9af5'; c.shadowBlur = glow; }
@@ -76,7 +77,7 @@
             if (label) text(c, label, x + w / 2, y + h / 2, h >= 20 ? 12 : 10, '#fff', 'center', h >= 20);
         } finally { c.restore(); }
     }
-    // Separate charge meter, below and aligned with the portrait's left edge.
+    // Charge meter aligned vertically with the portrait, on its left.
     function ultimate(c, scene, state) {
         const {ultimateX:x,ultimateY:y,ultimateW:w,ultimateH:h}=layout;
         const ready=state.realUltimate?state.ultimateReady:state.acquired&&state.energy>=100;
@@ -94,8 +95,8 @@
     function drawable(image) {
         return image && image.complete !== false && (image.naturalWidth || image.width || 0) > 0 && (image.naturalHeight || image.height || 0) > 0;
     }
-    function portrait(c, assets) {
-        const { margin: x, portraitW: w, portraitH: h } = layout, y = 19;
+    function portrait(c, assets, l) {
+        const { margin: x, portraitW: w, portraitH: h } = l, y = 19;
         panel(c, x, y, w, h, '#201d29');
         const img = assets.img(PORTRAIT);
         if (!drawable(img)) { skin.frame(c,assets,{x,y,w,h},'portrait'); return; }
@@ -132,23 +133,24 @@
     }
     function draw(scene) {
         if (!active(scene)) return false;
-        const c = scene.ctx, state = snapshot(scene);
+        const c = scene.ctx, state = snapshot(scene), l = V.hudLayout(layout,state.ultimate);
+        V.chrome(scene);
         c.save();
         try {
             c.setTransform(1, 0, 0, 1, 0, 0);
             c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
             c.shadowBlur = 0; c.imageSmoothingEnabled = true;
-            portrait(c, scene.assets);
-            text(c, 'LYRA', layout.barX, 26, 15, '#e4ddce', 'left', true);
-            text(c, 'Nv. ' + state.level, layout.barX + layout.barW, 26, 14, '#d5bd80', 'right');
-            bar(c, scene.assets, layout.lifeY, layout.lifeH, state.hp / state.maxHp, '#38232b', '#ae3949', '#9e796c', `${state.hp} / ${state.maxHp}`, 'stripe-red');
+            portrait(c, scene.assets,l);
+            text(c, 'LYRA', l.barX, 26, 15, '#e4ddce', 'left', true);
+            text(c, 'Nv. ' + state.level, l.barX + l.barW, 26, 14, '#d5bd80', 'right');
+            bar(c, scene.assets, l, layout.lifeY, layout.lifeH, state.hp / state.maxHp, '#38232b', '#ae3949', '#9e796c', `${state.hp} / ${state.maxHp}`, 'stripe-red');
             const mana = BMAdventureMana.snapshot(scene);
-            bar(c, scene.assets, layout.manaY, layout.manaH, mana.current / mana.max, '#1b2d47', '#427ec9', '#476b9a', `${mana.current} / ${mana.max}`, 'stripe-blue');
+            bar(c, scene.assets, l, layout.manaY, layout.manaH, mana.current / mana.max, '#1b2d47', '#427ec9', '#476b9a', `${mana.current} / ${mana.max}`, 'stripe-blue');
             if (state.ultimate) ultimate(c, scene, state);
             const xpY = layout.xpY;
-            bar(c, scene.assets, xpY, layout.xpH, state.xp / state.nextXp, '#25332e', '#79ac95', '#6d806d', null, 'flat-leaf');
-            text(c, `XP ${state.xp} / ${state.nextXp}`, layout.barX, xpY + 17, 11, '#a1bfae');
-            statusHUD?.drawPlayer(c,scene,layout.barX,xpY+30);
+            bar(c, scene.assets, l, xpY, layout.xpH, state.xp / state.nextXp, '#25332e', '#79ac95', '#6d806d', null, 'flat-leaf');
+            text(c, `XP ${state.xp} / ${state.nextXp}`, l.barX, xpY + 17, 11, '#a1bfae');
+            statusHUD?.drawPlayer(c,scene,l.barX,xpY+25);
             currency(c, scene, state.gold);
             consumable(c, scene, state);
             if (scene.pc?.atravessa === 1 && scene.pc.vidas > 0) {
