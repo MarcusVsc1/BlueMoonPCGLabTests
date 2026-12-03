@@ -1,0 +1,54 @@
+/* Adventure combat profile. Legacy collision, immunity and shield checks stay in the engine. */
+(function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(common?require('./AdventureAttributeMath'):root.BMAdventureAttributeMath,common?()=>require('./AdventureAttributePreview'):()=>root.BMAdventureAttributePreview,common?require('./AdventureMana'):root.BMAdventureMana,common?require('../utils/AdventureDamageNumbers'):root.BMAdventureDamageNumbers,common?require('./AdventureCombatEffects'):root.BMAdventureCombatEffects,common?require('./AdventureStatusSystem'):root.BMAdventureStatusSystem,common?require('./AdventureProgression'):root.BMAdventureProgression,common?require('./AdventureUltimate'):root.BMAdventureUltimate);if(common)module.exports=api;else root.BMAdventureCombat=api;})(globalThis,function(math,attributes,mana,numbers,effects,status,progression,ultimate){
+ 'use strict';
+ const config=Object.freeze({variation:.15,contactDamage:20,projectileDamage:18,trapDamage:15,heartHeal:15,manaHeartRestore:20,manaHeartChance:.05,heartChance:.18,swordInterval:.5,magicCooldown:2.5});
+ const active=s=>attributes().active(s)&&s._bmAdventure.combatEnabled===true;
+ const sessions=new WeakMap(),lootSessions=new WeakMap();
+ // Independent run-local loot stream: never consumes dungeon or damage RNG.
+ function lootState(scene){const run=scene._bmAdventure;let state=lootSessions.get(run);if(!state){let n=2166136261;for(const c of 'loot:'+String(run.seed??2026)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}state={n,claimed:new WeakSet()};lootSessions.set(run,state);}return state;}
+ function lootKind(u){if(!Number.isFinite(u)||u<0||u>=1)throw new RangeError('Sorteio de loot inválido');return u<config.manaHeartChance?'manaHeart':u<config.manaHeartChance+config.heartChance?'heart':null;}
+ function queueLoot(scene,enemy){if(!active(scene)||!enemy||enemy.vidas!==0||enemy.drop!=null||enemy.props?.summoned||enemy.props?.bmAbyssEnemy||enemy.props?.bmProjectileGuard)return null;
+  const state=lootState(scene);if(state.claimed.has(enemy))return null;state.claimed.add(enemy);state.n=(Math.imul(state.n,1664525)+1013904223)>>>0;
+  const kind=lootKind(state.n/4294967296);if(!kind)return null;
+  const stage=scene.estagio,run=scene._bmAdventure,x=enemy.x,y=enemy.y;let ticks=60,done=false;
+  const event=()=>{if(done)return;if(--ticks>0)return;done=true;const i=stage.eventos.indexOf(event);if(i>=0)stage.eventos.splice(i,1);
+   if(!active(scene)||scene._bmAdventure!==run||scene.estagio!==stage)return;
+   const item=scene.gamer.criarPoder(kind,x/32,y/32);item.x=x;item.y=y;stage.sprites.push(item);scene.incluirInimigos();
+  };stage.eventos.push(event);return kind;
+ }
+ function rng(scene){const run=scene._bmAdventure;let n=sessions.get(run);if(n===undefined){n=2166136261;for(const c of String(run.seed??2026)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}}n=(Math.imul(n,1664525)+1013904223)>>>0;sessions.set(run,n);return n/4294967296;}
+ function roll(base,u,variation=config.variation){if(!Number.isFinite(base)||base<0||!Number.isFinite(u)||u<0||u>1||!Number.isFinite(variation)||variation<0||variation>1)throw new RangeError('Dano aleatório inválido');return base*(1+variation*(2*u-1));}
+ function sync(scene){if(!active(scene)||!scene.pc)return null;const p=scene.pc,max=attributes().value(scene,'hp');p.maxVidas=max;p.vidas=Math.max(0,Math.min(max,p.vidas));return {current:p.vidas,max};}
+ function initialize(scene){if(!attributes().active(scene)||!scene.pc)return false;if(active(scene))return true;scene._bmAdventure.combatEnabled=true;progression.snapshot(scene);ultimate.initialize(scene);const p=scene.pc;p.maxVidas=attributes().value(scene,'hp');p.vidas=p.maxVidas;if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('bmAdventureStatus')==='demo')status.apply(scene,p,'fortification',{intensity:10,source:{owner:'environment',id:'demo'}});return true;}
+ function spawnExperimentalEnemies(scene){if(!active(scene)||scene._bmAdventure.combatSpawned)return false;scene._bmAdventure.combatSpawned=true;for(const [kind,x,y,hp,def,damage] of [['diabinho',6,3,65,5,16],['ogro',11,8,115,20,28]]){const e=scene.gamer.criarInimigo(kind,x,y);e.vidas=e.maxVidas=hp;e._bmAdventureDefense=def;e._bmAdventureContactDamage=damage;e._bmAdventureXP=progression.config.experimentalEnemyXp[kind];scene.estagio.sprites.push(e);}scene.incluirInimigos();return true;}
+ // Remove every reference to the defeated enemy. Keep the native stage-loading
+ // cursor aligned with the remaining list, including removals before that cursor.
+ function removeEnemy(scene,enemy){if(!active(scene))return false;
+  effects.clear(scene,enemy);
+  const stage=scene.estagio?.sprites;if(Array.isArray(stage))for(let i=stage.length-1;i>=0;i--)if(stage[i]===enemy){stage.splice(i,1);if(i<scene.spriteCounter)scene.spriteCounter--;}
+  const live=scene.spritesE;for(let i=live.length-1;i>=0;i--)if(live[i]===enemy)live.splice(i,1);
+  return true;
+ }
+ function value(scene,id){return attributes().value(scene,id);}
+ function speed(scene,base){return active(scene)?math.movement(base,value(scene,'movementSpeed')):base;}
+ function swordInterval(scene,base){return active(scene)?math.attackInterval(base,value(scene,'attackSpeed')):base;}
+ function magicCooldown(scene,base){return active(scene)?math.cooldown(config.magicCooldown,value(scene,'cooldownReduction'))*ultimate.magicCooldownMultiplier(scene):base;}
+ function recoverMana(scene,amount){const delta=mana.restore(scene,amount);if(delta>0)numbers.emit(scene,scene.pc,delta,'mana');return delta;}
+ // All player-originated damage uses one HP/indicator/reward transaction.
+ function applyEnemyDamage(scene,e,damage,kind,source){if(!(e.vidas>0)||!(damage>0))return 0;const applied=Math.min(e.vidas,damage);e.vidas-=applied;const fatal=e.vidas===0;
+  numbers.trace(scene,'hit',{kind,damage:applied,hpAfter:e.vidas,fatal,x:e.x,y:e.y});numbers.emit(scene,e,applied,kind,{fatal});
+  if(fatal){effects.clear(scene,e);progression.awardEnemy(scene,e,source);ultimate.awardEnemy(scene,e,source);}return applied;
+ }
+ function hitEnemy(scene,e,shot){if(!active(scene)){e.vidas--;return 1;}if(!(e.vidas>0))return 0;const magic=shot.props.modelo==='fireball',sword=shot.props.modelo==='espada',kind=magic?'magic':'physical',base=value(scene,magic?'magicAttack':'physicalAttack'),damage=math.damage(roll(base,rng(scene)),Math.max(0,(e._bmAdventureDefense||0)+(status.modifiers(scene,e).physicalDefense||0)));
+  const applied=applyEnemyDamage(scene,e,damage,kind,{owner:'player'});if(sword&&e.vidas>0)effects.ignite(scene,e,applied);return applied;
+ }
+ function tickEffects(scene,dt,onDeath){if(!active(scene))return 0;return effects.tick(scene,dt,(target,amount,source,id)=>{if(target===scene.pc){const applied=Math.min(target.vidas,amount);target.vidas-=applied;numbers.emit(scene,target,applied,'received',{fatal:target.vidas===0});if(target.vidas===0)status.clear(scene,target);}else if(applyEnemyDamage(scene,target,amount,id,source)>0&&target.vidas===0)onDeath(target);});}
+ function prepareShot(scene,shot){return effects.prepareShot(scene,shot);}
+ function projectileImpact(scene,shot,enemy){return effects.impact(scene,shot,enemy);}
+ function hurt(scene,raw){if(!active(scene)){scene.pc.vidas--;return 1;}sync(scene);const p=scene.pc,amount=Math.min(p.vidas,math.damage(raw,value(scene,'physicalDefense')));p.vidas-=amount;numbers.emit(scene,p,amount,'received');return amount;}
+ function contact(scene,e){return hurt(scene,e?._bmAdventureContactDamage??config.contactDamage);}
+ function projectile(scene,e){return hurt(scene,e?._bmAdventureDamage??config.projectileDamage);}
+ function trap(scene){return hurt(scene,config.trapDamage);}
+ function heal(scene,full=false){if(!active(scene))return 0;const {current,max}=sync(scene);if(current<=0)return 0;const amount=Math.min(max-current,full?max:config.heartHeal);scene.pc.vidas+=amount;numbers.emit(scene,scene.pc,amount,'heal');return amount;}
+ return Object.freeze({config,active,roll,initialize,spawnExperimentalEnemies,removeEnemy,sync,speed,swordInterval,magicCooldown,hitEnemy,tickEffects,prepareShot,projectileImpact,contact,projectile,trap,heal,recoverMana,lootKind,queueLoot});
+});

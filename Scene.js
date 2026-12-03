@@ -46,6 +46,7 @@ Scene.prototype.constructor = Scene;
 
 //adiciona os sprites ao scene
 Scene.prototype.adicionar = function (sprite) {
+    if (sprite?.props?.tipo === "npc" && typeof BMAdventureCombat !== "undefined" && BMAdventureCombat.active(this) && this.spritesE.includes(sprite)) return;
     DungeonMapSystem.beforeAdd(this, sprite);
     if (this.inventory.hidden(sprite)) return;
     if (sprite.props.tipo == "pc") {
@@ -447,6 +448,36 @@ Scene.prototype.limpar = function () {
     this.ctx.clearRect(0, 0, this.w, this.h);
 }
 
+// Shared native death path for direct hits and timed Adventure effects.
+Scene.prototype.bmResolveEnemyDeath = function (enemy) {
+    if (BMAdventureCombat.active(this) && (enemy.vidas > 0 || this.toRemove.includes(enemy))) return false;
+    BMGameOver.kill(this);
+    this.toRemove.push(enemy);
+    if (enemy.drop != null) {
+        enemy.drop.x = enemy.x
+        enemy.drop.y = enemy.y
+        this.adicionar(enemy.drop)
+    } else if (BMAdventureCombat.active(this)) {
+        BMAdventureCombat.queueLoot(this, enemy);
+    } else {
+        var chance = random.nextRandFloat()
+        if (chance < 0.18 && !enemy.props.summoned && !enemy.props.bmAbyssEnemy && !enemy.props.bmProjectileGuard) {
+            var item = gerenciador.criarPoder('heart', enemy.x / 32, enemy.y / 32)
+            item.timer = 60
+            var evento = function (item) {
+                item.timer--
+                if (item.timer <= 0) {
+                    cena1.adicionar(item)
+                    var idx = cena1.estagio.eventos.indexOf(this);
+                    cena1.estagio.eventos.splice(idx, 1);
+                }
+            }
+            this.estagio.eventos.push(() => evento(item))
+        }
+    }
+    return true;
+};
+
 //checa colisao entre sprites
 Scene.prototype.checaColisao = function (dt = 1/60) {
     if(this.pc?.vidas<=0 && BMAbyss.isFalling(this.pc)) return;
@@ -460,6 +491,10 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
     this.updateLavaTerrain(playerTile, dt);
     // BM_GAMEOVER_V1: a morte e definitiva, antes de curas/teleportes no mesmo tick.
     if (BMGameOver.fatal(this, 'Lava')) return;
+    if (BMAdventureCombat.active(this)) {
+        BMAdventureCombat.tickEffects(this, dt, enemy => this.bmResolveEnemyDeath(enemy));
+        if (BMGameOver.fatal(this, 'Status')) return;
+    }
 
     //verifica se o piso é de gelo
     if (playerTile?.tipo == 1) {
@@ -471,10 +506,14 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
     // Projeteis moveis sao limitados na propria movimentacao. A remocao
     // acontece depois das interacoes para considerar o trajeto ate a parede.
     for (var i = 0; i < this.spritesE.length; i++) {
+        if (BMAdventureCombat.active(this) && !(this.spritesE[i].vidas > 0)) {
+            if (!this.toRemove.includes(this.spritesE[i])) this.toRemove.push(this.spritesE[i]);
+            continue;
+        }
         //colisao inimigo com pc
         if (!this.spritesE[i]._bmWitchHidden && CombatArena.canContact(this, this.spritesE[i]) && this.spritesE[i].colidiuCom(this.pc) && ShieldEnemy.canContact(this.spritesE[i])) {
             if (this.pc.imune <= 0) {
-                this.pc.vidas--;
+                BMAdventureCombat.contact(this, this.spritesE[i]);
                 if (BMGameOver.fatal(this, BMGameOver.enemyName(this.spritesE[i]))) { this.assets.play('damage'); return; }
                 this.pc.imune = 2;
                 this.pc.atingido = 0.3;
@@ -492,41 +531,34 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                     (this.spritesT[j]._hitEnemies ||= new WeakSet()).add(this.spritesE[i]);
                     // BLUEMOON_SHIELD_ENEMY_V1: golpe bloqueado ja foi registrado neste ataque.
                     if (ShieldEnemy.blocksSword(this.spritesE[i], this.spritesT[j], this)) continue;
-                } else { this.spritesT[j].imune = 3; }
-                if (this.spritesT[j].props.modelo == "fireball") {
-                    this.adicionar(new Animation({ x: this.spritesE[i].x, y: this.spritesE[i].y, imagem: "explosion" }));
-                    this.assets.play("explosion");
-                    this.toRemove.push(this.spritesT[j]);
-
+                } else if (this.spritesT[j].props.modelo === 'fireball' && BMAdventureCombat.active(this)) {
+                    const impact = BMAdventureCombat.projectileImpact(this, this.spritesT[j], this.spritesE[i]);
+                    if (!impact.accepted) continue;
+                    (this.spritesT[j]._hitEnemies ||= new WeakSet()).add(this.spritesE[i]);
+                    if (impact.stop) {
+                        this.spritesT[j].imune = 3;
+                        this.adicionar(new Animation({ x: this.spritesE[i].x, y: this.spritesE[i].y, imagem: "explosion" }));
+                        this.assets.play("explosion");
+                        this.toRemove.push(this.spritesT[j]);
+                    } else {
+                        this.adicionar(new Animation({ x: this.spritesE[i].x, y: this.spritesE[i].y, imagem: "explosion" }));
+                        this.assets.play("explosion");
+                    }
+                } else {
+                    this.spritesT[j].imune = 3;
+                    if (this.spritesT[j].props.modelo == "fireball") {
+                        this.adicionar(new Animation({ x: this.spritesE[i].x, y: this.spritesE[i].y, imagem: "explosion" }));
+                        this.assets.play("explosion");
+                        this.toRemove.push(this.spritesT[j]);
+                    }
                 }
                 if (this.spritesT[j].props.modelo == "espada") {
                     this.adicionar(new Animation({ x: this.spritesE[i].x, y: this.spritesE[i].y, imagem: "sword" }));
                     this.assets.play("sword2");
                 }
-                this.spritesE[i].vidas--;
+                BMAdventureCombat.hitEnemy(this, this.spritesE[i], this.spritesT[j]);
                 if (this.spritesE[i].vidas == 0) {
-                    BMGameOver.kill(this);
-                    this.toRemove.push(this.spritesE[i]);
-                    if (this.spritesE[i].drop != null) {
-                        this.spritesE[i].drop.x = this.spritesE[i].x
-                        this.spritesE[i].drop.y = this.spritesE[i].y
-                        this.adicionar(this.spritesE[i].drop)
-                    } else {
-                        var chance = random.nextRandFloat()
-                        if (chance < 0.18 && !this.spritesE[i].props.summoned && !this.spritesE[i].props.bmAbyssEnemy && !this.spritesE[i].props.bmProjectileGuard) {
-                            var item = gerenciador.criarPoder('heart', this.spritesE[i].x / 32, this.spritesE[i].y / 32)
-                            item.timer = 60
-                            var evento = function (item) {
-                                item.timer--
-                                if (item.timer <= 0) {
-                                    cena1.adicionar(item)
-                                    var idx = cena1.estagio.eventos.indexOf(this);
-                                    cena1.estagio.eventos.splice(idx, 1);
-                                }
-                            }
-                            this.estagio.eventos.push(() => evento(item))
-                        }
-                    }
+                    this.bmResolveEnemyDeath(this.spritesE[i]);
                 } else {
                     this.spritesE[i].imune = 0.3;
                 }
@@ -542,7 +574,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
         if (!this.toRemove.includes(this.spritesTE[i]) && this.spritesTE[i].colidiuCom(this.pc) && this.spritesTE[i].props.tipo == "tiroE") {
             if (this.pc.imune <= 0) {
                 this.pc.atingido = 0.3;
-                this.pc.vidas--;
+                BMAdventureCombat.projectile(this, this.spritesTE[i]);
                 // BM_WITCH_IMPACT_V1: somente o disparo da Bruxa que realmente causa dano.
                 const projectile = this.spritesTE[i];
                 const witchImpact = projectile.props.bmDamageOrigin === 'witchFireball' && projectile.props.modelo === 'fireball';
@@ -578,16 +610,20 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                 // A mana já é real. HP ainda usa a escala de combate antiga até a Etapa 7.
                 switch (this.spritesPoder[i].props.modelo) {
                     case 'hp':
-                        this.pc.vidas = Math.max(this.pc.vidas, this.pc.maxVidas);
+                        if (BMAdventureCombat.active(this)) BMAdventureCombat.heal(this, true);
+                        else this.pc.vidas = Math.max(this.pc.vidas, this.pc.maxVidas);
                         break;
                     case 'heart':
-                        if (this.pc.vidas < this.pc.maxVidas) this.pc.vidas = Math.min(this.pc.maxVidas, this.pc.vidas + 1);
+                        if (BMAdventureCombat.active(this)) BMAdventureCombat.heal(this);
+                        else if (this.pc.vidas < this.pc.maxVidas) this.pc.vidas = Math.min(this.pc.maxVidas, this.pc.vidas + 1);
                         break;
                     case 'manaHeart':
-                        BMAdventureMana.restore(this, BMAdventureMana.COST);
+                        if (BMAdventureCombat.active(this)) BMAdventureCombat.recoverMana(this, BMAdventureCombat.config.manaHeartRestore);
+                        else BMAdventureMana.restore(this, BMAdventureMana.COST);
                         break;
                     case 'mana':
-                        BMAdventureMana.restore(this, BMAdventureMana.snapshot(this).max);
+                        if (BMAdventureCombat.active(this)) BMAdventureCombat.recoverMana(this, BMAdventureMana.snapshot(this).max);
+                        else BMAdventureMana.restore(this, BMAdventureMana.snapshot(this).max);
                         break;
                 }
             } else {
@@ -607,7 +643,12 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                 }
             }
             var idx = this.estagio.sprites.indexOf(this.spritesPoder[i]);
-            this.estagio.sprites.splice(idx, 1);
+            if (BMAdventureCombat.active(this)) {
+                if (idx >= 0) {
+                    this.estagio.sprites.splice(idx, 1);
+                    if (idx < this.spriteCounter) this.spriteCounter--;
+                }
+            } else this.estagio.sprites.splice(idx, 1);
             this.toRemove.push(this.spritesPoder[i]);
         }
     }
@@ -639,7 +680,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
     for (var k = 0; k < this.spritesSpike.length; k++) {
         if (this.spritesSpike[k].colidiuCom(this.pc) && this.spritesSpike[k].toggled) {
             if (this.pc.imune <= 0) {
-                this.pc.vidas--;
+                BMAdventureCombat.trap(this);
                 if (BMGameOver.fatal(this, 'Espinhos')) { this.assets.play('damage'); return; }
                 this.pc.imune = 2;
                 this.pc.atingido = 0.3;
@@ -712,15 +753,18 @@ Scene.prototype.removeSprites = function () {
     for (var i = 0; i < this.toRemove.length; i++) {
 
         if (this.toRemove[i].props.tipo == "npc") {
-            var idx = this.estagio.sprites.indexOf(this.toRemove[i]);
-            if (idx >= 0) {
-                this.estagio.sprites.splice(idx, 1);
+            if (BMAdventureCombat.active(this)) {
+                BMAdventureCombat.removeEnemy(this, this.toRemove[i]);
+            } else {
+                var idx = this.estagio.sprites.indexOf(this.toRemove[i]);
+                if (idx >= 0) {
+                    this.estagio.sprites.splice(idx, 1);
+                }
+                idx = this.spritesE.indexOf(this.toRemove[i]);
+                if (idx >= 0) {
+                    this.spritesE.splice(idx, 1);
+                }
             }
-            idx = this.spritesE.indexOf(this.toRemove[i]);
-            if (idx >= 0) {
-                this.spritesE.splice(idx, 1);
-            }
-
         }
         if (this.toRemove[i] != null && this.toRemove[i].props.tipo == "tiro") {
             var idx = this.spritesT.indexOf(this.toRemove[i]);
@@ -792,7 +836,12 @@ Scene.prototype.desenharHUD = function () {
     // BM_ADVENTURE_HUD_V1: o renderer tradicional permanece intacto.
     if (typeof BMAdventureHUD !== "undefined" && BMAdventureMana.active(this)) {
         BMAdventureEquipmentMenu.drawOffers(this);
-        if (BMAdventureHUD.draw(this)) return;
+        BMAdventureSkillChoiceMenu.drawMarkers(this);
+        BMAdventureStatusHUD.drawEnemies(this);
+        if (BMAdventureHUD.draw(this)) {
+            if (BMAdventureCombat.active(this)) BMAdventureDamageNumbers.schedule(this);
+            return;
+        }
     }
 
     //desenha o nome da personagem
@@ -835,8 +884,7 @@ Scene.prototype.desenharHUD = function () {
     var imgX = 2;
     var imgY = 7;
     //this.desenharCaixaDialogo(imgX,imgY);
-    var imgX = 1;
-    this.desenharCaixaDialogo2(imgX, imgY);
+    // A roleta compartilhada desenha a própria moldura.
     this.desenharInventory()
     this.desenharDialogo()
     this.desenharMensagensPersistentes()
@@ -1114,6 +1162,7 @@ Scene.prototype.passo = function (dt) {
         this.gameDefiner();
         if (BMGameOver.victoryPending()) return; // BM_VICTORY_V1
         const currentStage = this.stageIndex;
+        if (BMAdventureCombat.active(this)) { BMAdventureUltimateRuntime.step(this, dt, !!input.comandos.ultimate?.valor); BMAdventureCombat.sync(this); BMAdventureDamageNumbers.update(this, dt); }
         this.comportar();
         const inventoryTrack = currentStage === 0 && this.pc.vidas > 0 && !this.paused;
         const inventoryFrom = inventoryTrack ? { x: this.pc.x, y: this.pc.y } : null;
@@ -1139,6 +1188,7 @@ Scene.prototype.passo = function (dt) {
             this.desenharMapa();
             CombatArena.draw(this);
             this.desenhar();
+            BMAdventureUltimateRuntime.draw(this);
             CollisionDebug.draw(this);
             this.desenharHUD();
         }
@@ -1221,7 +1271,8 @@ Scene.prototype.updateLavaTerrain = function (tile, dt) {
     // O relogio e independente de pc.imune, e conserva o resto do frame.
     while (state.remaining <= 1e-9 && pc.vidas > 0) {
         state.remaining += rules.damageInterval;
-        pc.vidas = Math.max(0, pc.vidas - rules.damage);
+        if (BMAdventureCombat.active(this)) BMAdventureCombat.trap(this);
+        else pc.vidas = Math.max(0, pc.vidas - rules.damage);
         pc._bmLavaHit = rules.hitVisualSeconds;
         this.assets.play("damage");
         // Dano nao letal nao paralisa nem concede imunidade de combate.

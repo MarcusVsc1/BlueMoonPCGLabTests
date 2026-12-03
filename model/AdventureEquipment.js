@@ -1,5 +1,5 @@
 /* Um equipamento por categoria. Dados de teste, sem efeitos sobre combate. */
-(function(root,factory){const commonJS=typeof module==='object'&&module.exports;const api=factory(commonJS?()=>require('./AdventureMana'):()=>root.BMAdventureMana);if(commonJS)module.exports=api;else root.BMAdventureEquipment=api;})(globalThis,function(getMana){
+(function(root,factory){const commonJS=typeof module==='object'&&module.exports;const api=factory(commonJS?()=>require('./AdventureMana'):()=>root.BMAdventureMana,commonJS?()=>require('./AdventureAttributePreview'):()=>root.BMAdventureAttributePreview);if(commonJS)module.exports=api;else root.BMAdventureEquipment=api;})(globalThis,function(getMana,getAttributes){
  'use strict';
  const slots=Object.freeze(['sword','body','boots','bracelet']);
  const labels=Object.freeze({sword:'Espada',body:'Tronco',boots:'Botas',bracelet:'Bracelete'});
@@ -24,7 +24,12 @@
  function available(scene){const s=state(scene);return s?offers.filter(o=>!s.taken.has(o.item.id)):[];}
  function nearby(scene){const s=state(scene);if(!s||!scene.pc)return null;const offer=available(scene).find(o=>Math.hypot(scene.pc.x-o.x,scene.pc.y-o.y)<=18);if(!offer){s.near=null;return null;}return s.near===offer.item.id?null:offer;}
  function begin(scene,offer){const s=state(scene);if(!s||!available(scene).includes(offer))return false;s.near=offer.item.id;return true;}
- function compare(scene,offer){const s=state(scene);if(!s||!available(scene).includes(offer))return null;const current=s.equipped[offer.item.slot],candidate=offer.item;const changes=Object.keys(stats).filter(k=>Object.hasOwn(current.bonuses,k)||Object.hasOwn(candidate.bonuses,k)).map(k=>({id:k,label:stats[k],before:current.bonuses[k]||0,after:candidate.bonuses[k]||0,delta:(candidate.bonuses[k]||0)-(current.bonuses[k]||0),percent:percent.includes(k)}));return {current,candidate,changes};}
+ function compare(scene,offer){const s=state(scene);if(!s||!available(scene).includes(offer))return null;
+  const current=s.equipped[offer.item.slot],candidate=offer.item,attributes=getAttributes();
+  const before=attributes.snapshot(scene).attributes,after=attributes.project(scene,snapshot(scene).map(i=>i.slot===candidate.slot?candidate:i)).attributes;
+  const changes=before.map((d,i)=>({id:d.id,label:d.label,before:d.value,after:after[i].value,delta:Math.round((after[i].value-d.value)*100)/100,percent:!!d.percent}))
+   .filter(d=>d.delta!==0||[current,candidate].some(i=>Object.hasOwn(i.bonuses,d.id)||Object.hasOwn(i.percentBonuses||{},d.id)));
+  return {current,candidate,changes};}
  function replace(scene,offer){const s=state(scene),comparison=compare(scene,offer);if(!s||!comparison)return false;s.equipped[offer.item.slot]=offer.item;s.taken.add(offer.item.id);getMana().syncCapacity(scene);return true;}
  return Object.freeze({slots,labels,stats,percent,active,snapshot,available,nearby,begin,compare,replace,offers});
 });

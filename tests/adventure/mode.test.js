@@ -41,6 +41,9 @@ function mode(root) {
         stageIndex: cena1.stageIndex,
         stageIdentityPreserved: __bmTraditionalStages.every((stage, index) => gerenciador.estagios[index] === stage),
         player: { x: cena1.pc.x, y: cena1.pc.y, vidas: cena1.pc.vidas, mana: cena1.pc.mana },
+        combatActive: BMAdventureCombat.active(cena1),
+        uniqueEnemies: new Set(cena1.spritesE).size,
+        acquiredSkills: BMAdventureSkills.snapshot(cena1).length,
         map: {
             columns: cena1.map.COLUMNS,
             lines: cena1.map.LINES,
@@ -65,7 +68,10 @@ function mode(root) {
     assert.equal(initial.mode, 'adventure');
     assert.equal(initial.stageIndex, 4);
     assert.equal(initial.stageIdentityPreserved, true);
-    assert.deepEqual(initial.player, { x: 288, y: 192, vidas: 7, mana: 50 });
+    assert.deepEqual(initial.player, { x: 288, y: 192, vidas: 105, mana: 50 });
+    assert.equal(initial.combatActive, true);
+    assert.equal(initial.uniqueEnemies, 2);
+    assert.equal(initial.acquiredSkills, 0);
     assert.equal(initial.map.columns, 18);
     assert.equal(initial.map.lines, 12);
     assert.equal(initial.map.width, 576);
@@ -80,7 +86,7 @@ function mode(root) {
             assert.equal(initial.map.cells[x][y], border ? 6 : 0, `Tile inesperado em ${x},${y}`);
         }
     }
-    assert.deepEqual(initial.objects, { stage: 0, enemies: 0, powers: 0, spikes: 0, interactive: 0 });
+    assert.deepEqual(initial.objects, { stage: 2, enemies: 2, powers: 0, spikes: 0, interactive: 0 });
 
     const collision = vm.runInContext(`(()=>{
         cena1.pc.x = 48;
@@ -158,7 +164,7 @@ function mode(root) {
     assert.deepEqual(plain(restarted.selection.viewport), { width: 860, height: 640, canvasWidth: 860, canvasHeight: 640 });
     assert.equal(restarted.status.mode, 'adventure');
     assert.deepEqual(plain(restarted.player), { x: 288, y: 192 });
-    assert.deepEqual(plain(restarted.lists), [0, 0, 0, 0]);
+    assert.deepEqual(plain(restarted.lists), [2, 0, 0, 0]);
     assert.equal(restarted.titleActive, false);
 
     const traditional = createRunner(root)(137, 12, true);
@@ -167,7 +173,7 @@ function mode(root) {
 
     return {
         selection: { traditional: true, adventure: true },
-        room: { width: 576, height: 384, walls: true, empty: true },
+        room: { width: 576, height: 384, walls: true, enemies: 2, combatDefault: true },
         player: initial.player,
         collision: plain(collision),
         actions: { sword: sword.models.length, fireball: fire.models.length },

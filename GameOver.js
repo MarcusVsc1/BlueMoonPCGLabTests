@@ -175,28 +175,29 @@ const BMGameOver = (() => {
         playDecision(scene);
         if(i===9)owner.screen='main';
     }
-    function drawSettings(c,owner){
+    function drawSettings(c,owner,assets){
         c.save();try{
-            c.fillStyle='rgba(8,15,28,.98)';c.fillRect(90,56,680,528);c.strokeStyle='#7086aa';c.strokeRect(90.5,56.5,679,527);
-            const txt=(str,x,y,size,color='#e2edff',align='center',font='Arial')=>{c.fillStyle=color;c.font=`${size}px ${font}`;c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y,638);};
-            txt('CONFIGURAÇÕES',430,103,32,'#d3e4ff','center','Georgia');
-            txt('ÁUDIO, VÍDEO E JOGABILIDADE',430,140,14,'#9eb6d8');
+            BMUIMenuRenderer.panel(c,assets,{x:90,y:56,w:680,h:528},'settings');
+            const ui=BMUIMenuRenderer.colors('settings'),style=BMUIMenuRenderer.palette;
+            const txt=(str,x,y,size,color=ui.text,align='center',font='Arial')=>{c.fillStyle=color;c.font=`${size}px ${font}`;c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y,638);};
+            txt('CONFIGURAÇÕES',430,103,32,ui.title,'center','Georgia');
+            txt('ÁUDIO, VÍDEO E JOGABILIDADE',430,140,14,ui.muted);
             settingsLabels.forEach((s,i)=>{const y=151+i*32,sel=i===owner.settingsChoice;
-                c.fillStyle=sel?'#293d58':'#152236';c.fillRect(126,y,608,29);c.strokeStyle=sel?'#aac3ea':'#354760';c.strokeRect(126.5,y+.5,607,28);
-                txt((sel?'›  ':'')+s,146,y+14.5,18,sel?'#edf4ff':'#c5cfdf','left');
-                if(i<2){const v=BMSettings.get(i===0?'bgm':'sfx');c.fillStyle='#0b1526';c.fillRect(450,y+9,155,11);c.fillStyle='#87b2e7';c.fillRect(450,y+9,155*v/100,11);txt(`‹  ${v}%  ›`,713,y+14.5,16,'#e2edff','right');}
-                if(i===2)txt(fullscreenState()?'Ativada':'Desativada',713,y+14.5,16,'#e2edff','right');
-                if(i===5)txt('‹  '+Math.round(BMControls.deadzone()*100)+'%  ›',713,y+14.5,16,'#e2edff','right');
-                if(i===7)txt(BMTutorial.enabled()?'‹  Ativadas  ›':'‹  Desativadas  ›',713,y+14.5,16,'#e2edff','right');
+                BMUIMenuRenderer.row(c,{x:126,y,w:608,h:29},sel);
+                txt((sel?'›  ':'')+s,146,y+14.5,18,sel?ui.selected:ui.text,'left');
+                if(i<2){const v=BMSettings.get(i===0?'bgm':'sfx');c.fillStyle=style.track;c.fillRect(450,y+9,155,11);c.fillStyle=style.bar;c.fillRect(450,y+9,155*v/100,11);txt(`‹  ${v}%  ›`,713,y+14.5,16,ui.text,'right');}
+                if(i===2)txt(fullscreenState()?'Ativada':'Desativada',713,y+14.5,16,ui.text,'right');
+                if(i===5)txt('‹  '+Math.round(BMControls.deadzone()*100)+'%  ›',713,y+14.5,16,ui.text,'right');
+                if(i===7)txt(BMTutorial.enabled()?'‹  Ativadas  ›':'‹  Desativadas  ›',713,y+14.5,16,ui.text,'right');
             });
-            txt(owner.settingsMessage||(!BMSettings.storageOK()||!BMTutorial.storageOK()?'Preferências disponíveis apenas nesta sessão.':'Preferências salvas automaticamente.'),430,492,15,'#a9bddb');
-            txt('↑ ↓ / W S: navegar  •  ← → / A D: ajustar',430,531,15,'#a3b5d1');
-            txt(menuHint(),430,555,15,'#a3b5d1');
+            txt(owner.settingsMessage||(!BMSettings.storageOK()||!BMTutorial.storageOK()?'Preferências disponíveis apenas nesta sessão.':'Preferências salvas automaticamente.'),430,492,15,ui.muted);
+            txt('↑ ↓ / W S: navegar  •  ← → / A D: ajustar',430,531,15,ui.muted);
+            txt(menuHint(),430,555,15,ui.muted);
         }finally{c.restore();}
     }
     const pauseOptions=[['continue','Continuar'],['controls','Controles'],['restart','Reiniciar esta run'],['leave','Abandonar run'],['settings','Configurações']];
     const adventurePauseOptions=[['continue','Continuar'],['character','Personagem'],['settings','Configurações'],['controls','Controles'],['restart','Reiniciar sala experimental'],['leave','Voltar à seleção de modos']];
-    function pauseOptionsFor(owner){return owner?.adventure?adventurePauseOptions:pauseOptions;}
+    function pauseOptionsFor(owner){return owner?.adventure?(owner.ultimateAvailable?[...adventurePauseOptions.slice(0,2),['ultimate','Escolher Ultimate'],...adventurePauseOptions.slice(2)]:adventurePauseOptions):pauseOptions;}
     function pauseItems(owner){return pauseOptionsFor(owner).map(option=>option[1]);}
     function pauseOptionId(owner,index=owner.choice){return pauseOptionsFor(owner)[index]?.[0];}
     function pauseIsRestart(owner){return pauseOptionId(owner,owner.mainChoice)==='restart';}
@@ -233,22 +234,23 @@ const BMGameOver = (() => {
         if(!cap.released){if(!pressed.length)cap.released=true;return true;}
         if(pressed.length===1){const error=BMControls.bindPad(g,cap.action,pressed[0]);owner.bindingMessage=error||'Botão salvo (conflitos trocados).';cap.released=false;if(!error){owner.capture=null;owner.armed=false;neutralize();playDecision(scene);}}return true;
     }
-    function drawBindings(c,owner){c.save();try{
-        c.fillStyle='rgba(8,15,28,.98)';c.fillRect(90,45,680,550);c.strokeStyle='#7086aa';c.strokeRect(90.5,45.5,679,549);
-        const txt=(s,x,y,size,color='#e2edff',align='center')=>{c.fillStyle=color;c.font=`${size}px Arial`;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y,620);};
+    function drawBindings(c,owner,assets){c.save();try{
+        BMUIMenuRenderer.panel(c,assets,{x:90,y:45,w:680,h:550},'controls');
+        const ui=BMUIMenuRenderer.colors('controls');
+        const txt=(s,x,y,size,color=ui.text,align='center')=>{c.fillStyle=color;c.font=`${size}px Arial`;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y,620);};
         const g=preferredPad(),items=bindingItems(owner),pad=owner.bindingKind==='pad';
-        txt(pad?'CONFIGURAR JOYSTICK':'REMAPEAR TECLADO',430,85,28,'#d3e4ff');
-        txt(pad?(g?String(g.id):'Nenhum controle conectado'):'Setas, Enter, Espaço e Esc continuam disponíveis.',430,118,14,'#a9bddb');
+        txt(pad?'CONFIGURAR JOYSTICK':'REMAPEAR TECLADO',430,85,28,ui.title);
+        txt(pad?(g?String(g.id):'Nenhum controle conectado'):'Setas, Enter, Espaço e Esc continuam disponíveis.',430,118,14,ui.muted);
         const start=Math.max(0,Math.min(items.length-8,owner.bindingChoice-4));
         items.slice(start,start+8).forEach((a,i)=>{const y=145+i*42,sel=start+i===owner.bindingChoice;
-            c.fillStyle=sel?'#293d58':'#152236';c.fillRect(125,y,610,37);c.strokeStyle=sel?'#aac3ea':'#354760';c.strokeRect(125.5,y+.5,609,36);
+            BMUIMenuRenderer.row(c,{x:125,y,w:610,h:37},sel);
             const label=BMControls.labels[a]||(a==='defaults'?'Restaurar controles padrão':'Voltar');
-            txt((sel?'›  ':'')+label,145,y+18,17,sel?'#edf4ff':'#c5cfdf','left');
-            if(BMControls.labels[a])txt(owner.capture?.action===a?'…':pad?(g?BMControls.padLabel(g,a)+' ['+BMControls.profile(g)[a]+']':'—'):BMControls.keyLabel(BMControls.key(a)),710,y+18,15,'#e2edff','right');
+            txt((sel?'›  ':'')+label,145,y+18,17,sel?ui.selected:ui.text,'left');
+            if(BMControls.labels[a])txt(owner.capture?.action===a?'…':pad?(g?BMControls.padLabel(g,a)+' ['+BMControls.profile(g)[a]+']':'—'):BMControls.keyLabel(BMControls.key(a)),710,y+18,15,ui.text,'right');
         });
-        txt(`${owner.bindingChoice+1}/${items.length}`,430,492,13,'#a9bddb');
-        txt(owner.bindingMessage||(!BMControls.storageOK()?'Preferências apenas nesta sessão.':'Alterações salvas automaticamente.'),430,522,15,'#a9bddb');
-        txt(owner.capture?'Esc: cancelar':'↑ ↓: navegar   •   Enter: alterar   •   Esc: voltar',430,560,15,'#a3b5d1');
+        txt(`${owner.bindingChoice+1}/${items.length}`,430,492,13,ui.muted);
+        txt(owner.bindingMessage||(!BMControls.storageOK()?'Preferências apenas nesta sessão.':'Alterações salvas automaticamente.'),430,522,15,ui.muted);
+        txt(owner.capture?'Esc: cancelar':'↑ ↓: navegar   •   Enter: alterar   •   Esc: voltar',430,560,15,ui.muted);
     }finally{c.restore();}}
     function controlRows(){const g=preferredPad();return [
         [['up','left','down','right'].map(a=>BMControls.keyLabel(BMControls.key(a))).join('/')+' / direcional','Movimentar'],
@@ -267,10 +269,28 @@ const BMGameOver = (() => {
         if(typeof keyPressed!=='undefined')keyPressed={};
     }
     function captureFrame(scene){try{const c=document.createElement('canvas');c.width=scene.w;c.height=scene.h;c.getContext('2d').drawImage(scene.ctx.canvas,0,0);return c;}catch(_){return null;}}
+    // BM_ULTIMATE_REWARD_TRANSITION: relógio de UI separado da simulação.
+    const ultimatePreludes=new WeakMap();
+    function ultimatePrelude(scene,dt){
+        const run=scene._bmAdventure;
+        if(!run||!BMAdventureUltimateMenu.pending(scene)){if(run)ultimatePreludes.delete(run);return false;}
+        let pre=ultimatePreludes.get(run);if(!pre){pre=BMUIRewardTransition.prelude();ultimatePreludes.set(run,pre);return false;}
+        const event=BMUIRewardTransition.advancePrelude(pre,dt);if(event.cue)playDecision(scene);
+        return event.ready;
+    }
+    function ultimateBegin(p,automatic){
+        p.ultimateChoice=BMAdventureUltimateMenu.open(p.scene);if(!p.ultimateChoice)return false;
+        p.ultimateTransition=BMUIRewardTransition.entry(automatic);p.ultimateJustOpened=automatic;p.ultimateFrom=automatic?p.frame:captureFrame(p.scene);
+        p.screen='ultimateChoice';p.armed=false;
+        if(automatic&&p.theme)p.theme.volume=p.volume;
+        return true;
+    }
     function openPause(scene,reason='manual'){
         if(pausedMenu||pauseRelease||!pauseEligible(scene))return false;
+        BMAdventureUltimateRuntime.suspend(scene);
         const theme=scene.gamer?.tema;
         pausedMenu={scene,reason,screen:'main',choice:0,armed:false,previousPaused:scene.paused,frame:captureFrame(scene),theme,volume:theme?.volume??1,wasPlaying:!!theme&&!theme.paused&&!theme.ended,exit:null,adventure:BMAdventureMode.active(scene)};
+        pausedMenu.ultimateAvailable=!!(pausedMenu.adventure&&BMAdventureUltimateMenu.eligible(scene));
         scene.paused=true;neutralize();
         if(theme)theme.volume=pausedMenu.volume*PAUSE_BGM_FACTOR; // BGM continua; efeitos de gameplay param.
         stopAudio(scene,false,true);
@@ -278,6 +298,21 @@ const BMGameOver = (() => {
     }
     function resumePause(){const p=pausedMenu;if(!p||p.failed)return;pausedMenu=null;pauseRelease=p;neutralize();}
     function pauseAction(name){const p=pausedMenu;if(!p||!p.armed||p.exit||!name||focusLost)return;
+        if(p.screen==='ultimateClosing')return;
+        if(p.screen==='ultimateChoice'){
+            if(!BMUIRewardTransition.canInput(p.ultimateTransition))return;
+            const result=BMAdventureUltimateMenu.action(p.scene,p.ultimateChoice,name);
+            if(result==='cursor')playCursor(p.scene);else if(result==='decision')playDecision(p.scene);
+            else if(result==='claimed'||result==='close'){if(result==='claimed')playDecision(p.scene);else playCursor(p.scene);p.ultimateFrom=captureFrame(p.scene);BMUIRewardTransition.close(p.ultimateTransition);p.screen='ultimateClosing';p.armed=false;neutralize();}
+            return;
+        }
+        if(p.screen==='skillChoice'){
+            const result=BMAdventureSkillChoiceMenu.action(p.scene,p.skillChoice,name);
+            if(result==='cursor')playCursor(p.scene);
+            else if(result==='decision')playDecision(p.scene);
+            else if(result==='claimed'||result==='close'){if(result==='claimed')playDecision(p.scene);else playCursor(p.scene);p.screen='equipmentRelease';resumePause();}
+            return;
+        }
         if(p.screen==='equipmentOffer'){
             const result=BMAdventureEquipmentMenu.action(p.scene,p.offer,name);
             if(result==='cursor')playCursor(p.scene);
@@ -306,6 +341,7 @@ const BMGameOver = (() => {
         }
         switch(pauseOptionId(p)){
             case 'continue':resumePause();break;
+            case 'ultimate':ultimateBegin(p,false);break;
             case 'character':p.mainChoice=p.choice;p.character=BMAdventureCharacterMenu.open(p.scene);if(p.character){p.screen='character';p.armed=false;}break;
             case 'controls':p.mainChoice=p.choice;p.screen='controls';break;
             case 'settings':openSettings(p);break;
@@ -313,6 +349,9 @@ const BMGameOver = (() => {
         }
     }
     function drawPause(scene,p){
+        if(p.screen==='ultimateClosing'){BMUIRewardTransition.drawClosing(scene,p.ultimateTransition,p.ultimateFrom,p.frame);return;}
+        if(p.screen==='ultimateChoice'&&BMUIRewardTransition.drawEntry(scene,p.ultimateTransition,p.ultimateFrom,()=>BMAdventureUltimateMenu.draw(scene,p.ultimateChoice,{select:'← →: selecionar • '+BMControls.combo('confirm')+': escolher • Esc / '+BMControls.padLabel(preferredPad(),'fire')+': adiar',confirm:BMControls.combo('confirm')+': confirmar • Esc / '+BMControls.padLabel(preferredPad(),'fire')+': voltar'})))return;
+        if(p.screen==='skillChoice'&&BMAdventureSkillChoiceMenu.draw(scene,p.skillChoice,{select:'← →: selecionar • '+BMControls.combo('confirm')+': escolher • Esc / '+BMControls.padLabel(preferredPad(),'fire')+': adiar',confirm:BMControls.combo('confirm')+': confirmar • Esc / '+BMControls.padLabel(preferredPad(),'fire')+': voltar à escolha'}))return;
         if(p.screen==='equipmentOffer'&&BMAdventureEquipmentMenu.draw(scene,p.offer,{hint:'← →: selecionar • '+BMControls.combo('confirm')+': confirmar • Esc / '+BMControls.padLabel(preferredPad(),'fire')+': manter'}))return;
         if(p.screen==='equipmentRelease'){const c=scene.ctx;c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;if(p.frame)c.drawImage(p.frame,0,0,scene.w,scene.h);else{c.fillStyle='#090b12';c.fillRect(0,0,scene.w,scene.h);}}finally{c.restore();}return;}
         if(p.screen==='character'&&BMAdventureCharacterMenu.draw(scene,p.character,{
@@ -326,18 +365,20 @@ const BMGameOver = (() => {
             if(p.frame)c.drawImage(p.frame,0,0,w,h);else{c.fillStyle='#080b13';c.fillRect(0,0,w,h);}
             c.fillStyle='rgba(4,8,16,.72)';c.fillRect(0,0,w,h);
             const scale=Math.min(w/860,h/640);c.translate(w/2,h/2);c.scale(scale,scale);
-            if(p.screen==='bindings'){c.translate(-430,-320);drawBindings(c,p);return;}
-            if(p.screen==='settings'){c.translate(-430,-320);drawSettings(c,p);return;}
-            const panel=(x,y,bw,bh)=>{c.fillStyle='#101827';c.fillRect(x,y,bw,bh);c.strokeStyle='#7086aa';c.lineWidth=1;c.strokeRect(x+.5,y+.5,bw-1,bh-1);};
-            const text=(s,y,size,color='#e3e9f5',x=0,align='center')=>{c.fillStyle=color;c.font=`${size}px ${size>=26?'Georgia':'Arial'}`;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y,570);};
-            const item=(s,y,selected)=>{c.fillStyle=selected?'#2b3c59':'#192337';c.fillRect(-205,y,410,44);c.strokeStyle=selected?'#aac3ea':'#384761';c.strokeRect(-204.5,y+.5,409,43);text((selected?'›  ':'')+s,y+22,19,selected?'#edf4ff':'#c5cfdf');};
-            panel(-310,-258,620,516);
-            text(p.failed?(p.initialFailure?'FALHA AO INICIAR':'FALHA AO REINICIAR'):p.screen==='controls'?'CONTROLES':p.screen==='confirm'?'CONFIRMAR':'P A U S A D O',-208,32,'#c8dcfa');
+            if(p.screen==='bindings'){c.translate(-430,-320);drawBindings(c,p,scene.assets);return;}
+            if(p.screen==='settings'){c.translate(-430,-320);drawSettings(c,p,scene.assets);return;}
+            const theme=p.screen==='controls'?'controls':p.screen==='confirm'?'confirmation':'pause',ui=BMUIMenuRenderer.colors(theme);
+            const text=(s,y,size,color=ui.text,x=0,align='center')=>{c.fillStyle=color;c.font=`${size}px ${size>=26?'Georgia':'Arial'}`;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y,570);};
+            const item=(s,y,selected)=>{BMUIMenuRenderer.row(c,{x:-205,y,w:410,h:44},selected);text((selected?'›  ':'')+s,y+22,19,selected?ui.selected:ui.text);};
+            // Confirmacoes de duas opcoes: janela centrada e compacta.
+            const compactConfirm=p.screen==='confirm'&&!p.failed;
+            BMUIMenuRenderer.panel(c,scene.assets,compactConfirm?{x:-310,y:-164,w:620,h:328}:{x:-310,y:-258,w:620,h:516},theme);
+            text(p.failed?(p.initialFailure?'FALHA AO INICIAR':'FALHA AO REINICIAR'):p.screen==='controls'?'CONTROLES':p.screen==='confirm'?'CONFIRMAR':'P A U S A D O',compactConfirm?-124:-208,32,ui.title);
             if(p.failed){text(p.initialFailure?'Não foi possível gerar a run. Confira o console (F12).':'Não foi possível recriar a run. Confira o console (F12).',-110,16);item('Voltar à seleção de fases',0,true);}
-            else if(p.screen==='controls'){controlRows().forEach(([a,b],i)=>{text(a,-151+i*37,16,'#b3c9ed',-250,'left');text(b,-151+i*37,16,'#e3e9f5',250,'right');});text(menuHint(),204,15,'#a3b5d1');}
-            else if(p.screen==='confirm'){text(pauseIsRestart(p)?(p.adventure?'Reiniciar a sala experimental?':'Reiniciar esta run com a mesma seed?'):(p.adventure?'Voltar à seleção de modos?':'Abandonar a run e voltar à seleção?'),-132,19);text('Todo o progresso atual será perdido.',-97,16,'#e7b6a8');item('Cancelar',-30,p.choice===0);item(pauseIsRestart(p)?'Reiniciar desde o início':p.adventure?'Voltar aos modos':'Abandonar run',26,p.choice===1);}
-            else{const r=scene._bmRun;const reason=({blur:'Janela sem foco — retome quando estiver pronto.',disconnect:'Controle desconectado — use o teclado ou reconecte.'})[p.reason];text(p.seedMessage||reason||(p.adventure?'Modo Aventura  •  Sala experimental':'Seed: '+(r?.seed??'—')+'  •  Tempo: '+time(r?.seconds||0)+'  •  →: copiar seed'),-151,15,'#a8bad6');pauseItems(p).forEach((s,i)=>item(s,-115+i*(p.adventure?52:60),p.choice===i));}
-            if(p.screen!=='controls')text(p.failed?'Enter / X: confirmar':menuHint(),205,14,'#a3b5d1');
+            else if(p.screen==='controls'){controlRows().forEach(([a,b],i)=>{text(a,-151+i*37,16,ui.muted,-250,'left');text(b,-151+i*37,16,ui.text,250,'right');});text(menuHint(),204,15,ui.muted);}
+            else if(p.screen==='confirm'){text(pauseIsRestart(p)?(p.adventure?'Reiniciar a sala experimental?':'Reiniciar esta run com a mesma seed?'):(p.adventure?'Voltar à seleção de modos?':'Abandonar a run e voltar à seleção?'),-74,19);text('Todo o progresso atual será perdido.',-42,16,ui.warning);item('Cancelar',-2,p.choice===0);item(pauseIsRestart(p)?'Reiniciar desde o início':p.adventure?'Voltar aos modos':'Abandonar run',52,p.choice===1);}
+            else{const r=scene._bmRun;const reason=({blur:'Janela sem foco — retome quando estiver pronto.',disconnect:'Controle desconectado — use o teclado ou reconecte.'})[p.reason];text(p.seedMessage||reason||(p.adventure?'Modo Aventura  •  Sala experimental':'Seed: '+(r?.seed??'—')+'  •  Tempo: '+time(r?.seconds||0)+'  •  →: copiar seed'),-151,15,ui.muted);pauseItems(p).forEach((s,i)=>item(s,(p.ultimateAvailable?-128:-115)+i*(p.ultimateAvailable?46:p.adventure?52:60),p.choice===i));}
+            if(p.screen!=='controls')text(p.failed?'Enter / X: confirmar':menuHint(),compactConfirm?132:205,14,ui.muted);
         }finally{c.restore();}}
     function pauseTick(scene,dt){lastScene=scene;const g=preferredPad(),id=padIdentity(g),now=pausePad(g);
         if(pausedMenu?.screen==='character'){for(const a of ['previous','next'])if(BMControls.pressed(g,a))now.add(a);}
@@ -350,12 +391,29 @@ const BMGameOver = (() => {
             else{drawPause(scene,p);pauseLast=now;return true;}
         }
         if(!pausedMenu&&!focusLost&&pauseEligible(scene)&&!scene.paused){
+            if(BMAdventureUltimateMenu.pending(scene)){
+                if(!ultimatePrelude(scene,dt)){pauseLast=now;return false;}
+                if(openPause(scene,'ultimateReward')){ultimatePreludes.delete(scene._bmAdventure);ultimateBegin(pausedMenu,true);}
+            }else if(scene._bmAdventure)ultimatePreludes.delete(scene._bmAdventure);
             const offer=BMAdventureEquipment.nearby(scene);
             if(offer&&openPause(scene,'equipment')){pausedMenu.offer=BMAdventureEquipmentMenu.open(scene,offer);pausedMenu.screen='equipmentOffer';pausedMenu.armed=false;}
+            if(!pausedMenu&&BMAdventureSkillRewards.active(scene)){
+                const marker=BMAdventureSkillRewards.nearby(scene);
+                if(marker){const choice=BMAdventureSkillChoiceMenu.open(scene,BMAdventureSkillRewards.begin(scene,marker));
+                    if(choice&&openPause(scene,'skillReward')){pausedMenu.skillChoice=choice;pausedMenu.screen='skillChoice';pausedMenu.armed=false;}
+                }
+            }
         }
         if(!pausedMenu){pauseLast=now;return false;}
         const p=pausedMenu;
-        if(!focusLost&&!keys.size&&!pauseHeld(g))p.armed=true;
+        if(p.screen==='ultimateChoice'||p.screen==='ultimateClosing'){
+            const tr=p.ultimateTransition;
+            BMUIRewardTransition.advance(tr,p.ultimateJustOpened?0:dt,{held:!!keys.size||pauseHeld(g)||anyPadHeld(),focused:!focusLost&&!disconnected});p.ultimateJustOpened=false;
+            const v=BMUIRewardTransition.view(tr);
+            if(p.theme)p.theme.volume=p.volume*(tr.closing?(PAUSE_BGM_FACTOR+(1-PAUSE_BGM_FACTOR)*v.progress):(1-(1-PAUSE_BGM_FACTOR)*v.music));
+            if(tr.closing){drawPause(scene,p);pauseLast=now;if(BMUIRewardTransition.finished(tr)){p.screen='equipmentRelease';resumePause();}return true;}
+            p.armed=BMUIRewardTransition.canInput(tr)&&!focusLost;
+        }else if(!focusLost&&!keys.size&&!pauseHeld(g))p.armed=true;
         if(!bindingPoll(scene,p,g,dt)&&p.armed&&!focusLost)for(const name of ['start','back','up','down','left','right','previous','next','confirm'])if(now.has(name)&&!pauseLast.has(name)){pauseAction(name);break;}
         pauseLast=now;
         if(!pausedMenu)return true;
@@ -396,8 +454,10 @@ const BMGameOver = (() => {
                 c.fillStyle=grad;c.fillRect(0,ih*.67,w,Math.max(0,h-ih*.67));
             }
             const scale=Math.min(w/860,h/640),cx=w/2;
-            function text(t,y,size,color='#e8e9ee',font='Georgia'){
-                c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.font=`${size*scale}px ${font}`;c.fillText(t,cx,y*h/640,w*.95);
+            BMUIMenuRenderer.panel(c,scene.assets,{x:w*90/860,y:h*369/640,w:w*680/860,h:h*267/640},'victory');
+            const ui=BMUIMenuRenderer.colors('victory');
+            function text(t,y,size,color=ui.text,font='Georgia'){
+                c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.font=`${size*scale}px ${font}`;c.fillText(t,cx,y*h/640,w*.72);
             }
             text('V I T Ó R I A',398,40,'#f5dfaa');
             text('Lyra finalmente reencontrou seu pai.',437,20,'#e5d9c6');
@@ -407,23 +467,25 @@ const BMGameOver = (() => {
             if(m.elapsed>=1.1){
                 for(let i=0;i<2;i++){
                     const y=h*(520+i*40)/640,hh=34*h/640,bw=w*.59;
-                    c.fillStyle=m.choice===i?'#413725':'#151d2b';c.fillRect(cx-bw/2,y,bw,hh);
-                    c.strokeStyle=m.choice===i?'#e4c88c':'#4a5365';c.strokeRect(cx-bw/2,y,bw,hh);
-                    text((m.choice===i?'›  ':'')+labels[i],537+i*40,18,m.choice===i?'#fff0cf':'#e0e4ec');
+                    BMUIMenuRenderer.row(c,{x:cx-bw/2,y,w:bw,h:hh},m.choice===i);
+                    text((m.choice===i?'›  ':'')+labels[i],537+i*40,18,m.choice===i?ui.selected:ui.text);
                 }
-                text(m.error||menuHint(),616,14,'#a9b4c9','Arial');
+                text(m.error||menuHint(),616,14,ui.muted,'Arial');
             }
         }finally{c.restore();}
     }
     function draw(scene){if(menu.victory){drawVictory(scene);return;}const c=scene.ctx,w=scene.w,h=scene.h,m=menu,r=m.stats;c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.fillStyle='#080b13';c.fillRect(0,0,w,h);
         const a=Math.min(1,m.elapsed/0.9);c.globalAlpha=a;
         if(art.complete&&art.naturalWidth){const scale=w/art.naturalWidth;const ih=art.naturalHeight*scale;c.drawImage(art,0,0,w,ih);const grad=c.createLinearGradient(0,ih*.68,0,Math.max(ih, h*.69));grad.addColorStop(0,'rgba(8,11,19,0)');grad.addColorStop(1,'#080b13');c.fillStyle=grad;c.fillRect(0,ih*.68,w,h-ih*.68);}
-        const scale=Math.min(w/860,h/640),cx=w/2;function text(t,y,size,color='#e1e5f0',font='Georgia'){c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.font=`${size*scale}px ${font}`;c.fillText(t,cx,y*h/640);}
-        text('G A M E  O V E R',340,38);text('A pequena Lyra caiu antes de salvar seu pai...',380,19,'#b6bfd5');
-        c.strokeStyle='#52617d';c.beginPath();c.moveTo(w*.23,h*402/640);c.lineTo(w*.77,h*402/640);c.stroke();
+        const scale=Math.min(w/860,h/640),cx=w/2;
+        BMUIMenuRenderer.panel(c,scene.assets,{x:w*90/860,y:h*309/640,w:w*680/860,h:h*315/640},'defeat');
+        const ui=BMUIMenuRenderer.colors('defeat');
+        function text(t,y,size,color=ui.text,font='Georgia'){c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.font=`${size*scale}px ${font}`;c.fillText(t,cx,y*h/640,w*.72);}
+        text('G A M E  O V E R',340,38,ui.title);text('A pequena Lyra caiu antes de salvar seu pai...',380,19,ui.muted);
+        c.strokeStyle=BMUIMenuRenderer.palette.rowBorder;c.beginPath();c.moveTo(w*.23,h*402/640);c.lineTo(w*.77,h*402/640);c.stroke();
         if(m.adventure){text('Modo Aventura • Sala experimental',435,17);text('Causa da morte: '+r.cause,474,15,'#b6bfd5','Arial');}else{text(menu.seedMessage||`Seed: ${r.seed??'—'}    •    Fase: ${r.total||'—'} salas    •    →: copiar`,423,17);text(`Tempo: ${time(r.seconds)}    •    Inimigos derrotados: ${r.kills}    •    Salas: ${r.visited}/${r.total}`,450,15,'#b6bfd5','Arial');text(`Causa da morte: ${r.cause}`,474,15,'#b6bfd5','Arial');}
-        if(m.elapsed>=1.1){for(let i=0;i<2;i++){const y=h*(493+i*44)/640,hh=37*h/640,bw=w*.53;c.fillStyle=m.choice===i?'#25344f':'#111a29';c.fillRect(cx-bw/2,y,bw,hh);c.strokeStyle=m.choice===i?'#b9cbe9':'#3a465f';c.strokeRect(cx-bw/2,y,bw,hh);text((m.choice===i?'›  ':'')+(m.adventure?['Reiniciar sala experimental','Voltar à seleção de modos'][i]:labels[i]),512+i*44,18);}
-        text(m.error||menuHint(),603,14,'#a2aec6','Arial');}
+        if(m.elapsed>=1.1){for(let i=0;i<2;i++){const y=h*(493+i*44)/640,hh=37*h/640,bw=w*.53;BMUIMenuRenderer.row(c,{x:cx-bw/2,y,w:bw,h:hh},m.choice===i);text((m.choice===i?'›  ':'')+(m.adventure?['Reiniciar sala experimental','Voltar à seleção de modos'][i]:labels[i]),512+i*44,18,m.choice===i?ui.selected:ui.text);}
+        text(m.error||menuHint(),603,14,ui.muted,'Arial');}
     }finally{c.restore();}}
     // BM_TITLE_V1: menu modal anterior ao lobby, sem simular a cena.
     let titleEnabled=false,title=null,titleLast=new Set(),titleScene=null;
@@ -503,13 +565,14 @@ const BMGameOver = (() => {
         if(match&&f.typedCount>=16){f.message='Máximo de 16 dígitos.';return true;}
         f.typedCount=Math.max(0,f.typedCount+(match?1:-1));f.digits=match?f.digits.slice(1)+match[1]:'0'+f.digits.slice(0,-1);f.pos=15;f.message='';playCursor(titleScene);return true;
     }
-    function drawSeed(c,t){const f=t.seedForm;
-        c.fillStyle='rgba(6,12,23,.96)';c.fillRect(82,42,696,556);c.strokeStyle='#7086aa';c.strokeRect(82.5,42.5,695,555);
-        const text=(s,x,y,n=18,color='#e2edff')=>{c.font=n+'px Arial';c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(s,x,y,650);};
-        text('JOGAR COM SEED',430,83,30,'#d3e4ff');text('Geração v11 • mesma seed e quantidade de salas',430,120,15,'#a9bcd4');
+    function drawSeed(c,t,assets){const f=t.seedForm;
+        BMUIMenuRenderer.panel(c,assets,{x:82,y:42,w:696,h:556},'title');
+        const ui=BMUIMenuRenderer.colors('title');
+        const text=(s,x,y,n=18,color=ui.text)=>{c.font=n+'px Arial';c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(s,x,y,650);};
+        text('JOGAR COM SEED',430,83,30,ui.title);text('Geração v11 • mesma seed e quantidade de salas',430,120,15,ui.muted);
         for(let i=0;i<6;i++){
-            const y=145+i*55,selected=f.row===i;c.fillStyle=selected?'#293d58':'#152236';c.fillRect(120,y,620,48);c.strokeStyle=selected?'#aac3ea':'#354760';c.strokeRect(120.5,y+.5,619,47);
-            if(i===0){text(f.edit?'Editando seed':'Editar seed',205,y+24,16);for(let j=0;j<16;j++){const x=304+j*25;if(f.edit&&j===f.pos){c.fillStyle='#7393bd';c.fillRect(x-11,y+7,22,34);}text(f.digits[j],x,y+24,20,validSeed(f)?'#f0f6ff':'#f2a9a0');}}
+            const y=145+i*55,selected=f.row===i;BMUIMenuRenderer.row(c,{x:120,y,w:620,h:48},selected);
+            if(i===0){text(f.edit?'Editando seed':'Editar seed',205,y+24,16);for(let j=0;j<16;j++){const x=304+j*25;if(f.edit&&j===f.pos){c.fillStyle=BMUIMenuRenderer.palette.selectedBorder;c.fillRect(x-11,y+7,22,34);}text(f.digits[j],x,y+24,20,validSeed(f)?(f.edit&&j===f.pos?'#251c19':ui.text):ui.warning);}}
             else text(i===1?'Salas:  ‹  '+seedSizes[f.option]+'  ›':seedRows[i],430,y+24,19);
         }
         text(f.message||f.seedMessage|| (f.edit?'↑ ↓: alterar dígito • ← →: posição • números: digitar':'↑ ↓: navegar • ← →: tamanho • '+BMControls.combo('confirm')+': confirmar'),430,505,15,'#a9c7ec');
@@ -576,43 +639,44 @@ const BMGameOver = (() => {
             silhouette([[0,640],[0,350],[44,350],[44,298],[74,298],[74,350],[120,350],[120,400],[155,400],[155,470],[225,490],[290,540],[430,520],[570,540],[635,490],[705,470],[705,400],[740,400],[740,350],[786,350],[786,298],[816,298],[816,350],[860,350],[860,640]],'#090f1b');
             const fade=c.createLinearGradient(0,285,0,640);fade.addColorStop(0,'rgba(5,10,20,0)');fade.addColorStop(1,'rgba(5,10,20,.96)');c.fillStyle=fade;c.fillRect(0,285,860,355);
             }
-            const text=(str,x,y,size,color='#e2edff',font='Arial')=>{c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.font=`${size}px ${font}`;c.fillText(str,x,y,760);};
+            const ui=BMUIMenuRenderer.colors('title');
+            const text=(str,x,y,size,color=ui.text,font='Arial')=>{c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.font=`${size}px ${font}`;c.fillText(str,x,y,760);};
             const rule=y=>{c.strokeStyle='#7392b5';c.lineWidth=1;c.beginPath();c.moveTo(240,y);c.lineTo(620,y);c.stroke();};
-            const item=(label,y,selected)=>{c.fillStyle=selected?'#223750':'rgba(12,23,39,.94)';c.fillRect(239,y,382,39);c.strokeStyle=selected?'#b5d4fa':'#39516b';c.strokeRect(239.5,y+.5,381,38);text((selected?'›  ':'')+label,430,y+19.5,20,selected?'#f0f6ff':'#bacbe0');};
+            const item=(label,y,selected,height=39)=>{BMUIMenuRenderer.row(c,{x:239,y,w:382,h:height},selected);text((selected?'›  ':'')+label,430,y+height/2,20,selected?ui.selected:ui.text);};
             if(t.screen==='modes'){
-                c.fillStyle='rgba(6,12,23,.94)';c.fillRect(90,58,680,524);c.strokeStyle='#7086aa';c.strokeRect(90.5,58.5,679,523);
-                text('SELECIONAR MODO',430,108,32,'#d3e4ff','Georgia');rule(137);
+                BMUIMenuRenderer.panel(c,scene.assets,{x:90,y:58,w:680,h:524},'modeSelection');
+                text('SELECIONAR MODO',430,108,32,ui.title,'Georgia');rule(137);
                 modeLabels.forEach((mode,i)=>{
                     const y=190+i*118,selected=t.modeChoice===i;
-                    c.fillStyle=selected?'#293d58':'rgba(21,34,54,.95)';c.fillRect(145,y,570,88);
-                    c.strokeStyle=selected?'#aac3ea':'#354760';c.strokeRect(145.5,y+.5,569,87);
-                    text((selected?'›  ':'')+mode.title,430,y+28,24,selected?'#edf4ff':'#c5cfdf');
-                    text(mode.description,430,y+61,16,'#a9bcd4');
+                    BMUIMenuRenderer.row(c,{x:145,y,w:570,h:88},selected);
+                    text((selected?'›  ':'')+mode.title,430,y+28,24,selected?ui.selected:ui.text);
+                    text(mode.description,430,y+61,16,ui.muted);
                 });
                 text(menuHint(),430,530,14,'#a3b6d0');
-                text('Voltar: retorna ao menu inicial',430,562,14,'#7f96b3');
+                text('Voltar: retorna ao menu inicial',430,562,14,ui.muted);
                 return;
             }
-            if(t.screen==='seed'){drawSeed(c,t);return;}
-            if(t.screen==='bindings'){drawBindings(c,t);return;}
-            if(t.screen==='settings'){drawSettings(c,t);return;}
+            if(t.screen==='seed'){drawSeed(c,t,scene.assets);return;}
+            if(t.screen==='bindings'){drawBindings(c,t,scene.assets);return;}
+            if(t.screen==='settings'){drawSettings(c,t,scene.assets);return;}
             if(t.screen==='main'){
                 if(TITLE_LOGO||!hasTitleImage){c.shadowColor='#76b3ff';c.shadowBlur=16;text('Blue Moon',430,235,80,'#dfedff','Medieval2, Georgia');c.shadowBlur=0;
-                text('R O G U E L I K E',430,290,19,'#a8c4e7','Georgia');rule(314);}
-                titleLabels.forEach((s,i)=>item(s,319+i*43,t.choice===i));
-                text('Explore a masmorra. Enfrente a Bruxa. Salve seu pai.',430,550,16,'#a9bcd4');
-                text(menuHint(),430,583,14,'#a3b6d0');
+                text('R O G U E L I K E',430,290,19,'#a8c4e7','Georgia');}
+                BMUIMenuRenderer.panel(c,scene.assets,{x:216,y:318,w:428,h:222},'title');
+                titleLabels.forEach((s,i)=>item(s,330+i*40,t.choice===i,36));
+                text('Explore a masmorra. Enfrente a Bruxa. Salve seu pai.',430,561,16,'#a9bcd4');
+                text(menuHint(),430,589,14,'#a3b6d0');
                 text('Em desenvolvimento • Roadmap 1.0',430,616,12,'#7188a7');
             }else{
-                c.fillStyle='rgba(6,12,23,.94)';c.fillRect(90,58,680,524);c.strokeStyle='#7086aa';c.strokeRect(90.5,58.5,679,523);
-                text(t.screen==='help'?'COMO JOGAR':'CRÉDITOS',430,108,32,'#d3e4ff','Georgia');rule(137);
+                BMUIMenuRenderer.panel(c,scene.assets,{x:90,y:58,w:680,h:524},'title');
+                text(t.screen==='help'?'COMO JOGAR':'CRÉDITOS',430,108,32,ui.title,'Georgia');rule(137);
                 if(t.screen==='help'){
                     text('Escolha um cristal para definir o tamanho da masmorra.',430,162,16);
                     controlRows().forEach(([a,b],i)=>{c.font='16px Arial';c.textBaseline='middle';c.textAlign='left';c.fillStyle='#a9c7ec';c.fillText(a,136,198+i*32,275);c.textAlign='right';c.fillStyle='#e2edff';c.fillText(b,724,198+i*32,280);});
                     text('Derrote os inimigos, resolva os puzzles e encontre a Bruxa.',430,474,16);
                     text('Uma run termina na vitória ou na derrota. Não há checkpoints.',430,503,15,'#a9bcd4');
                 }else{
-                    text('Blue Moon Roguelike',430,205,34,'#d3e4ff','Georgia');
+                    text('Blue Moon Roguelike',430,205,34,ui.title,'Georgia');
                     text('Desenvolvimento: Marcus Vinicius V. A. Cunha',430,250,19);
                     text('Inspirado no álbum Story of Lyra, de Cashew.',430,292,17,'#a9bcd4');
                     text('Projeto acadêmico com ênfase em puzzles.',430,332,16);
@@ -705,6 +769,7 @@ const BMGameOver = (() => {
         if(resumeBlocked){if(keys.size||anyPadHeld()){black(scene,1);return;}resumeBlocked=false;}
         const tutorialStage=scene.stageIndex;
         observe(scene,entryFade?delta:dt);scene.passo(entryFade?delta:dt);
+        if(!entryFade&&!scene.paused&&BMAdventureUltimateMenu.pending(scene))BMUIRewardTransition.glow(scene,ultimatePreludes.get(scene._bmAdventure));
         if(scene.pc?.vidas<=0&&!dying){entryFade=null;beginDeath(scene);deathTick(scene,0);return;}
         if(dying){deathTick(scene,0);return;}
         if(!entryFade&&scene.stageIndex===tutorialStage)BMTutorial.draw(scene,delta);

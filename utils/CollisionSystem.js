@@ -61,7 +61,8 @@ class CollisionSystem {
         if (b.h <= n.h*z) s.y += Math.max(b.h/2,Math.min(b.y,n.h*z-b.h/2))-b.y;
         let dx=s.vx*dt,dy=s.vy*dt;
         if(s.props?.tipo==='pc' && s.standardSpd>0) {
-            const length=Math.hypot(dx,dy), max=s.standardSpd*dt;
+            const speed=typeof BMAdventureCombat!=='undefined'?BMAdventureCombat.speed(s.scene,s.standardSpd):s.standardSpd;
+            const length=Math.hypot(dx,dy), max=speed*dt;
             if(length>max) {dx*=max/length;dy*=max/length;}
         }
         // BLUEMOON_LAVA_TERRAIN_V1: reduz apenas o deslocamento do jogador sobre lava.

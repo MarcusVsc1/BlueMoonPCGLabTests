@@ -64,7 +64,12 @@ class InventoryHUD {
     }
     draw(scene) {
         const ctx=scene.ctx, h=scene.h;
-        for (const p of this.frame()) this.drawIcon(ctx,scene.assets,p.node.item,p.x,h+p.y,p.size,p.alpha);
+        const skin=typeof BMUIHUDRenderer==='undefined'?null:BMUIHUDRenderer;
+        if(skin)skin.slot(ctx,scene.assets,{x:24,y:h-98,w:64,h:64});
+        for (const p of this.frame()) {
+            // Somente o slot central possui moldura fixa; as previas sao apenas icones.
+            this.drawIcon(ctx,scene.assets,p.node.item,p.x,h+p.y,p.size,p.alpha);
+        }
         const selected=this.inventory.consumables.selected;
         if (selected?.quantity>1) {
             ctx.save(); try { ctx.globalAlpha=1; ctx.font='bold 13px Arial'; ctx.textAlign='right'; ctx.fillStyle='#fff'; ctx.fillText('×'+selected.quantity,80,h-44); } finally { ctx.restore(); }
@@ -79,6 +84,8 @@ class InventoryHUD {
             ctx.font='30px Medieval'; ctx.textAlign='left';
             let x=24+ctx.measureText('Lyra').width+14;
             for (const [id,item] of this.inventory.permanentItems) {
+                // HUD tradicional: preservar o ícone permanente original, sem moldura.
+                if(scene._bmMode==='adventure'&&scene.stageIndex===scene._bmAdventure?.stageIndex&&typeof BMUIHUDRenderer!=='undefined')BMUIHUDRenderer.slot(ctx,scene.assets,{x:x-2,y:scene.h-151,w:28,h:28},'consumable',{borderSize:3});
                 this.drawIcon(ctx,scene.assets,item,x+12,scene.h-137,24,1,this.glows.get(id)||0); x+=30;
             }
         } finally { ctx.restore(); }

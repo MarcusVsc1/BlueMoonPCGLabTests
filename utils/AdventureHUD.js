@@ -1,15 +1,20 @@
-/* Blue Moon — HUD exclusivo do Modo Aventura. Etapa 2: apresentação, sem progressão. */
+/* Blue Moon — HUD do Modo Aventura. XP e nível da run; prévias visuais independentes. */
 (function (root, factory) {
     const commonJS = typeof module === 'object' && module.exports;
     const api = factory(commonJS ? require('../model/AdventureMana') : root.BMAdventureMana,
-        commonJS ? () => require('../model/AdventureAttributePreview') : () => root.BMAdventureAttributePreview);
+        commonJS ? () => require('../model/AdventureAttributePreview') : () => root.BMAdventureAttributePreview,
+        commonJS ? require('./AdventureStatusHUD') : root.BMAdventureStatusHUD,
+        commonJS ? require('./UIHUDRenderer') : root.BMUIHUDRenderer,
+        commonJS ? () => require('../model/AdventureProgression') : () => root.BMAdventureProgression,
+        commonJS ? () => require('../model/AdventureUltimate') : () => root.BMAdventureUltimate);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.BMAdventureHUD = api;
-})(globalThis, function (BMAdventureMana, getAttributes) {
+})(globalThis, function (BMAdventureMana, getAttributes, statusHUD, skin, getProgression, getUltimate) {
     'use strict';
     const PORTRAIT = 'lyraAdventurePortrait';
     const layout = Object.freeze({ margin: 20, portraitW: 76, portraitH: 79, barX: 107, barW: 224,
-        lifeY: 38, lifeH: 22, manaY: 64, manaH: 17, ultimateY: 85, ultimateH: 13, xpH: 8, xpY: 102 });
+        lifeY: 38, lifeH: 22, manaY: 64, manaH: 17, xpH: 8, xpY: 85,
+        ultimateX: 20, ultimateY: 110, ultimateW: 26, ultimateH: 102 });
     // Dados de demonstração, separados do jogador e do inventário reais.
     const profiles = Object.freeze({
         base: Object.freeze({ level: 1, hp: 85, xp: 35, nextXp: 100, gold: 0, ultimate: false, acquired: false, energy: 0, demoItem: 0 }),
@@ -31,12 +36,18 @@
         return true;
     }
     function snapshot(scene) {
-        const profile = profiles[overrides.get(scene?._bmAdventure) || defaultProfile];
+        const preview = overrides.get(scene?._bmAdventure) || (Object.hasOwn(profiles, requested) ? requested : null);
+        const profile = profiles[preview || defaultProfile];
         if (!active(scene)) return profile;
         // A capacidade inclui os pontos investidos e os equipamentos atuais.
         // Resolver o módulo no momento da leitura: a ordem dos scripts pode variar.
         const maxHp = getAttributes().value(scene, 'hp');
-        return { ...profile, maxHp, hp: Math.min(profile.hp, maxHp) };
+        const health=getAttributes().syncHealth?.(scene);
+        // Mesmo nas prévias visuais de Ultimate, XP e nível reais não são substituídos.
+        const progress = getProgression()?.snapshot(scene);
+        const u = getUltimate()?.snapshot(scene);
+        const real = !preview && u ? {ultimate:u.unlocked, acquired:!!u.acquired, energy:u.energy, realUltimate:true, ultimateReady:u.ready, ultimateActive:u.active, ultimateRemaining:u.remaining, ultimateDuration:u.definition?.duration||0} : {};
+        return { ...profile, ...(progress || {}), ...real, maxHp, hp: health?health.current:Math.min(profile.hp, maxHp) };
     }
     const clamp = n => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
     function text(c, value, x, y, size, color, align = 'left', bold = false) {
@@ -48,7 +59,7 @@
         c.fillStyle = bg; c.fillRect(x, y, w, h);
         c.strokeStyle = edge; c.lineWidth = 1; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     }
-    function bar(c, y, h, fraction, bg, fg, edge, label, glow = 0) {
+    function bar(c, assets, y, h, fraction, bg, fg, edge, label, textureId, glow = 0) {
         const x = layout.barX, w = layout.barW;
         c.save();
         try {
@@ -58,10 +69,27 @@
             const fill = Math.round((w - 4) * clamp(fraction));
             if (fill > 0) {
                 c.fillStyle = fg; c.fillRect(x + 2, y + 2, fill, h - 4);
-                c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x + 2, y + 2, fill, Math.min(3, h - 4));
+                if (!skin.texture(c, assets, textureId, {x:x+2,y:y+2,w:w-4,h:h-4}, fill)) {
+                    c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x + 2, y + 2, fill, Math.min(3, h - 4));
+                }
             }
             if (label) text(c, label, x + w / 2, y + h / 2, h >= 20 ? 12 : 10, '#fff', 'center', h >= 20);
         } finally { c.restore(); }
+    }
+    // Separate charge meter, below and aligned with the portrait's left edge.
+    function ultimate(c, scene, state) {
+        const {ultimateX:x,ultimateY:y,ultimateW:w,ultimateH:h}=layout;
+        const ready=state.realUltimate?state.ultimateReady:state.acquired&&state.energy>=100;
+        c.save();try {
+            if(ready){c.shadowColor='#bd9af5';c.shadowBlur=4+3*(1+Math.sin((scene.globalCounter||0)*.08));}
+            panel(c,x,y,w,h,'#30263e',ready?'#ead6ff':'#85739e');c.shadowBlur=0;
+            const fill=Math.round((h-4)*clamp(state.ultimateActive?state.ultimateRemaining/state.ultimateDuration:state.energy/100));
+            if(fill>0){c.fillStyle=state.acquired?'#a17ad9':'#75658e';c.fillRect(x+2,y+h-2-fill,w-4,fill);}
+            if(fill>0 && state.acquired)skin.texture(c,scene.assets,'flat-purple',{x:x+2,y:y+2,w:w-4,h:h-4},fill,true);
+            skin.frame(c,scene.assets,{x,y,w,h},'ultimate',{borderSize:6,frameOpacity:state.acquired?1:.55});
+            text(c,state.ultimateActive?`${Math.ceil(state.ultimateRemaining)}s`:`${state.energy}%`,x,y+h+12,11,ready?'#ead6ff':'#bca1d9','left',true);
+            if(!state.realUltimate&&!state.acquired)text(c,'Bloqueada',x,y+h+25,10,'#9c8fae');
+        }finally{c.restore();}
     }
     function drawable(image) {
         return image && image.complete !== false && (image.naturalWidth || image.width || 0) > 0 && (image.naturalHeight || image.height || 0) > 0;
@@ -70,12 +98,13 @@
         const { margin: x, portraitW: w, portraitH: h } = layout, y = 19;
         panel(c, x, y, w, h, '#201d29');
         const img = assets.img(PORTRAIT);
-        if (!drawable(img)) return;
+        if (!drawable(img)) { skin.frame(c,assets,{x,y,w,h},'portrait'); return; }
         const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
         const scale = Math.min((w - 4) / iw, (h - 4) / ih);
         const dw = iw * scale, dh = ih * scale;
         c.imageSmoothingEnabled = true;
         c.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+        skin.frame(c,assets,{x,y,w,h},'portrait');
     }
     function currency(c, scene, gold) {
         const x = scene.w - 43, y = 36;
@@ -88,10 +117,12 @@
         // Mesmo centro da roleta original (56, h-66). Os dados de demonstração
         // não são inseridos no inventário real, não podem ser utilizados ou coletados.
         const x = 24, y = scene.h - 98, w = 64, h = 64;
-        panel(c, x, y, w, h, '#201d29');
         if (scene.inventory?.consumables?.selected && scene.inventoryHUD) {
             scene.inventoryHUD.draw(scene);
-        } else if (state.demoItem > 0) {
+            return;
+        }
+        skin.slot(c,scene.assets,{x,y,w,h});
+        if (state.demoItem > 0) {
             const img = scene.assets.img('heart');
             if (drawable(img)) c.drawImage(img, 36, scene.h - 82, 40, 34);
             text(c, '×' + state.demoItem, 80, scene.h - 44, 13, '#fff', 'right', true);
@@ -110,18 +141,14 @@
             portrait(c, scene.assets);
             text(c, 'LYRA', layout.barX, 26, 15, '#e4ddce', 'left', true);
             text(c, 'Nv. ' + state.level, layout.barX + layout.barW, 26, 14, '#d5bd80', 'right');
-            bar(c, layout.lifeY, layout.lifeH, state.hp / state.maxHp, '#38232b', '#ae3949', '#9e796c', `${state.hp} / ${state.maxHp}`);
+            bar(c, scene.assets, layout.lifeY, layout.lifeH, state.hp / state.maxHp, '#38232b', '#ae3949', '#9e796c', `${state.hp} / ${state.maxHp}`, 'stripe-red');
             const mana = BMAdventureMana.snapshot(scene);
-            bar(c, layout.manaY, layout.manaH, mana.current / mana.max, '#1b2d47', '#427ec9', '#476b9a', `${mana.current} / ${mana.max}`);
-            if (state.ultimate) {
-                const ready = state.acquired && state.energy >= 100;
-                const label = state.acquired ? `${state.energy}%` : `${state.energy}% — Bloqueada`;
-                const pulse = ready ? 4 + 3 * (1 + Math.sin((scene.globalCounter || 0) * .08)) : 0;
-                bar(c, layout.ultimateY, layout.ultimateH, state.energy / 100, '#30263e', state.acquired ? '#a17ad9' : '#75658e', '#85739e', label, pulse);
-            }
-            const xpY = state.ultimate ? layout.xpY : layout.ultimateY;
-            bar(c, xpY, layout.xpH, state.xp / state.nextXp, '#25332e', '#79ac95', '#6d806d');
+            bar(c, scene.assets, layout.manaY, layout.manaH, mana.current / mana.max, '#1b2d47', '#427ec9', '#476b9a', `${mana.current} / ${mana.max}`, 'stripe-blue');
+            if (state.ultimate) ultimate(c, scene, state);
+            const xpY = layout.xpY;
+            bar(c, scene.assets, xpY, layout.xpH, state.xp / state.nextXp, '#25332e', '#79ac95', '#6d806d', null, 'flat-leaf');
             text(c, `XP ${state.xp} / ${state.nextXp}`, layout.barX, xpY + 17, 11, '#a1bfae');
+            statusHUD?.drawPlayer(c,scene,layout.barX,xpY+30);
             currency(c, scene, state.gold);
             consumable(c, scene, state);
             if (scene.pc?.atravessa === 1 && scene.pc.vidas > 0) {

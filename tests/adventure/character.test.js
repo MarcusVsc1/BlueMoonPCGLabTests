@@ -3,10 +3,11 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
 const model=require('../../model/AdventureAttributePreview'),menu=require('../../utils/AdventureCharacterMenu');
 const rootDefault=path.resolve(__dirname,'../..');
 function unit(root=rootDefault){
+    require('./attribute-feedback.test').unit();
     const calls=[],stack=[];
     const ctx={globalAlpha:.45,shadowBlur:8,imageSmoothingEnabled:false,save(){stack.push({...this});},restore(){Object.assign(this,stack.pop());},setTransform(...a){calls.push(['transform',...a]);},translate(){},scale(){},fillRect(){},strokeRect(){},fillText(...a){calls.push(['text',...a,this.fillStyle]);},drawImage(...a){calls.push(['image',...a]);}};
     const lyra={complete:true,naturalWidth:476,naturalHeight:640},sword={complete:true,naturalWidth:133,naturalHeight:640};
-    const scene={_bmMode:'adventure',stageIndex:4,_bmAdventure:{stageIndex:4},w:860,h:640,ctx,assets:{img:key=>({[menu.assets.lyra]:lyra,[menu.assets.sword]:sword})[key]},pc:{vidas:7,mana:5},inventory:{consumables:{size:0}}};
+    const scene={_bmMode:'adventure',stageIndex:4,_bmAdventure:{stageIndex:4,attributePointsDemo:true},w:860,h:640,ctx,assets:{img:key=>({[menu.assets.lyra]:lyra,[menu.assets.sword]:sword})[key]},pc:{vidas:7,mana:5},inventory:{consumables:{size:0}}};
     let m=menu.open(scene);assert.equal(m.tab,0);assert.equal(m.row,0);assert.equal(m.initialValues.hp,105);
     const get=id=>model.snapshot(scene).attributes.find(a=>a.id===id).value;
     assert.equal(model.snapshot(scene).points,3);assert.equal(get('hp'),105);
@@ -29,19 +30,19 @@ function unit(root=rootDefault){
     const beforeClose=model.snapshot(scene);assert.equal(menu.action(scene,m,'back'),'close');
     m=menu.open(scene);render();assert.deepEqual(model.snapshot(scene),beforeClose);
     assert.equal(colorOf('110'),'#e8e3dd');assert.equal(colorOf('31'),'#e8e3dd');
-    // Reset does not falsely indicate an improvement; new increases compare to this opening.
+    // Reset is neutral; subsequent increases compare to the post-reset totals.
     menu.action(scene,m,'up');assert.equal(menu.action(scene,m,'confirm'),'decision');render();assert.equal(colorOf('105'),'#e8e3dd');
     assert.equal(model.snapshot(scene).points,3);
-    m=menu.open(scene);assert.equal(menu.action(scene,m,'confirm'),'decision');render();assert.equal(colorOf('110'),'#95cba7');
+    assert.equal(menu.action(scene,m,'down'),'cursor');assert.equal(menu.action(scene,m,'confirm'),'decision');render();assert.equal(colorOf('110'),'#95cba7');
     menu.action(scene,m,'down');menu.action(scene,m,'confirm');menu.action(scene,m,'confirm');
     assert.equal(menu.action(scene,m,'start'),'close');m=menu.open(scene);render();assert.equal(colorOf('110'),'#e8e3dd');assert.equal(colorOf('31'),'#e8e3dd');
     assert.equal(menu.action(scene,m,'next'),'cursor');render();assert(text('Espada'));assert(text('Bracelete'));assert(!text('Pontos disponíveis'));assert.equal(menu.action(scene,m,'confirm'),null);
-    assert.equal(menu.action(scene,m,'right'),'cursor');render();assert(text('Nenhuma habilidade demonstrativa'));
+    assert.equal(menu.action(scene,m,'right'),'cursor');render();assert(text('Nenhuma habilidade adquirida'));
     assert.equal(menu.action(scene,m,'next'),'cursor');assert.equal(m.tab,0);assert.equal(m.row,0);
     assert.equal(menu.action(scene,m,'up'),'cursor');assert.equal(m.row,4);assert.equal(menu.action(scene,m,'confirm'),'decision');assert.equal(model.snapshot(scene).points,3);assert.equal(get('hp'),105);assert.equal(get('physicalAttack'),29);
     assert.equal(menu.action(scene,m,'back'),'close');assert.equal(menu.action(scene,m,'start'),'close');
     assert.deepEqual(scene.pc,{vidas:7,mana:5});assert.equal(scene.inventory.consumables.size,0);
-    model.allocate(scene,'hp');assert.equal(model.snapshot(scene).points,2);assert.equal(model.snapshot({...scene,_bmAdventure:{stageIndex:4}}).points,3);assert.equal(model.snapshot(scene).points,2);
+    model.allocate(scene,'hp');assert.equal(model.snapshot(scene).points,2);assert.equal(model.snapshot({...scene,_bmAdventure:{stageIndex:4,attributePointsDemo:true}}).points,3);assert.equal(model.snapshot(scene).points,2);
     scene._bmMode='traditional';assert.equal(menu.open(scene),null);assert.equal(model.snapshot(scene),null);assert(!model.allocate(scene,'hp'));assert(!menu.draw(scene,m));
     for(const name of ['lyra_adventure_full.png','lyra_adventure_sword.png']){const png=fs.readFileSync(path.join(root,'assets',name));assert.equal(png.subarray(1,4).toString(),'PNG');assert.equal(png[25],6);assert(png.readUInt32BE(20)<=640);}
     // Execute the actual pause dispatcher with isolated menu dependencies, not a duplicate implementation.
@@ -69,7 +70,7 @@ function unit(root=rootDefault){
 }
 function test(root=rootDefault){
     const result=unit(root),{createLoader}=require('../core/game-loader');
-    const c=createLoader(root)(2026,12,true);
+    const c=createLoader(root)(2026,12,true,"bmAdventureRoom=empty&bmAdventurePoints=demo");
     const native=vm.runInContext(`(()=>{
         const seen=[],images=[],paint=[];const origText=ctx.fillText,origImage=ctx.drawImage;
         ctx.fillText=(s,...a)=>{seen.push(String(s));paint.push([String(s),ctx.fillStyle]);};ctx.drawImage=(im,...a)=>images.push(im?.src);
@@ -111,7 +112,7 @@ function test(root=rootDefault){
     assert(native.returned.paint.some(([s,color])=>s==='110'&&color==='#95cba7'));
     assert(native.reopened.paint.some(([s,color])=>s==='110'&&color==='#e8e3dd'));
     assert(native.reopened.paint.some(([s,color])=>s==='2'&&color==='#dfc28b'));assert(native.attrs.text.includes('Pontos disponíveis'));assert(native.attrs.images.includes('assets/lyra_adventure_full.png'));assert(native.attrs.images.includes('assets/lyra_adventure_sword.png'));
-    assert.equal(native.spent.points,2);assert(native.equipment.text.includes('Bracelete'));assert(native.skills.text.includes('Nenhuma habilidade demonstrativa'));assert(native.returned.text.includes('Pontos disponíveis'));assert(native.back.text.some(s=>s.includes('Personagem')));assert.deepEqual(Array.from(native.before),Array.from(native.after));assert(native.resumed);assert.equal(native.reset,3);assert.equal(native.traditional,null);assert.deepEqual(Array.from(native.keyboard),['previous','next','confirm','back']);
+    assert.equal(native.spent.points,2);assert(native.equipment.text.includes('Bracelete'));assert(native.skills.text.includes('Nenhuma habilidade adquirida'));assert(native.returned.text.includes('Pontos disponíveis'));assert(native.back.text.some(s=>s.includes('Personagem')));assert.deepEqual(Array.from(native.before),Array.from(native.after));assert(native.resumed);assert.equal(native.reset,3);assert.equal(native.traditional,null);assert.deepEqual(Array.from(native.keyboard),['previous','next','confirm','back']);
     return {...result,nativePause:true,nativeGamepad:true,heldInputSafe:true,gameplayFrozen:true,nativeAssets:true};
 }
 if(require.main===module)console.log(JSON.stringify(process.argv.includes('--unit')?unit():test(),null,2));

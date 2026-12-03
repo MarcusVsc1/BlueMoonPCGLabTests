@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const Mana=require('../../model/AdventureMana'),A=require('../../model/AdventureAttributePreview');
+const Combat=require('../../model/AdventureCombat'),Mana=require('../../model/AdventureMana'),A=require('../../model/AdventureAttributePreview');
 const rootDefault=path.resolve(__dirname,'../..');
-const makeScene=()=>({_bmMode:'adventure',stageIndex:4,_bmAdventure:{stageIndex:4},pc:{vidas:7,maxVidas:7,mana:50,maxMana:50}});
+const makeScene=()=>({_bmMode:'adventure',stageIndex:4,_bmAdventure:{stageIndex:4,attributePointsDemo:true},pc:{vidas:7,maxVidas:7,mana:50,maxMana:50}});
 function unit(root=rootDefault){
  const read=n=>fs.readFileSync(path.join(root,n),'utf8').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');
  const src=read('index.html'),sceneSrc=read('Scene.js'),go=read('GameOver.js');
@@ -11,7 +11,7 @@ function unit(root=rootDefault){
  const inline=src.match(/<script>\s*([\s\S]*?)<\/script>/);assert(inline);new vm.Script(inline[1]);
  // Execute the actual casting branch, including insufficient mana, not a duplicate.
  const castCode=slice(src,"if (input.comandos['fireball'].valor == 1 && this.spCD <= 0 && this.globalCD <= 0)","\n\n                }\n            }\n        }");
- let shots=0;const c=vm.createContext({BMAdventureMana:Mana,input:{comandos:{fireball:{valor:1}}},Sprite:function(o){Object.assign(this,o);},desenhaTiro(){},moverTiro(){},alinharOrigemFireball(){},assetsMng:{play(){}}});
+ let shots=0;const c=vm.createContext({BMAdventureCombat:Combat,BMAdventureMana:Mana,input:{comandos:{fireball:{valor:1}}},Sprite:function(o){Object.assign(this,o);},desenhaTiro(){},moverTiro(){},alinharOrigemFireball(){},assetsMng:{play(){}}});
  const s=makeScene();s.adicionar=()=>shots++;s.pc.scene=s;
  const cast=(m)=>{Object.assign(s.pc,{mana:m,spCD:0,globalCD:0,charStop:0});c.player=s.pc;vm.runInContext('(function(){'+castCode+'}).call(player)',c);return [s.pc.mana,s.pc.spCD,s.pc.globalCD,s.pc.charStop];};
  assert.deepEqual(cast(4),[4,0,0,0]);assert.equal(shots,0);assert.deepEqual(cast(5),[0,2,.2,.3]);assert.equal(shots,1);
@@ -34,7 +34,7 @@ function unit(root=rootDefault){
  return {emptyManaNoStun:true,castCost:true,traditionalCast:true,pickups:true,inventoryGates:true,gameOverDispatch:true,initialStats:true,inlineParsed:true};
 }
 function test(root=rootDefault){
- const result=unit(root),{createLoader}=require('../core/game-loader');const c=createLoader(root)(2026,12,true);
+ const result=unit(root),{createLoader}=require('../core/game-loader');const c=createLoader(root)(2026,12,true,"bmAdventureRoom=empty&bmAdventurePoints=demo");
  const native=vm.runInContext(`(()=>{
   const pad={index:0,id:'Test Standard Controller',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[pad];
   const seen=[],old=ctx.fillText;ctx.fillText=(s,...a)=>seen.push(String(s));
@@ -53,7 +53,7 @@ function test(root=rootDefault){
    return {initial,allocated,equipped,partial,full,rejected,switched,deathMenu,retry,leave,viewport:[cena1.w,cena1.h]};
   }finally{ctx.fillText=old;}
  })()`,c,{timeout:120000});
- assert.deepEqual(JSON.parse(JSON.stringify(native)),{initial:105,allocated:110,equipped:107,partial:45,full:50,rejected:[4,0,0],switched:true,deathMenu:true,retry:{stage:4,mode:'adventure',health:7,mana:50,points:3,gear:'body-start'},leave:{stage:1,title:true,mode:'selection'},viewport:[860,640]});
+ assert.deepEqual(JSON.parse(JSON.stringify(native)),{initial:105,allocated:110,equipped:107,partial:50,full:50,rejected:[4,0,0],switched:true,deathMenu:true,retry:{stage:4,mode:'adventure',health:105,mana:50,points:3,gear:'body-start'},leave:{stage:1,title:true,mode:'selection'},viewport:[860,640]});
  return {...result,native:true};
 }
 if(require.main===module)console.log(JSON.stringify(process.argv.includes('--unit')?unit():test(),null,2));module.exports={unit,test};

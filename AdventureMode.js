@@ -95,8 +95,13 @@
             start: { ...START },
             roomId: 'experimental-room'
         };
+        BMAdventureSkills.initialize(scene);
         BMAdventureMana.syncCapacity(scene);
         player.mana = player.maxMana;
+        // Combate real em toda entrada na Aventura. Sala vazia só por opção de teste.
+        if (BMAdventureCombat.initialize(scene) && !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('bmAdventureRoom') === 'empty')) {
+            BMAdventureCombat.spawnExperimentalEnemies(scene);
+        }
         updateCamera(scene);
         scene.paused = false;
         return status(scene);

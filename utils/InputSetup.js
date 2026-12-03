@@ -1,5 +1,6 @@
 var input = new InputController();
 input.setupKeyboard([
+    { nome: "ultimate", codigo: 85 },
     { nome: "fireball", codigo: 74 },
     { nome: "espada", codigo: 75 },
     { nome: "a", codigo: 65 },
@@ -17,6 +18,7 @@ input.setupComandos([
     { comando: "mapa", joystick: 0, botao: 3 },
     { comando: "espada", tecla: "espada", joystick: 0, botao: 2 },
     { comando: "fireball", tecla: "fireball", joystick: 0, botao: 1 },
+    { comando: "ultimate", tecla: "ultimate", joystick: 0, botao: 2 },
     { comando: "resetSokoban", tecla: "resetSokoban", joystick: 0, botao: 7 },
 
     { comando: "cima", tecla: "w", joystick: 0, botao: 12 },

@@ -13,7 +13,7 @@ function unit(){
  return {slots:4,offers:4,comparison:true,replace:true,keep:true,cancel:true,debounce:true,runReset:true,mana:true,contextRestored:true};
 }
 function test(root=path.resolve(__dirname,'../..')){
- const result=unit();const {createLoader}=require('../core/game-loader');const c=createLoader(root)(2026,12,true);
+ const result=unit();const {createLoader}=require('../core/game-loader');const c=createLoader(root)(2026,12,true,"bmAdventureRoom=empty");
  const n=vm.runInContext(`(()=>{
  const pad={index:0,id:'Test Standard Controller',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[pad];
  const seen=[];const old=ctx.fillText;ctx.fillText=(s,...a)=>seen.push(String(s));

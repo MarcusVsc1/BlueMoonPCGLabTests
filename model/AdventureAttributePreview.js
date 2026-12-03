@@ -1,47 +1,43 @@
-/* Blue Moon — dados demonstrativos do menu de personagem. Sem efeitos no combate. */
+/* Blue Moon — Estado de distribuição e composição dos atributos da Aventura. */
 (function(root,factory){
-    const api=factory(typeof module==='object'&&module.exports?require('./AdventureEquipment'):root.BMAdventureEquipment);
+    const api=factory(typeof module==='object'&&module.exports?require('./AdventureEquipment'):root.BMAdventureEquipment,typeof module==='object'&&module.exports?require('./AdventureSkills'):root.BMAdventureSkills,typeof module==='object'&&module.exports?require('./AdventureAttributeMath'):root.BMAdventureAttributeMath,typeof module==='object'&&module.exports?require('./AdventureStatusSystem'):root.BMAdventureStatusSystem);
     if(typeof module==='object'&&module.exports)module.exports=api;
     else root.BMAdventureAttributePreview=api;
-})(globalThis,function(equipment){
+})(globalThis,function(equipment,skills,math,status){
     'use strict';
-    const definitions=Object.freeze([
-        {id:'hp',label:'Vida máxima',base:100,step:5,description:'Quantidade máxima de vida da Lyra.'},
-        {id:'physicalAttack',label:'Ataque físico',base:24,step:1,description:'Dano dos ataques físicos, como a espada.'},
-        {id:'magicAttack',label:'Ataque mágico',base:18,step:1,description:'Dano dos ataques mágicos.'},
-        {id:'physicalDefense',label:'Defesa',base:12,step:1,description:'Redução do dano recebido.'},
-        {id:'maxMana',label:'Mana máxima',base:50,description:'Quantidade máxima de mana da Lyra.'},
-        {id:'movementSpeed',label:'Velocidade',base:105,percent:true,description:'Velocidade relativa de deslocamento.'},
-        {id:'attackSpeed',label:'Destreza',base:110,percent:true,description:'Velocidade relativa dos ataques.'},
-        {id:'cooldownReduction',label:'Redução de recarga',base:5,percent:true,description:'Redução do tempo de recarga de habilidades.'}
-    ].map(Object.freeze));
-    const POINTS=3, allocatable=Object.freeze(definitions.filter(d=>d.step).map(d=>d.id));
+    const definitions=math.definitions;
+    const POINTS=3, config=Object.freeze({pointsPerLevel:3}), allocatable=Object.freeze(definitions.filter(d=>d.step).map(d=>d.id));
     const sessions=new WeakMap();
     function active(scene){return scene?._bmMode==='adventure'&&!!scene._bmAdventure&&scene.stageIndex===scene._bmAdventure.stageIndex;}
     function state(scene){
         if(!active(scene))return null;
         const run=scene._bmAdventure;
-        if(!sessions.has(run))sessions.set(run,{points:POINTS,spent:Object.fromEntries(allocatable.map(id=>[id,0]))});
+        if(!sessions.has(run))sessions.set(run,{demo:run.attributePointsDemo===true||(typeof location!=='undefined'&&new URLSearchParams(location.search).get('bmAdventurePoints')==='demo'),spent:Object.fromEntries(allocatable.map(id=>[id,0]))});
         return sessions.get(run);
     }
-    // Recalcular a partir dos quatro slots atuais: nunca acumular bônus de itens descartados.
-    // Atributos percentuais são expressos em pontos percentuais nesta prévia.
-    function compose(d,s,items){
-        const spent=s.spent[d.id]||0;
-        const invested=spent*(d.step||0);
-        const equipmentBonus=items.reduce((sum,item)=>sum+(item.bonuses[d.id]||0),0);
-        return {...d,spent,invested,equipmentBonus,value:d.base+invested+equipmentBonus};
-    }
-    function value(scene,id){
-        const s=state(scene),d=definitions.find(a=>a.id===id);
-        return s&&d?compose(d,s,equipment.snapshot(scene)).value:null;
-    }
-    function snapshot(scene){
+    // AdventureProgression controla o nível da run. O perfil visual do HUD não o altera.
+    function level(scene){return scene?._bmAdventure?.level??1;}
+    // Orçamento derivado do nível: leituras e reinicializações não concedem pontos duas vezes.
+    function total(scene,s){return s.demo?POINTS:(level(scene)-1)*config.pointsPerLevel;}
+    function available(scene,s){return Math.max(0,total(scene,s)-Object.values(s.spent).reduce((a,b)=>a+b,0));}
+    function demo(scene){return state(scene)?.demo===true;}
+    // A sala experimental é a única área de combate da Aventura nesta etapa.
+    // Quando houver mapas de várias salas, consultar a área ativa em vez da lista global.
+    function canAllocate(scene){const s=state(scene);if(!s||!(scene.pc?.vidas>0))return false;if(s.demo)return true;return ![...(scene.spritesE||[]),...(scene.estagio?.sprites||[])].some(e=>e?.props?.tipo==='npc'&&e.vidas>0);}
+    function canReset(scene){return demo(scene)&&canAllocate(scene);}
+    function project(scene,items=equipment.snapshot(scene)){
         const s=state(scene);if(!s)return null;
-        const items=equipment.snapshot(scene);
-        return {points:s.points,total:POINTS,attributes:definitions.map(d=>compose(d,s,items))};
+        const acquired=skills.snapshot(scene),skillBonuses=skills.bonuses(scene),statusBonuses=status?.modifiers(scene,scene.pc)??{},lv=level(scene);
+        const sum=(sources,field,id)=>sources.reduce((total,x)=>total+(x[field]?.[id]??0),0);
+        return {points:available(scene,s),total:total(scene,s),level:lv,attributes:definitions.map(d=>math.compose(d,{
+            level:lv,spent:s.spent[d.id]||0,equipmentBonus:sum(items,'bonuses',d.id),skillBonus:skillBonuses[d.id]??0,statusBonus:statusBonuses[d.id]??0,
+            percentBonus:sum(items,'percentBonuses',d.id)+sum(acquired.map(x=>x.current),'percentBonuses',d.id)
+        }))};
     }
-    function allocate(scene,id){const s=state(scene);if(!s||s.points<=0||!allocatable.includes(id))return false;s.spent[id]++;s.points--;return true;}
-    function reset(scene){const s=state(scene);if(!s||s.points===POINTS)return false;s.points=POINTS;for(const id of allocatable)s.spent[id]=0;return true;}
-    return Object.freeze({active,snapshot,value,allocate,reset,allocatable,definitions,POINTS});
+    function snapshot(scene){return project(scene);}
+    function value(scene,id){return snapshot(scene)?.attributes.find(d=>d.id===id)?.value??null;}
+    function syncHealth(scene){if(!active(scene)||!scene._bmAdventure.combatEnabled||!scene.pc)return null;const max=value(scene,'hp');scene.pc.maxVidas=max;scene.pc.vidas=Math.max(0,Math.min(max,scene.pc.vidas));return {current:scene.pc.vidas,max};}
+    function allocate(scene,id){const s=state(scene);if(!s||!canAllocate(scene)||available(scene,s)<=0||!allocatable.includes(id))return false;s.spent[id]++;syncHealth(scene);return true;}
+    function reset(scene){const s=state(scene);if(!s||!canReset(scene)||available(scene,s)===total(scene,s))return false;for(const id of allocatable)s.spent[id]=0;syncHealth(scene);return true;}
+    return Object.freeze({active,snapshot,project,value,level,syncHealth,allocate,reset,canAllocate,canReset,demo,config,allocatable,definitions,POINTS});
 });
