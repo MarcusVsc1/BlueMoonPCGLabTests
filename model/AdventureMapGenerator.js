@@ -16,16 +16,16 @@ if(area+rw*rh>target+6)continue;
 const candidate={...template,walls:[...walls,rect]};if(!connected(matrix(candidate)))continue;walls.push(Object.freeze(rect));area+=rw*rh;
 }
 return Object.freeze({...template,walls:Object.freeze(walls),generated:true,generationSeed:String(seed),generation:Object.freeze({attempts:Math.min(attempts,240),wallTiles:area,targetWallTiles:target,quality:Quality.analyze(matrix({...template,walls}),[1,1],template.exit?[template.exit.x,template.exit.y]:null)})});}
-function generate(template,seed,algorithm='obstacles'){
+function generate(template,seed,algorithm='obstacles',profile=null){
 if(algorithm==='auto')algorithm=Geometry.ids[hash(`${seed}:${template.id}:algorithm`)%Geometry.ids.length];
 if(algorithm==='hybrid-auto')algorithm=Composition.ids[hash(`${seed}:${template.id}:composition`)%Composition.ids.length];
 if(algorithm==='obstacles')return obstacles(template,seed);
 const reserved=[[1,1],[Math.floor(template.start.x/32),Math.floor(template.start.y/32)],[6,3],[11,8],...(template.portals||[]).filter(p=>!template.exit||p.x!==template.exit.x||p.y!==template.exit.y).map(p=>[p.x,p.y]),...(template.exit?[[template.exit.x,template.exit.y]]:[])];
 const refined=algorithm==='multiregion-refined',multi=refined||Multi.ids.includes(algorithm),hybrid=Composition.ids.includes(algorithm);
 const streams=label=>random(`${seed}:${template.id}:${refined?'multiregion':algorithm}:${label}`);
-let g=multi?Multi.compose(refined?'multiregion':algorithm,template.columns,template.lines,streams,reserved):hybrid?Composition.compose(algorithm,template.columns,template.lines,label=>random(`${seed}:${template.id}:${algorithm}:${label}`),reserved):Geometry.generate(algorithm,template.columns,template.lines,random(`${seed}:${template.id}:${algorithm}`),reserved);
+let g=multi?Multi.compose(refined?'multiregion':algorithm,template.columns,template.lines,streams,reserved,profile):hybrid?Composition.compose(algorithm,template.columns,template.lines,label=>random(`${seed}:${template.id}:${algorithm}:${label}`),reserved):Geometry.generate(algorithm,template.columns,template.lines,random(`${seed}:${template.id}:${algorithm}`),reserved);
 if(refined){g=Quality.refine(g,label=>random(`${seed}:${template.id}:refinement:${label}`),reserved);g.walls=Geometry.rectangles(g.matrix);}
 if(!connected(g.matrix))throw Error('Mapa desconectado');
 const wallTiles=g.walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);
-return Object.freeze({...template,walls:g.walls,generated:true,generationSeed:String(seed),generation:Object.freeze({algorithm,wallTiles,repairs:g.repairs,...(hybrid?{regions:g.regions,partition:g.partition}:{}),...(multi?{regions:g.regions,gateways:g.gateways}:{}),quality:Quality.analyze(g.matrix,reserved[0],template.exit?[template.exit.x,template.exit.y]:null),...(refined?{refinement:g.refinement}:{}),floorRatio:1-wallTiles/((template.columns-2)*(template.lines-2))})});}
+return Object.freeze({...template,walls:g.walls,generated:true,generationSeed:String(seed),generation:Object.freeze({algorithm,wallTiles,repairs:g.repairs,...(multi&&profile?{theme:profile.id}:{}),...(hybrid?{regions:g.regions,partition:g.partition}:{}),...(multi?{regions:g.regions,gateways:g.gateways}:{}),quality:Quality.analyze(g.matrix,reserved[0],template.exit?[template.exit.x,template.exit.y]:null),...(refined?{refinement:g.refinement}:{}),floorRatio:1-wallTiles/((template.columns-2)*(template.lines-2))})});}
 return Object.freeze({generate,matrix,connected,hash,algorithms:Object.freeze(['obstacles',...Geometry.ids]),compositions:Composition.ids,multiregional:Object.freeze([...Multi.ids,'multiregion-refined'])});});

@@ -844,6 +844,7 @@ Scene.prototype.desenharHUD = function () {
             BMAdventureStatusHUD.drawEnemies(this);
         });
         if (BMAdventureHUD.draw(this)) {
+            BMAdventureGraphHUD.draw(this,BMAdventurePhases.graphDiscovery(this));
             if (BMAdventureCombat.active(this)) BMAdventureDamageNumbers.schedule(this);
             return;
         }

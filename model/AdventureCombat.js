@@ -20,7 +20,27 @@
  function roll(base,u,variation=config.variation){if(!Number.isFinite(base)||base<0||!Number.isFinite(u)||u<0||u>1||!Number.isFinite(variation)||variation<0||variation>1)throw new RangeError('Dano aleatório inválido');return base*(1+variation*(2*u-1));}
  function sync(scene){if(!active(scene)||!scene.pc)return null;const p=scene.pc,max=attributes().value(scene,'hp');p.maxVidas=max;p.vidas=Math.max(0,Math.min(max,p.vidas));return {current:p.vidas,max};}
  function initialize(scene){if(!attributes().active(scene)||!scene.pc)return false;if(active(scene))return true;scene._bmAdventure.combatEnabled=true;progression.snapshot(scene);ultimate.initialize(scene);const p=scene.pc;p.maxVidas=attributes().value(scene,'hp');p.vidas=p.maxVidas;if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('bmAdventureStatus')==='demo')status.apply(scene,p,'fortification',{intensity:10,source:{owner:'environment',id:'demo'}});return true;}
- function spawnExperimentalEnemies(scene){if(!active(scene)||scene._bmAdventure.combatSpawned)return false;scene._bmAdventure.combatSpawned=true;for(const [kind,x,y,hp,def,damage] of [['diabinho',6,3,65,5,16],['ogro',11,8,115,20,28]]){const e=scene.gamer.criarInimigo(kind,x,y);e.vidas=e.maxVidas=hp;e._bmAdventureDefense=def;e._bmAdventureContactDamage=damage;e._bmAdventureXP=progression.config.experimentalEnemyXp[kind];scene.estagio.sprites.push(e);}scene.incluirInimigos();return true;}
+ // BM_ADVENTURE_CONTENT_PLACEMENT_V2: native spawn transaction with validated budget entries.
+ function spawnExperimentalEnemies(scene,positions=null){
+  if(!active(scene)||scene._bmAdventure.combatSpawned)return false;
+  const definitions=[['diabinho',6,3,65,5,16],['ogro',11,8,115,20,28]];
+  const legacy=definitions.map(([kind,x,y,hp,defense,damage])=>({kind,x,y,hp,defense,damage,xp:progression.config.experimentalEnemyXp[kind]}));
+  let entries=legacy;
+  if(positions!==null){
+   if(!Array.isArray(positions)||positions.length>6||new Set(positions.map(p=>p?.x+','+p?.y)).size!==positions.length||positions.some(p=>!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||scene.map?.cells?.[p.x]?.[p.y]?.tipo!==0))throw Error('Posições de combate inválidas');
+   const budgeted=positions.some(p=>p.cost!==undefined);
+   if(budgeted){
+    const B=typeof module==='object'&&module.exports?require('./AdventureEnemyBudget'):globalThis.BMAdventureEnemyBudget;
+    if(!B||positions.some(p=>!B.valid(p)||!Number.isInteger(p.slot)||p.slot<0||p.slot>=6||p.difficulty!==positions[0].difficulty)||new Set(positions.map(p=>p.slot)).size!==positions.length)throw Error('Orçamento de combate inválido');
+    entries=positions;
+   }else{
+    if(positions.length>2||new Set(positions.map(p=>p.kind)).size!==positions.length||positions.some(p=>!legacy.some(v=>v.kind===p.kind)))throw Error('Posições de combate legadas inválidas');
+    entries=legacy.flatMap(v=>{const p=positions.find(q=>q.kind===v.kind);return p?[{...v,x:p.x,y:p.y}]:[];});
+   }
+  }
+  const created=entries.map(p=>{const e=scene.gamer.criarInimigo(p.kind,p.x,p.y);if(!e)throw Error('Fábrica de inimigo indisponível: '+p.kind);e.vidas=e.maxVidas=p.hp;e._bmAdventureDefense=p.defense;e._bmAdventureContactDamage=p.damage;e._bmAdventureXP=p.xp;if(p.cost!==undefined){e._bmAdventureBudgetCost=p.cost;e._bmAdventureEnemyKind=p.kind;if(p.kind==='morcego')e.vm=52;}return e;});
+  scene._bmAdventure.combatSpawned=true;scene.estagio.sprites.push(...created);scene.incluirInimigos();return true;
+ }
  // Remove every reference to the defeated enemy. Keep the native stage-loading
  // cursor aligned with the remaining list, including removals before that cursor.
  function removeEnemy(scene,enemy){if(!active(scene))return false;

@@ -1,0 +1,114 @@
+{
+  "passed": true,
+  "backup": "C:\\Users\\Marcus\\AppData\\Local\\Temp\\bluemoon-12b5-vlVNza",
+  "results": [
+    {
+      "name": "Sintaxe: model/AdventureGeometryMultiregion.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: model/AdventureMapGenerator.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: model/AdventurePhases.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: utils/AdventureGraphHUD.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: model/AdventureThemeProfiles.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: tests/adventure/theme-profiles.test.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "theme-profiles",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "geometry-multiregion",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "geometry-quality",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "geometry-composition",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "geometry",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "map-generation",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "phases",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "map-graph",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "viewport",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "graph-hud",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "mode",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "hud",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    }
+  ]
+}

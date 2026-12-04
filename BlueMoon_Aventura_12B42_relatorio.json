@@ -1,0 +1,72 @@
+{
+  "passed": true,
+  "backup": "C:\\Users\\Marcus\\AppData\\Local\\Temp\\bluemoon-12b42-ux761V",
+  "results": [
+    {
+      "name": "Sintaxe: model/AdventurePhases.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: Scene.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: model/AdventureGraphDiscovery.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: utils/AdventureGraphHUD.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "Sintaxe: tests/adventure/graph-hud.test.js",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "graph-hud",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "viewport",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "phases",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "map-graph",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "mode",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    },
+    {
+      "name": "hud",
+      "passed": true,
+      "status": 0,
+      "htmlIntact": true
+    }
+  ]
+}
