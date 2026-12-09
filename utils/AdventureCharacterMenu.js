@@ -58,7 +58,7 @@
             txt(c,'Repor pontos de teste',389,516,15,state.points<state.total?colors.gold:colors.muted,'left',selected);
         }else{
             txt(c,'Pontos investidos: '+(state.total-state.points)+' / '+state.total,389,516,15,colors.muted);
-            if(!preview.canAllocate(scene))txt(c,'Distribuição disponível fora do combate.',389,534,12,colors.gold);
+            if(!preview.canAllocate(scene))txt(c,'Distribuição indisponível.',389,534,12,colors.gold);
         }
         const current=state.attributes[menu.row];
         txt(c,selected&&demo?'Restaura apenas a distribuição demonstrativa.':current?.description||'',379,550,12,colors.muted);

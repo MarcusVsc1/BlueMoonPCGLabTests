@@ -1,0 +1,400 @@
+{
+  "commit": "1b6882248704282f0a46e558ed31d290456971dd",
+  "cases": [
+    {
+      "file": "tests/adventure/arcane-convergence.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/attribute-feedback.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/attribute-math.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/character.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/combat-default.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/combat-effects.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/combat.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/consolidation.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/content-placement.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/enemy-budget.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/equipment-stats.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/equipment.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/eruption.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/geometry-composition.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/geometry-multiregion.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/geometry-quality.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/geometry.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/graph-hud.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/hud.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/influence.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/map-generation.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/map-graph.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/mode.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/phases.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/points.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/progression.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/reward-transition.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/scarce-mana.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/skill-choice.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/skills.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/status.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/temporal-combat-clock.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/temporal.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/theme-profiles.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/ultimate-menu.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/ultimate-test-isolation.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/ultimate.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/adventure/viewport.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "mirrors",
+        "--reference"
+      ]
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "abyss",
+        "--reference"
+      ]
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "mechanics",
+        "--reference"
+      ]
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "agents",
+        "--reference"
+      ]
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "ui-windows",
+        "--reference"
+      ]
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "ui-menus",
+        "--reference"
+      ]
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "ui-hud",
+        "--reference"
+      ]
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "ui-adventure-menus",
+        "--reference"
+      ]
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "ui-front-end",
+        "--reference"
+      ]
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "integration",
+        "--reference"
+      ]
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "benchmark",
+        "--reference"
+      ]
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "legacy",
+        "--reference"
+      ]
+    },
+    {
+      "file": "tests/barriers/aux-agent.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/combat.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/difficulty.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/enemy-displacement.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/generator.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/lab.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/native-aux-reward.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/native-difficulty-lab.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/native-generated-lab.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/native-lab.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/native-path-reward.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/native-reward-lab.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/natural-balance.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/obelisk-fixed-base.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/obelisk-visual.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/path-agent.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/persistent-path.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/primary-pickup.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/reward.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/barriers/solver.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/aux-agent.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/calibration.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/corner.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/generator.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/movement.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/natural-balance.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/objectives.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/path-agent.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/path.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/presentation.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/progression-model.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/progression-native.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/solver.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/mimic/visual.test.js",
+      "args": []
+    },
+    {
+      "file": "tests/ui/permanent-items.test.js",
+      "args": []
+    }
+  ],
+  "reference": {
+    "control": "HEAD sources in working-tree test loader",
+    "digest": "cc316b8d31a5c53e9375abce73e964f5a9a89347ec238ee04bd3fff6d21e3447",
+    "reference": "e2cac7e1368bc7db399cc58aa33d11b9e27fbee5c9d62f33ff917b9b78341f30",
+    "rows": 16
+  },
+  "barrierAssertion": "assert(cases[0].rows.length===2&&cases[1].rows.length===2&&cases[3].rows.length===2)"
+}

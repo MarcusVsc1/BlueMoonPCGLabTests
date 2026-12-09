@@ -278,13 +278,13 @@ GameManager.prototype.criarNovaDungeonEtapas = function* (opcao) {
 
 //direcao => 0: baixo 1: esquerda, 2: direita, 3: cima
 //cria um inimigo passando como parâmetro seu tipo e sua posição X e Y
-GameManager.prototype.criarInimigo = function (tipo, posX, posY) {
+GameManager.prototype.criarInimigo = function (tipo, posX, posY, options) {
     var inimigo;
     switch (tipo) {
         //morcego
         case "morcego":
             inimigo = new Sprite({
-                x: posX * 32 + 16, y: posY * 32 + 16, w: 12, h: 12, vm: 40 + random.nextRandFloat() * 25, imgX: 0, imgY: 0,
+                x: posX * 32 + 16, y: posY * 32 + 16, w: 12, h: 12, vm: options?.speed ?? (40 + random.nextRandFloat() * 25), imgX: 0, imgY: 0,
                 imagem: "monster", comportar: persegue(this.pc), props: { tipo: "npc" }
             });
             break;

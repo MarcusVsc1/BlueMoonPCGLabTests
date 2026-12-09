@@ -42,10 +42,10 @@
     <script src="utils/InventoryHUD.js?bmHUDTheme=5&bmControls=2&bmAdventureConsolidation=1&bmViewport=1"></script>
     <!-- BM_DUNGEON_MAP_V1 -->
     <script src="utils/DungeonMap.js?bmMapGamepad=2&bmControls=2&bmTutorial=1&bmKnownHoles=1&bmAbyssAgent=4&bmMapCarrier=3&bmMirror4B=1&bmMirror4D1=1"></script>
-    <script src="Scene.js?bmEruption=1&bmArcane=1&bmHUDTheme=3&bmScarceMana=1&bmAdventureStatus=1&bmAdventureSkillEffects=1&bmAdventureEnemyLifecycle=1&bmDamageFinalPass=1&bmAdventureCombat=1&bmSkillChoice=1&bmAdventureHUD=1&bmEquipment=1&bmAdventureConsolidation=1&refactor=3&bmEnemyAggro=2&bmGameOver=1&bmCameraPixel=1&bmDeathCause=6&bmVictory=1&bmSettings=1&bmWitchImpact=1&bmWitchAI=2&bmEnemySpacing=2&bmNecromancerRoom=1&bmWitchGhostSpacing=1&bmRuneComplete=4&bmAbyssFall=2&bmAbyssCombat=5.1&bmHostileImpact=1B&bmMagic1A=1&bmTemporal=1&bmTemporalCombat=1&bmAdventurePhases=1&bmMapFade=1&bmViewport=1&bmGraphHUD=1"></script>
+    <script src="Scene.js?bmEruption=1&bmArcane=1&bmHUDTheme=3&bmScarceMana=1&bmAdventureStatus=1&bmAdventureSkillEffects=1&bmAdventureEnemyLifecycle=1&bmDamageFinalPass=1&bmAdventureCombat=1&bmSkillChoice=1&bmAdventureHUD=1&bmEquipment=1&bmAdventureConsolidation=1&refactor=3&bmEnemyAggro=2&bmGameOver=1&bmCameraPixel=1&bmDeathCause=6&bmVictory=1&bmSettings=1&bmWitchImpact=1&bmWitchAI=2&bmEnemySpacing=2&bmNecromancerRoom=1&bmWitchGhostSpacing=1&bmRuneComplete=4&bmAbyssFall=2&bmAbyssCombat=5.1&bmHostileImpact=1B&bmMagic1A=1&bmTemporal=1&bmTemporalCombat=1&bmAdventurePhases=1&bmMapFade=1&bmViewport=1&bmGraphHUD=1&bmEnemyNav=8"></script>
     <script src="Settings.js?bmSettings=1"></script>
     <script src="AssetsManager.js?bmGameOver=3&bmMenuAudio=2&bmSettings=1"></script>
-    <script src="GameManager.js?bmArena=13&bmGameOver=3&bmFireWave=1&bmVictory=1&bmRun=1&bmTutorial=1&bmLoading=1"></script>
+    <script src="GameManager.js?bmArena=13&bmGameOver=3&bmFireWave=1&bmVictory=1&bmRun=1&bmTutorial=1&bmLoading=1&bmIntegrity=1"></script>
     <script src="SeedGenerator.js"></script>
     <script src="SeedGen.js?bmGameOver=1"></script>
     <script src="Grid.js?bmAutotileConnect=2&bmTextureCache=1&bmHoles=1&bmRuneComplete=4&bmAbyss=1"></script>
@@ -56,7 +56,7 @@
     <script src="datastructures/Edge.js"></script>
     <script src="model/Room.js"></script>
     <script src="utils/DrawingUtils.js?bmDarkRoom=1&bmRuneSeals=1&bmRuneSlide=2&bmRuneFX=3&bmRuneComplete=4"></script>
-    <script src="utils/AssetsInitializer.js?bmEruption=1&bmArcane=1&bmAdventureCombat=1&bmCharacterMenu=1&bmAdventureHUD=1&bmWitchSkin=1&bmRuneSeals=1&bmRuneFX=3&bmAbyssFall=2&bmMagic1A=1&bmMirror1B=1&bmMirrorReceiver=1&bmMirrorComplete=1&bmEruptionVisual=2&bmTemporal=1"></script>
+    <script src="utils/AssetsInitializer.js?bmEruption=1&bmArcane=1&bmAdventureCombat=1&bmCharacterMenu=1&bmAdventureHUD=1&bmWitchSkin=1&bmRuneSeals=1&bmRuneFX=3&bmAbyssFall=2&bmMagic1A=1&bmMirror1B=1&bmMirrorReceiver=1&bmMirrorComplete=1&bmEruptionVisual=2&bmTemporal=1&bmAdvancedNav=1"></script>
     <script src="utils/EnemyFactory.js"></script>
     <script src="utils/UtilityMethods.js"></script>
     <script src="utils/CommonsFactory.js"></script>
@@ -101,19 +101,25 @@
     <script src="utils/AdventureSkillChoiceMenu.js?bmUI=4&bmSkillChoice=1"></script>
     <script src="model/AdventureGeometry.js?bmGeometry=1"></script>
     <script src="model/AdventureGeometryComposition.js?bmComposition=1"></script>
-    <script src="model/AdventureThemeProfiles.js?bmThemes=1"></script>
-    <script src="model/AdventureGeometryMultiregion.js?bmMultiregion=1&bmThemes=1"></script>
-    <script src="model/AdventureGeometryQuality.js?bmGeometryQuality=1"></script>
-    <script src="model/AdventureMapGenerator.js?bmAdventurePCG=1&bmGeometry=1&bmComposition=1&bmMultiregion=1&bmGeometryQuality=1&bmAdventureGraph=1&bmThemes=1"></script>
-    <script src="model/AdventureMapGraph.js?bmAdventureGraph=1"></script>
+    <script src="model/AdventureThemeProfiles.js?bmThemes=1&bmGeometryIdentities=1"></script>
+    <script src="model/AdventureGeometryIdentities.js?bmGeometryIdentities=1&bmFragmentation=1"></script>
+    <script src="model/AdventureGeometryMultiregion.js?bmMultiregion=1&bmThemes=1&bmGeometryIdentities=1&bmFragmentation=1"></script>
+    <script src="model/AdventureGeometryQuality.js?bmGeometryQuality=1&bmFragmentation=1"></script>
+    <script src="model/AdventureMapGenerator.js?bmAdventurePCG=1&bmGeometry=1&bmComposition=1&bmMultiregion=1&bmGeometryQuality=1&bmAdventureGraph=1&bmThemes=1&bmIntegrity=1&bmRaster=1&bmGeometryIdentities=1&bmFragmentation=1"></script>
+    <script src="model/AdventureMapGraph.js?bmAdventureGraph=1&bmGraphDiversity=1"></script>
     <script src="model/AdventureViewport.js?bmViewport=1"></script>
     <script src="model/AdventureGraphDiscovery.js?bmGraphHUD=1"></script>
     <script src="utils/AdventureGraphHUD.js?bmGraphHUD=1&bmThemes=1"></script>
-    <script src="model/AdventureInfluence.js?bmInfluence=1"></script>
-    <script src="model/AdventureContentPlacement.js?bmPlacement=1&bmEnemyBudget=1"></script>
+    <script src="model/AdventureInfluence.js?bmInfluence=1&bmHeat=1"></script>
+    <script src="model/AdventureContentPlacement.js?bmPlacement=1&bmEnemyBudget=1&bmPlacementFields=1"></script>
     <script src="model/AdventureEnemyBudget.js?bmEnemyBudget=1"></script>
-    <script src="model/AdventurePhases.js?bmAdventurePhases=1&bmMapFade=1&bmAdventurePCG=1&bmGeometry=1&bmComposition=1&bmMultiregion=1&bmGeometryQuality=1&bmAdventureGraph=1&bmViewport=1&bmGraphHUD=1&bmThemes=1&bmInfluence=1&bmPlacement=1&bmEnemyBudget=1"></script>
-    <script src="AdventureMode.js?bmEquipment=1&bmAdventureConsolidation=1&bmSkills=1&bmAdventureCombat=1&bmCombatDefault=1&bmTemporal=1&bmAdventurePhases=1&bmMapFade=1"></script>
+    <script src="model/AdventureNavigation.js?bmLiveNavigation=1&bmAdvancedNav=1"></script>
+    <script src="model/AdventureRuntimeInfluence.js?bmLiveInfluence=1&bmAdvancedNav=1"></script>
+    <script src="utils/AdventureStairRenderer.js?bmAdvancedNav=1"></script>
+    <script src="model/AdventureMapContracts.js?bmMapContracts=1"></script>
+    <script src="model/AdventureEnemyNavigation.js?bmEnemyNav=8"></script>
+    <script src="model/AdventurePhases.js?bmAdventurePhases=1&bmMapFade=1&bmAdventurePCG=1&bmGeometry=1&bmComposition=1&bmMultiregion=1&bmGeometryQuality=1&bmAdventureGraph=1&bmViewport=1&bmGraphHUD=1&bmThemes=1&bmInfluence=1&bmPlacement=1&bmEnemyBudget=1&bmIntegrity=1&bmLiveNavigation=1&bmLiveInfluence=1&bmAdvancedNav=1&bmMapContracts=1&bmRaster=1&bmGraphDiversity=1&bmGeometryIdentities=1"></script>
+    <script src="AdventureMode.js?bmEquipment=1&bmAdventureConsolidation=1&bmSkills=1&bmAdventureCombat=1&bmCombatDefault=1&bmTemporal=1&bmAdventurePhases=1&bmMapFade=1&bmIntegrity=1"></script>
     <script src="model/AdventureAttributePreview.js?bmAttributePoints=1&bmXP=1&bmCharacterPolish=1&bmCharacterFeedback=1&bmMana=1&bmAdventureConsolidation=1&bmSkills=1&bmAttributeMath=1&bmAdventureCombat=1&bmStatus=1"></script>
     <script src="utils/AdventureCharacterMenu.js?bmAttributePoints=1&bmUI=4&bmCharacterFeedback=1&bmEquipment=1&bmSkills=1&bmResetFeedback=1"></script>
     <script src="utils/AdventureDamageNumbers.js?bmEruption=1&bmAdventureCombat=1&bmDamageFeedback=1&bmDamageTrace=1&bmDamageFinalPass=1&bmAdventureSkillEffects=1&bmAdventurePhases=1&bmViewport=1"></script>
@@ -126,7 +132,7 @@
     <script src="model/AdventureUltimateRuntime.js?bmArcane=1&bmEruption=1&bmEruptionVisual=2&bmTemporal=1&bmMapFade=1"></script>
     <script src="utils/UIRewardTransition.js?bmRewardTransition=2"></script>
     <script src="utils/AdventureUltimateMenu.js?bmEruption=1&bmArcane=1&bmUltimateUI=1&bmTemporal=1"></script>
-    <script src="model/AdventureCombat.js?bmEruption=1&bmArcane=1&bmAdventureCombat=1&bmDamageFeedback=1&bmDamageTrace=1&bmAdventureEnemyLifecycle=1&bmAdventureSkillEffects=1&bmStatus=1&bmScarceMana=1&bmCombatDefault=1&bmXP=1&bmUltimate=1&bmPlacement=1&bmEnemyBudget=1"></script>
+    <script src="model/AdventureCombat.js?bmEruption=1&bmArcane=1&bmAdventureCombat=1&bmDamageFeedback=1&bmDamageTrace=1&bmAdventureEnemyLifecycle=1&bmAdventureSkillEffects=1&bmStatus=1&bmScarceMana=1&bmCombatDefault=1&bmXP=1&bmUltimate=1&bmPlacement=1&bmEnemyBudget=1&bmIntegrity=1&bmAdvancedNav=1"></script>
     <script src="utils/AdventureHUD.js?bmEruption=1&bmArcane=1&bmUltimateUI=1&bmPointsHUD=2&bmAttributePoints=1&bmXP=1&bmHUDTheme=1&bmAdventureHUD=1&bmMana=1&bmAdventureConsolidation=1&bmUltimateVertical=1&bmAdventureCombat=1&bmStatus=1&bmViewport=1"></script>
 <script src="GameOver.js?bmEruption=1&bmArcane=1&bmRewardTransition=2&bmUltimateUI=1&bmUI=5A&bmSkillChoice=1&bmCharacterMenu=1&bmCharacterPolish=1&bmEquipment=1&bmAdventureConsolidation=1&bmGameOver=6&bmVictory=1&bmPause=2.1&bmRun=1&bmTitle=2&bmSettings=1&bmControls=2&bmSeed=1&bmTutorial=1&bmLoading=1&bmWitchImpact=1&bmLeverDistance=1&bmRuneSeals=1&bmPassageMaze=2.1&bmAbyssAgent=4&bmAbyssCombat=5.1&bmPathAgent=2&bmMapFade=1&bmViewport=1"></script>
 
@@ -367,16 +373,21 @@
         }
 
         function persegue(alvo) {
-            return function () {
+            const behavior = function () {
                 this.vx = this.vm * Math.sign(alvo.x - this.x);
                 this.vy = this.vm * Math.sign(alvo.y - this.y);
 
+                this.provocou = true
+                // BM_ADVENTURE_MOVE_FACING: o deslocamento real define o sprite.
+                // Não sobrescrever a direção no passo de comportamento posterior.
+                if (this.scene?._bmMode === 'adventure' && typeof BMAdventureEnemyNavigation !== 'undefined' && BMAdventureEnemyNavigation.eligible(this.scene, this)) return;
                 if (this.y < alvo.y + alvo.h / 2) { this.direcao = 0 }
                 else {
                     if (this.y > alvo.y - alvo.h / 2) { this.direcao = 3 }
                 }
-                this.provocou = true
             }
+            behavior._bmAdventurePursuitTarget = alvo;
+            return behavior;
         }
 
         function ativarEspinho() {

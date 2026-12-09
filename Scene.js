@@ -262,10 +262,12 @@ Scene.prototype.bmEnemyWait = function (enemy, dt = 0, combatDt = dt) {
 
 // BM_ENEMY_SPACING_V2: snapshot de posicoes, uma correcao limitada por inimigo.
 Scene.prototype.bmSeparateEnemies = function(dt, moved) {
-    if ((this.stageIndex !== 0 && this.stageIndex !== 3) || this.paused || this.theEnd > 0 || !(dt > 0) || !Number.isFinite(dt) || !this.map) return;
+    // BM_ADVENTURE_SPACING_STAGE_V1: Adventure has its own stage index (4).
+    const adventureSpacing = this.stageIndex !== 0 && this.stageIndex !== 3 && this._bmMode === 'adventure' && typeof BMAdventureMode !== 'undefined' && BMAdventureMode.active(this) && typeof BMAdventureEnemyNavigation !== 'undefined';
+    if ((!adventureSpacing && this.stageIndex !== 0 && this.stageIndex !== 3) || this.paused || this.theEnd > 0 || !(dt > 0) || !Number.isFinite(dt) || !this.map) return;
     const map = this.map, z = map.SIZE || 32, step = Math.min(dt,.05);
     const removed = new Set(this.toRemove || []), arena = CombatArena.active(this);
-    const live = this.spritesE.filter(e => e && e.vidas > 0 && !removed.has(e) && Number.isFinite(e.x) && Number.isFinite(e.y) && CombatArena.canContact(this,e));
+    const live = this.spritesE.filter(e => e && e.vidas > 0 && !removed.has(e) && Number.isFinite(e.x) && Number.isFinite(e.y) && CombatArena.canContact(this,e) && (!adventureSpacing || BMAdventureEnemyNavigation.eligible(this,e)));
     const radius = b => Math.max(1,Math.min(z/4, Math.min(b.w,b.h)/2));
     const cell = z, buckets = new Map(), key = (x,y) => `${x},${y}`;
     const entries = live.map((e,i)=>{
@@ -292,7 +294,10 @@ Scene.prototype.bmSeparateEnemies = function(dt, moved) {
             let dx=q.b.x-p.b.x,dy=q.b.y-p.b.y,dist=Math.hypot(dx,dy);
             if(!(dist<min))continue;
             if(dist<1e-7){
-                dx=(b.vx||0)-(a.vx||0);dy=(b.vy||0)-(a.vy||0);
+                // BM_ADVENTURE_CROWD_AXIS: only coincident active detour pairs.
+                const routeAxis = this._bmMode === 'adventure' && typeof BMAdventureEnemyNavigation !== 'undefined' && p.limit>0 && q.limit>0 ? BMAdventureEnemyNavigation.crowdAxis(this,a,b) : null;
+                dx=routeAxis ? routeAxis.x : (b.vx||0)-(a.vx||0);
+                dy=routeAxis ? routeAxis.y : (b.vy||0)-(a.vy||0);
                 if(Math.hypot(dx,dy)<1e-7 && !!p.limit!==!!q.limit && this.pc){
                     const mover=p.limit?p.b:q.b, sign=p.limit?-1:1;
                     dx=(this.pc.x-mover.x)*sign;dy=(this.pc.y-mover.y)*sign;
@@ -322,14 +327,18 @@ Scene.prototype.mover = function (dt) {
     for (var i = 0; i < this.spritesSpike.length; i++) {
         this.spritesSpike[i].mover(dt);
     }
+    const bmNavigation = this._bmMode === 'adventure' ? BMAdventureEnemyNavigation : null;
+    bmNavigation?.beginFrame(this);
     const bmMovedEnemies = new Set();
     for (var i = 0; i < this.spritesE.length; i++) {
         const enemy = this.spritesE[i];
-        if (!CombatArena.canContact(this, enemy)) continue;
+        if (!CombatArena.canContact(this, enemy)) { bmNavigation?.forget(enemy); continue; }
         if (this.bmEnemyAggroExempt(enemy) || this.bmEnemyShouldAct(enemy)) {
-            enemy.mover(BMAdventureTemporal.delta(this, enemy, "enemy", dt), dt);
+            const enemyDt = BMAdventureTemporal.delta(this, enemy, "enemy", dt);
+            if (bmNavigation) bmNavigation.move(this, enemy, enemyDt, dt);
+            else enemy.mover(enemyDt, dt);
             bmMovedEnemies.add(enemy);
-        } else this.bmEnemyWait(enemy, BMAdventureTemporal.delta(this, enemy, "enemy", dt), dt);
+        } else { bmNavigation?.forget(enemy); this.bmEnemyWait(enemy, BMAdventureTemporal.delta(this, enemy, "enemy", dt), dt); }
     }
     this.bmSeparateEnemies(dt, bmMovedEnemies);
     for (var i = 0; i < this.spritesT.length; i++) {

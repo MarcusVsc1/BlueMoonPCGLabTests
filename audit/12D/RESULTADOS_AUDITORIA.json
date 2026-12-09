@@ -1,0 +1,3921 @@
+{
+  "commit": "1b6882248704282f0a46e558ed31d290456971dd",
+  "node": "v26.13.0",
+  "sampling": {
+    "mainSeeds": 1000,
+    "mainMaps": 1000,
+    "extraMaps": 120,
+    "pairedReplays": 40,
+    "boundaries": [
+      "0",
+      "1",
+      "2",
+      "42",
+      "2147483647",
+      "2147483648",
+      "4294967295",
+      "4294967296",
+      "9007199254740991",
+      "00042"
+    ],
+    "strata": {
+      "fortaleza/1/large/main": 8,
+      "ruinas/1/compact/main": 9,
+      "cavernas/1/large/main": 9,
+      "santuario/1/compact/main": 9,
+      "fortaleza/2/compact/main": 9,
+      "ruinas/2/compact/main": 9,
+      "cavernas/2/compact/main": 8,
+      "santuario/2/compact/main": 9,
+      "fortaleza/3/large/main": 9,
+      "ruinas/3/large/main": 9,
+      "cavernas/3/large/main": 9,
+      "santuario/3/compact/main": 9,
+      "fortaleza/4/large/main": 9,
+      "ruinas/4/compact/main": 9,
+      "cavernas/4/compact/main": 8,
+      "santuario/4/compact/main": 9,
+      "fortaleza/5/large/main": 9,
+      "ruinas/5/compact/main": 9,
+      "cavernas/5/compact/main": 9,
+      "santuario/5/large/main": 9,
+      "fortaleza/1/compact/main": 9,
+      "ruinas/1/large/main": 9,
+      "cavernas/1/large/exit": 9,
+      "santuario/1/compact/exit": 8,
+      "fortaleza/2/large/main": 9,
+      "ruinas/2/compact/exit": 9,
+      "cavernas/2/large/main": 9,
+      "santuario/2/large/exit": 8,
+      "fortaleza/3/compact/main": 9,
+      "ruinas/3/compact/main": 8,
+      "cavernas/3/compact/exit": 9,
+      "santuario/3/compact/exit": 8,
+      "fortaleza/4/compact/main": 9,
+      "ruinas/4/large/main": 9,
+      "cavernas/4/large/main": 9,
+      "santuario/4/large/main": 8,
+      "fortaleza/5/compact/main": 9,
+      "ruinas/5/large/main": 8,
+      "cavernas/5/large/exit": 8,
+      "santuario/5/compact/main": 9,
+      "fortaleza/1/large/exit": 9,
+      "ruinas/1/large/exit": 8,
+      "cavernas/1/compact/main": 8,
+      "santuario/1/compact/optional": 8,
+      "fortaleza/2/compact/exit": 8,
+      "ruinas/2/large/main": 8,
+      "cavernas/2/compact/exit": 8,
+      "santuario/2/large/main": 9,
+      "fortaleza/3/large/exit": 8,
+      "ruinas/3/large/exit": 8,
+      "cavernas/3/compact/main": 8,
+      "santuario/3/large/main": 9,
+      "fortaleza/4/compact/exit": 8,
+      "ruinas/4/large/exit": 8,
+      "cavernas/4/compact/exit": 8,
+      "santuario/4/large/exit": 8,
+      "fortaleza/5/large/exit": 8,
+      "ruinas/5/compact/exit": 9,
+      "cavernas/5/large/main": 9,
+      "santuario/5/compact/exit": 8,
+      "fortaleza/1/compact/exit": 8,
+      "ruinas/1/compact/exit": 8,
+      "cavernas/1/compact/exit": 8,
+      "santuario/1/large/optional": 8,
+      "fortaleza/2/large/exit": 8,
+      "ruinas/2/large/exit": 8,
+      "cavernas/2/large/exit": 9,
+      "santuario/2/compact/exit": 8,
+      "fortaleza/3/compact/optional": 8,
+      "ruinas/3/compact/exit": 9,
+      "cavernas/3/large/exit": 8,
+      "santuario/3/large/exit": 8,
+      "fortaleza/4/large/exit": 8,
+      "ruinas/4/compact/exit": 8,
+      "cavernas/4/large/optional": 8,
+      "santuario/4/large/optional": 8,
+      "fortaleza/5/large/optional": 8,
+      "ruinas/5/large/exit": 8,
+      "cavernas/5/large/optional": 8,
+      "santuario/5/large/exit": 8,
+      "fortaleza/1/large/optional": 8,
+      "ruinas/1/large/optional": 8,
+      "cavernas/1/large/optional": 8,
+      "santuario/1/large/exit": 8,
+      "fortaleza/2/compact/optional": 8,
+      "ruinas/2/compact/optional": 8,
+      "cavernas/2/large/optional": 8,
+      "santuario/2/large/optional": 8,
+      "fortaleza/3/compact/exit": 8,
+      "ruinas/3/compact/optional": 8,
+      "cavernas/3/large/optional": 8,
+      "santuario/3/large/optional": 8,
+      "fortaleza/4/large/optional": 8,
+      "ruinas/4/compact/optional": 8,
+      "cavernas/4/large/exit": 9,
+      "santuario/4/compact/exit": 9,
+      "fortaleza/5/compact/exit": 8,
+      "ruinas/5/compact/optional": 8,
+      "cavernas/5/compact/exit": 8,
+      "santuario/5/large/optional": 8,
+      "fortaleza/1/compact/optional": 8,
+      "ruinas/1/compact/optional": 8,
+      "cavernas/1/compact/optional": 8,
+      "santuario/1/large/main": 9,
+      "fortaleza/2/large/optional": 8,
+      "cavernas/2/compact/optional": 8,
+      "santuario/2/compact/optional": 8,
+      "cavernas/3/compact/optional": 8,
+      "santuario/3/compact/optional": 8,
+      "fortaleza/4/compact/optional": 8,
+      "ruinas/4/large/optional": 8,
+      "cavernas/4/compact/optional": 8,
+      "santuario/4/compact/optional": 8,
+      "fortaleza/5/compact/optional": 8,
+      "ruinas/5/large/optional": 8,
+      "cavernas/5/compact/optional": 8,
+      "santuario/5/compact/optional": 8,
+      "ruinas/2/large/optional": 8,
+      "fortaleza/3/large/optional": 8,
+      "ruinas/3/large/optional": 8
+    }
+  },
+  "failures": [],
+  "topology": {
+    "degrees": {
+      "1": 2530,
+      "2": 2178,
+      "3": 1282
+    },
+    "roles": {
+      "entry": 1000,
+      "main": 1492,
+      "exit": 1000,
+      "optional": 2498
+    },
+    "cycles": {
+      "0": 624,
+      "1": 376
+    },
+    "entryExit": {
+      "2": 508,
+      "3": 492
+    },
+    "branchDepth": {
+      "1": 456,
+      "2": 515,
+      "3": 29
+    },
+    "diameter": {
+      "3": 442,
+      "4": 471,
+      "5": 85,
+      "6": 2
+    },
+    "maxCloseness": {
+      "n": 1000,
+      "min": 0.5,
+      "mean": 0.6995,
+      "median": 0.7143,
+      "p95": 0.8,
+      "p99": 0.8,
+      "max": 0.8
+    },
+    "exactClasses": 33,
+    "roleClasses": 70,
+    "mostFrequent": [
+      [
+        ":1/:1/:1/:2/:3|29",
+        145
+      ],
+      [
+        ":1/:1/:1/:2/:2/:3|659",
+        143
+      ],
+      [
+        ":1/:1/:1/:1/:3/:3|121",
+        68
+      ],
+      [
+        ":1/:1/:1/:2/:2/:3|122",
+        66
+      ],
+      [
+        ":1/:1/:1/:1/:2/:3/:3|2417",
+        60
+      ]
+    ]
+  },
+  "metrics": {
+    "msGeom": {
+      "n": 1000,
+      "min": 0.2743,
+      "mean": 2.1342,
+      "median": 1.545,
+      "p95": 5.5236,
+      "p99": 7.0474,
+      "max": 14.2839
+    },
+    "msPlan": {
+      "n": 1000,
+      "min": 0.6561,
+      "mean": 5.5717,
+      "median": 3.9782,
+      "p95": 14.5177,
+      "p99": 17.3261,
+      "max": 22.7843
+    },
+    "totalMs": {
+      "n": 1000,
+      "min": 1.0526,
+      "mean": 7.7059,
+      "median": 5.5819,
+      "p95": 19.4039,
+      "p99": 22.7308,
+      "max": 33.279
+    },
+    "floor": {
+      "n": 1000,
+      "min": 0.5839,
+      "mean": 0.715,
+      "median": 0.7143,
+      "p95": 0.7917,
+      "p99": 0.8241,
+      "max": 0.8519
+    },
+    "cuts": {
+      "n": 1000,
+      "min": 0,
+      "mean": 1.64,
+      "median": 1,
+      "p95": 5,
+      "p99": 7,
+      "max": 11
+    },
+    "dead": {
+      "n": 1000,
+      "min": 0,
+      "mean": 0.853,
+      "median": 0,
+      "p95": 3,
+      "p99": 5,
+      "max": 7
+    },
+    "square": {
+      "n": 1000,
+      "min": 4,
+      "mean": 5.685,
+      "median": 6,
+      "p95": 6,
+      "p99": 7,
+      "max": 7
+    },
+    "clear3": {
+      "n": 1000,
+      "min": 0.2703,
+      "mean": 0.3987,
+      "median": 0.4026,
+      "p95": 0.4447,
+      "p99": 0.4624,
+      "max": 0.4917
+    },
+    "cycleDensity": {
+      "n": 1000,
+      "min": 0.6129,
+      "mean": 0.698,
+      "median": 0.7006,
+      "p95": 0.7277,
+      "p99": 0.7344,
+      "max": 0.753
+    },
+    "longest": {
+      "n": 1000,
+      "min": 0,
+      "mean": 0.695,
+      "median": 1,
+      "p95": 2,
+      "p99": 3,
+      "max": 3
+    },
+    "route": {
+      "n": 1000,
+      "min": 0,
+      "mean": 32.356,
+      "median": 26,
+      "p95": 54,
+      "p99": 64,
+      "max": 72
+    },
+    "stretch": {
+      "n": 1000,
+      "min": 0,
+      "mean": 1.1224,
+      "median": 1,
+      "p95": 2.2308,
+      "p99": 3.4,
+      "max": 3.8
+    },
+    "regions": {
+      "n": 1000,
+      "min": 4,
+      "mean": 6.142,
+      "median": 4,
+      "p95": 10,
+      "p99": 10,
+      "max": 12
+    },
+    "loops": {
+      "n": 1000,
+      "min": 0,
+      "mean": 0.779,
+      "median": 1,
+      "p95": 2,
+      "p99": 2,
+      "max": 3
+    },
+    "repairs": {
+      "n": 1000,
+      "min": 0,
+      "mean": 0.311,
+      "median": 0,
+      "p95": 1,
+      "p99": 2,
+      "max": 4
+    },
+    "edits": {
+      "n": 1000,
+      "min": 0,
+      "mean": 3.924,
+      "median": 3,
+      "p95": 9,
+      "p99": 11,
+      "max": 12
+    },
+    "cutReduction": {
+      "n": 1000,
+      "min": 0,
+      "mean": 1.953,
+      "median": 1,
+      "p95": 6,
+      "p99": 9,
+      "max": 13
+    },
+    "clearGain": {
+      "n": 1000,
+      "min": 0,
+      "mean": 11.069,
+      "median": 9,
+      "p95": 27,
+      "p99": 36,
+      "max": 49
+    },
+    "routeMetricZero": {
+      "n": 1000,
+      "min": 0,
+      "mean": 0.136,
+      "median": 0,
+      "p95": 1,
+      "p99": 1,
+      "max": 1
+    },
+    "sameSources": {
+      "n": 1000,
+      "min": 0,
+      "mean": 0.671,
+      "median": 1,
+      "p95": 1,
+      "p99": 1,
+      "max": 1
+    },
+    "refusals": {
+      "n": 1000,
+      "min": 0,
+      "mean": 0,
+      "median": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0
+    },
+    "minArrival": {
+      "n": 1000,
+      "min": 4,
+      "mean": 6.38,
+      "median": 5,
+      "p95": 13,
+      "p99": 20,
+      "max": 35
+    },
+    "count": {
+      "n": 1000,
+      "min": 2,
+      "mean": 4.184,
+      "median": 4,
+      "p95": 6,
+      "p99": 6,
+      "max": 6
+    },
+    "hp": {
+      "n": 1000,
+      "min": 145,
+      "mean": 388.876,
+      "median": 378,
+      "p95": 637,
+      "p99": 672,
+      "max": 686
+    },
+    "xp": {
+      "n": 1000,
+      "min": 90,
+      "mean": 213.468,
+      "median": 210,
+      "p95": 330,
+      "p99": 342,
+      "max": 354
+    },
+    "damage": {
+      "n": 1000,
+      "min": 36,
+      "mean": 93.174,
+      "median": 92,
+      "p95": 148,
+      "p99": 157,
+      "max": 159
+    },
+    "target": {
+      "n": 1000,
+      "min": 10,
+      "mean": 20.009,
+      "median": 20,
+      "p95": 29,
+      "p99": 30,
+      "max": 30
+    },
+    "planned": {
+      "n": 1000,
+      "min": 9,
+      "mean": 19.507,
+      "median": 20,
+      "p95": 28,
+      "p99": 30,
+      "max": 30
+    },
+    "spent": {
+      "n": 1000,
+      "min": 9,
+      "mean": 19.507,
+      "median": 20,
+      "p95": 28,
+      "p99": 30,
+      "max": 30
+    },
+    "unplaced": {
+      "n": 1000,
+      "min": 0,
+      "mean": 0,
+      "median": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0
+    },
+    "fallback": {
+      "n": 1000,
+      "min": 0,
+      "mean": 0.001,
+      "median": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 1
+    }
+  },
+  "targeted": {
+    "refusals": {
+      "n": 120,
+      "min": 0,
+      "mean": 0,
+      "median": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0
+    },
+    "unplaced": {
+      "n": 120,
+      "min": 0,
+      "mean": 0,
+      "median": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0
+    },
+    "fallback": {
+      "n": 120,
+      "min": 0,
+      "mean": 0,
+      "median": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0
+    },
+    "clear3": {
+      "n": 120,
+      "min": 0.3094,
+      "mean": 0.3896,
+      "median": 0.3902,
+      "p95": 0.4439,
+      "p99": 0.454,
+      "max": 0.4556
+    },
+    "cuts": {
+      "n": 120,
+      "min": 0,
+      "mean": 1.15,
+      "median": 1,
+      "p95": 4,
+      "p99": 5,
+      "max": 6
+    },
+    "spent": {
+      "n": 120,
+      "min": 25,
+      "mean": 25.425,
+      "median": 25,
+      "p95": 26,
+      "p99": 26,
+      "max": 26
+    }
+  },
+  "byTheme": {
+    "fortaleza": {
+      "floor": {
+        "n": 250,
+        "min": 0.5839,
+        "mean": 0.6843,
+        "median": 0.6768,
+        "p95": 0.7685,
+        "p99": 0.787,
+        "max": 0.8241
+      },
+      "clear3": {
+        "n": 250,
+        "min": 0.2774,
+        "mean": 0.3864,
+        "median": 0.3882,
+        "p95": 0.4351,
+        "p99": 0.4514,
+        "max": 0.4541
+      },
+      "square": {
+        "n": 250,
+        "min": 4,
+        "mean": 5.564,
+        "median": 6,
+        "p95": 6,
+        "p99": 7,
+        "max": 7
+      },
+      "cuts": {
+        "n": 250,
+        "min": 0,
+        "mean": 1.512,
+        "median": 1,
+        "p95": 5,
+        "p99": 6,
+        "max": 9
+      },
+      "dead": {
+        "n": 250,
+        "min": 0,
+        "mean": 0.556,
+        "median": 0,
+        "p95": 2,
+        "p99": 4,
+        "max": 4
+      },
+      "cycleDensity": {
+        "n": 250,
+        "min": 0.6129,
+        "mean": 0.6881,
+        "median": 0.6905,
+        "p95": 0.7166,
+        "p99": 0.7257,
+        "max": 0.7285
+      },
+      "longest": {
+        "n": 250,
+        "min": 0,
+        "mean": 0.58,
+        "median": 0,
+        "p95": 2,
+        "p99": 3,
+        "max": 3
+      },
+      "loops": {
+        "n": 250,
+        "min": 0,
+        "mean": 0.336,
+        "median": 0,
+        "p95": 1,
+        "p99": 2,
+        "max": 2
+      },
+      "regions": {
+        "n": 250,
+        "min": 4,
+        "mean": 6.12,
+        "median": 4,
+        "p95": 10,
+        "p99": 10,
+        "max": 10
+      }
+    },
+    "ruinas": {
+      "floor": {
+        "n": 250,
+        "min": 0.65,
+        "mean": 0.7404,
+        "median": 0.7361,
+        "p95": 0.8148,
+        "p99": 0.838,
+        "max": 0.8519
+      },
+      "clear3": {
+        "n": 250,
+        "min": 0.2774,
+        "mean": 0.4019,
+        "median": 0.404,
+        "p95": 0.4524,
+        "p99": 0.4673,
+        "max": 0.4786
+      },
+      "square": {
+        "n": 250,
+        "min": 4,
+        "mean": 5.752,
+        "median": 6,
+        "p95": 6,
+        "p99": 7,
+        "max": 7
+      },
+      "cuts": {
+        "n": 250,
+        "min": 0,
+        "mean": 1.48,
+        "median": 1,
+        "p95": 5,
+        "p99": 8,
+        "max": 9
+      },
+      "dead": {
+        "n": 250,
+        "min": 0,
+        "mean": 0.772,
+        "median": 1,
+        "p95": 2,
+        "p99": 4,
+        "max": 4
+      },
+      "cycleDensity": {
+        "n": 250,
+        "min": 0.6323,
+        "mean": 0.7015,
+        "median": 0.703,
+        "p95": 0.73,
+        "p99": 0.7366,
+        "max": 0.738
+      },
+      "longest": {
+        "n": 250,
+        "min": 0,
+        "mean": 0.78,
+        "median": 1,
+        "p95": 2,
+        "p99": 3,
+        "max": 3
+      },
+      "loops": {
+        "n": 250,
+        "min": 0,
+        "mean": 0.856,
+        "median": 1,
+        "p95": 2,
+        "p99": 2,
+        "max": 2
+      },
+      "regions": {
+        "n": 250,
+        "min": 4,
+        "mean": 6.072,
+        "median": 4,
+        "p95": 10,
+        "p99": 10,
+        "max": 10
+      }
+    },
+    "cavernas": {
+      "floor": {
+        "n": 250,
+        "min": 0.5893,
+        "mean": 0.7157,
+        "median": 0.7161,
+        "p95": 0.7917,
+        "p99": 0.8148,
+        "max": 0.8333
+      },
+      "clear3": {
+        "n": 250,
+        "min": 0.2703,
+        "mean": 0.4046,
+        "median": 0.4099,
+        "p95": 0.4455,
+        "p99": 0.4636,
+        "max": 0.4672
+      },
+      "square": {
+        "n": 250,
+        "min": 4,
+        "mean": 5.744,
+        "median": 6,
+        "p95": 6,
+        "p99": 7,
+        "max": 7
+      },
+      "cuts": {
+        "n": 250,
+        "min": 0,
+        "mean": 1.904,
+        "median": 1,
+        "p95": 6,
+        "p99": 7,
+        "max": 11
+      },
+      "dead": {
+        "n": 250,
+        "min": 0,
+        "mean": 1.308,
+        "median": 1,
+        "p95": 5,
+        "p99": 6,
+        "max": 7
+      },
+      "cycleDensity": {
+        "n": 250,
+        "min": 0.6216,
+        "mean": 0.7001,
+        "median": 0.7026,
+        "p95": 0.7259,
+        "p99": 0.7292,
+        "max": 0.7354
+      },
+      "longest": {
+        "n": 250,
+        "min": 0,
+        "mean": 0.788,
+        "median": 1,
+        "p95": 2,
+        "p99": 3,
+        "max": 3
+      },
+      "loops": {
+        "n": 250,
+        "min": 0,
+        "mean": 0.74,
+        "median": 1,
+        "p95": 2,
+        "p99": 2,
+        "max": 3
+      },
+      "regions": {
+        "n": 250,
+        "min": 4,
+        "mean": 6.24,
+        "median": 8,
+        "p95": 10,
+        "p99": 10,
+        "max": 12
+      }
+    },
+    "santuario": {
+      "floor": {
+        "n": 250,
+        "min": 0.6179,
+        "mean": 0.7198,
+        "median": 0.713,
+        "p95": 0.787,
+        "p99": 0.8148,
+        "max": 0.8333
+      },
+      "clear3": {
+        "n": 250,
+        "min": 0.2925,
+        "mean": 0.4017,
+        "median": 0.406,
+        "p95": 0.4469,
+        "p99": 0.4609,
+        "max": 0.4917
+      },
+      "square": {
+        "n": 250,
+        "min": 4,
+        "mean": 5.68,
+        "median": 6,
+        "p95": 6,
+        "p99": 7,
+        "max": 7
+      },
+      "cuts": {
+        "n": 250,
+        "min": 0,
+        "mean": 1.664,
+        "median": 1,
+        "p95": 5,
+        "p99": 6,
+        "max": 8
+      },
+      "dead": {
+        "n": 250,
+        "min": 0,
+        "mean": 0.776,
+        "median": 0,
+        "p95": 3,
+        "p99": 4,
+        "max": 6
+      },
+      "cycleDensity": {
+        "n": 250,
+        "min": 0.6479,
+        "mean": 0.7023,
+        "median": 0.7041,
+        "p95": 0.7297,
+        "p99": 0.7354,
+        "max": 0.753
+      },
+      "longest": {
+        "n": 250,
+        "min": 0,
+        "mean": 0.632,
+        "median": 1,
+        "p95": 2,
+        "p99": 2,
+        "max": 3
+      },
+      "loops": {
+        "n": 250,
+        "min": 0,
+        "mean": 1.184,
+        "median": 1,
+        "p95": 2,
+        "p99": 2,
+        "max": 3
+      },
+      "regions": {
+        "n": 250,
+        "min": 4,
+        "mean": 6.136,
+        "median": 4,
+        "p95": 10,
+        "p99": 10,
+        "max": 12
+      }
+    }
+  },
+  "bySize": {
+    "large": {
+      "floor": {
+        "n": 500,
+        "min": 0.5839,
+        "mean": 0.6901,
+        "median": 0.6929,
+        "p95": 0.7482,
+        "p99": 0.7643,
+        "max": 0.7714
+      },
+      "clear3": {
+        "n": 500,
+        "min": 0.3342,
+        "mean": 0.412,
+        "median": 0.4133,
+        "p95": 0.4491,
+        "p99": 0.4672,
+        "max": 0.4917
+      },
+      "square": {
+        "n": 500,
+        "min": 5,
+        "mean": 5.846,
+        "median": 6,
+        "p95": 6,
+        "p99": 7,
+        "max": 7
+      },
+      "cuts": {
+        "n": 500,
+        "min": 0,
+        "mean": 2.2,
+        "median": 2,
+        "p95": 6,
+        "p99": 8,
+        "max": 11
+      },
+      "dead": {
+        "n": 500,
+        "min": 0,
+        "mean": 1.326,
+        "median": 1,
+        "p95": 4,
+        "p99": 5,
+        "max": 7
+      },
+      "cycleDensity": {
+        "n": 500,
+        "min": 0.6622,
+        "mean": 0.7073,
+        "median": 0.7087,
+        "p95": 0.7297,
+        "p99": 0.7354,
+        "max": 0.753
+      },
+      "longest": {
+        "n": 500,
+        "min": 0,
+        "mean": 0.98,
+        "median": 1,
+        "p95": 2,
+        "p99": 3,
+        "max": 3
+      },
+      "loops": {
+        "n": 500,
+        "min": 0,
+        "mean": 1.108,
+        "median": 1,
+        "p95": 2,
+        "p99": 2,
+        "max": 3
+      },
+      "regions": {
+        "n": 500,
+        "min": 8,
+        "mean": 8.284,
+        "median": 8,
+        "p95": 10,
+        "p99": 10,
+        "max": 12
+      }
+    },
+    "compact": {
+      "floor": {
+        "n": 500,
+        "min": 0.6157,
+        "mean": 0.74,
+        "median": 0.7407,
+        "p95": 0.8102,
+        "p99": 0.8287,
+        "max": 0.8519
+      },
+      "clear3": {
+        "n": 500,
+        "min": 0.2703,
+        "mean": 0.3854,
+        "median": 0.3864,
+        "p95": 0.4382,
+        "p99": 0.4514,
+        "max": 0.4629
+      },
+      "square": {
+        "n": 500,
+        "min": 4,
+        "mean": 5.524,
+        "median": 6,
+        "p95": 6,
+        "p99": 7,
+        "max": 7
+      },
+      "cuts": {
+        "n": 500,
+        "min": 0,
+        "mean": 1.08,
+        "median": 1,
+        "p95": 3,
+        "p99": 5,
+        "max": 6
+      },
+      "dead": {
+        "n": 500,
+        "min": 0,
+        "mean": 0.38,
+        "median": 0,
+        "p95": 2,
+        "p99": 2,
+        "max": 3
+      },
+      "cycleDensity": {
+        "n": 500,
+        "min": 0.6129,
+        "mean": 0.6887,
+        "median": 0.6901,
+        "p95": 0.7205,
+        "p99": 0.7283,
+        "max": 0.7371
+      },
+      "longest": {
+        "n": 500,
+        "min": 0,
+        "mean": 0.41,
+        "median": 0,
+        "p95": 1,
+        "p99": 3,
+        "max": 3
+      },
+      "loops": {
+        "n": 500,
+        "min": 0,
+        "mean": 0.45,
+        "median": 0,
+        "p95": 1,
+        "p99": 1,
+        "max": 1
+      },
+      "regions": {
+        "n": 500,
+        "min": 4,
+        "mean": 4,
+        "median": 4,
+        "p95": 4,
+        "p99": 4,
+        "max": 4
+      }
+    }
+  },
+  "byDifficulty": {
+    "1": {
+      "count": {
+        "n": 200,
+        "min": 2,
+        "mean": 2.705,
+        "median": 3,
+        "p95": 4,
+        "p99": 4,
+        "max": 4
+      },
+      "hp": {
+        "n": 200,
+        "min": 145,
+        "mean": 183.825,
+        "median": 180,
+        "p95": 220,
+        "p99": 225,
+        "max": 225
+      },
+      "damage": {
+        "n": 200,
+        "min": 36,
+        "mean": 46.22,
+        "median": 44,
+        "p95": 56,
+        "p99": 56,
+        "max": 56
+      },
+      "xp": {
+        "n": 200,
+        "min": 90,
+        "mean": 113.725,
+        "median": 110,
+        "p95": 140,
+        "p99": 140,
+        "max": 140
+      },
+      "spent": {
+        "n": 200,
+        "min": 9,
+        "mean": 11.555,
+        "median": 11,
+        "p95": 14,
+        "p99": 14,
+        "max": 14
+      },
+      "target": {
+        "n": 200,
+        "min": 10,
+        "mean": 12.02,
+        "median": 12,
+        "p95": 14,
+        "p99": 14,
+        "max": 14
+      },
+      "unplaced": {
+        "n": 200,
+        "min": 0,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      }
+    },
+    "2": {
+      "count": {
+        "n": 200,
+        "min": 3,
+        "mean": 3.625,
+        "median": 4,
+        "p95": 5,
+        "p99": 5,
+        "max": 5
+      },
+      "hp": {
+        "n": 200,
+        "min": 222,
+        "mean": 273.87,
+        "median": 271,
+        "p95": 316,
+        "p99": 326,
+        "max": 326
+      },
+      "damage": {
+        "n": 200,
+        "min": 56,
+        "mean": 67.16,
+        "median": 65,
+        "p95": 78,
+        "p99": 78,
+        "max": 79
+      },
+      "xp": {
+        "n": 200,
+        "min": 132,
+        "mean": 161.665,
+        "median": 159,
+        "p95": 190,
+        "p99": 191,
+        "max": 191
+      },
+      "spent": {
+        "n": 200,
+        "min": 13,
+        "mean": 15.555,
+        "median": 15,
+        "p95": 18,
+        "p99": 18,
+        "max": 18
+      },
+      "target": {
+        "n": 200,
+        "min": 14,
+        "mean": 16.01,
+        "median": 16,
+        "p95": 18,
+        "p99": 18,
+        "max": 18
+      },
+      "unplaced": {
+        "n": 200,
+        "min": 0,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      }
+    },
+    "3": {
+      "count": {
+        "n": 200,
+        "min": 3,
+        "mean": 4.39,
+        "median": 4,
+        "p95": 5,
+        "p99": 6,
+        "max": 6
+      },
+      "hp": {
+        "n": 200,
+        "min": 318,
+        "mean": 374.52,
+        "median": 378,
+        "p95": 426,
+        "p99": 426,
+        "max": 432
+      },
+      "damage": {
+        "n": 200,
+        "min": 78,
+        "mean": 90.72,
+        "median": 92,
+        "p95": 102,
+        "p99": 103,
+        "max": 103
+      },
+      "xp": {
+        "n": 200,
+        "min": 177,
+        "mean": 211.245,
+        "median": 210,
+        "p95": 237,
+        "p99": 242,
+        "max": 242
+      },
+      "spent": {
+        "n": 200,
+        "min": 17,
+        "mean": 19.52,
+        "median": 20,
+        "p95": 22,
+        "p99": 22,
+        "max": 22
+      },
+      "target": {
+        "n": 200,
+        "min": 18,
+        "mean": 20.01,
+        "median": 20,
+        "p95": 22,
+        "p99": 22,
+        "max": 22
+      },
+      "unplaced": {
+        "n": 200,
+        "min": 0,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      }
+    },
+    "4": {
+      "count": {
+        "n": 200,
+        "min": 4,
+        "mean": 5,
+        "median": 5,
+        "p95": 6,
+        "p99": 6,
+        "max": 6
+      },
+      "hp": {
+        "n": 200,
+        "min": 430,
+        "mean": 491.475,
+        "median": 489,
+        "p95": 535,
+        "p99": 548,
+        "max": 555
+      },
+      "damage": {
+        "n": 200,
+        "min": 105,
+        "mean": 117.425,
+        "median": 115,
+        "p95": 125,
+        "p99": 130,
+        "max": 130
+      },
+      "xp": {
+        "n": 200,
+        "min": 231,
+        "mean": 263.935,
+        "median": 263,
+        "p95": 287,
+        "p99": 294,
+        "max": 298
+      },
+      "spent": {
+        "n": 200,
+        "min": 21,
+        "mean": 23.485,
+        "median": 23,
+        "p95": 25,
+        "p99": 26,
+        "max": 26
+      },
+      "target": {
+        "n": 200,
+        "min": 22,
+        "mean": 24.01,
+        "median": 24,
+        "p95": 26,
+        "p99": 26,
+        "max": 26
+      },
+      "unplaced": {
+        "n": 200,
+        "min": 0,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      }
+    },
+    "5": {
+      "count": {
+        "n": 200,
+        "min": 4,
+        "mean": 5.2,
+        "median": 5,
+        "p95": 6,
+        "p99": 6,
+        "max": 6
+      },
+      "hp": {
+        "n": 200,
+        "min": 560,
+        "mean": 620.69,
+        "median": 616,
+        "p95": 672,
+        "p99": 679,
+        "max": 686
+      },
+      "damage": {
+        "n": 200,
+        "min": 131,
+        "mean": 144.345,
+        "median": 143,
+        "p95": 157,
+        "p99": 159,
+        "max": 159
+      },
+      "xp": {
+        "n": 200,
+        "min": 282,
+        "mean": 316.77,
+        "median": 318,
+        "p95": 342,
+        "p99": 354,
+        "max": 354
+      },
+      "spent": {
+        "n": 200,
+        "min": 25,
+        "mean": 27.42,
+        "median": 27,
+        "p95": 30,
+        "p99": 30,
+        "max": 30
+      },
+      "target": {
+        "n": 200,
+        "min": 26,
+        "mean": 27.995,
+        "median": 28,
+        "p95": 30,
+        "p99": 30,
+        "max": 30
+      },
+      "unplaced": {
+        "n": 200,
+        "min": 0,
+        "mean": 0,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0
+      }
+    }
+  },
+  "regionDimensions": {
+    "9x11": 604,
+    "7x11": 283,
+    "7x12": 267,
+    "9x12": 583,
+    "9x6": 111,
+    "9x8": 38,
+    "8x8": 23,
+    "8x6": 23,
+    "9x10": 32,
+    "8x10": 77,
+    "9x9": 73,
+    "12x7": 63,
+    "12x8": 63,
+    "8x11": 838,
+    "8x12": 867,
+    "10x9": 427,
+    "10x6": 433,
+    "11x6": 97,
+    "11x9": 97,
+    "12x6": 10,
+    "12x9": 10,
+    "11x7": 330,
+    "11x8": 330,
+    "10x11": 101,
+    "10x12": 105,
+    "6x12": 34,
+    "8x7": 68,
+    "7x7": 52,
+    "11x12": 2,
+    "9x7": 20,
+    "6x11": 31,
+    "10x8": 6,
+    "10x10": 13,
+    "7x10": 18,
+    "6x10": 2,
+    "10x7": 6,
+    "11x11": 1,
+    "6x7": 4
+  },
+  "algorithms": {
+    "fortaleza/large/bsp": 640,
+    "fortaleza/large/cellular": 192,
+    "fortaleza/large/random-walk": 198,
+    "ruinas/compact/random-walk": 254,
+    "ruinas/compact/bsp": 127,
+    "ruinas/compact/cellular": 127,
+    "cavernas/large/cellular": 664,
+    "cavernas/large/random-walk": 204,
+    "cavernas/large/bsp": 204,
+    "santuario/compact/bsp": 252,
+    "santuario/compact/cellular": 126,
+    "santuario/compact/random-walk": 126,
+    "fortaleza/compact/cellular": 125,
+    "fortaleza/compact/bsp": 250,
+    "fortaleza/compact/random-walk": 125,
+    "cavernas/compact/cellular": 244,
+    "cavernas/compact/random-walk": 122,
+    "cavernas/compact/bsp": 122,
+    "ruinas/large/random-walk": 628,
+    "ruinas/large/cellular": 195,
+    "ruinas/large/bsp": 187,
+    "santuario/large/bsp": 391,
+    "santuario/large/random-walk": 316,
+    "santuario/large/cellular": 323
+  },
+  "species": {
+    "1/caveira": 122,
+    "1/diabinho": 152,
+    "1/morcego": 194,
+    "1/ogro": 73,
+    "2/ogro": 98,
+    "2/diabinho": 214,
+    "2/morcego": 248,
+    "2/caveira": 165,
+    "3/ogro": 139,
+    "3/caveira": 220,
+    "3/morcego": 245,
+    "3/diabinho": 274,
+    "4/ogro": 220,
+    "4/caveira": 281,
+    "4/diabinho": 255,
+    "4/morcego": 244,
+    "5/ogro": 409,
+    "5/diabinho": 200,
+    "5/morcego": 167,
+    "5/caveira": 264
+  },
+  "compositions": {
+    "1/caveira+diabinho+morcego": 18,
+    "1/ogro+diabinho": 25,
+    "1/ogro+caveira": 22,
+    "1/ogro+morcego": 11,
+    "2/ogro+diabinho+morcego": 8,
+    "2/ogro+diabinho+diabinho": 13,
+    "2/caveira+diabinho+morcego+morcego": 17,
+    "3/ogro+caveira+caveira+morcego": 14,
+    "3/ogro+diabinho+morcego+morcego+morcego": 8,
+    "3/caveira+caveira+diabinho+diabinho": 9,
+    "4/ogro+caveira+caveira+diabinho+diabinho": 9,
+    "4/ogro+caveira+diabinho+diabinho+morcego": 11,
+    "4/ogro+diabinho+diabinho+diabinho+morcego": 7,
+    "5/ogro+ogro+ogro+diabinho+morcego": 14,
+    "5/ogro+ogro+ogro+caveira": 14,
+    "5/ogro+ogro+ogro+morcego+morcego": 13,
+    "5/ogro+ogro+caveira+caveira+caveira": 8,
+    "1/diabinho+diabinho+morcego": 19,
+    "1/ogro+morcego+morcego": 13,
+    "1/caveira+caveira+diabinho": 4,
+    "2/ogro+caveira+caveira": 8,
+    "2/ogro+caveira+diabinho": 13,
+    "2/caveira+caveira+morcego+morcego": 10,
+    "2/caveira+caveira+diabinho+diabinho": 3,
+    "3/caveira+diabinho+diabinho+morcego+morcego": 10,
+    "3/ogro+diabinho+diabinho+diabinho": 14,
+    "3/ogro+ogro+morcego+morcego": 7,
+    "4/caveira+caveira+diabinho+diabinho+diabinho+morcego": 5,
+    "5/ogro+ogro+caveira+diabinho+diabinho": 14,
+    "5/ogro+ogro+caveira+diabinho+morcego+morcego": 7,
+    "5/ogro+ogro+caveira+caveira+morcego+morcego": 3,
+    "5/ogro+ogro+caveira+caveira+morcego": 14,
+    "1/diabinho+diabinho+morcego+morcego": 5,
+    "1/caveira+diabinho": 18,
+    "3/ogro+ogro+caveira+morcego": 2,
+    "3/diabinho+diabinho+diabinho+morcego+morcego+morcego": 7,
+    "3/ogro+caveira+diabinho+diabinho": 11,
+    "4/ogro+ogro+caveira+diabinho": 8,
+    "4/ogro+diabinho+diabinho+diabinho+morcego+morcego": 1,
+    "4/ogro+ogro+diabinho+morcego+morcego": 6,
+    "4/ogro+ogro+caveira+morcego+morcego": 5,
+    "5/ogro+ogro+ogro+diabinho+diabinho": 5,
+    "5/ogro+ogro+ogro+caveira+morcego": 6,
+    "1/caveira+morcego+morcego": 18,
+    "2/caveira+diabinho+morcego+morcego+morcego": 3,
+    "2/diabinho+diabinho+morcego+morcego+morcego": 6,
+    "2/ogro+diabinho+diabinho+morcego": 1,
+    "3/ogro+diabinho+diabinho+morcego": 4,
+    "3/ogro+caveira+caveira+diabinho": 6,
+    "4/ogro+caveira+caveira+caveira+morcego": 7,
+    "4/ogro+caveira+diabinho+diabinho+diabinho": 6,
+    "4/ogro+caveira+caveira+diabinho+morcego": 6,
+    "4/caveira+caveira+diabinho+diabinho+morcego+morcego": 7,
+    "5/ogro+ogro+caveira+morcego+morcego+morcego": 2,
+    "5/ogro+ogro+ogro+morcego+morcego+morcego": 3,
+    "5/ogro+ogro+diabinho+diabinho+morcego+morcego": 6,
+    "5/ogro+caveira+caveira+diabinho+diabinho+diabinho": 5,
+    "1/caveira+diabinho+diabinho": 9,
+    "2/diabinho+diabinho+morcego+morcego": 8,
+    "2/ogro+morcego+morcego+morcego": 10,
+    "3/caveira+caveira+caveira+morcego": 2,
+    "4/ogro+caveira+caveira+morcego+morcego": 9,
+    "4/ogro+diabinho+diabinho+morcego+morcego": 2,
+    "4/ogro+caveira+diabinho+diabinho+morcego+morcego": 2,
+    "4/ogro+ogro+ogro+morcego": 3,
+    "5/ogro+ogro+caveira+diabinho+morcego": 9,
+    "5/caveira+caveira+caveira+diabinho+diabinho+diabinho": 3,
+    "2/caveira+diabinho+diabinho+morcego": 7,
+    "2/caveira+caveira+morcego": 5,
+    "3/ogro+caveira+morcego+morcego": 8,
+    "3/caveira+diabinho+diabinho+diabinho": 2,
+    "4/ogro+ogro+diabinho+morcego": 4,
+    "4/ogro+caveira+diabinho+morcego+morcego": 5,
+    "5/ogro+ogro+diabinho+diabinho+morcego": 4,
+    "5/ogro+caveira+caveira+diabinho+diabinho+morcego": 7,
+    "5/ogro+ogro+ogro+diabinho": 5,
+    "5/ogro+caveira+caveira+diabinho+diabinho": 2,
+    "2/caveira+caveira+diabinho": 12,
+    "2/ogro+caveira+morcego": 12,
+    "2/ogro+diabinho+morcego+morcego": 5,
+    "2/caveira+diabinho+diabinho+diabinho": 8,
+    "4/ogro+ogro+morcego+morcego+morcego": 10,
+    "5/ogro+caveira+caveira+caveira+morcego+morcego": 7,
+    "5/ogro+caveira+caveira+caveira+diabinho": 11,
+    "1/caveira+caveira+morcego": 12,
+    "1/diabinho+morcego+morcego+morcego": 7,
+    "3/ogro+diabinho+diabinho+morcego+morcego": 2,
+    "4/ogro+ogro+caveira+caveira": 7,
+    "4/caveira+caveira+caveira+diabinho+morcego+morcego": 6,
+    "5/ogro+ogro+caveira+caveira+diabinho": 10,
+    "2/ogro+ogro+morcego": 6,
+    "2/caveira+caveira+caveira+morcego": 2,
+    "2/diabinho+diabinho+diabinho+morcego": 11,
+    "2/diabinho+diabinho+diabinho+morcego+morcego": 3,
+    "3/caveira+caveira+diabinho+morcego+morcego": 6,
+    "3/caveira+caveira+diabinho+diabinho+morcego": 8,
+    "3/ogro+diabinho+diabinho+diabinho+morcego": 5,
+    "4/ogro+ogro+diabinho+diabinho": 5,
+    "4/ogro+ogro+caveira+diabinho+morcego": 3,
+    "5/ogro+ogro+ogro+caveira+diabinho": 2,
+    "5/ogro+ogro+diabinho+diabinho+diabinho+morcego": 2,
+    "3/diabinho+diabinho+diabinho+morcego+morcego": 3,
+    "3/caveira+caveira+caveira+diabinho": 10,
+    "3/caveira+caveira+morcego+morcego+morcego": 8,
+    "4/caveira+caveira+caveira+diabinho+diabinho+morcego": 2,
+    "4/caveira+diabinho+diabinho+diabinho+morcego+morcego": 5,
+    "1/diabinho+morcego+morcego": 12,
+    "3/ogro+caveira+caveira+caveira": 1,
+    "3/caveira+diabinho+diabinho+diabinho+morcego": 8,
+    "4/ogro+ogro+caveira+morcego": 9,
+    "4/caveira+caveira+caveira+diabinho+morcego": 3,
+    "5/ogro+caveira+caveira+caveira+morcego": 4,
+    "1/ogro+diabinho+morcego": 2,
+    "3/ogro+ogro+caveira": 9,
+    "3/ogro+caveira+diabinho+morcego": 2,
+    "2/caveira+caveira+diabinho+morcego": 4,
+    "4/caveira+caveira+caveira+diabinho+diabinho": 11,
+    "5/ogro+ogro+diabinho+morcego+morcego+morcego": 2,
+    "3/caveira+diabinho+morcego+morcego+morcego": 6,
+    "3/ogro+ogro+diabinho+morcego": 5,
+    "5/ogro+caveira+caveira+caveira+diabinho+morcego": 4,
+    "2/caveira+diabinho+diabinho": 2,
+    "4/ogro+diabinho+diabinho+morcego+morcego+morcego": 5,
+    "1/caveira+morcego+morcego+morcego": 5,
+    "2/ogro+morcego+morcego": 4,
+    "4/ogro+ogro+ogro+diabinho": 3,
+    "4/caveira+caveira+diabinho+morcego+morcego+morcego": 3,
+    "2/diabinho+morcego+morcego+morcego": 2,
+    "3/diabinho+diabinho+morcego+morcego+morcego": 2,
+    "3/ogro+diabinho+morcego+morcego": 5,
+    "4/caveira+caveira+diabinho+diabinho+diabinho": 3,
+    "5/ogro+ogro+caveira+morcego+morcego": 2,
+    "2/caveira+morcego+morcego+morcego": 9,
+    "4/ogro+caveira+caveira+caveira": 3,
+    "4/ogro+caveira+caveira+diabinho": 2,
+    "2/ogro+caveira+morcego+morcego": 4,
+    "2/ogro+ogro+diabinho": 4,
+    "3/caveira+caveira+diabinho+diabinho+diabinho": 3,
+    "3/caveira+caveira+caveira+morcego+morcego": 2,
+    "4/ogro+ogro+diabinho+diabinho+morcego": 1,
+    "5/ogro+caveira+caveira+caveira+diabinho+diabinho": 3,
+    "3/ogro+ogro+morcego": 3,
+    "4/caveira+caveira+caveira+morcego+morcego": 4,
+    "3/ogro+caveira+morcego+morcego+morcego": 2,
+    "4/caveira+caveira+diabinho+diabinho+morcego": 1,
+    "5/ogro+caveira+diabinho+diabinho+diabinho+morcego": 3,
+    "4/caveira+caveira+caveira+morcego+morcego+morcego": 2,
+    "4/ogro+caveira+diabinho+morcego+morcego+morcego": 6,
+    "5/ogro+ogro+diabinho+diabinho+diabinho": 4,
+    "5/ogro+ogro+caveira+diabinho+diabinho+morcego": 1,
+    "3/caveira+caveira+caveira+diabinho+morcego": 1,
+    "3/caveira+diabinho+diabinho+morcego+morcego+morcego": 2,
+    "4/ogro+ogro+diabinho+diabinho+diabinho": 2,
+    "4/ogro+caveira+caveira+caveira+diabinho": 1,
+    "3/ogro+caveira+caveira": 1,
+    "3/ogro+ogro+diabinho+diabinho": 1,
+    "3/ogro+ogro+diabinho": 1,
+    "5/ogro+caveira+caveira+diabinho+morcego+morcego": 1
+  },
+  "themeClassifier": {
+    "features": [
+      "floor",
+      "clear3",
+      "square",
+      "cuts",
+      "dead",
+      "cycleDensity",
+      "longest",
+      "loops",
+      "regions"
+    ],
+    "tested": 200,
+    "correct": 99,
+    "confusion": {
+      "fortaleza/fortaleza": 32,
+      "cavernas/ruinas": 8,
+      "ruinas/ruinas": 24,
+      "cavernas/cavernas": 19,
+      "fortaleza/cavernas": 12,
+      "santuario/ruinas": 10,
+      "ruinas/fortaleza": 9,
+      "santuario/santuario": 24,
+      "cavernas/fortaleza": 14,
+      "fortaleza/ruinas": 3,
+      "cavernas/santuario": 9,
+      "santuario/fortaleza": 11,
+      "ruinas/santuario": 11,
+      "ruinas/cavernas": 6,
+      "santuario/cavernas": 5,
+      "fortaleza/santuario": 3
+    }
+  },
+  "durationSeconds": 12.3704,
+  "peakSampledProcessRSSBytes": 136310784,
+  "probes": {
+    "rawFields": {
+      "bsp": {
+        "n": 571,
+        "empty": 0,
+        "fragmented": 0,
+        "initialFloor": 13177,
+        "finalFloor": 21783,
+        "added": 8606
+      },
+      "cellular": {
+        "n": 495,
+        "empty": 18,
+        "fragmented": 4,
+        "initialFloor": 13557,
+        "finalFloor": 20649,
+        "added": 7092
+      },
+      "random-walk": {
+        "n": 512,
+        "empty": 0,
+        "fragmented": 0,
+        "initialFloor": 17018,
+        "finalFloor": 22939,
+        "added": 5921
+      }
+    },
+    "comparisons": {
+      "large/fortaleza/ruinas": {
+        "n": 129,
+        "identical": 0,
+        "rawDiff": 16.110714285714277,
+        "refinedDiff": 15.598214285714292
+      },
+      "large/fortaleza/cavernas": {
+        "n": 129,
+        "identical": 0,
+        "rawDiff": 8.944642857142856,
+        "refinedDiff": 9.34107142857143
+      },
+      "large/fortaleza/santuario": {
+        "n": 129,
+        "identical": 0,
+        "rawDiff": 9.796428571428569,
+        "refinedDiff": 9.824999999999998
+      },
+      "large/ruinas/cavernas": {
+        "n": 129,
+        "identical": 0,
+        "rawDiff": 11.680357142857142,
+        "refinedDiff": 11.053571428571425
+      },
+      "large/ruinas/santuario": {
+        "n": 129,
+        "identical": 0,
+        "rawDiff": 11.321428571428573,
+        "refinedDiff": 11.066071428571428
+      },
+      "large/cavernas/santuario": {
+        "n": 129,
+        "identical": 0,
+        "rawDiff": 7.669642857142856,
+        "refinedDiff": 7.712500000000001
+      },
+      "compact/fortaleza/ruinas": {
+        "n": 127,
+        "identical": 0,
+        "rawDiff": 10.009259259259258,
+        "refinedDiff": 9.856481481481481
+      },
+      "compact/fortaleza/cavernas": {
+        "n": 127,
+        "identical": 1,
+        "rawDiff": 4.4074074074074066,
+        "refinedDiff": 4.750000000000002,
+        "example": 215
+      },
+      "compact/fortaleza/santuario": {
+        "n": 127,
+        "identical": 58,
+        "rawDiff": 3.3796296296296298,
+        "refinedDiff": 3.467592592592593,
+        "example": 1
+      },
+      "compact/ruinas/cavernas": {
+        "n": 127,
+        "identical": 3,
+        "rawDiff": 5.750000000000001,
+        "refinedDiff": 5.421296296296298,
+        "example": 109
+      },
+      "compact/ruinas/santuario": {
+        "n": 127,
+        "identical": 0,
+        "rawDiff": 8.43518518518519,
+        "refinedDiff": 8.166666666666666
+      },
+      "compact/cavernas/santuario": {
+        "n": 127,
+        "identical": 0,
+        "rawDiff": 4.703703703703702,
+        "refinedDiff": 5.004629629629629
+      }
+    },
+    "benchmarksMs": {
+      "20x14/bsp": {
+        "n": 24,
+        "min": 0.12319999999999709,
+        "median": 0.15360000000009677,
+        "p95": 0.22179999999980282,
+        "max": 0.3949999999999818,
+        "mean": 0.17822916666665378
+      },
+      "20x14/cellular": {
+        "n": 24,
+        "min": 0.14649999999983265,
+        "median": 0.17659999999978027,
+        "p95": 0.2957000000001244,
+        "max": 0.3607999999999265,
+        "mean": 0.19550833333333154
+      },
+      "20x14/random-walk": {
+        "n": 24,
+        "min": 0.11580000000003565,
+        "median": 0.1574000000000524,
+        "p95": 0.28589999999985594,
+        "max": 0.4052000000001499,
+        "mean": 0.17136666666666164
+      },
+      "20x14/bsp-cellular": {
+        "n": 24,
+        "min": 0.15299999999979264,
+        "median": 0.21590000000014697,
+        "p95": 0.5378000000000611,
+        "max": 0.5391999999997097,
+        "mean": 0.24782916666669053
+      },
+      "20x14/multiregion": {
+        "n": 24,
+        "min": 0.17200000000002547,
+        "median": 0.22249999999985448,
+        "p95": 0.5363999999999578,
+        "max": 0.5554999999999382,
+        "mean": 0.27505416666662086
+      },
+      "20x14/multiregion-refined": {
+        "n": 24,
+        "min": 0.2721999999998843,
+        "median": 0.468199999999797,
+        "p95": 0.6816000000003442,
+        "max": 0.7516000000000531,
+        "mean": 0.4811124999999568
+      },
+      "20x14/matrix": {
+        "n": 24,
+        "min": 0.141399999999976,
+        "median": 0.2242999999998574,
+        "p95": 0.42279999999982465,
+        "max": 0.5848999999998341,
+        "mean": 0.24248749999994365
+      },
+      "20x14/structural": {
+        "n": 24,
+        "min": 0.09760000000005675,
+        "median": 0.1570000000001528,
+        "p95": 0.9904999999998836,
+        "max": 1.4829999999997199,
+        "mean": 0.27224166666667315
+      },
+      "20x14/budget": {
+        "n": 24,
+        "min": 0.03600000000005821,
+        "median": 0.04629999999997381,
+        "p95": 0.2802000000001499,
+        "max": 0.31239999999979773,
+        "mean": 0.07952083333335243
+      },
+      "20x14/placement": {
+        "n": 24,
+        "min": 0.9602999999997337,
+        "median": 1.5894000000002961,
+        "p95": 3.25630000000001,
+        "max": 4.060500000000047,
+        "mean": 1.8238416666667188
+      },
+      "30x22/bsp": {
+        "n": 24,
+        "min": 0.2715000000002874,
+        "median": 0.3429999999998472,
+        "p95": 0.5435999999999694,
+        "max": 0.8663000000001375,
+        "mean": 0.385929166666718
+      },
+      "30x22/cellular": {
+        "n": 24,
+        "min": 0.38109999999960564,
+        "median": 0.44070000000010623,
+        "p95": 0.7801000000004024,
+        "max": 0.8686999999999898,
+        "mean": 0.4953166666666486
+      },
+      "30x22/random-walk": {
+        "n": 24,
+        "min": 0.26519999999982247,
+        "median": 0.3508999999999105,
+        "p95": 0.5735999999997148,
+        "max": 0.803899999999885,
+        "mean": 0.40226249999994934
+      },
+      "30x22/bsp-cellular": {
+        "n": 24,
+        "min": 0.39640000000008513,
+        "median": 0.5148999999996704,
+        "p95": 0.7273000000000138,
+        "max": 0.8488999999999578,
+        "mean": 0.5480916666666834
+      },
+      "30x22/multiregion": {
+        "n": 24,
+        "min": 0.4470000000001164,
+        "median": 0.5428000000001703,
+        "p95": 0.7671999999997752,
+        "max": 0.7842999999998028,
+        "mean": 0.5718041666666901
+      },
+      "30x22/multiregion-refined": {
+        "n": 24,
+        "min": 0.7753999999999905,
+        "median": 1.6585999999997512,
+        "p95": 2.5324000000000524,
+        "max": 2.578899999999976,
+        "mean": 1.6513499999999983
+      },
+      "30x22/matrix": {
+        "n": 24,
+        "min": 1.1349999999997635,
+        "median": 1.4971000000000458,
+        "p95": 2.073199999999815,
+        "max": 2.67679999999973,
+        "mean": 1.579424999999958
+      },
+      "30x22/structural": {
+        "n": 24,
+        "min": 0.20100000000002183,
+        "median": 0.23759999999992942,
+        "p95": 0.3876999999997679,
+        "max": 0.41440000000011423,
+        "mean": 0.25632083333330985
+      },
+      "30x22/budget": {
+        "n": 24,
+        "min": 0.03850000000011278,
+        "median": 0.046300000000428554,
+        "p95": 0.07119999999986248,
+        "max": 0.07639999999992142,
+        "mean": 0.04803333333332679
+      },
+      "30x22/placement": {
+        "n": 24,
+        "min": 2.5987999999997555,
+        "median": 3.0666000000001077,
+        "p95": 4.819700000000012,
+        "max": 5.569300000000112,
+        "mean": 3.3650874999999587
+      },
+      "60x44/bsp": {
+        "n": 24,
+        "min": 1.0998999999997068,
+        "median": 3.0439000000005763,
+        "p95": 4.296899999999823,
+        "max": 4.441400000000613,
+        "mean": 2.85714166666664
+      },
+      "60x44/cellular": {
+        "n": 24,
+        "min": 1.8791999999998552,
+        "median": 5.227700000000368,
+        "p95": 6.242999999999938,
+        "max": 6.626000000000204,
+        "mean": 4.522695833333292
+      },
+      "60x44/random-walk": {
+        "n": 24,
+        "min": 1.12270000000035,
+        "median": 3.907600000000002,
+        "p95": 5.647899999999936,
+        "max": 6.063600000000406,
+        "mean": 3.6522291666666624
+      },
+      "60x44/bsp-cellular": {
+        "n": 24,
+        "min": 1.5992000000001099,
+        "median": 4.923399999999674,
+        "p95": 6.624700000000303,
+        "max": 7.009599999999409,
+        "mean": 4.599008333333207
+      },
+      "60x44/multiregion": {
+        "n": 24,
+        "min": 1.8602999999998246,
+        "median": 5.610200000000077,
+        "p95": 6.938799999999901,
+        "max": 7.717399999999998,
+        "mean": 5.11213749999996
+      },
+      "60x44/multiregion-refined": {
+        "n": 24,
+        "min": 10.88299999999981,
+        "median": 26.74890000000005,
+        "p95": 32.1588999999999,
+        "max": 34.219600000000355,
+        "mean": 24.114070833333415
+      },
+      "60x44/matrix": {
+        "n": 24,
+        "min": 25.276100000000042,
+        "median": 80.16829999999936,
+        "p95": 90.04490000000033,
+        "max": 93.82389999999941,
+        "mean": 67.92687916666658
+      },
+      "60x44/structural": {
+        "n": 24,
+        "min": 0.8548000000000684,
+        "median": 2.6726999999996224,
+        "p95": 3.8815000000004147,
+        "max": 4.831300000000738,
+        "mean": 2.468104166666592
+      },
+      "60x44/budget": {
+        "n": 24,
+        "min": 0.05279999999993379,
+        "median": 0.10429999999996653,
+        "p95": 0.15719999999964784,
+        "max": 0.31890000000021246,
+        "mean": 0.1184333333333143
+      },
+      "60x44/placement": {
+        "n": 24,
+        "min": 13.032000000000153,
+        "median": 41.85729999999967,
+        "p95": 49.57250000000022,
+        "max": 49.76850000000013,
+        "mean": 36.75715416666668
+      }
+    },
+    "faults": {
+      "connected": {
+        "m": [
+          [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            6,
+            6,
+            0,
+            6,
+            6
+          ],
+          [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            6,
+            0,
+            6,
+            6,
+            6
+          ],
+          [
+            6,
+            6,
+            6,
+            6,
+            6
+          ]
+        ],
+        "actual": true,
+        "components": 2
+      },
+      "diagonal": {
+        "cell": [
+          3,
+          3
+        ],
+        "clearance": 2,
+        "square3Free": false
+      },
+      "changedTile": {
+        "cell": [
+          5,
+          5
+        ],
+        "engineSolid": true,
+        "distance": 5,
+        "sameMatrix": true
+      },
+      "seedOwners": [
+        {
+          "phaseSeed": "42",
+          "runSeed": null,
+          "loot": [
+            "heart",
+            null,
+            "heart",
+            "heart",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "heart",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "phaseSeed": "137",
+          "runSeed": null,
+          "loot": [
+            "heart",
+            null,
+            "heart",
+            "heart",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "heart",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "phaseSeed": "98765",
+          "runSeed": null,
+          "loot": [
+            "heart",
+            null,
+            "heart",
+            "heart",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "heart",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "mutation": [
+      {
+        "name": "bat speed 52 -> 5",
+        "file": "model/AdventureCombat.js",
+        "replacements": 3,
+        "detected": false,
+        "message": null
+      },
+      {
+        "name": "wrong HP on budgeted enemies",
+        "file": "model/AdventureCombat.js",
+        "replacements": 1,
+        "detected": true,
+        "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      cost: 7,\n      damage: 28,\n      defense: 20,\n+     hp: 116,\n-     hp: 115,\n      kind: 'ogro',\n      x: 8,\n      xp: 65,\n      y: 3\n    },\n...\n      defense: 0,\n+     hp: 46,\n-     hp: 45,\n      kind: 'morcego',\n      x: 12,\n      xp: 30,\n      y: 8\n    }\n"
+      },
+      {
+        "name": "no propagation beyond sources",
+        "file": "model/AdventureInfluence.js",
+        "replacements": 1,
+        "detected": false,
+        "message": null
+      }
+    ],
+    "independentFieldCells": 960
+  },
+  "runtime": [
+    {
+      "perturb": false,
+      "seed": "42",
+      "phaseId": "phase-1-map-2",
+      "runSeed": null,
+      "spawnDraws": 0,
+      "drawsBeforeSwap": 0,
+      "nextNative": 0.9804762348067015,
+      "actual": [
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 240,
+          "y": 144
+        },
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 432,
+          "y": 272
+        },
+        {
+          "kind": "caveira",
+          "vm": 30,
+          "x": 496,
+          "y": 112
+        },
+        {
+          "kind": "diabinho",
+          "vm": 20,
+          "x": 112,
+          "y": 336
+        },
+        {
+          "kind": "diabinho",
+          "vm": 20,
+          "x": 368,
+          "y": 80
+        }
+      ],
+      "snap": "4ec12bd3c287e3029b847ab57db6215a5c9c62afdaab610ed66e4eb64d5d2d7c",
+      "timings": {
+        "advanceMs": 8.59150000000001,
+        "fadeMs": {
+          "n": 37,
+          "median": 0.5135999999999967,
+          "p95": 11.769999999999996,
+          "max": 12.469899999999996
+        }
+      },
+      "stuck": [
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 240,
+            "y": 144
+          },
+          "target": {
+            "x": 13,
+            "y": 4
+          },
+          "end": [
+            378,
+            144
+          ],
+          "distance": 54,
+          "tried": 27
+        },
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 240,
+            "y": 144
+          },
+          "target": {
+            "x": 14,
+            "y": 4
+          },
+          "end": [
+            378,
+            144
+          ],
+          "distance": 86,
+          "tried": 28
+        }
+      ]
+    },
+    {
+      "perturb": true,
+      "seed": "42",
+      "phaseId": "phase-1-map-2",
+      "runSeed": null,
+      "spawnDraws": 0,
+      "drawsBeforeSwap": 1,
+      "nextNative": 0.4558203557971865,
+      "actual": [
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 240,
+          "y": 144
+        },
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 432,
+          "y": 272
+        },
+        {
+          "kind": "caveira",
+          "vm": 30,
+          "x": 496,
+          "y": 112
+        },
+        {
+          "kind": "diabinho",
+          "vm": 20,
+          "x": 112,
+          "y": 336
+        },
+        {
+          "kind": "diabinho",
+          "vm": 20,
+          "x": 368,
+          "y": 80
+        }
+      ],
+      "snap": "4ec12bd3c287e3029b847ab57db6215a5c9c62afdaab610ed66e4eb64d5d2d7c",
+      "timings": {
+        "advanceMs": 6.936000000000007,
+        "fadeMs": {
+          "n": 37,
+          "median": 0.47989999999998645,
+          "p95": 1.618600000000015,
+          "max": 8.29310000000001
+        }
+      },
+      "stuck": [
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 240,
+            "y": 144
+          },
+          "target": {
+            "x": 13,
+            "y": 4
+          },
+          "end": [
+            378,
+            144
+          ],
+          "distance": 54,
+          "tried": 27
+        },
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 240,
+            "y": 144
+          },
+          "target": {
+            "x": 14,
+            "y": 4
+          },
+          "end": [
+            378,
+            144
+          ],
+          "distance": 86,
+          "tried": 28
+        }
+      ]
+    },
+    {
+      "perturb": false,
+      "seed": "137",
+      "phaseId": "phase-1-map-2",
+      "runSeed": null,
+      "spawnDraws": 1,
+      "drawsBeforeSwap": 0,
+      "nextNative": 0.09867664542980492,
+      "actual": [
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 176,
+          "y": 464
+        },
+        {
+          "kind": "caveira",
+          "vm": 30,
+          "x": 496,
+          "y": 144
+        },
+        {
+          "kind": "caveira",
+          "vm": 30,
+          "x": 592,
+          "y": 560
+        },
+        {
+          "kind": "diabinho",
+          "vm": 20,
+          "x": 368,
+          "y": 560
+        },
+        {
+          "kind": "diabinho",
+          "vm": 20,
+          "x": 624,
+          "y": 400
+        },
+        {
+          "kind": "morcego",
+          "vm": 52,
+          "x": 784,
+          "y": 144
+        }
+      ],
+      "snap": "34836fb1b86db8467bdc6ef9e3d77463c75594b92bba0e829aede6602953cc4c",
+      "timings": {
+        "advanceMs": 22.728999999999985,
+        "fadeMs": {
+          "n": 37,
+          "median": 0.5271999999999935,
+          "p95": 2.0178999999999974,
+          "max": 20.72819999999996
+        }
+      },
+      "stuck": [
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 176,
+            "y": 464
+          },
+          "target": {
+            "x": 2,
+            "y": 7
+          },
+          "end": [
+            101.99999999999902,
+            390
+          ],
+          "distance": 151.6047492659777,
+          "tried": 1
+        },
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 176,
+            "y": 464
+          },
+          "target": {
+            "x": 3,
+            "y": 7
+          },
+          "end": [
+            111.99999999999888,
+            390
+          ],
+          "distance": 150,
+          "tried": 2
+        }
+      ]
+    },
+    {
+      "perturb": true,
+      "seed": "137",
+      "phaseId": "phase-1-map-2",
+      "runSeed": null,
+      "spawnDraws": 1,
+      "drawsBeforeSwap": 1,
+      "nextNative": 0.27144607272930443,
+      "actual": [
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 176,
+          "y": 464
+        },
+        {
+          "kind": "caveira",
+          "vm": 30,
+          "x": 496,
+          "y": 144
+        },
+        {
+          "kind": "caveira",
+          "vm": 30,
+          "x": 592,
+          "y": 560
+        },
+        {
+          "kind": "diabinho",
+          "vm": 20,
+          "x": 368,
+          "y": 560
+        },
+        {
+          "kind": "diabinho",
+          "vm": 20,
+          "x": 624,
+          "y": 400
+        },
+        {
+          "kind": "morcego",
+          "vm": 52,
+          "x": 784,
+          "y": 144
+        }
+      ],
+      "snap": "34836fb1b86db8467bdc6ef9e3d77463c75594b92bba0e829aede6602953cc4c",
+      "timings": {
+        "advanceMs": 18.620799999999974,
+        "fadeMs": {
+          "n": 37,
+          "median": 0.4645999999999617,
+          "p95": 0.914100000000019,
+          "max": 21.467100000000016
+        }
+      },
+      "stuck": [
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 176,
+            "y": 464
+          },
+          "target": {
+            "x": 2,
+            "y": 7
+          },
+          "end": [
+            101.99999999999902,
+            390
+          ],
+          "distance": 151.6047492659777,
+          "tried": 1
+        },
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 176,
+            "y": 464
+          },
+          "target": {
+            "x": 3,
+            "y": 7
+          },
+          "end": [
+            111.99999999999888,
+            390
+          ],
+          "distance": 150,
+          "tried": 2
+        }
+      ]
+    },
+    {
+      "perturb": false,
+      "seed": "2026",
+      "phaseId": "phase-1-map-2",
+      "runSeed": null,
+      "spawnDraws": 0,
+      "drawsBeforeSwap": 0,
+      "nextNative": 0.9522485712077469,
+      "actual": [
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 176,
+          "y": 304
+        },
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 240,
+          "y": 112
+        },
+        {
+          "kind": "caveira",
+          "vm": 30,
+          "x": 336,
+          "y": 336
+        },
+        {
+          "kind": "diabinho",
+          "vm": 20,
+          "x": 400,
+          "y": 112
+        },
+        {
+          "kind": "diabinho",
+          "vm": 20,
+          "x": 432,
+          "y": 272
+        }
+      ],
+      "snap": "055302bae1bed0b5903c3c1b2f556a68d68d990e8306c6157d012eea5311ad0a",
+      "timings": {
+        "advanceMs": 5.556699999999978,
+        "fadeMs": {
+          "n": 37,
+          "median": 0.35829999999998563,
+          "p95": 1.5703000000000884,
+          "max": 9.284599999999955
+        }
+      },
+      "stuck": [
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 176,
+            "y": 304
+          },
+          "target": {
+            "x": 2,
+            "y": 2
+          },
+          "end": [
+            79.99999999999933,
+            166
+          ],
+          "distance": 86,
+          "tried": 1
+        },
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 176,
+            "y": 304
+          },
+          "target": {
+            "x": 10,
+            "y": 4
+          },
+          "end": [
+            282.0000000000008,
+            143.99999999999955
+          ],
+          "distance": 53.999999999999204,
+          "tried": 20
+        }
+      ]
+    },
+    {
+      "perturb": true,
+      "seed": "2026",
+      "phaseId": "phase-1-map-2",
+      "runSeed": null,
+      "spawnDraws": 0,
+      "drawsBeforeSwap": 1,
+      "nextNative": 0.09699145401827991,
+      "actual": [
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 176,
+          "y": 304
+        },
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 240,
+          "y": 112
+        },
+        {
+          "kind": "caveira",
+          "vm": 30,
+          "x": 336,
+          "y": 336
+        },
+        {
+          "kind": "diabinho",
+          "vm": 20,
+          "x": 400,
+          "y": 112
+        },
+        {
+          "kind": "diabinho",
+          "vm": 20,
+          "x": 432,
+          "y": 272
+        }
+      ],
+      "snap": "055302bae1bed0b5903c3c1b2f556a68d68d990e8306c6157d012eea5311ad0a",
+      "timings": {
+        "advanceMs": 5.4261000000000195,
+        "fadeMs": {
+          "n": 37,
+          "median": 0.34349999999994907,
+          "p95": 1.7989999999999782,
+          "max": 7.288400000000024
+        }
+      },
+      "stuck": [
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 176,
+            "y": 304
+          },
+          "target": {
+            "x": 2,
+            "y": 2
+          },
+          "end": [
+            79.99999999999933,
+            166
+          ],
+          "distance": 86,
+          "tried": 1
+        },
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 176,
+            "y": 304
+          },
+          "target": {
+            "x": 10,
+            "y": 4
+          },
+          "end": [
+            282.0000000000008,
+            143.99999999999955
+          ],
+          "distance": 53.999999999999204,
+          "tried": 20
+        }
+      ]
+    },
+    {
+      "perturb": false,
+      "seed": "4294967295",
+      "phaseId": "phase-1-map-2",
+      "runSeed": null,
+      "spawnDraws": 2,
+      "drawsBeforeSwap": 0,
+      "nextNative": 0.41360163828358054,
+      "actual": [
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 368,
+          "y": 336
+        },
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 176,
+          "y": 144
+        },
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 176,
+          "y": 336
+        },
+        {
+          "kind": "morcego",
+          "vm": 52,
+          "x": 336,
+          "y": 112
+        },
+        {
+          "kind": "morcego",
+          "vm": 52,
+          "x": 80,
+          "y": 304
+        }
+      ],
+      "snap": "d3cc6cb6e164c05e6f26f12f12d830bc5429c62fa2fbf9111374d4c5ce57520b",
+      "timings": {
+        "advanceMs": 4.464900000000057,
+        "fadeMs": {
+          "n": 37,
+          "median": 0.3505000000000109,
+          "p95": 2.8460999999999785,
+          "max": 9.308199999999943
+        }
+      },
+      "stuck": [
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 368,
+            "y": 336
+          },
+          "target": {
+            "x": 8,
+            "y": 3
+          },
+          "end": [
+            272.00000000000546,
+            294
+          ],
+          "distance": 182,
+          "tried": 1
+        },
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 368,
+            "y": 336
+          },
+          "target": {
+            "x": 9,
+            "y": 3
+          },
+          "end": [
+            304.00000000000364,
+            294
+          ],
+          "distance": 182,
+          "tried": 2
+        }
+      ]
+    },
+    {
+      "perturb": true,
+      "seed": "4294967295",
+      "phaseId": "phase-1-map-2",
+      "runSeed": null,
+      "spawnDraws": 2,
+      "drawsBeforeSwap": 1,
+      "nextNative": 0.17251591244712472,
+      "actual": [
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 368,
+          "y": 336
+        },
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 176,
+          "y": 144
+        },
+        {
+          "kind": "ogro",
+          "vm": 20,
+          "x": 176,
+          "y": 336
+        },
+        {
+          "kind": "morcego",
+          "vm": 52,
+          "x": 336,
+          "y": 112
+        },
+        {
+          "kind": "morcego",
+          "vm": 52,
+          "x": 80,
+          "y": 304
+        }
+      ],
+      "snap": "d3cc6cb6e164c05e6f26f12f12d830bc5429c62fa2fbf9111374d4c5ce57520b",
+      "timings": {
+        "advanceMs": 4.930600000000027,
+        "fadeMs": {
+          "n": 37,
+          "median": 0.3002999999999929,
+          "p95": 1.957899999999995,
+          "max": 5.1240999999999985
+        }
+      },
+      "stuck": [
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 368,
+            "y": 336
+          },
+          "target": {
+            "x": 8,
+            "y": 3
+          },
+          "end": [
+            272.00000000000546,
+            294
+          ],
+          "distance": 182,
+          "tried": 1
+        },
+        {
+          "kind": "ogro",
+          "original": {
+            "x": 368,
+            "y": 336
+          },
+          "target": {
+            "x": 9,
+            "y": 3
+          },
+          "end": [
+            304.00000000000364,
+            294
+          ],
+          "distance": 182,
+          "tried": 2
+        }
+      ]
+    }
+  ],
+  "browser": {
+    "product": "Edg/158.0.4370.33",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "seed": "42",
+    "phaseId": "phase-1-map-2",
+    "runSeed": null,
+    "spawnDraws": 0,
+    "drawsBeforeSwap": 0,
+    "nextNative": 0.9804762348067015,
+    "actual": [
+      {
+        "kind": "ogro",
+        "vm": 20,
+        "x": 240,
+        "y": 144
+      },
+      {
+        "kind": "ogro",
+        "vm": 20,
+        "x": 432,
+        "y": 272
+      },
+      {
+        "kind": "caveira",
+        "vm": 30,
+        "x": 496,
+        "y": 112
+      },
+      {
+        "kind": "diabinho",
+        "vm": 20,
+        "x": 112,
+        "y": 336
+      },
+      {
+        "kind": "diabinho",
+        "vm": 20,
+        "x": 368,
+        "y": 80
+      }
+    ],
+    "timings": {
+      "advanceMs": 7.400000095367432,
+      "fadeMs": {
+        "n": 37,
+        "median": 0.9000000953674316,
+        "p95": 1.9000000953674316,
+        "max": 12.299999952316284
+      },
+      "frameMs": {
+        "n": 120,
+        "median": 0.8999998569488525,
+        "p95": 1.2000000476837158,
+        "max": 2
+      },
+      "drawMs": {
+        "n": 120,
+        "median": 0.7999999523162842,
+        "p95": 1.0999999046325684,
+        "max": 1.7999999523162842
+      },
+      "nonDrawMs": {
+        "n": 120,
+        "median": 0.09999990463256836,
+        "p95": 0.2999999523162842,
+        "max": 0.5
+      }
+    },
+    "stuck": [
+      {
+        "kind": "ogro",
+        "original": {
+          "x": 189.99999999999858,
+          "y": 94.00000000000004
+        },
+        "target": {
+          "x": 10,
+          "y": 1
+        },
+        "end": [
+          282,
+          48.33333333333331
+        ],
+        "distance": 54.001028796784155,
+        "tried": 3
+      },
+      {
+        "kind": "ogro",
+        "original": {
+          "x": 189.99999999999858,
+          "y": 94.00000000000004
+        },
+        "target": {
+          "x": 11,
+          "y": 1
+        },
+        "end": [
+          282,
+          48.33333333333331
+        ],
+        "distance": 86.00064599240584,
+        "tried": 4
+      }
+    ]
+  },
+  "reference": {
+    "control": "HEAD sources in working-tree test loader",
+    "digest": "cc316b8d31a5c53e9375abce73e964f5a9a89347ec238ee04bd3fff6d21e3447",
+    "reference": "e2cac7e1368bc7db399cc58aa33d11b9e27fbee5c9d62f33ff917b9b78341f30",
+    "rows": 16
+  },
+  "traversal": [
+    {
+      "seed": 1,
+      "reverse": false,
+      "hash": "60d079fbf86b08cc48039b099727d1e21f05b9b2bc0ec8194d691dbd7fdb5e9f",
+      "visited": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "expectedXp": 1329,
+      "revisits": 4,
+      "charge": 66
+    },
+    {
+      "seed": 1,
+      "reverse": true,
+      "hash": "60d079fbf86b08cc48039b099727d1e21f05b9b2bc0ec8194d691dbd7fdb5e9f",
+      "visited": [
+        0,
+        4,
+        1,
+        3,
+        2
+      ],
+      "expectedXp": 1329,
+      "revisits": 4,
+      "charge": 66
+    },
+    {
+      "seed": 42,
+      "reverse": false,
+      "hash": "c6adaa526a485dd9dcb03d34fc1c04531ac2ee9df3f884870b55f7d9e11e3368",
+      "visited": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        4
+      ],
+      "expectedXp": 1689,
+      "revisits": 5,
+      "charge": 87
+    },
+    {
+      "seed": 42,
+      "reverse": true,
+      "hash": "c6adaa526a485dd9dcb03d34fc1c04531ac2ee9df3f884870b55f7d9e11e3368",
+      "visited": [
+        0,
+        4,
+        5,
+        2,
+        3,
+        1
+      ],
+      "expectedXp": 1689,
+      "revisits": 5,
+      "charge": 87
+    },
+    {
+      "seed": 137,
+      "reverse": false,
+      "hash": "d90b94723239839205863a88e8a94dd9d53a9ff680144f3f84a80441add590ca",
+      "visited": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "expectedXp": 1323,
+      "revisits": 4,
+      "charge": 69
+    },
+    {
+      "seed": 137,
+      "reverse": true,
+      "hash": "d90b94723239839205863a88e8a94dd9d53a9ff680144f3f84a80441add590ca",
+      "visited": [
+        0,
+        4,
+        3,
+        1,
+        2
+      ],
+      "expectedXp": 1323,
+      "revisits": 4,
+      "charge": 69
+    },
+    {
+      "seed": 2026,
+      "reverse": false,
+      "hash": "9b638bc6bd5c2a1ff6753dd7e45014cfa449f001c14e9822c95cd7ec3dfa6dee",
+      "visited": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "expectedXp": 1335,
+      "revisits": 4,
+      "charge": 69
+    },
+    {
+      "seed": 2026,
+      "reverse": true,
+      "hash": "9b638bc6bd5c2a1ff6753dd7e45014cfa449f001c14e9822c95cd7ec3dfa6dee",
+      "visited": [
+        0,
+        1,
+        3,
+        4,
+        2
+      ],
+      "expectedXp": 1335,
+      "revisits": 4,
+      "charge": 69
+    }
+  ],
+  "suites": [
+    {
+      "file": "tests/adventure/arcane-convergence.test.js",
+      "args": [],
+      "seconds": 0.12,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/attribute-feedback.test.js",
+      "args": [],
+      "seconds": 0.06,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/attribute-math.test.js",
+      "args": [],
+      "seconds": 0.1,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/character.test.js",
+      "args": [],
+      "seconds": 0.15,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/combat-default.test.js",
+      "args": [],
+      "seconds": 0.17,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/combat-effects.test.js",
+      "args": [],
+      "seconds": 0.12,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/combat.test.js",
+      "args": [],
+      "seconds": 0.12,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/consolidation.test.js",
+      "args": [],
+      "seconds": 0.15,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/content-placement.test.js",
+      "args": [],
+      "seconds": 60.39,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/enemy-budget.test.js",
+      "args": [],
+      "seconds": 23.07,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/equipment-stats.test.js",
+      "args": [],
+      "seconds": 0.09,
+      "exit": 1,
+      "error": "evalmachine.<anonymous>:136\r\n        const c = scene.ctx, state = snapshot(scene), l = V.hudLayout(layout,state.ultimate);\r\n                                                            ^\r\n\r\nTypeError: Cannot read properties of undefined (reading 'hudLayout')\r\n    at Object.draw (evalmachine.<anonymous>:136:61)\r\n    at unit (C:\\Users\\Marcus\\Documents\\BlueMoonPCGLabTests\\tests\\adventure\\equipment-stats.test.js:41:124)\r\n    at Object.<anonymous> (C:\\Users\\Marcus\\Documents\\BlueMoonPCGLabTests\\tests\\adventure\\equipment-stats.test.js:44:53)\r\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\r\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\r\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\r\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\r\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\r\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\r\n    at node:internal/main/run_main_module:33:47\r\n\r\nNode.js v26.13.0\r\n"
+    },
+    {
+      "file": "tests/adventure/equipment.test.js",
+      "args": [],
+      "seconds": 0.15,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/eruption.test.js",
+      "args": [],
+      "seconds": 0.12,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/geometry-composition.test.js",
+      "args": [],
+      "seconds": 6.42,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/geometry-multiregion.test.js",
+      "args": [],
+      "seconds": 7.03,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/geometry-quality.test.js",
+      "args": [],
+      "seconds": 3.63,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/geometry.test.js",
+      "args": [],
+      "seconds": 1.3,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/graph-hud.test.js",
+      "args": [],
+      "seconds": 0.58,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/hud.test.js",
+      "args": [],
+      "seconds": 0.14,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/influence.test.js",
+      "args": [],
+      "seconds": 2.92,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/map-generation.test.js",
+      "args": [],
+      "seconds": 2.1,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/map-graph.test.js",
+      "args": [],
+      "seconds": 5.87,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/mode.test.js",
+      "args": [],
+      "seconds": 0.53,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/phases.test.js",
+      "args": [],
+      "seconds": 0.26,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/points.test.js",
+      "args": [],
+      "seconds": 0.15,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/progression.test.js",
+      "args": [],
+      "seconds": 0.1,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/reward-transition.test.js",
+      "args": [],
+      "seconds": 0.05,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/scarce-mana.test.js",
+      "args": [],
+      "seconds": 0.09,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/skill-choice.test.js",
+      "args": [],
+      "seconds": 0.15,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/skills.test.js",
+      "args": [],
+      "seconds": 0.18,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/status.test.js",
+      "args": [],
+      "seconds": 0.12,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/temporal-combat-clock.test.js",
+      "args": [],
+      "seconds": 0.06,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/temporal.test.js",
+      "args": [],
+      "seconds": 0.11,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/theme-profiles.test.js",
+      "args": [],
+      "seconds": 18.32,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/ultimate-menu.test.js",
+      "args": [],
+      "seconds": 0.21,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/ultimate-test-isolation.test.js",
+      "args": [],
+      "seconds": 0.27,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/ultimate.test.js",
+      "args": [],
+      "seconds": 0.15,
+      "exit": 0
+    },
+    {
+      "file": "tests/adventure/viewport.test.js",
+      "args": [],
+      "seconds": 0.18,
+      "exit": 0
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "mirrors",
+        "--reference"
+      ],
+      "seconds": 1.29,
+      "exit": 0
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "abyss",
+        "--reference"
+      ],
+      "seconds": 0.2,
+      "exit": 0
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "mechanics",
+        "--reference"
+      ],
+      "seconds": 0.08,
+      "exit": 0
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "agents",
+        "--reference"
+      ],
+      "seconds": 0.05,
+      "exit": 0
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "ui-windows",
+        "--reference"
+      ],
+      "seconds": 0.1,
+      "exit": 0
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "ui-menus",
+        "--reference"
+      ],
+      "seconds": 0.1,
+      "exit": 0
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "ui-hud",
+        "--reference"
+      ],
+      "seconds": 0.11,
+      "exit": 0
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "ui-adventure-menus",
+        "--reference"
+      ],
+      "seconds": 0.11,
+      "exit": 0
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "ui-front-end",
+        "--reference"
+      ],
+      "seconds": 0.14,
+      "exit": 0
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "integration",
+        "--reference"
+      ],
+      "seconds": 112.47,
+      "exit": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Divergência da referência 4E.4: integration\n+ actual - expected\n\n+ 'cc316b8d31a5c53e9375abce73e964f5a9a89347ec238ee04bd3fff6d21e3447'\n- 'e2cac7e1368bc7db399cc58aa33d11b9e27fbee5c9d62f33ff917b9b78341f30'\n\n    at execute (C:\\Users\\Marcus\\Documents\\BlueMoonPCGLabTests\\tests\\run-all.js:6:159)\n    at main (C:\\Users\\Marcus\\Documents\\BlueMoonPCGLabTests\\tests\\run-all.js:8:525)\n    at Object.<anonymous> (C:\\Users\\Marcus\\Documents\\BlueMoonPCGLabTests\\tests\\run-all.js:9:31)\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47\n"
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "benchmark",
+        "--reference"
+      ],
+      "seconds": 0.06,
+      "exit": 0
+    },
+    {
+      "file": "tests/run-all.js",
+      "args": [
+        "--suite",
+        "legacy",
+        "--reference"
+      ],
+      "seconds": 0.95,
+      "exit": 1,
+      "error": "node:internal/assert/utils:146\r\n  throw error;\r\n  ^\r\n\r\nAssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\r\n\r\n  assert.ok(s.includes(`CollisionSystem.tickStationaryProjectile(this.${list}[i], dt)`))\r\n\r\n    at C:\\Users\\Marcus\\Documents\\BlueMoonPCGLabTests\\tests\\test-projeteis-v2.js:8:177\r\n    at test (C:\\Users\\Marcus\\Documents\\BlueMoonPCGLabTests\\tests\\test-projeteis-v2.js:4:32)\r\n    at Object.<anonymous> (C:\\Users\\Marcus\\Documents\\BlueMoonPCGLabTests\\tests\\test-projeteis-v2.js:8:1)\r\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\r\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\r\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\r\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\r\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\r\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\r\n    at node:internal/main/run_main_module:33:47 {\r\n  generatedMessage: true,\r\n  code: 'ERR_ASSERTION',\r\n  actual: false,\r\n  expected: true,\r\n  operator: '==',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v26.13.0\r\n\n"
+    }
+  ],
+  "extras": [
+    {
+      "file": "tests/barriers/aux-agent.test.js",
+      "args": [],
+      "seconds": 30.44,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/combat.test.js",
+      "args": [],
+      "seconds": 48.91,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/difficulty.test.js",
+      "args": [],
+      "seconds": 12.97,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/enemy-displacement.test.js",
+      "args": [],
+      "seconds": 0.1,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/generator.test.js",
+      "args": [],
+      "seconds": 2.5,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/lab.test.js",
+      "args": [],
+      "seconds": 0.06,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/native-aux-reward.test.js",
+      "args": [],
+      "seconds": 0.36,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/native-difficulty-lab.test.js",
+      "args": [],
+      "seconds": 11.46,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/native-generated-lab.test.js",
+      "args": [],
+      "seconds": 0.62,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/native-lab.test.js",
+      "args": [],
+      "seconds": 0.1,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/native-path-reward.test.js",
+      "args": [],
+      "seconds": 25.74,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/native-reward-lab.test.js",
+      "args": [],
+      "seconds": 0.81,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/natural-balance.test.js",
+      "args": [],
+      "seconds": 210.66,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/obelisk-fixed-base.test.js",
+      "args": [],
+      "seconds": 0.07,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/obelisk-visual.test.js",
+      "args": [],
+      "seconds": 0.05,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/path-agent.test.js",
+      "args": [],
+      "seconds": 38.5,
+      "exit": 1,
+      "error": "node:internal/assert/utils:146\r\n  throw error;\r\n  ^\r\n\r\nAssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\r\n\r\n  assert(cases[0].rows.length===2&&cases[1].rows.length===2&&cases[3].rows.length===2)\r\n\r\n    at Object.<anonymous> (C:\\Users\\Marcus\\Documents\\BlueMoonPCGLabTests\\tests\\barriers\\path-agent.test.js:39:1)\r\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\r\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\r\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\r\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\r\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\r\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\r\n    at node:internal/main/run_main_module:33:47 {\r\n  generatedMessage: true,\r\n  code: 'ERR_ASSERTION',\r\n  actual: false,\r\n  expected: true,\r\n  operator: '==',\r\n  diff: 'simple'\r\n}\r\n\r\nNode.js v26.13.0\r\n"
+    },
+    {
+      "file": "tests/barriers/persistent-path.test.js",
+      "args": [],
+      "seconds": 4.33,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/primary-pickup.test.js",
+      "args": [],
+      "seconds": 0.19,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/reward.test.js",
+      "args": [],
+      "seconds": 6.03,
+      "exit": 0
+    },
+    {
+      "file": "tests/barriers/solver.test.js",
+      "args": [],
+      "seconds": 0.15,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/aux-agent.test.js",
+      "args": [],
+      "seconds": 29,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/calibration.test.js",
+      "args": [],
+      "seconds": 8.36,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/corner.test.js",
+      "args": [],
+      "seconds": 3.32,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/generator.test.js",
+      "args": [],
+      "seconds": 1.69,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/movement.test.js",
+      "args": [],
+      "seconds": 0.05,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/natural-balance.test.js",
+      "args": [],
+      "seconds": 120.9,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/objectives.test.js",
+      "args": [],
+      "seconds": 0.05,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/path-agent.test.js",
+      "args": [],
+      "seconds": 21,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/path.test.js",
+      "args": [],
+      "seconds": 0.46,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/presentation.test.js",
+      "args": [],
+      "seconds": 0.05,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/progression-model.test.js",
+      "args": [],
+      "seconds": 0.05,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/progression-native.test.js",
+      "args": [],
+      "seconds": 43.36,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/solver.test.js",
+      "args": [],
+      "seconds": 0.19,
+      "exit": 0
+    },
+    {
+      "file": "tests/mimic/visual.test.js",
+      "args": [],
+      "seconds": 0.05,
+      "exit": 0
+    },
+    {
+      "file": "tests/ui/permanent-items.test.js",
+      "args": [],
+      "seconds": 0.07,
+      "exit": 0
+    }
+  ],
+  "spatial": {
+    "hist": {
+      "compact": [
+        {
+          "fortaleza": 17,
+          "ruinas": 37,
+          "cavernas": 28,
+          "santuario": 36
+        },
+        {
+          "fortaleza": 12,
+          "ruinas": 7,
+          "cavernas": 12,
+          "santuario": 5
+        },
+        {
+          "fortaleza": 20,
+          "ruinas": 5,
+          "cavernas": 9,
+          "santuario": 14
+        },
+        {
+          "fortaleza": 14,
+          "ruinas": 14,
+          "cavernas": 14,
+          "santuario": 8
+        }
+      ],
+      "large": [
+        {
+          "fortaleza": 51,
+          "ruinas": 4,
+          "cavernas": 14,
+          "santuario": 11
+        },
+        {
+          "fortaleza": 5,
+          "ruinas": 19,
+          "cavernas": 27,
+          "santuario": 26
+        },
+        {
+          "fortaleza": 7,
+          "ruinas": 18,
+          "cavernas": 21,
+          "santuario": 12
+        },
+        {
+          "fortaleza": 2,
+          "ruinas": 24,
+          "cavernas": 3,
+          "santuario": 16
+        }
+      ]
+    },
+    "positions": {
+      "caveira": {
+        "n": 480,
+        "clearance": 1707,
+        "arrival": 4918,
+        "first": 144
+      },
+      "diabinho": {
+        "n": 620,
+        "clearance": 1989,
+        "arrival": 7061,
+        "first": 72
+      },
+      "morcego": {
+        "n": 584,
+        "clearance": 1786,
+        "arrival": 6288,
+        "first": 0
+      },
+      "ogro": {
+        "n": 472,
+        "clearance": 1792,
+        "arrival": 4985,
+        "first": 296
+      }
+    },
+    "selections": 2156,
+    "jitterChanged": 951,
+    "meanRawScoreLoss": 0.05002466530951145,
+    "enemyDecisions": 2156,
+    "enemyHeatZero": 2148,
+    "independentBudgetPlans": 1920,
+    "lootLayer": {
+      "kind": "heart",
+      "pickups": 1,
+      "treasureSources": 0
+    }
+  },
+  "localInputs": [
+    {
+      "status": " M",
+      "file": "Scene.js",
+      "sha256": "78974f7a53c8f205dd9467698cce06d68a8123ceb8f4d87f837e82ded3fa3d16"
+    },
+    {
+      "status": " M",
+      "file": "index.html",
+      "sha256": "a0f6fa9cc7c5d301dbca0c2084193346ef174c9cbc24f17c739325871183a1ef"
+    },
+    {
+      "status": " M",
+      "file": "model/AdventureCombat.js",
+      "sha256": "7cdaa6c8316a17b3cb2be5b4992373384c5bab53a623a8e28aec50e6f16863ed"
+    },
+    {
+      "status": " M",
+      "file": "model/AdventureGeometryMultiregion.js",
+      "sha256": "5965ac1c8e194338776a98985952835ed26c4b829f15739a3c8ea1bd66b3f87e"
+    },
+    {
+      "status": " M",
+      "file": "model/AdventureMapGenerator.js",
+      "sha256": "4f2fcf82ae999fc50ee57c2b530fda64501100f122d6cdd982d1db8bb0c97ce7"
+    },
+    {
+      "status": " M",
+      "file": "model/AdventurePhases.js",
+      "sha256": "5f6c57deaae9fb1c1edf1fb92c2daabafa98540cad4754f615878c31ddbb6fde"
+    },
+    {
+      "status": "??",
+      "file": "BlueMoon_Aventura_12B42_relatorio.json",
+      "sha256": "9e1084570ba5f574102d6e38610f86f4cde9286476c8f7db6ab8e37e79e94afc"
+    },
+    {
+      "status": "??",
+      "file": "BlueMoon_Aventura_12B5_relatorio.json",
+      "sha256": "73eafe106abe2cd081180e7d72d1d8a4b802ae84d0ccb15a8dfabfb0d7e441ff"
+    },
+    {
+      "status": "??",
+      "file": "BlueMoon_Aventura_12C1_relatorio.json",
+      "sha256": "750b84706cfffb1c57ef7510f26aac8813910ec41e0af39b6dddb548243bfbd9"
+    },
+    {
+      "status": "??",
+      "file": "BlueMoon_Aventura_12C2_relatorio.json",
+      "sha256": "937a782a7030cbcb11fca259464d89ae8271016bd3cfe51a2ffcdfc13eb71cc5"
+    },
+    {
+      "status": "??",
+      "file": "BlueMoon_Aventura_12C3_relatorio.json",
+      "sha256": "225d5a937e82bad5d80aceaa7ff9d16b0c78ee6c97e95c880551cb8b06d6066b"
+    },
+    {
+      "status": "??",
+      "file": "model/AdventureContentPlacement.js",
+      "sha256": "2f9c4a69988489a0f53d7cc5f789245156d41e1d047ff248408a60f3ebe1b973"
+    },
+    {
+      "status": "??",
+      "file": "model/AdventureEnemyBudget.js",
+      "sha256": "109cd38840f68241c3653aaaaf8b774a1f73b6a7ebe4869cdad35e930684853e"
+    },
+    {
+      "status": "??",
+      "file": "model/AdventureGraphDiscovery.js",
+      "sha256": "fafea8c99d6b8913f42e4eba2a76e02f3386745ea924ec91e9ba4c4ffdfec34a"
+    },
+    {
+      "status": "??",
+      "file": "model/AdventureInfluence.js",
+      "sha256": "a6253b83b9cbc0d52b2252ac06d1c01519f8b2803c801ecadb33b2d67a944334"
+    },
+    {
+      "status": "??",
+      "file": "model/AdventureThemeProfiles.js",
+      "sha256": "56997ed13d861cbee50326c33287793e94b842bd23192771212e5d6184af78e6"
+    },
+    {
+      "status": "??",
+      "file": "tests/adventure/content-placement.test.js",
+      "sha256": "75a0d763b03c499a7c1b03c47ab48f34370cd39ff2ea35377855d6bf18ca3db7"
+    },
+    {
+      "status": "??",
+      "file": "tests/adventure/enemy-budget.test.js",
+      "sha256": "c35df4ef58d942b47811d4a0fd52d00df58766cf5d1dfaf62ff532aeb937455e"
+    },
+    {
+      "status": "??",
+      "file": "tests/adventure/graph-hud.test.js",
+      "sha256": "6897d2a37d96df04b23ca210ad7db2d47e9b446f5cb898142fd0b46aeb692512"
+    },
+    {
+      "status": "??",
+      "file": "tests/adventure/influence.test.js",
+      "sha256": "4e5cc8b1854ec1a40cb1cdd3a64599c0a482ddb2e42c18c516e3acbaf437e582"
+    },
+    {
+      "status": "??",
+      "file": "tests/adventure/theme-profiles.test.js",
+      "sha256": "ccab7d404741a1a43de2469f27739d254406e4c3bf2eb49ce2faf5d25956cd53"
+    },
+    {
+      "status": "??",
+      "file": "utils/AdventureGraphHUD.js",
+      "sha256": "4d427e4a7c7f8f9f52512efc3fcfc53343b3771c7a5912cc503ed916df9b24df"
+    }
+  ],
+  "environment": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+    "logicalCPUs": 16
+  },
+  "testSummary": {
+    "commands": 85,
+    "failed": [
+      {
+        "file": "tests/adventure/equipment-stats.test.js",
+        "args": []
+      },
+      {
+        "file": "tests/run-all.js",
+        "args": [
+          "--suite",
+          "integration",
+          "--reference"
+        ]
+      },
+      {
+        "file": "tests/run-all.js",
+        "args": [
+          "--suite",
+          "legacy",
+          "--reference"
+        ]
+      },
+      {
+        "file": "tests/barriers/path-agent.test.js",
+        "args": []
+      }
+    ]
+  }
+}

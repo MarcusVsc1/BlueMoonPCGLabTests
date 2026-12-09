@@ -1,0 +1,90 @@
+{
+  "maps": 1024,
+  "fragmentMaps": 237,
+  "nonFragmentMaps": 787,
+  "unchangedHash": "93eb7d98fa69c549f17cf8d618f8fc85b11d4b8a97b700fc7abe616ec52db9bd",
+  "planHash": "f8a42db09ae7bec627b13259f74d52988aaf1788db271d5271869920bd26f63a",
+  "legacyHash": "60321a9775956fcddbb5ae1c7b5415c0a72740a7aa034e4a37633f92bc386138",
+  "fragmentHash": "8e2f65bd0d00bd79582cc347091dca51857ddc259b8f50ea15ebedc52b2b9797",
+  "metrics": {
+    "large/fortaleza": {
+      "maps": 129,
+      "floorRatio": 0.6798172757475083,
+      "isolated": 0.20155038759689922,
+      "breached": 0,
+      "ruptures": 0,
+      "pillars": 0
+    },
+    "large/ruinas": {
+      "maps": 129,
+      "floorRatio": 0.7085548172757473,
+      "isolated": 1.255813953488372,
+      "breached": 0,
+      "ruptures": 0,
+      "pillars": 0
+    },
+    "large/cavernas": {
+      "maps": 129,
+      "floorRatio": 0.7236295681063123,
+      "isolated": 0.4728682170542636,
+      "breached": 0,
+      "ruptures": 0,
+      "pillars": 0
+    },
+    "large/santuario": {
+      "maps": 129,
+      "floorRatio": 0.6746539313399776,
+      "isolated": 0.15503875968992248,
+      "breached": 0,
+      "ruptures": 0,
+      "pillars": 0
+    },
+    "compact/fortaleza": {
+      "maps": 127,
+      "floorRatio": 0.7418343540390785,
+      "isolated": 0,
+      "breached": 0,
+      "ruptures": 0,
+      "pillars": 0
+    },
+    "compact/ruinas": {
+      "maps": 127,
+      "floorRatio": 0.7737314085739281,
+      "isolated": 0.3700787401574803,
+      "breached": 0,
+      "ruptures": 0,
+      "pillars": 0
+    },
+    "compact/cavernas": {
+      "maps": 127,
+      "floorRatio": 0.7803659959171768,
+      "isolated": 0.13385826771653545,
+      "breached": 0,
+      "ruptures": 0,
+      "pillars": 0
+    },
+    "compact/santuario": {
+      "maps": 127,
+      "floorRatio": 0.7662948381452319,
+      "isolated": 0,
+      "breached": 0,
+      "ruptures": 0,
+      "pillars": 0
+    }
+  },
+  "classification": {
+    "compact": {
+      "correct": 42,
+      "tested": 54
+    },
+    "large": {
+      "correct": 35,
+      "tested": 50
+    }
+  },
+  "breached": 0,
+  "withPillars": 0,
+  "ruptures": 0,
+  "pillars": 0,
+  "checks": 0
+}

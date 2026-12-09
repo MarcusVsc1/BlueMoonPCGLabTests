@@ -54,6 +54,7 @@ var assetsMng = new AssetsManager();
         assetsMng.loadImage("door_11", "assets/door_11.png");
         assetsMng.loadImage("gear", "assets/gear.png");
         assetsMng.loadImage("dungeon", "assets/dungeon.png");
+        assetsMng.loadImage("adventureStairs", "assets/dungeon b.png");
         assetsMng.loadImage("switch", "assets/switch.png");
         assetsMng.loadImage("gargoyle", "assets/gargoyle.png");
         assetsMng.loadImage("box_false", "assets/box_false.png");

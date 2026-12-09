@@ -2,7 +2,8 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureThemeProfiles=api;})(globalThis,function(){
 'use strict';
 const ids=['bsp','cellular','random-walk'];
-const profile=(id,name,weights,loopChance)=>Object.freeze({id,name,weights:Object.freeze(Object.fromEntries(ids.map((k,i)=>[k,weights[i]]))),loopChance});
+const identityWeights=Object.freeze({fortaleza:Object.freeze({ortogonal:12,compartimentada:3,axial:1}),ruinas:Object.freeze({fragmentada:12,compartimentada:1,organica:1}),cavernas:Object.freeze({organica:12,fragmentada:1}),santuario:Object.freeze({axial:12,ortogonal:1,compartimentada:1})});
+const profile=(id,name,weights,loopChance)=>Object.freeze({id,name,weights:Object.freeze(Object.fromEntries(ids.map((k,i)=>[k,weights[i]]))),loopChance,identities:identityWeights[id]});
 const catalog=Object.freeze({fortaleza:profile('fortaleza','Fortaleza',[6,2,2],15),ruinas:profile('ruinas','Ruínas',[2,2,6],45),cavernas:profile('cavernas','Cavernas',[2,6,2],35),santuario:profile('santuario','Santuário',[4,3,3],60)});
 const first='fortaleza',last='santuario',middle=Object.freeze(['ruinas','cavernas']);
 function random(seed){let n=2166136261;for(const c of String(seed)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}return max=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return Math.floor(n/4294967296*max);};}

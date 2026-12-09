@@ -1,0 +1,28 @@
+# Parecer executivo — auditoria 12D
+
+**Recomendo continuar o desenvolvimento da Aventura com a arquitetura atual.** O primeiro puzzle que altere o mapa precisa, porém, de um contrato comum entre colisão, navegação, condição do portal e estado persistido. Hoje é possível transformar uma célula em parede na engine e continuar recebendo uma distância navegável para ela. Nenhuma falha crítica de persistência ou geração foi confirmada nos percursos testados.
+
+### Resultados que mudam decisões
+
+- **Movimento:** na seed `42`, Fortaleza, dificuldade 5, um ogro parou a 54 px de Lyra diante de uma parede. Havia caminho pelo piso, e o sprite continuou sem avançar nos cinco segundos finais de um ensaio de vinte segundos. A conectividade do mapa não substitui um teste da IA.
+- **Determinismo:** oito percursos completos em quatro seeds, visitando os mesmos mapas em ordens distintas, produziram os mesmos planos e sprites por mapa. A fábrica ainda gasta **um sorteio global por morcego** antes de sobrescrever a velocidade. Isso deslocou o RNG legado, mas não a topologia, a geometria ou o plano seguinte nos replays. Além disso, a seed usada pela fase não é gravada na partida; loot de três seeds distintas começou com os mesmos vinte sorteios.
+- **Diversidade:** 1.000 grafos, **33 formas** sem rótulos, 70 preservando papéis; as duas formas mais comuns cobrem 28,8% das fases. Os perfis têm sinal geométrico distinto, sobretudo nos grandes, mas Fortaleza e Santuário produziram **matrizes idênticas em 58 de 127 comparações compactas** do mesmo mapa/seed. O reparo adicionou entre 26% e 40% do piso final local, dependendo do provedor.
+- **Conteúdo:** nos 1.000 mapas estratificados e nos 120 opcionais compactos adicionais em D5, não houve recusa. O orçamento médio passou de 2,71 para 5,20 inimigos entre D1 e D5; o HP agregado cresceu 3,38 vezes e o XP 2,79. Isso mede carga e recompensa, não dificuldade vivida. Não há evidência para substituir o posicionamento sequencial por otimização conjunta.
+- **Testes e desempenho:** 81 de 85 comandos de suíte passaram. Há falha de fixture no HUD, asserção por texto de código, divergência histórica do Tradicional e expectativa de contagem em barreiras. A divergência tradicional e a falha de barreiras também ocorreram com os fontes de `HEAD`. No Edge headless, 120 passos medidos no mapa compacto da seed 42 tiveram p95 de 1,2 ms de CPU, com desenho incluído. Não é certificação de 60 FPS. No estresse de 60×44 em Node, só reconstruir a matriz de paredes custou mediana de 80 ms.
+
+### Respostas às doze questões
+
+1. **A arquitetura pode continuar?** Sim. Preservar as fronteiras entre grafo, provedores, avaliação, orçamento, posicionamento e engine. A maior fragilidade está nas interfaces com a cena mutável.
+2. **O que corrigir antes dos puzzles?** Validador de conectividade, contrato de seed, teste de regressão utilizável e navegação derivada do estado vivo. No primeiro puzzle, explicitar bloqueio de portal, persistência e crédito único. Para guardiões, validar perseguição com colisão.
+3. **O que preservar?** Grafo conectado com retorno local, tamanho regional limitado, BSP/CA/walk, árvore de conexão com laços opcionais, BFS cardinal, plano determinístico por mapa e contabilização de recusas.
+4. **O que refinar?** Reparo e suas reservas legadas, interpretação de métricas de isolamento/clearance, quotas temáticas nos compactos, score com ruído e custo de rasterização. Manter as melhorias de articulação do refino, sem tratá-las como prova de melhor combate.
+5. **Há substituição justificada?** Nenhuma substituição integral de gerador. Há justificativa para substituir o teste defeituoso de conectividade e a reconstrução por busca de retângulos célula a célula. Comparar desvio local de IA com o comportamento atual antes de adotá-lo.
+6. **Os temas são perceptíveis?** Parcialmente distinguíveis pelos dados: 49,5% de acerto por características geométricas contra 25% ao acaso. A percepção humana não foi medida; há pares de temas visualmente indistinguíveis em mapas compactos.
+7. **Os campos servem ao posicionamento?** Sim, em chão estático. Distâncias e calor bateram com oráculo independente. Há pesos aplicados a sinais duplicados, escalas diferentes e uma camada de tesouro que não inclui loot de morte. Geometria mutável exige revisão/invalidação.
+8. **O orçamento é sustentável?** Sim como seleção de elenco. Catálogo pequeno, gasto verificável e separação da geometria são bons fundamentos. Os custos não estão validados como medida de poder relativo em gameplay.
+9. **O determinismo está isolado?** Sim para o plano procedural exercitado; incompleto na fábrica e na propriedade da seed. Mesmo plano não precisa significar combate idêntico.
+10. **A confiança é proporcional ao número de verificações?** Não. Há bons testes de portas, reentrada e articulação; há também oráculos que chamam o próprio algoritmo. Um mutante alterando velocidade 52→5 passou no teste nativo de orçamento.
+11. **O que ainda precisa de gameplay?** Percepção cega dos quatro temas; tempo e dano até contato; formação de grupos nos gargalos; segurança da chegada sob aggro; XP/mana/Ultimate por build e rota; legibilidade do HUD com câmera e input; intervalos reais de apresentação em Chrome e Firefox.
+12. **Qual a ordem?** Recuperar a confiança dos testes → fechar seed/fábrica/conectividade → integrar navegação mutável e contrato de portal → validar perseguição → otimizar a transição medida → ajustar diversidade → calibrar dificuldade e economia.
+
+[Análise técnica e instruções](RELATORIO_TECNICO.md) · [Plano incremental](PLANO_CORRECOES.md) · [Resultados estruturados](RESULTADOS_AUDITORIA.json) · [Seeds, parâmetros e mapas ASCII](SEEDS_CRITICAS.json).

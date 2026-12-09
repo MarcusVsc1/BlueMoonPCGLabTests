@@ -8,7 +8,7 @@ const immutable=a=>Object.freeze(a.map(Object.freeze));
 function plan(m,{seed='0',id='',role='main',fields,sources={entries:[],portals:[],exits:[]},start=null,encounter=null}={}){
  const structural=fields||I.structural(m,sources),anchors=[...sources.entries,...sources.portals,...sources.exits,...(start?[start]:[])],arrival=I.distance(m,anchors),reserved=new Set(anchors.map(key)),enemies=[],rewards=[],refusals=[],decisions=[];
  const floor=[];for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x]===0)floor.push({x,y});
- function pick(kind,slot=0){const occupied=[...enemies,...rewards],spacing=I.distance(m,occupied),dynamic=I.content(m,{enemies,treasures:rewards}),layers={...structural,...dynamic},weights=recipes[kind];
+ function pick(kind,slot=0){const occupied=[...enemies,...rewards],spacing=I.distance(m,occupied),dynamic={enemy:I.heat(m,enemies),treasure:I.heat(m,rewards)},layers={...structural,...dynamic},weights=recipes[kind];
   const score=I.combine(m,Object.entries(weights).map(([name,weight])=>({field:layers[name],weight})));
   // Hard exclusion: every possible arrival/portal, even if currently locked. No wall, overlap or adjacent spawn.
   const eligible=floor.filter(p=>!reserved.has(key(p))&&arrival[p.y][p.x]!==null&&arrival[p.y][p.x]>=4&&anchors.every(a=>manhattan(a,p)>=3)&&!occupied.some(a=>manhattan(a,p)<3)&&(spacing[p.y][p.x]===null||spacing[p.y][p.x]>=4));

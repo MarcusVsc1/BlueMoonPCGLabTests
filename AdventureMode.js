@@ -70,7 +70,12 @@
         return BMAdventurePhases.camera(scene);
     }
 
-    function installAdventure(scene) {
+    // One textual seed per partida; restart reuses it even if the URL changes.
+    function resolveSeed() {
+        const requested = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('seed') : null;
+        return requested ?? String(Math.floor(Math.random()*4294967296));
+    }
+    function installAdventure(scene, seed) {
         const manager = scene.gamer;
         if (!manager || typeof scene.limparCena !== 'function' || typeof scene.adicionar !== 'function') {
             throw new Error('Cena incompatível com o Modo Aventura.');
@@ -88,6 +93,7 @@
         scene._bmMode = 'adventure';
         delete scene._bmRun;
         scene._bmAdventure = {
+            seed: String(seed),
             stageIndex: STAGE_INDEX,
             width: MAP_WIDTH,
             height: MAP_HEIGHT,
@@ -156,8 +162,8 @@
         MAP_WIDTH,
         MAP_HEIGHT,
         START,
-        start: installAdventure,
-        restart: installAdventure,
+        start: scene => installAdventure(scene, resolveSeed()),
+        restart: scene => installAdventure(scene, active(scene) && scene._bmAdventure?.seed != null ? scene._bmAdventure.seed : resolveSeed()),
         returnToSelection: installSelection,
         updateCamera,
         stepPhase: scene => BMAdventurePhases.advance(scene, dependencies.createMap),

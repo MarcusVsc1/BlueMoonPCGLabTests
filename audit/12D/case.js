@@ -1,0 +1,11 @@
+'use strict';
+const [seed,theme='fortaleza',difficulty='1',index='1']=process.argv.slice(2);
+if(seed===undefined)throw Error('Uso: node audit/12D/case.js SEED TEMA DIFICULDADE INDICE_ZERO');
+const P=require('../../model/AdventurePhases')({active:()=>true,theme:()=>theme,difficulty:()=>+difficulty});
+const s={_bmAdventure:{seed,mapIndex:+index}},d=P.current(s),m=P.matrix(d),p=P.placement(s);
+const image=m.map(row=>row.map(v=>v?'#':'.'));
+for(const q of d.portals||[])image[q.y][q.x]=q.phase?'F':'P';
+for(const e of p?.enemies||[])image[e.y][e.x]=e.kind[0].toUpperCase();
+for(const v of p?.rewards||[])image[v.y][v.x]='$';
+console.log(image.map(row=>row.join('')).join('\n'));
+console.log(JSON.stringify({seed,id:d.id,theme,difficulty:+difficulty,index:+index,portals:d.portals,quality:d.generation?.quality,plan:p},null,2));

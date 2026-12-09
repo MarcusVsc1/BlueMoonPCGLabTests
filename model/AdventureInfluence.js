@@ -10,7 +10,35 @@ const floor=(m,x,y)=>m[y]?.[x]===0;
 const blank=m=>m.map(r=>r.map(()=>null));
 function source(m,p){if(!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||!floor(m,p.x,p.y))throw Error('Fonte de influência fora do piso');return p;}
 function distance(m,points=[]){validate(m);const d=blank(m),q=[];for(const p of points){const {x,y}=source(m,p);if(d[y][x]===null){d[y][x]=0;q.push([x,y]);}}for(let i=0;i<q.length;i++){const [x,y]=q[i];for(const [dx,dy] of DIR){const a=x+dx,b=y+dy;if(floor(m,a,b)&&d[b][a]===null){d[b][a]=d[y][x]+1;q.push([a,b]);}}}return freeze(d);}
-function heat(m,points=[],radius=5){validate(m);if(!Number.isFinite(radius)||radius<=0)throw Error('Raio positivo obrigatório');const out=m.map(r=>r.map(v=>v===0?0:null));for(const p of points){source(m,p);const strength=p.strength??1;if(!Number.isFinite(strength)||strength<0)throw Error('Intensidade inválida');const d=distance(m,[p]);for(let y=0;y<m.length;y++)for(let x=0;x<m[0].length;x++)if(d[y][x]!==null)out[y][x]+=strength*Math.max(0,1-d[y][x]/radius);}return freeze(out);}
+// BM_ADVENTURE_HEAT_V1: independent bounded BFS per source, in original source order.
+// Full distance fields still use distance(); cells at or beyond radius add zero.
+function heat(m,points=[],radius=5){
+ validate(m);if(!Number.isFinite(radius)||radius<=0)throw Error('Raio positivo obrigatório');
+ const out=m.map(r=>r.map(v=>v===0?0:null)),w=m[0].length,h=m.length;
+ let seen,queue;
+ for(const p of points){
+  source(m,p);const strength=p.strength??1;if(!Number.isFinite(strength)||strength<0)throw Error('Intensidade inválida');
+  if(strength===0)continue;
+  // Scratch is local to this invocation, reused across sources, never cached by map.
+  if(!seen){seen=new Uint8Array(w*h);queue=[];}
+  const start=p.y*w+p.x;queue.length=0;queue.push(start);seen[start]=1;
+  let head=0,depth=0,end=1;
+  while(head<queue.length){
+   const i=queue[head++],y=Math.floor(i/w),x=i-y*w;
+   out[y][x]+=strength*Math.max(0,1-depth/radius);
+   if(depth+1<radius){
+    // Same cardinal order as distance(). Each source visits each cell once.
+    if(x+1<w&&!seen[i+1]&&m[y][x+1]===0){seen[i+1]=1;queue.push(i+1);}
+    if(x>0&&!seen[i-1]&&m[y][x-1]===0){seen[i-1]=1;queue.push(i-1);}
+    if(y+1<h&&!seen[i+w]&&m[y+1][x]===0){seen[i+w]=1;queue.push(i+w);}
+    if(y>0&&!seen[i-w]&&m[y-1][x]===0){seen[i-w]=1;queue.push(i-w);}
+   }
+   if(head===end){depth++;end=queue.length;}
+  }
+  for(const i of queue)seen[i]=0;
+ }
+ return freeze(out);
+}
 function combine(m,terms){validate(m);for(const {field,weight} of terms){if(!Number.isFinite(weight)||!Array.isArray(field)||field.length!==m.length||field.some((r,y)=>!Array.isArray(r)||r.length!==m[y].length||r.some((v,x)=>floor(m,x,y)?!Number.isFinite(v):v!==null)))throw Error('Campo/peso incompatível');}return freeze(m.map((r,y)=>r.map((v,x)=>v===0?terms.reduce((sum,t)=>sum+t.field[y][x]*t.weight,0):null)));}
 function clearance(m){validate(m);const boundary=[];for(let y=0;y<m.length;y++)for(let x=0;x<m[0].length;x++)if(floor(m,x,y)&&DIR.some(([dx,dy])=>!floor(m,x+dx,y+dy)))boundary.push({x,y});const d=distance(m,boundary);return freeze(d.map(r=>r.map(v=>v===null?null:v+1)));}
 function normalized(m,d){let max=0;for(const r of d)for(const v of r)if(v!==null)max=Math.max(max,v);return freeze(m.map((r,y)=>r.map((v,x)=>v===0?(d[y][x]===null||max===0?0:d[y][x]/max):null)));}

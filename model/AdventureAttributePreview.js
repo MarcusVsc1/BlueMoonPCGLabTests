@@ -21,9 +21,8 @@
     function total(scene,s){return s.demo?POINTS:(level(scene)-1)*config.pointsPerLevel;}
     function available(scene,s){return Math.max(0,total(scene,s)-Object.values(s.spent).reduce((a,b)=>a+b,0));}
     function demo(scene){return state(scene)?.demo===true;}
-    // A sala experimental é a única área de combate da Aventura nesta etapa.
-    // Quando houver mapas de várias salas, consultar a área ativa em vez da lista global.
-    function canAllocate(scene){const s=state(scene);if(!s||!(scene.pc?.vidas>0))return false;if(s.demo)return true;return ![...(scene.spritesE||[]),...(scene.estagio?.sprites||[])].some(e=>e?.props?.tipo==='npc'&&e.vidas>0);}
+    // O menu de personagem utiliza a pausa nativa; inimigos vivos não impedem investimentos.
+    function canAllocate(scene){return !!state(scene)&&scene.pc?.vidas>0;}
     function canReset(scene){return demo(scene)&&canAllocate(scene);}
     function project(scene,items=equipment.snapshot(scene)){
         const s=state(scene);if(!s)return null;

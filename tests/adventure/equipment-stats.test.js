@@ -32,7 +32,7 @@ function unit(){
    edit('{magicAttack:5})]','{magicAttack:5,maxMana:'+initialBonus+'})]');
    edit('{physicalAttack:12,attackSpeed:5})','{physicalAttack:12,attackSpeed:5,maxMana:'+a+'})');
    edit('{magicAttack:9,cooldownReduction:5})','{magicAttack:9,cooldownReduction:5,maxMana:'+b+'})');
-   vm.runInContext(read('model/AdventureMana.js'),ctx);vm.runInContext(code,ctx);vm.runInContext(read('model/AdventureSkills.js'),ctx);vm.runInContext(read('model/AdventureAttributeMath.js'),ctx);vm.runInContext(read('model/AdventureAttributePreview.js'),ctx);for(const name of ['UIThemes','UIWindowRenderer','UIHUDRenderer'])vm.runInContext(read('utils/'+name+'.js'),ctx);vm.runInContext(read('utils/AdventureHUD.js'),ctx);return ctx;
+   vm.runInContext(read('model/AdventureMana.js'),ctx);vm.runInContext(code,ctx);vm.runInContext(read('model/AdventureSkills.js'),ctx);vm.runInContext(read('model/AdventureAttributeMath.js'),ctx);vm.runInContext(read('model/AdventureAttributePreview.js'),ctx);for(const name of ['UIThemes','UIWindowRenderer','UIHUDRenderer'])vm.runInContext(read('utils/'+name+'.js'),ctx);vm.runInContext(read('model/AdventureViewport.js'),ctx);vm.runInContext(read('utils/AdventureHUD.js'),ctx);return ctx;
  }
  const v=variant(20,-10,0),q=makeScene();const e=v.BMAdventureEquipment,m=v.BMAdventureMana,a=v.BMAdventureAttributePreview;
  q.pc.mana=40;assert(e.replace(q,e.available(q)[0]));assert.equal(a.value(q,'maxMana'),70);assert.deepEqual([q.pc.mana,q.pc.maxMana],[40,70]);assert.equal(m.restore(q,100),30);assert.equal(q.pc.mana,70);

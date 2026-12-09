@@ -1,0 +1,696 @@
+{
+  "indexBase": 0,
+  "algorithm": "multiregion-refined",
+  "metricExtremes": {
+    "msGeom": {
+      "min": {
+        "seed": "602200905",
+        "theme": "fortaleza",
+        "difficulty": 1,
+        "mapIndex": 3,
+        "role": "exit",
+        "size": "compact",
+        "value": 0.2743
+      },
+      "max": {
+        "seed": "0",
+        "theme": "fortaleza",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "large",
+        "value": 14.2839
+      }
+    },
+    "msPlan": {
+      "min": {
+        "seed": "2140996091",
+        "theme": "cavernas",
+        "difficulty": 1,
+        "mapIndex": 3,
+        "role": "exit",
+        "size": "compact",
+        "value": 0.6561
+      },
+      "max": {
+        "seed": "3467256811",
+        "theme": "cavernas",
+        "difficulty": 4,
+        "mapIndex": 2,
+        "role": "exit",
+        "size": "large",
+        "value": 22.7843
+      }
+    },
+    "totalMs": {
+      "min": {
+        "seed": "2140996091",
+        "theme": "cavernas",
+        "difficulty": 1,
+        "mapIndex": 3,
+        "role": "exit",
+        "size": "compact",
+        "value": 1.0526
+      },
+      "max": {
+        "seed": "3467256811",
+        "theme": "cavernas",
+        "difficulty": 4,
+        "mapIndex": 2,
+        "role": "exit",
+        "size": "large",
+        "value": 33.279
+      }
+    },
+    "floor": {
+      "min": {
+        "seed": "1897519344",
+        "theme": "fortaleza",
+        "difficulty": 3,
+        "mapIndex": 3,
+        "role": "optional",
+        "size": "large",
+        "value": 0.5839
+      },
+      "max": {
+        "seed": "3913606584",
+        "theme": "ruinas",
+        "difficulty": 5,
+        "mapIndex": 4,
+        "role": "optional",
+        "size": "compact",
+        "value": 0.8657
+      }
+    },
+    "cuts": {
+      "min": {
+        "seed": "1",
+        "theme": "ruinas",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "compact",
+        "value": 0
+      },
+      "max": {
+        "seed": "3572985707",
+        "theme": "cavernas",
+        "difficulty": 5,
+        "mapIndex": 4,
+        "role": "optional",
+        "size": "large",
+        "value": 11
+      }
+    },
+    "dead": {
+      "min": {
+        "seed": "1",
+        "theme": "ruinas",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "compact",
+        "value": 0
+      },
+      "max": {
+        "seed": "3059875865",
+        "theme": "cavernas",
+        "difficulty": 5,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "large",
+        "value": 7
+      }
+    },
+    "square": {
+      "min": {
+        "seed": "3948729994",
+        "theme": "ruinas",
+        "difficulty": 4,
+        "mapIndex": 2,
+        "role": "exit",
+        "size": "compact",
+        "value": 4
+      },
+      "max": {
+        "seed": "1878699561",
+        "theme": "ruinas",
+        "difficulty": 5,
+        "mapIndex": 4,
+        "role": "optional",
+        "size": "compact",
+        "value": 7
+      }
+    },
+    "clear3": {
+      "min": {
+        "seed": "2140996091",
+        "theme": "cavernas",
+        "difficulty": 1,
+        "mapIndex": 3,
+        "role": "exit",
+        "size": "compact",
+        "value": 0.2703
+      },
+      "max": {
+        "seed": "2946061112",
+        "theme": "santuario",
+        "difficulty": 2,
+        "mapIndex": 3,
+        "role": "exit",
+        "size": "large",
+        "value": 0.4917
+      }
+    },
+    "cycleDensity": {
+      "min": {
+        "seed": "1842463574",
+        "theme": "fortaleza",
+        "difficulty": 3,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "compact",
+        "value": 0.6129
+      },
+      "max": {
+        "seed": "2946061112",
+        "theme": "santuario",
+        "difficulty": 2,
+        "mapIndex": 3,
+        "role": "exit",
+        "size": "large",
+        "value": 0.753
+      }
+    },
+    "longest": {
+      "min": {
+        "seed": "42",
+        "theme": "santuario",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "compact",
+        "value": 0
+      },
+      "max": {
+        "seed": "46039517",
+        "theme": "ruinas",
+        "difficulty": 5,
+        "mapIndex": 3,
+        "role": "optional",
+        "size": "compact",
+        "value": 3
+      }
+    },
+    "route": {
+      "min": {
+        "seed": "1290934609",
+        "theme": "santuario",
+        "difficulty": 1,
+        "mapIndex": 4,
+        "role": "optional",
+        "size": "large",
+        "value": 0
+      },
+      "max": {
+        "seed": "4127880192",
+        "theme": "santuario",
+        "difficulty": 5,
+        "mapIndex": 2,
+        "role": "main",
+        "size": "large",
+        "value": 72
+      }
+    },
+    "stretch": {
+      "min": {
+        "seed": "1290934609",
+        "theme": "santuario",
+        "difficulty": 1,
+        "mapIndex": 4,
+        "role": "optional",
+        "size": "large",
+        "value": 0
+      },
+      "max": {
+        "seed": "4138583131",
+        "theme": "fortaleza",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "compact",
+        "value": 3.8
+      }
+    },
+    "regions": {
+      "min": {
+        "seed": "1",
+        "theme": "ruinas",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "compact",
+        "value": 4
+      },
+      "max": {
+        "seed": "290591827",
+        "theme": "santuario",
+        "difficulty": 3,
+        "mapIndex": 3,
+        "role": "optional",
+        "size": "large",
+        "value": 12
+      }
+    },
+    "loops": {
+      "min": {
+        "seed": "0",
+        "theme": "fortaleza",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "large",
+        "value": 0
+      },
+      "max": {
+        "seed": "290591827",
+        "theme": "santuario",
+        "difficulty": 3,
+        "mapIndex": 3,
+        "role": "optional",
+        "size": "large",
+        "value": 3
+      }
+    },
+    "repairs": {
+      "min": {
+        "seed": "1",
+        "theme": "ruinas",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "compact",
+        "value": 0
+      },
+      "max": {
+        "seed": "4236929474",
+        "theme": "cavernas",
+        "difficulty": 5,
+        "mapIndex": 2,
+        "role": "exit",
+        "size": "large",
+        "value": 4
+      }
+    },
+    "edits": {
+      "min": {
+        "seed": "821347078",
+        "theme": "santuario",
+        "difficulty": 3,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "compact",
+        "value": 0
+      },
+      "max": {
+        "seed": "1154676374",
+        "theme": "ruinas",
+        "difficulty": 2,
+        "mapIndex": 3,
+        "role": "exit",
+        "size": "large",
+        "value": 12
+      }
+    },
+    "cutReduction": {
+      "min": {
+        "seed": "1",
+        "theme": "ruinas",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "compact",
+        "value": 0
+      },
+      "max": {
+        "seed": "1918357834",
+        "theme": "cavernas",
+        "difficulty": 3,
+        "mapIndex": 2,
+        "role": "exit",
+        "size": "large",
+        "value": 13
+      }
+    },
+    "clearGain": {
+      "min": {
+        "seed": "9007199254740991",
+        "theme": "fortaleza",
+        "difficulty": 3,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "large",
+        "value": 0
+      },
+      "max": {
+        "seed": "2477713124",
+        "theme": "ruinas",
+        "difficulty": 5,
+        "mapIndex": 2,
+        "role": "exit",
+        "size": "large",
+        "value": 49
+      }
+    },
+    "refusals": {
+      "min": {
+        "seed": "0",
+        "theme": "fortaleza",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "large",
+        "value": 0
+      },
+      "max": {
+        "seed": "1956399301",
+        "theme": "santuario",
+        "difficulty": 5,
+        "mapIndex": 4,
+        "role": "optional",
+        "size": "compact",
+        "value": 0
+      }
+    },
+    "minArrival": {
+      "min": {
+        "seed": "2147483647",
+        "theme": "fortaleza",
+        "difficulty": 2,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "compact",
+        "value": 4
+      },
+      "max": {
+        "seed": "2736270177",
+        "theme": "fortaleza",
+        "difficulty": 2,
+        "mapIndex": 5,
+        "role": "optional",
+        "size": "large",
+        "value": 35
+      }
+    },
+    "count": {
+      "min": {
+        "seed": "1",
+        "theme": "ruinas",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "compact",
+        "value": 2
+      },
+      "max": {
+        "seed": "1932537169",
+        "theme": "ruinas",
+        "difficulty": 5,
+        "mapIndex": 6,
+        "role": "optional",
+        "size": "large",
+        "value": 6
+      }
+    },
+    "hp": {
+      "min": {
+        "seed": "44775438",
+        "theme": "santuario",
+        "difficulty": 1,
+        "mapIndex": 3,
+        "role": "optional",
+        "size": "compact",
+        "value": 145
+      },
+      "max": {
+        "seed": "3969042326",
+        "theme": "cavernas",
+        "difficulty": 5,
+        "mapIndex": 3,
+        "role": "exit",
+        "size": "large",
+        "value": 686
+      }
+    },
+    "xp": {
+      "min": {
+        "seed": "44775438",
+        "theme": "santuario",
+        "difficulty": 1,
+        "mapIndex": 3,
+        "role": "optional",
+        "size": "compact",
+        "value": 90
+      },
+      "max": {
+        "seed": "864312656",
+        "theme": "fortaleza",
+        "difficulty": 5,
+        "mapIndex": 3,
+        "role": "exit",
+        "size": "large",
+        "value": 354
+      }
+    },
+    "damage": {
+      "min": {
+        "seed": "44775438",
+        "theme": "santuario",
+        "difficulty": 1,
+        "mapIndex": 3,
+        "role": "optional",
+        "size": "compact",
+        "value": 36
+      },
+      "max": {
+        "seed": "528930532",
+        "theme": "ruinas",
+        "difficulty": 5,
+        "mapIndex": 2,
+        "role": "exit",
+        "size": "large",
+        "value": 159
+      }
+    },
+    "target": {
+      "min": {
+        "seed": "44775438",
+        "theme": "santuario",
+        "difficulty": 1,
+        "mapIndex": 3,
+        "role": "optional",
+        "size": "compact",
+        "value": 10
+      },
+      "max": {
+        "seed": "3713862636",
+        "theme": "cavernas",
+        "difficulty": 5,
+        "mapIndex": 2,
+        "role": "exit",
+        "size": "large",
+        "value": 30
+      }
+    },
+    "planned": {
+      "min": {
+        "seed": "44775438",
+        "theme": "santuario",
+        "difficulty": 1,
+        "mapIndex": 3,
+        "role": "optional",
+        "size": "compact",
+        "value": 9
+      },
+      "max": {
+        "seed": "864312656",
+        "theme": "fortaleza",
+        "difficulty": 5,
+        "mapIndex": 3,
+        "role": "exit",
+        "size": "large",
+        "value": 30
+      }
+    },
+    "spent": {
+      "min": {
+        "seed": "44775438",
+        "theme": "santuario",
+        "difficulty": 1,
+        "mapIndex": 3,
+        "role": "optional",
+        "size": "compact",
+        "value": 9
+      },
+      "max": {
+        "seed": "864312656",
+        "theme": "fortaleza",
+        "difficulty": 5,
+        "mapIndex": 3,
+        "role": "exit",
+        "size": "large",
+        "value": 30
+      }
+    },
+    "unplaced": {
+      "min": {
+        "seed": "0",
+        "theme": "fortaleza",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "large",
+        "value": 0
+      },
+      "max": {
+        "seed": "1956399301",
+        "theme": "santuario",
+        "difficulty": 5,
+        "mapIndex": 4,
+        "role": "optional",
+        "size": "compact",
+        "value": 0
+      }
+    },
+    "fallback": {
+      "min": {
+        "seed": "0",
+        "theme": "fortaleza",
+        "difficulty": 1,
+        "mapIndex": 1,
+        "role": "main",
+        "size": "large",
+        "value": 0
+      },
+      "max": {
+        "seed": "1095129209",
+        "theme": "fortaleza",
+        "difficulty": 5,
+        "mapIndex": 4,
+        "role": "optional",
+        "size": "compact",
+        "value": 1
+      }
+    }
+  },
+  "failures": [],
+  "similar": {
+    "differentInteriorFraction": 0.041666666666666664,
+    "tiles": 9,
+    "orientation": 0,
+    "compared": 39087,
+    "first": {
+      "seed": "291212306",
+      "theme": "santuario",
+      "difficulty": 5,
+      "mapIndex": 3,
+      "role": "exit",
+      "size": "compact"
+    },
+    "second": {
+      "seed": "3045671026",
+      "theme": "santuario",
+      "difficulty": 4,
+      "mapIndex": 3,
+      "role": "exit",
+      "size": "compact"
+    },
+    "regionCount": 4,
+    "portalDiameter": 26,
+    "asciiFirst": [
+      "####################",
+      "#..####.....########",
+      "#..##.............##",
+      "##................##",
+      "##.......#........##",
+      "##......#####.....##",
+      "##.......#####...###",
+      "##.......#........##",
+      "######...#........##",
+      "#####.............##",
+      "####...............#",
+      "##.................#",
+      "##.......#..####...#",
+      "####################"
+    ],
+    "asciiSecond": [
+      "####################",
+      "#..####.....########",
+      "#..##.............##",
+      "##................##",
+      "##.......#........##",
+      "##......#####.....##",
+      "##.......#####...###",
+      "##.......#........##",
+      "#####...##........##",
+      "####..............##",
+      "####...............#",
+      "####...............#",
+      "####.....#....##...#",
+      "####################"
+    ]
+  },
+  "cases": [
+    {
+      "seed": "137",
+      "theme": "fortaleza",
+      "difficulty": 5,
+      "mapIndex": 1,
+      "description": "Um morcego planejado consome um sorteio global. O ogro não chega ao alvo (2,7) em 20 s; movimento final inferior a 2 px em 5 s.",
+      "script": "runtime.js"
+    },
+    {
+      "seed": "4294967295",
+      "theme": "fortaleza",
+      "difficulty": 5,
+      "mapIndex": 1,
+      "description": "Dois morcegos planejados, dois sorteios globais descartados.",
+      "script": "runtime.js"
+    },
+    {
+      "seed": "1",
+      "theme": [
+        "fortaleza",
+        "santuario"
+      ],
+      "difficulty": 1,
+      "mapIndex": 1,
+      "description": "Matriz idêntica trocando apenas o perfil.",
+      "script": "probes.js"
+    },
+    {
+      "seed": "4138583131",
+      "theme": "fortaleza",
+      "difficulty": 1,
+      "mapIndex": 1,
+      "description": "Maior razão observada caminho/distância Manhattan entre portais: 3,8.",
+      "script": "sample.js"
+    },
+    {
+      "seed": "1095129209",
+      "theme": "fortaleza",
+      "difficulty": 5,
+      "mapIndex": 4,
+      "description": "Uma decisão usa o fallback de clearance; sem recusa.",
+      "script": "sample.js"
+    },
+    {
+      "seed": "3572985707",
+      "theme": "cavernas",
+      "difficulty": 5,
+      "mapIndex": 4,
+      "description": "11 células de articulação após refinamento.",
+      "script": "sample.js"
+    }
+  ]
+}

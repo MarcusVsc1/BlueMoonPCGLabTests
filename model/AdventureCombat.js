@@ -13,7 +13,7 @@
   const stage=scene.estagio,run=scene._bmAdventure,x=enemy.x,y=enemy.y;let ticks=60,done=false;
   const event=()=>{if(done)return;if(--ticks>0)return;done=true;const i=stage.eventos.indexOf(event);if(i>=0)stage.eventos.splice(i,1);
    if(!active(scene)||scene._bmAdventure!==run||scene.estagio!==stage)return;
-   const item=scene.gamer.criarPoder(kind,x/32,y/32);item.x=x;item.y=y;stage.sprites.push(item);scene.incluirInimigos();
+   const item=scene.gamer.criarPoder(kind,x/32,y/32);item.x=x;item.y=y;item._bmAdventureLoot=true;stage.sprites.push(item);scene.incluirInimigos();
   };stage.eventos.push(event);return kind;
  }
  function rng(scene){const run=scene._bmAdventure;let n=sessions.get(run);if(n===undefined){n=2166136261;for(const c of String(run.seed??2026)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}}n=(Math.imul(n,1664525)+1013904223)>>>0;sessions.set(run,n);return n/4294967296;}
@@ -38,7 +38,7 @@
     entries=legacy.flatMap(v=>{const p=positions.find(q=>q.kind===v.kind);return p?[{...v,x:p.x,y:p.y}]:[];});
    }
   }
-  const created=entries.map(p=>{const e=scene.gamer.criarInimigo(p.kind,p.x,p.y);if(!e)throw Error('Fábrica de inimigo indisponível: '+p.kind);e.vidas=e.maxVidas=p.hp;e._bmAdventureDefense=p.defense;e._bmAdventureContactDamage=p.damage;e._bmAdventureXP=p.xp;if(p.cost!==undefined){e._bmAdventureBudgetCost=p.cost;e._bmAdventureEnemyKind=p.kind;if(p.kind==='morcego')e.vm=52;}return e;});
+  const created=entries.map(p=>{const e=p.cost!==undefined&&p.kind==='morcego'?scene.gamer.criarInimigo(p.kind,p.x,p.y,{speed:52}):scene.gamer.criarInimigo(p.kind,p.x,p.y);if(!e)throw Error('Fábrica de inimigo indisponível: '+p.kind);e.vidas=e.maxVidas=p.hp;e._bmAdventureDefense=p.defense;e._bmAdventureContactDamage=p.damage;e._bmAdventureXP=p.xp;if(p.cost!==undefined){e._bmAdventureBudgetCost=p.cost;e._bmAdventureEnemyKind=p.kind;}return e;});
   scene._bmAdventure.combatSpawned=true;scene.estagio.sprites.push(...created);scene.incluirInimigos();return true;
  }
  // Remove every reference to the defeated enemy. Keep the native stage-loading
