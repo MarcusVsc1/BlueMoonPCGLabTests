@@ -26,6 +26,9 @@ function observe(d,from,p){if(!d.visited.has(from))return false;const e=d.g.edge
 function enter(d,from,to){if(!observe(d,from,{target:to,open:true}))return false;d.edges.get(key(from,to)).traversed=true;d.visited.add(to);d.current=to;return true;}
 function defeated(d,id){if(d.visited.has(id)&&d.types.get(id)==='boss'){d.defeated.add(id);return true;}return false;}
 function visible(s,p,v){const x=p.x-s.cameraX,y=p.y-s.cameraY;return Number.isFinite(x)&&Number.isFinite(y)&&x>=v.x&&x<v.x+v.w&&y>=v.y&&y<v.y+v.h;}
-function snapshot(d){return {current:d.current,visited:d.visited.size,nodes:d.g.nodes.filter(n=>d.known.has(n.id)).map(n=>({id:n.id,type:d.types.get(n.id),...d.positions.get(n.id),visited:d.visited.has(n.id),current:n.id===d.current,defeated:d.defeated.has(n.id)})),edges:[...d.edges.values()].map(e=>({...e}))};}
+// Known portals retain their observed state. A connection between two visited maps
+// is also known, but its current availability has not necessarily been observed.
+function visibleEdges(d){const out=[...d.edges.values()].map(e=>({...e}));for(const e of d.g.edges){if(d.visited.has(e.a)&&d.visited.has(e.b)&&!d.edges.has(key(e.a,e.b)))out.push({a:e.a,b:e.b,open:null,traversed:false,inferred:true});}return out;}
+function snapshot(d){return {current:d.current,visited:d.visited.size,nodes:d.g.nodes.filter(n=>d.known.has(n.id)).map(n=>({id:n.id,type:d.types.get(n.id),...d.positions.get(n.id),visited:d.visited.has(n.id),current:n.id===d.current,defeated:d.defeated.has(n.id)})),edges:visibleEdges(d)};}
 return Object.freeze({topology,layout,create,observe,enter,defeated,visible,snapshot});
 });

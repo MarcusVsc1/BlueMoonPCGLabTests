@@ -42,9 +42,10 @@ class ShieldEnemy extends Sprite {
         enemy.vx = enemy.vy = 0;
         enemy.provocou = true;
         scene.assets.play('sword3');
+        globalThis.BMAdventureShieldCounter?.blocked(scene,enemy);
         return true;
     }
-    static canContact(s) { return !this.is(s) || (s.moving && s.blockRemaining <= 0 && s.pendingDirection === null); }
+    static canContact(s) { return !this.is(s) || ((globalThis.BMAdventureShieldCounter?.contact(s)??true) && s.moving && s.blockRemaining <= 0 && s.pendingDirection === null); }
     static eligible(room, scene) {
         if (!room || room.roomWidth < this.rules.minRoomSide || room.roomHeight < this.rules.minRoomSide || !room.cells?.length) return false;
         if (/lava|spike|maze|fireball|ice|sokoban/i.test(`${room.tag?.tipo || ''} ${room.tag?.subTipo || ''} ${room.tag?.auxiliar || ''}`)) return false;
@@ -63,6 +64,7 @@ class ShieldEnemy extends Sprite {
     mover(dt, combatDt = dt) {
         if (!Number.isFinite(dt) || dt <= 0 || this.vidas <= 0 || !this.scene?.pc) return;
         const r = ShieldEnemy.rules, pc = this.scene.pc;
+        if(globalThis.BMAdventureShieldCounter?.tick(this,dt,combatDt,CollisionSystem))return;
         this.moving = false;
         this.vx = this.vy = 0;
         this.blockFlash = Math.max(0, this.blockFlash-combatDt);
@@ -115,7 +117,11 @@ class ShieldEnemy extends Sprite {
             ctx.translate(this.cameraX,this.cameraY);
             const frame = this.moving ? Math.floor(this.frame)%3 : 1;
             // Sheet 144x192: recorte exato, sem o +1 vertical do Sprite comum.
+            const bmShieldTint=globalThis.BMAdventureShieldCounter?.variant(this);
+            const bmShieldFilter=ctx.filter;
+            if(bmShieldTint)ctx.filter='hue-rotate(190deg) saturate(1.55)';
             ctx.drawImage(image,frame*48,this.direcao*48,48,48,this.renderOffset.x,this.renderOffset.y,30,30);
+            if(bmShieldTint){ctx.filter=bmShieldFilter||'none';globalThis.BMAdventureShieldCounter.draw(this,ctx,CollisionSystem);}
             if (this.blockFlash > 0) {
                 const f = CollisionSystem.direction(this.direcao);
                 const x = this.renderOffset.x+15+f.x*8, y=this.renderOffset.y+15+f.y*8;

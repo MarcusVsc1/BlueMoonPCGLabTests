@@ -15,7 +15,7 @@
   if(level!==before)getMana().syncCapacity(scene); // aumenta capacidade sem curar ou recarregar
   return {...snapshot(scene),gained:amount,levelsGained:level-before};
  }
- function rewardFor(enemy){if(enemy?.props?.tipo!=='npc'||enemy.props.summoned)return 0;const xp=enemy._bmAdventureXP??config.defaultEnemyXp;return Number.isSafeInteger(xp)&&xp>0?xp:0;}
+ function rewardFor(enemy){if(enemy?.props?.tipo!=='npc'||enemy.props.summoned)return 0;const xp=enemy._bmAdventureVariantReward?.xp??enemy._bmAdventureXP??config.defaultEnemyXp;return Number.isSafeInteger(xp)&&xp>0?xp:0;}
  function awardEnemy(scene,enemy,source){const s=state(scene);if(!s||source?.owner!=='player'||enemy?.vidas!==0||!(scene.pc?.vidas>0)||s.claimed.has(enemy))return null;const xp=rewardFor(enemy);if(!xp)return null;const result=grant(scene,xp);if(result)s.claimed.add(enemy);return result;}
  // Para a futura conclusão de fase, com identificador único dentro da run.
  // Não há fase real concluível na sala experimental; nenhum chamador automático ainda.

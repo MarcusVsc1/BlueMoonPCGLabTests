@@ -44,6 +44,7 @@
     }
 
     function resetScene(scene, stage, player) {
+        globalThis.BMAdventureCombatTelemetry?.finish(scene,stage.index===STAGE_INDEX?'restart':'selection');
         BMAdventureUltimateRuntime.endPhase(scene);
         scene.limparCena();
         scene.toRemove = [];

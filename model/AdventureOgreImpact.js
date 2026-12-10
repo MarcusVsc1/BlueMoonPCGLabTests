@@ -1,0 +1,21 @@
+/* Adventure ogre variant: a committed, occluded radial attack. */
+(function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureOgreImpact=api;})(globalThis,function(root){
+'use strict';
+const config=Object.freeze({trigger:48,radius:56,windup:1.1,recovery:.9,cooldown:3,flash:.25,damageMultiplier:1.25});
+const states=new WeakMap();
+const variant=e=>e?._bmAdventureVariant==='ogro-impacto';
+const active=(s,e)=>s?._bmMode==='adventure'&&s._bmAdventure?.combatEnabled===true&&s.stageIndex===s._bmAdventure.stageIndex&&e?.scene===s&&e.vidas>0&&variant(e)&&!s.toRemove?.includes(e);
+function state(e){let t=states.get(e);if(!t){t={phase:'idle',remaining:0,cooldown:0,flash:0,pending:false,x:0,y:0,map:null};states.set(e,t);}return t;}
+function deployment(plan,elitePlan,mapId,mode){if(!plan||!elitePlan?.selected||mapId!==elitePlan.selected.mapId||!['on','ogro'].includes(mode)||mode==='on'&&elitePlan.selected.variantId!=='ogro-impacto')return null;const p=plan.enemies.find(e=>e.kind==='ogro');return Object.freeze({variantId:'ogro-impacto',classification:'elite',slot:p?.slot??null,reason:p?'selected':'no-ogre-in-roster'});}
+function decorate(entries,d){return d?.slot!=null?entries.map(p=>p.slot===d.slot?{...p,variantId:d.variantId,variantClassification:d.classification}:p):entries;}
+function mark(e,p){if(e?._bmAdventureEnemyKind!=='ogro'||p?.variantId!=='ogro-impacto'||!['elite','common'].includes(p.variantClassification))return false;e._bmAdventureVariant=p.variantId;e._bmAdventureVariantClassification=p.variantClassification;if(p.variantClassification==='elite')e._bmAdventureUltimateKind='elite';return true;}
+const clear=(s,x,y,px,py,line=root.BMAdventureEruption?.clearLine)=>typeof line==='function'&&line(s.map,x,y,px,py);
+function tick(s,e,dt,combatDt=dt,line){if(!active(s,e)||!Number.isFinite(dt)||dt<0)return false;const t=state(e);if(s.paused||s.theEnd>0||!(s.pc?.vidas>0))return t.phase!=='idle';if(t.map&&t.map!==s.map){states.delete(e);return false;}t.flash=Math.max(0,t.flash-dt);if(t.phase==='idle'){t.cooldown=Math.max(0,t.cooldown-dt);if(dt===0||t.cooldown>1e-9||e.charStop>0||e.atingido>0||Math.hypot(e.x-s.pc.x,e.y-s.pc.y)>config.trigger||!clear(s,e.x,e.y,s.pc.x,s.pc.y,line))return false;Object.assign(t,{phase:'windup',remaining:config.windup,x:e.x,y:e.y,map:s.map,pending:false});}
+ e.vx=e.vy=0;e.frame=1;e.imune=Math.max(0,(e.imune||0)-combatDt);e.atingido=Math.max(0,(e.atingido||0)-combatDt);e.charStop=Math.max(0,(e.charStop||0)-dt);
+ if(t.phase==='windup'||t.phase==='recovery'){const phase=t.phase;t.remaining=Math.max(0,t.remaining-dt);if(t.remaining<=1e-9){if(phase==='windup'){t.phase='recovery';t.remaining=config.recovery;t.pending=true;t.flash=config.flash;}else{t.phase='idle';t.cooldown=config.cooldown;}}}return true;}
+function contact(e){return !variant(e)||!states.has(e)||state(e).phase==='idle';}
+function resolve(s,onHit,line){if(s.paused||s.theEnd>0||!(s.pc?.vidas>0))return 0;let hits=0;for(const e of new Set(s.spritesE||[])){if(!active(s,e))continue;const t=states.get(e);if(!t?.pending)continue;t.pending=false;if(t.map!==s.map)continue;s.assets?.play?.('earth');if(s.pc.imune>0||Math.hypot(s.pc.x-t.x,s.pc.y-t.y)>config.radius||!clear(s,t.x,t.y,s.pc.x,s.pc.y,line))continue;onHit(e,config.damageMultiplier);hits++;if(!(s.pc.vidas>0))break;}return hits;}
+function draw(s){const ctx=s.ctx;if(!ctx)return;for(const e of s.spritesE||[]){if(!active(s,e))continue;const t=states.get(e);if(!t||t.map!==s.map||t.phase!=='windup'&&t.flash<=0)continue;ctx.save();try{ctx.translate(t.x-s.cameraX,t.y-s.cameraY);ctx.beginPath();ctx.arc(0,0,config.radius,0,Math.PI*2);ctx.fillStyle=t.phase==='windup'?'rgba(233,127,42,.15)':'rgba(255,164,61,.36)';ctx.strokeStyle=t.phase==='windup'?'#ffb35a':'#ffdf9e';ctx.lineWidth=1.5;ctx.fill();ctx.stroke();if(t.phase==='windup'){ctx.beginPath();ctx.arc(0,0,config.radius*(1-t.remaining/config.windup),0,Math.PI*2);ctx.stroke();}}finally{ctx.restore();}}}
+function snapshot(s){return (s.spritesE||[]).filter(e=>active(s,e)).map(e=>{const t=state(e);return {x:e.x,y:e.y,phase:t.phase,remaining:t.remaining,cooldown:t.cooldown,pending:t.pending};});}
+return Object.freeze({config,variant,active,deployment,decorate,mark,tick,contact,resolve,draw,snapshot});
+});

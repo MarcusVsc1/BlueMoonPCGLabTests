@@ -23,6 +23,8 @@ var assetsMng = new AssetsManager();
         assetsMng.loadImage("cenario", "assets/cenario.png");
         assetsMng.loadImage("lava", "assets/lava.png");
         assetsMng.loadImage("monster", "assets/monster.png");
+        assetsMng.loadImage("adventureSkeletonFallen", "assets/adventure-skeleton-fallen.png");
+        assetsMng.loadAudio("bones", "assets/bones.wav");
         assetsMng.loadImage("expressoes", "assets/expressoes.png");
         assetsMng.loadImage("explosion", "assets/explosion.png");
         assetsMng.loadAudio("explosion", "assets/explosion.mp3");

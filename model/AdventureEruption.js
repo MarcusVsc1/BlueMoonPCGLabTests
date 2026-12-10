@@ -12,7 +12,7 @@
  function done(cast){return cast.impacted&&cast.age+EPS>=config.frames/config.fps;}
  function impact(scene,cast,onDeath){if(!cast||cast.impacted||cast.age+EPS<config.impactFrame/config.fps||scene.map!==cast.map||!combat().active(scene)||scene.paused||!(scene.pc?.vidas>0)||typeof onDeath!=='function')return 0;
   cast.impacted=true;let hits=0;scene.assets?.play?.('explosion');
-  for(const enemy of new Set(scene.spritesE||[])){if(!eligible(scene,enemy,cast))continue;const dealt=combat().eruptionHit(scene,enemy,cast.definition);if(dealt>0){hits++;if(enemy.vidas===0)onDeath(enemy);}}
+  for(const enemy of new Set(scene.spritesE||[])){if(!eligible(scene,enemy,cast))continue;const dealt=combat().eruptionHit(scene,enemy,cast.definition,cast);if(dealt>0){hits++;if(enemy.vidas===0)onDeath(enemy);}}
   return hits;
  }
  return Object.freeze({config,create,clearLine,eligible,advance,done,impact});

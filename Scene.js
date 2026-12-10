@@ -66,6 +66,7 @@ Scene.prototype.adicionar = function (sprite) {
             this.boss = sprite;
         }
         this.spritesE.push(sprite);
+        globalThis.BMAdventureCombatTelemetry?.spawn(this,sprite);
     }
     if (sprite.props.tipo == "objeto") {
         this.spritesO.push(sprite);
@@ -124,6 +125,9 @@ Scene.prototype.desenhar = function () {
     }
     // BM_RUNE_COMPLETE_V4: renderiza o puzzle e a previa da recompensa, sem registrar objeto coletavel.
     for (var sokoban of this.sokobans) BMRuneComplete.draw(this,sokoban);
+    globalThis.BMAdventureSkeleton?.draw(this);
+    globalThis.BMAdventureOgreImpact?.draw(this);
+    globalThis.BMAdventurePursuitVariants?.draw(this);
     for (var i = 0; i < this.spritesE.length; i++) {
         if (this.spritesE[i].y <= this.pc.y) this.spritesE[i].desenhar(this.ctx);
     }
@@ -187,6 +191,7 @@ Scene.prototype.bmIsNecromancer = function(enemy) {
     return enemy?.props?.tipo === 'npc' && enemy.imagem === 'monster' && enemy.imgX === 3 && enemy.imgY === 1 && !enemy.props?.summoned;
 };
 Scene.prototype.bmNecromancerSameRoom = function(enemy) {
+    if (globalThis.BMAdventureNecromancer?.active(this)) return BMAdventureNecromancer.canAct(this,enemy);
     if (this.stageIndex !== 0 || !this.pc || !this.map || !(enemy.vidas > 0) || (this.toRemove || []).includes(enemy)) return false;
     const graph = this.gamer?.dungeonGenerator?.graph;
     if (!Array.isArray(graph?.nodes)) return false;
@@ -329,16 +334,20 @@ Scene.prototype.mover = function (dt) {
     }
     const bmNavigation = this._bmMode === 'adventure' ? BMAdventureEnemyNavigation : null;
     bmNavigation?.beginFrame(this);
+    globalThis.BMAdventureSkeleton?.tick(this,dt,(enemy,source)=>{if(BMAdventureCombat.settleSkeletonDeath(this,enemy,source))this.bmResolveEnemyDeath(enemy);});
+    globalThis.BMAdventureNecromancer?.tick(this,dt);
     const bmMovedEnemies = new Set();
     for (var i = 0; i < this.spritesE.length; i++) {
         const enemy = this.spritesE[i];
         if (!CombatArena.canContact(this, enemy)) { bmNavigation?.forget(enemy); continue; }
         if (this.bmEnemyAggroExempt(enemy) || this.bmEnemyShouldAct(enemy)) {
             const enemyDt = BMAdventureTemporal.delta(this, enemy, "enemy", dt);
-            if (bmNavigation) bmNavigation.move(this, enemy, enemyDt, dt);
-            else enemy.mover(enemyDt, dt);
+            if(globalThis.BMAdventureOgreImpact?.tick(this,enemy,enemyDt,dt)){bmNavigation?.forget(enemy);continue;}
+            if(globalThis.BMAdventurePursuitVariants?.tickCharge(this,enemy,enemyDt,dt,CollisionSystem,BMAdventureEruption.clearLine)){bmNavigation?.forget(enemy);continue;}
+            const bmMoveEnemy=(step,combatStep)=>bmNavigation?bmNavigation.move(this,enemy,step,combatStep):enemy.mover(step,combatStep);
+            if(globalThis.BMAdventurePursuitVariants?.kind(enemy)==='morcego')globalThis.BMAdventurePursuitVariants.moveBat(this,enemy,enemyDt,dt,bmMoveEnemy);else bmMoveEnemy(enemyDt,dt);
             bmMovedEnemies.add(enemy);
-        } else { bmNavigation?.forget(enemy); this.bmEnemyWait(enemy, BMAdventureTemporal.delta(this, enemy, "enemy", dt), dt); }
+        } else { bmNavigation?.forget(enemy); globalThis.BMAdventurePursuitVariants?.disengage(this,enemy); this.bmEnemyWait(enemy, BMAdventureTemporal.delta(this, enemy, "enemy", dt), dt); }
     }
     this.bmSeparateEnemies(dt, bmMovedEnemies);
     for (var i = 0; i < this.spritesT.length; i++) {
@@ -462,8 +471,11 @@ Scene.prototype.limpar = function () {
 // Shared native death path for direct hits and timed Adventure effects.
 Scene.prototype.bmResolveEnemyDeath = function (enemy) {
     if (BMAdventureCombat.active(this) && (enemy.vidas > 0 || this.toRemove.includes(enemy))) return false;
+    if (BMAdventureCombat.active(this) && enemy._bmSkeletonPending) { this.toRemove.push(enemy); return true; }
+    globalThis.BMAdventureSkeleton?.corpse(this,enemy);
     BMGameOver.kill(this);
     this.toRemove.push(enemy);
+    if (BMAdventureCombat.active(this) && enemy.props?.summoned) return true;
     if (enemy.drop != null) {
         enemy.drop.x = enemy.x
         enemy.drop.y = enemy.y
@@ -506,6 +518,8 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
         BMAdventureUltimateRuntime.resolveImpact(this, enemy => this.bmResolveEnemyDeath(enemy));
         BMAdventureCombat.tickEffects(this, dt, enemy => this.bmResolveEnemyDeath(enemy));
         if (BMGameOver.fatal(this, 'Status')) return;
+        globalThis.BMAdventureOgreImpact?.resolve(this,(enemy,multiplier)=>{BMAdventureCombat.ogreImpact(this,enemy,multiplier);this.pc.imune=2;this.pc.atingido=.3;this.assets.play('damage');});
+        if(BMGameOver.fatal(this,'Impacto do ogro'))return;
     }
 
     //verifica se o piso é de gelo
@@ -523,7 +537,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
             continue;
         }
         //colisao inimigo com pc
-        if (!this.spritesE[i]._bmWitchHidden && CombatArena.canContact(this, this.spritesE[i]) && this.spritesE[i].colidiuCom(this.pc) && ShieldEnemy.canContact(this.spritesE[i])) {
+        if (!this.spritesE[i]._bmWitchHidden && CombatArena.canContact(this, this.spritesE[i]) && this.spritesE[i].colidiuCom(this.pc) && ShieldEnemy.canContact(this.spritesE[i]) && (globalThis.BMAdventureOgreImpact?.contact(this.spritesE[i])??true) && (globalThis.BMAdventurePursuitVariants?.contact(this.spritesE[i])??true)) {
             if (this.pc.imune <= 0) {
                 BMAdventureCombat.contact(this, this.spritesE[i]);
                 if (BMGameOver.fatal(this, BMGameOver.enemyName(this.spritesE[i]))) { this.assets.play('damage'); return; }
@@ -542,7 +556,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                 if (this.spritesT[j].props.modelo === 'espada') {
                     (this.spritesT[j]._hitEnemies ||= new WeakSet()).add(this.spritesE[i]);
                     // BLUEMOON_SHIELD_ENEMY_V1: golpe bloqueado ja foi registrado neste ataque.
-                    if (ShieldEnemy.blocksSword(this.spritesE[i], this.spritesT[j], this)) continue;
+                    if (ShieldEnemy.blocksSword(this.spritesE[i], this.spritesT[j], this)) { globalThis.BMAdventureCombatTelemetry?.impact(this,this.spritesT[j],this.spritesE[i],0,true); continue; }
                 } else if (this.spritesT[j].props.modelo === 'fireball' && BMAdventureCombat.active(this)) {
                     const impact = BMAdventureCombat.projectileImpact(this, this.spritesT[j], this.spritesE[i]);
                     if (!impact.accepted) continue;
@@ -1189,6 +1203,7 @@ Scene.prototype.passo = function (dt) {
         if (inventoryTrack) this.inventory.metrics.track(this, dt, inventoryFrom, this.pc);
         CombatArena.update(this, dt);
         this.checaColisao(dt);
+        globalThis.BMAdventureCombatTelemetry?.tick(this,dt);
         if (this.stageIndex !== currentStage || this.theEnd > 0) BMAdventureUltimateRuntime.endPhase(this);
         if (this.pc.vidas <= 0) return;
         if (currentStage === 0 && this.stageIndex !== 0) {

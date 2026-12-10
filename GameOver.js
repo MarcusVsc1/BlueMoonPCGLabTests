@@ -43,7 +43,7 @@ const BMGameOver = (() => {
         if(e?.props?.bmDamageOrigin==='witchFireball')return 'Bola de fogo da Bruxa';
         return e?.props?.modelo==='rocha'?'Rocha':'Projétil / armadilha de fogo';
     }
-    function fatal(scene,cause){if(scene.pc.vidas>0)return false;if(scene._bmRun&&!scene._bmRun.cause)scene._bmRun.cause=cause;return true;}
+    function fatal(scene,cause){if(scene.pc.vidas>0)return false;globalThis.BMAdventureCombatTelemetry?.finish(scene,'defeat');if(scene._bmRun&&!scene._bmRun.cause)scene._bmRun.cause=cause;return true;}
     // AbortError e esperado quando pause() ou a troca de src interrompem play().
     function playAudio(audio,label='audio'){
         if(!audio)return;

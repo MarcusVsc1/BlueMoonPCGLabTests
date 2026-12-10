@@ -61,8 +61,8 @@ function test(root,ctx,source){
  // These are intentional in-memory mutations, not production edits. If the
  // wiring is refactored, the mutations must be updated rather than skipped.
  for(const [id,anchor,replacement] of [
-  ['navigationCombatClock','bmNavigation.move(this, enemy, enemyDt, dt)','bmNavigation.move(this, enemy, enemyDt, enemyDt)'],
-  ['traditionalCombatClock','enemy.mover(enemyDt, dt)','enemy.mover(enemyDt, enemyDt)'],
+  ['navigationCombatClock','bmNavigation.move(this,enemy,step,combatStep)','bmNavigation.move(this,enemy,step,step)'],
+  ['traditionalCombatClock','enemy.mover(step,combatStep)','enemy.mover(step,step)'],
   ['waitCombatClock','this.bmEnemyWait(enemy, BMAdventureTemporal.delta(this, enemy, "enemy", dt), dt)','this.bmEnemyWait(enemy, BMAdventureTemporal.delta(this, enemy, "enemy", dt), BMAdventureTemporal.delta(this, enemy, "enemy", dt))'],
   ['bossCombatClock','this.bruxa.mover(BMAdventureTemporal.delta(this, this.bruxa, "enemy", dt), dt)','this.bruxa.mover(BMAdventureTemporal.delta(this, this.bruxa, "enemy", dt), BMAdventureTemporal.delta(this, this.bruxa, "enemy", dt))']
  ]){

@@ -1,6 +1,6 @@
 /* Phase topology and map lifecycle; the partida identity is never replaced. */
 (function(root,factory){
-    if(typeof module==='object'&&module.exports)module.exports=api=>factory(api,require('./AdventureMapGenerator'),require('./AdventureMapGraph'),require('./AdventureViewport'),require('./AdventureGraphDiscovery'),require('./AdventureThemeProfiles'),require('./AdventureInfluence'),require('./AdventureContentPlacement'),require('./AdventureEnemyBudget'),require('./AdventureRuntimeInfluence'),require('../utils/AdventureStairRenderer'),require('./AdventureMapContracts'),require('./AdventureGeometryIdentities'));
+    if(typeof module==='object'&&module.exports)module.exports=api=>factory(api,require('./AdventureMapGenerator'),require('./AdventureMapGraph'),require('./AdventureViewport'),require('./AdventureGraphDiscovery'),require('./AdventureThemeProfiles'),require('./AdventureInfluence'),require('./AdventureContentPlacement'),require('./AdventureEnemyBudget'),require('./AdventureRuntimeInfluence'),require('../utils/AdventureStairRenderer'),require('./AdventureMapContracts'),require('./AdventureGeometryIdentities'),require('./AdventureElitePlan'),require('./AdventureEliteDeployment'));
     else root.BMAdventurePhases=factory({
         active:s=>BMAdventureMode.active(s),
         combat:s=>BMAdventureCombat.active(s),
@@ -16,6 +16,8 @@
         spawn:(s,positions)=>BMAdventureCombat.spawnExperimentalEnemies(s,positions),
         reward:(s,p)=>{const item=s.gamer.criarPoder(p.kind,p.x,p.y);item._bmAdventurePlacedReward=true;s.estagio.sprites.push(item);s.incluirInimigos();},
         budgetMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureBudget'),
+        variantBudgetMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureVariantBudget'),
+        skeletonMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureElite'),
         placementMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventurePlacement'),
         tile:(m,x,y)=>CollisionSystem.tile(m,x,y),
         navigation:(m,profile)=>BMAdventureNavigation.snapshot(m,profile),
@@ -31,8 +33,8 @@
         identityMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureIdentity'),
         graphMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureGraph')||'procedural',
         seed:()=>new URLSearchParams(root.location?.search||'').get('seed')??String(Math.floor(Math.random()*4294967296))
-    },root.BMAdventureMapGenerator,root.BMAdventureMapGraph,root.BMAdventureViewport,root.BMAdventureGraphDiscovery,root.BMAdventureThemeProfiles,root.BMAdventureInfluence,root.BMAdventureContentPlacement,root.BMAdventureEnemyBudget,root.BMAdventureRuntimeInfluence,root.BMAdventureStairRenderer,root.BMAdventureMapContracts,root.BMAdventureGeometryIdentities);
-})(globalThis,function(api,G,Graph,V,D,Themes,I,Placement,Budget,Runtime,Stairs,Contracts,Identities){
+    },root.BMAdventureMapGenerator,root.BMAdventureMapGraph,root.BMAdventureViewport,root.BMAdventureGraphDiscovery,root.BMAdventureThemeProfiles,root.BMAdventureInfluence,root.BMAdventureContentPlacement,root.BMAdventureEnemyBudget,root.BMAdventureRuntimeInfluence,root.BMAdventureStairRenderer,root.BMAdventureMapContracts,root.BMAdventureGeometryIdentities,root.BMAdventureElitePlan,root.BMAdventureEliteDeployment);
+})(globalThis,function(api,G,Graph,V,D,Themes,I,Placement,Budget,Runtime,Stairs,Contracts,Identities,ElitePlan,EliteDeployment){
     'use strict';
     const SIZE=32;
     const catalog=Object.freeze([
@@ -50,6 +52,19 @@
     function graphDiscovery(s){if(!api.active(s))return null;return {phase:phaseOf(s,index(s))+1,theme:phaseProfile(s,index(s))?.name??null,...D.snapshot(discovery(s))};}
     function markBossDefeated(s,id=index(s)){return api.active(s)&&D.defeated(discovery(s),id);}
     function geometryPlan(s){return api.active(s)&&phaseOf(s,index(s))===0?state(s).identityPlan??null:null;}
+    // 13C.1: diagnostic only. The next-phase placeholder has no generated graph.
+    function elitePlan(s){if(!api.active(s)||!state(s).graph||phaseOf(s,index(s))!==0)return null;const t=state(s);if(!t.elitePlan)t.elitePlan=ElitePlan.plan(t.graph,{seed:t.seed,phase:phaseOf(s,index(s))+1});return t.elitePlan;}
+    function skeletonDeployment(s){if(!api.active(s)||state(s).budgetMode!=='tactical')return null;const mode=api.skeletonMode?.();if(!['on','caveira'].includes(mode))return null;return globalThis.BMAdventureSkeleton?.deployment(placement(s),elitePlan(s),index(s),mode)??null;}
+    function necromancerDeployment(s){if(!api.active(s)||state(s).budgetMode!=='tactical')return null;return globalThis.BMAdventureNecromancer?.deployment(placement(s),elitePlan(s),index(s),api.skeletonMode?.())??null;}
+    function shieldDeployment(s){if(!api.active(s)||state(s).budgetMode!=='tactical')return null;return globalThis.BMAdventureShieldCounter?.deployment(placement(s),elitePlan(s),index(s),api.skeletonMode?.())??null;}
+    function ogreDeployment(s){if(!api.active(s)||state(s).budgetMode!=='tactical')return null;return globalThis.BMAdventureOgreImpact?.deployment(placement(s),elitePlan(s),index(s),api.skeletonMode?.())??null;}
+    function pursuitDeployment(s){if(!api.active(s)||state(s).budgetMode!=='tactical')return null;return globalThis.BMAdventurePursuitVariants?.deployment(placement(s),elitePlan(s),index(s),api.skeletonMode?.())??null;}
+    // 13C.3: natural deployment is only active in the tactical profile. Named variants and 'on' remain diagnostic modes.
+    function variantDeployment(s){if(!api.active(s))return null;const t=state(s),mode=api.skeletonMode?.();if(t.budgetMode!=='tactical'||(mode!=null&&mode!=='natural')||!t.graph||phaseOf(s,index(s))!==0||api.placementMode?.()==='fixed')return null;
+        if(!t.variantDeployment)t.variantDeployment=EliteDeployment.plan(t.graph,{seed:t.seed,phase:phaseOf(s,index(s))+1,roster:i=>placement(s,i)?.enemies||[],canDeploy:(i,v)=>api.variantBudgetMode?.()!=='balanced'||globalThis.BMAdventureVariantBudget.eligible(placement(s,i),v)});return t.variantDeployment;}
+    // Effective roster is separate from the immutable geometric placement and the legacy audit profile.
+    const variantBudgetCache=new WeakMap();
+    function variantBudget(s,i=index(s)){if(!api.active(s)||api.variantBudgetMode?.()!=='balanced')return null;const deployment=variantDeployment(s),d=deployment?.deployments.find(v=>v.mapId===i);if(!d)return null;const base=placement(s,i);if(!base)return null;if(!variantBudgetCache.has(base))variantBudgetCache.set(base,globalThis.BMAdventureVariantBudget.reconcile(base,EliteDeployment.decorate(base.enemies,deployment,i),d));return variantBudgetCache.get(base);}
     function phaseProfile(s,i){const t=state(s);return phaseOf(s,i)===0&&t.themed?{id:t.profile.id,name:t.profile.name,difficulty:t.difficulty}:null;}
     function descriptor(s,i){const t=state(s);if(!t.descriptors.has(i)){let d;
         if(!t.graph){d=catalog[i];if(i===1||i===2)d=G.generate(d,t.seed,t.algorithm);}
@@ -63,7 +78,7 @@
     function mapContracts(s,create=true){return Contracts.mapState(s._bmAdventure,phaseOf(s,index(s)),index(s),create);}
     function safePoint(map,p){return !!p&&(!api.walkable||!!map?.cells&&api.walkable(map,Math.floor(p.x/SIZE),Math.floor(p.y/SIZE)));}
     function arrivalPoint(s,from,to,kind,d){const t=state(s),phaseChange=phaseOf(s,from)!==phaseOf(s,to);return t.graph?(phaseChange?d.start:point(d.portals?.find(p=>p.target===from&&!p.phase))):kind==='back'?point(d.exit):kind==='next'?{x:48,y:48}:d.start;}
-    function portals(s){const i=index(s),t=state(s),hostiles=live(s).length,contract=mapContracts(s,false);return rawPortals(s).map(p=>{const cached=t.maps.get(p.target);const destSafe=!cached||safePoint(cached.stage.mapa,arrivalPoint(s,i,p.target,p.kind,descriptor(s,p.target)));return {...p,...Contracts.evaluate(contract,p.target,{phase:p.kind==='phase',visited:t.visited.has(p.target),hostiles,sourceSafe:safePoint(s.map,p),destinationSafe:destSafe})};});}
+    function portals(s){const i=index(s),t=state(s),hostiles=live(s).length+(globalThis.BMAdventureSkeleton?.pending(s)||0),contract=mapContracts(s,false);return rawPortals(s).map(p=>{const cached=t.maps.get(p.target);const destSafe=!cached||safePoint(cached.stage.mapa,arrivalPoint(s,i,p.target,p.kind,descriptor(s,p.target)));return {...p,...Contracts.evaluate(contract,p.target,{phase:p.kind==='phase',visited:t.visited.has(p.target),hostiles,sourceSafe:safePoint(s.map,p),destinationSafe:destSafe})};});}
     function registerPortalRequirement(s,target,id,satisfied=false){if(!api.active(s)||transitioning(s)||!rawPortals(s).some(p=>p.target===target))return false;return Contracts.gate(mapContracts(s),target,id,satisfied);}
     function setPortalRequirement(s,target,id,satisfied){return !!(api.active(s)&&!transitioning(s)&&Contracts.setGate(mapContracts(s,false),target,id,satisfied));}
     function registerPuzzle(s,id,options){return !!(api.active(s)&&!transitioning(s)&&Contracts.registerPuzzle(mapContracts(s),id,options));}
@@ -75,15 +90,15 @@
     const transitioning=s=>!!(api.active(s)&&state(s).transition);
     function matrix(d){return G.matrix(d);}
     const live=s=>[...new Set([...(s.spritesE||[]),...(s.estagio?.sprites||[])])].filter(e=>Contracts.hostile(e)&&!s.toRemove?.includes(e));
-    function status(s){if(!api.active(s))return null;const d=current(s);if(!d)return null;const i=index(s),t=state(s),p=portals(s),next=p.find(v=>v.kind!=='back'),phase=phaseOf(s,i);return {index:i+1,total:(t.graph?.count??3)+1,id:d.id,phaseIndex:phase+1,profile:phaseProfile(s,i),mapIndex:phase?1:i+1,columns:d.columns,lines:d.lines,remainingEnemies:live(s).length,exit:next?{x:next.x,y:next.y}:null,exitOpen:!!next?.open,portals:p,transition:t.transition?.leg??null,seed:t.seed,generated:!!d.generated,generation:d.generation??null,graph:t.graph&&phase===0?{...t.graph,current:i,visited:[...t.visited].sort((a,b)=>a-b)}:null};}
+    function status(s){if(!api.active(s))return null;const d=current(s);if(!d)return null;const i=index(s),t=state(s),p=portals(s),next=p.find(v=>v.kind!=='back'),phase=phaseOf(s,i);return {index:i+1,total:(t.graph?.count??3)+1,id:d.id,phaseIndex:phase+1,profile:phaseProfile(s,i),mapIndex:phase?1:i+1,columns:d.columns,lines:d.lines,remainingEnemies:live(s).length+(globalThis.BMAdventureSkeleton?.pending(s)||0),exit:next?{x:next.x,y:next.y}:null,exitOpen:!!next?.open,portals:p,transition:t.transition?.leg??null,seed:t.seed,generated:!!d.generated,generation:d.generation??null,graph:t.graph&&phase===0?{...t.graph,current:i,visited:[...t.visited].sort((a,b)=>a-b)}:null};}
     // Initial planning fields are cached by descriptor; never consult live terrain here.
     const planningInfluenceCache=new WeakMap();
-    function influencePlanning(s){const d=current(s);let cache=planningInfluenceCache.get(d);if(!cache){const m=matrix(d),i=index(s),t=state(s),all=t.graph?(d.portals||[]):[...(i>0&&phaseOf(s,i-1)===phaseOf(s,i)?[{x:1,y:1,phase:false}]:[]),...(d.exit?[{...d.exit,phase:phaseOf(s,i+1)!==phaseOf(s,i)}]:[])];const points=ps=>ps.map(({x,y})=>({x,y}));const entries=points(all.filter(p=>!p.phase));if(i===0||phaseOf(s,i)!==phaseOf(s,i-1)||!entries.length)entries.push({x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)});const portals=points(all),exits=points(all.filter(p=>p.phase));const fields=I.structural(m,{entries,portals,exits});cache={m,sources:Object.freeze(Object.fromEntries(Object.entries({entries,portals,exits}).map(([k,v])=>[k,Object.freeze(v.map(Object.freeze))]))),fields,summary:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,I.summary(v)]))};planningInfluenceCache.set(d,cache);}return cache;}
+    function influencePlanning(s,i=index(s)){const d=descriptor(s,i);let cache=planningInfluenceCache.get(d);if(!cache){const m=matrix(d),t=state(s),all=t.graph?(d.portals||[]):[...(i>0&&phaseOf(s,i-1)===phaseOf(s,i)?[{x:1,y:1,phase:false}]:[]),...(d.exit?[{...d.exit,phase:phaseOf(s,i+1)!==phaseOf(s,i)}]:[])];const points=ps=>ps.map(({x,y})=>({x,y}));const entries=points(all.filter(p=>!p.phase));if(i===0||phaseOf(s,i)!==phaseOf(s,i-1)||!entries.length)entries.push({x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)});const portals=points(all),exits=points(all.filter(p=>p.phase));const fields=I.structural(m,{entries,portals,exits});cache={m,sources:Object.freeze(Object.fromEntries(Object.entries({entries,portals,exits}).map(([k,v])=>[k,Object.freeze(v.map(Object.freeze))]))),fields,summary:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,I.summary(v)]))};planningInfluenceCache.set(d,cache);}return cache;}
     // Plan once per descriptor, independent of traversal order and combat RNG.
     const placementCache=new WeakMap();
-    function placement(s){if(!api.active(s))return null;const d=current(s),t=state(s),i=index(s);if(!t.graph||!d.generated||api.placementMode?.()==='fixed')return null;
-        let plan=placementCache.get(d);if(!plan){const c=influencePlanning(s);const node=t.graph.nodes[i],encounter=t.budgetMode==='fixed'?null:Budget.plan({seed:t.seed,id:d.id,role:node.role,size:node.size,difficulty:t.difficulty});plan=Placement.plan(c.m,{seed:t.seed,id:d.id,role:node.role,encounter,fields:c.fields,sources:c.sources,start:{x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)}});placementCache.set(d,plan);}return plan;}
-    function spawnContent(s){const plan=placement(s);if(!plan)return api.spawn(s);const spawned=api.spawn(s,plan.enemies);if(spawned!==false)for(const p of plan.rewards)api.reward?.(s,p);return spawned;}
+    function placement(s,i=index(s)){if(!api.active(s))return null;const d=descriptor(s,i),t=state(s);if(!t.graph||!d.generated||api.placementMode?.()==='fixed')return null;
+        let plan=placementCache.get(d);if(!plan){const c=influencePlanning(s,i);const node=t.graph.nodes[i],encounter=t.budgetMode==='fixed'?null:Budget.plan({seed:t.seed,id:d.id,role:node.role,size:node.size,difficulty:t.difficulty,profile:t.budgetMode==='tactical'?'tactical':t.budgetMode==='expanded'?'expanded':'classic'});plan=Placement.plan(c.m,{seed:t.seed,id:d.id,role:node.role,encounter,fields:c.fields,sources:c.sources,start:{x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)}});placementCache.set(d,plan);}return plan;}
+    function spawnContent(s){const plan=placement(s);if(!plan)return api.spawn(s);const deployment=skeletonDeployment(s),necro=necromancerDeployment(s);const enemies=deployment?globalThis.BMAdventureSkeleton.decorate(plan.enemies,deployment):plan.enemies;const shield=shieldDeployment(s),decorated=necro?globalThis.BMAdventureNecromancer.decorate(enemies,necro):enemies;const shielded=shield?globalThis.BMAdventureShieldCounter.decorate(decorated,shield):decorated;const ogre=ogreDeployment(s);const ogred=ogre?globalThis.BMAdventureOgreImpact.decorate(shielded,ogre):shielded;const pursuit=pursuitDeployment(s);const forced=pursuit?globalThis.BMAdventurePursuitVariants.decorate(ogred,pursuit):ogred;const natural=variantDeployment(s);const adjusted=variantBudget(s);const spawned=api.spawn(s,adjusted?adjusted.enemies:natural?EliteDeployment.decorate(forced,natural,index(s)):forced);if(spawned!==false)globalThis.BMAdventureCombatTelemetry?.budget(s,adjusted?.budget??plan.budget);if(spawned!==false)for(const p of plan.rewards)api.reward?.(s,p);return spawned;}
     // Runtime influence uses live terrain; placement uses the initial descriptor.
     function influenceRuntime(s,profile='ground'){
         // CommonJS planning fixtures have no navigation adapter. Browser mode
@@ -129,10 +144,11 @@
     }
     function swap(s,t,tr){const run=s._bmAdventure,p=s.pc,old=s.estagio,d=descriptor(s,tr.to),phaseChange=phaseOf(s,tr.from)!==phaseOf(s,tr.to);
         // Only the current phase retains visited maps. Projectiles and transient visual effects never travel.
+        globalThis.BMAdventureCombatTelemetry?.leave(s);
         if(phaseChange){api.endUltimate(s);api.clearStatus(s,p);Contracts.clearPhase(run);t.maps.clear();t.visited.clear();t.descriptors.clear();t.descriptors.set(tr.to,d);}else{api.cancelCast?.(s);t.maps.set(tr.from,{stage:old,arrays:Object.fromEntries(lists.map(k=>[k,s[k]||[]])),cursor:s.spriteCounter,boss:s.boss,bruxa:s.bruxa});}
         api.clearDamage(s);s.limparCena();s.toRemove=[];s.spritesT=[];s.spritesTE=[];s.spritesXP=[];s.extras=[];s.paintCorridor=[];s.sceneMessages=[];s.dialogo='';s.caution=false;s.boss=null;s.bruxa=null;
         s.gamer.estagios[s.stageIndex]=tr.stage;s.estagio=tr.stage;s.map=tr.stage.mapa;
-        Object.assign(run,{phaseIndex:phaseOf(s,tr.to),mapIndex:tr.to,roomId:d.id,width:d.columns*SIZE,height:d.lines*SIZE,start:{...d.start},combatSpawned:!!tr.cached});
+        Object.assign(run,{phaseIndex:phaseOf(s,tr.to),mapIndex:tr.to,roomId:d.id,width:d.columns*SIZE,height:d.lines*SIZE,start:{...d.start},combatSpawned:!!tr.cached});globalThis.BMAdventureCombatTelemetry?.enter(s,{theme:d.generation?.theme,identity:d.generation?.identity,difficulty:phaseProfile(s,tr.to)?.difficulty});
         if(phaseChange){t.discovery=null;discovery(s);}else D.enter(discovery(s),tr.from,tr.to);
         const arrival=arrivalPoint(s,tr.from,tr.to,tr.kind,d);
         if(!arrival)throw Error('Portal recíproco ausente');t.visited.add(tr.to);
@@ -158,5 +174,5 @@
         cells.sort((a,b)=>a.d-b.d||a.y-b.y||a.x-b.x);const out=[];
         for(const p of cells.slice(0,count)){const e=s.gamer.criarInimigo(type,p.x,p.y);if(!e)throw Error('Fábrica de inimigo indisponível.');e.vidas=e.maxVidas=hp;e._bmAdventureDefense=defense;e._bmAdventureContactDamage=damage;e._bmDebugSpawn=true;s.estagio.sprites.push(e);out.push(e);}s.incluirInimigos();return out;
     }
-    return Object.freeze({catalog,current,matrix,status,camera,advance,draw,spawnEnemy,transitioning,tickTransition,graphDiscovery,geometryPlan,markBossDefeated,influence,setInfluenceLayer,placement,navigation,planningInfluence,registerPortalRequirement,setPortalRequirement,registerPuzzle,completePuzzle,puzzleStatus,claimPuzzleReward,puzzleSkillOffer});
+    return Object.freeze({catalog,current,matrix,status,camera,advance,draw,spawnEnemy,transitioning,tickTransition,graphDiscovery,geometryPlan,elitePlan,skeletonDeployment,necromancerDeployment,shieldDeployment,ogreDeployment,pursuitDeployment,variantDeployment,variantBudget,markBossDefeated,influence,setInfluenceLayer,placement,navigation,planningInfluence,registerPortalRequirement,setPortalRequirement,registerPuzzle,completePuzzle,puzzleStatus,claimPuzzleReward,puzzleSkillOffer});
 });

@@ -104,6 +104,17 @@ Sprite.prototype.desenhar = function (ctx) {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
     }
+    const bmSkeletonTint=img==='monster'&&this._bmAdventureVariant==='caveira-retorno';
+    const bmNecroTint=img==='monster'&&this._bmAdventureVariant==='necromante-reanimacao';
+    const bmOgreTint=img==='monster'&&this._bmAdventureVariant==='ogro-impacto';
+    const bmImpTint=img==='monster'&&this._bmAdventureVariant==='diabinho-investida';
+    const bmBatTint=img==='monster'&&this._bmAdventureVariant==='morcego-aceleracao';
+    const bmPreviousFilter=ctx.filter;
+    if(bmSkeletonTint)ctx.filter='hue-rotate(95deg) saturate(1.25)';
+    if(bmNecroTint)ctx.filter='hue-rotate(245deg) saturate(1.5)';
+    if(bmOgreTint)ctx.filter='hue-rotate(325deg) saturate(1.6)';
+    if(bmImpTint)ctx.filter='hue-rotate(335deg) saturate(1.8)';
+    if(bmBatTint)ctx.filter='hue-rotate(155deg) saturate(1.65)';
     ctx.drawImage(
         sheet,
         (144 * picX + (F % 3) * 48) * sourceScale,
@@ -115,6 +126,8 @@ Sprite.prototype.desenhar = function (ctx) {
         30,
         30
     );
+    if(bmSkeletonTint||bmNecroTint||bmOgreTint||bmImpTint||bmBatTint)ctx.filter=bmPreviousFilter||'none';
+    if(bmNecroTint)globalThis.BMAdventureNecromancer?.drawBond(this,ctx);
     if(this.props.tipo == "npc" && this.maxVidas > 1){
         ctx.fillStyle = "white";
         ctx.fillRect(-this.w,-this.h * 2.5,this.lifebar,5);
