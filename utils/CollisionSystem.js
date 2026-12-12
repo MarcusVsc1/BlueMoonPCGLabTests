@@ -16,6 +16,7 @@ class CollisionSystem {
     }
     static solid(map,x,y,s) {
         if(BMAbyss.isPit(this.tile(map,x,y)) && BMAbyss.allowsPit(s,map)) return false; // BM_ABYSS_FALL_V2
+        if(globalThis.BMAdventurePuzzleCombatIsolation?.blocksMovement(s,map,x,y))return true;
         const tile = this.tile(map,x,y);
         return !tile || Number(tile.tipo) === 13 || (s.atravessa != 1 && Number(tile.tipo) >= 6); // BLUEMOON_COMBAT_ARENA_V1
     }
@@ -382,6 +383,7 @@ class CollisionSystem {
         if(puzzle?._bmRuneComplete) return false; // BM_RUNE_COMPLETE_V4
         if(puzzle?.room?.cells && !puzzle.room.cells.some(c=>c.x===x+dir.x && c.y===y+dir.y)) return false;
         if(scene.sokobans?.some(p=>p.boxes.some(b=>b!==box && b.posX===x+dir.x && b.posY===y+dir.y))) return false;
+        if(puzzle?._bmAdventureSokoban&&!globalThis.BMAdventureSokoban?.canPush(scene,puzzle,box,dir))return false;
         const duration=this.runeSlideDuration(pc,sword);
         const start={x:box.x,y:box.y,elapsed:0,duration};
         from.tipo=0; box.posX+=dir.x;box.posY+=dir.y;
@@ -412,7 +414,7 @@ class CollisionSystem {
             }
         }
     }
-    static resetPuzzle(puzzle,scene) {
+    static restorePuzzleBoxes(puzzle,scene) {
         if(puzzle._bmRuneComplete) return false; // BM_RUNE_COMPLETE_V4
         const map=scene.map,z=this.size(map);
         // Limpa TODAS as origens antes de marcar os destinos do reset.
@@ -425,6 +427,11 @@ class CollisionSystem {
             delete b._bmRunePending;
             delete b._bmRunePulse;
         }
+        puzzle.countDown=.5;return true;
+    }
+    static resetPuzzle(puzzle,scene) {
+        if(!this.restorePuzzleBoxes(puzzle,scene))return false;
+        const map=scene.map,z=this.size(map);
         const p=scene.pc;p.x=(puzzle.room.cells[0].x+puzzle.startCell.y+.5)*z;p.y=(puzzle.room.cells[0].y+puzzle.startCell.x+.5)*z;
         p.vx=p.vy=0;this.sync(p,map);puzzle.countDown=.5;
         for(const sword of scene.spritesT) if(sword.props?.modelo==='espada') {sword._collisionExpired=true;scene.toRemove.push(sword);}

@@ -5,7 +5,7 @@
  const implemented=new Set(['arcane-convergence','eruption','temporal-rupture']);
  function state(scene){if(!U.active(scene))return null;let s=runs.get(scene._bmAdventure);if(!s){s={held:true,outro:null,eruption:null,charged:false};runs.set(scene._bmAdventure,s);}return s;}
  function allowed(scene){return U.active(scene)&&scene.pc?.vidas>0&&!scene.paused&&!scene.pc.falling;}
- function activate(scene){if(!allowed(scene))return false;const u=U.snapshot(scene);if(!u?.ready||!implemented.has(u.acquired)||state(scene).eruption)return false;if(u.acquired==='eruption'&&(!scene.map||!Number.isFinite(scene.pc.x)||!Number.isFinite(scene.pc.y)))return false;const d=U.activate(scene);if(!d)return false;if(d.resetMagicCooldown)scene.pc.spCD=0;state(scene).outro=null;if(d.id==='eruption')state(scene).eruption=E.create(scene,d);if(d.id==='temporal-rupture')scene.assets?.play?.('ultimateTime');return true;}
+ function activate(scene){if(globalThis.BMAdventurePuzzleCombatIsolation?.inside(scene))return false;if(!allowed(scene))return false;const u=U.snapshot(scene);if(!u?.ready||!implemented.has(u.acquired)||state(scene).eruption)return false;if(u.acquired==='eruption'&&(!scene.map||!Number.isFinite(scene.pc.x)||!Number.isFinite(scene.pc.y)))return false;const d=U.activate(scene);if(!d)return false;if(d.resetMagicCooldown)scene.pc.spCD=0;state(scene).outro=null;if(d.id==='eruption')state(scene).eruption=E.create(scene,d);if(d.id==='temporal-rupture')scene.assets?.play?.('ultimateTime');return true;}
  // Called once per active simulation step, before native player behaviour. A fresh press is required.
  function step(scene,dt,held=false){const s=state(scene);if(!s)return false;if(!allowed(scene)){s.held=true;return false;}if(!Number.isFinite(dt)||dt<0)return false;
   const u=U.snapshot(scene);if(u.demo&&u.acquired&&!s.charged&&new URLSearchParams(root.location?.search||'').get('bmAdventureUltimateCharge')==='full'){s.charged=true;for(let i=0;i<10;i++)U.awardPuzzle(scene,'__ultimateDemoCharge:'+i);}
@@ -15,7 +15,7 @@
   const edge=!!held&&!s.held;s.held=!!held;return edge&&activate(scene);
  }
  function suspend(scene){const s=state(scene);if(s)s.held=true;}
- function resolveImpact(scene,onDeath){const s=state(scene);if(!s||!allowed(scene))return 0;return E.impact(scene,s.eruption,onDeath);}
+ function resolveImpact(scene,onDeath){if(globalThis.BMAdventurePuzzleCombatIsolation?.inside(scene))return 0;const s=state(scene);if(!s||!allowed(scene))return 0;return E.impact(scene,s.eruption,onDeath);}
  // Chamador explícito de fim de fase/run. Não usar em portas ou troca de sala.
  function endPhase(scene,preserveCharge=false){const s=scene?._bmAdventure&&runs.get(scene._bmAdventure);if(s){s.held=true;s.outro=null;s.eruption=null;}return U.clearForPhase(scene,preserveCharge);}
  function leaveMap(scene){const s=state(scene);if(s){s.held=true;s.eruption=null;}}

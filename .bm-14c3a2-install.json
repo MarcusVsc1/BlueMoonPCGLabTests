@@ -1,0 +1,13 @@
+{
+  "version": "14C.3A.2",
+  "hashes": {
+    "model/AdventurePhases.js": "2072800d490817c16ea28951154c832aef41960a206b68ab2d11ce094d81d020",
+    "index.html": "b9fcad7550877ceff479ddfad97931bf54a870cd9c5079a9358086ee3cc98277",
+    "model/AdventureContentPlacement.js": "93dc99c1ee9203b1b8d89252e8a54fccec52c21f102c277e5e4687da453e5a34",
+    "model/AdventureMirrorPhasePlan.js": "16cfb0afef2a12bc66fcf8e54b7e9cf1ce4ba8bc6991077fd42110411a2ab438",
+    "model/AdventurePuzzlePlacement.js": "b0fcd4411a10f7c2685d9c11cad9340c447ef48f1a8ebec545ede3d3d2c79829",
+    "model/AdventureMirrorPlacement.js": "ab446629742980cfdceff6652615042404a76736ed87f1737138bee4053da338",
+    "model/AdventureMirrorRuntime.js": "435591f0156737158a2076a298fde1889b99a9a92b7ff74cf15a4aa15fc43b22",
+    "tests/adventure/mirror-runtime.test.js": "b087fa2cdc05dd8b483bc13158089d8cd82b7db7858aea17add4d2bbe82a1479"
+  }
+}

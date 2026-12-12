@@ -1,0 +1,16 @@
+{
+  "version": "14C.3B.2",
+  "installerRevision": 2,
+  "hashes": {
+    "model/AdventurePhases.js": "e17e6854b9b430364a7e5727b7d2e2dc2bad7ed9d693db3d3613777d461b8227",
+    "index.html": "bf2eff359f80669d944464170e85d4fbac38f7bf3e27f72a5a07a671603de5dd",
+    "model/AdventureMimicPhasePlan.js": "f4ed26d9a8c940c961f4104ba12907aba1c82ca9f227b1b6564ae7835ad48e6f",
+    "model/AdventureCombat.js": "23c38af9d274bf8c39ab1d8472889ea0d4773c6f3f6266b8f8778ed4fde34836",
+    "Scene.js": "d667f1438c9bb758ef88668c0d5b5cf50247e4f8a1e31096731917fbe5c7b747",
+    "utils/MimicDungeonRuntime.js": "d5e5276ab9178bbf694806d03cc275089a42c3fa2fe436ab79e2cf2e1c1fd490",
+    "model/AdventurePuzzleCombatIsolation.js": "9db74c9e72a6928d1aa5a1eb952f25817273a50bc030bc5f3957ffd4f957152a",
+    "model/AdventureMimicRuntime.js": "5f1320ab8a634bacad5b0b76219a6387968924cb29d4628d30869776efa0031d",
+    "tests/adventure/mimic-runtime.test.js": "056f259be8661a26b58b0a2232eedb195d3e414a4d1116378d2e5e142226b056",
+    "tests/adventure/mimic-stage-lifecycle.test.js": "30d353eeb71e8d1244f235beb3e178e45d86c773e7a9e4f94fe0317a3703a122"
+  }
+}

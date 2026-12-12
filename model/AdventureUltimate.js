@@ -33,7 +33,7 @@
  // Só o agente/solver deve chamar isto após uma conclusão real. ID estável por run.
  function awardPuzzle(scene,id){const s=state(scene);if(!s||!alive(scene)||typeof id!=='string'||!id.trim())return 0;const key='puzzle:'+id;if(s.claimedIds.has(key))return 0;s.claimedIds.add(key);const delta=award(s,config.puzzle);globalThis.BMAdventureCombatTelemetry?.add(scene,'ultimateCharge',delta);return delta;}
  // API de ciclo de vida. Na 11A nenhum controle chama activate/tick e nenhum efeito é aplicado.
- function activate(scene){const s=state(scene);if(!s||!alive(scene)||!snapshot(scene).ready)return null;const d=byId.get(s.acquired);s.energy=0;s.remaining=d.duration;globalThis.BMAdventureCombatTelemetry?.add(scene,'ultimateActivations',1,d.id);return d;}
+ function activate(scene){if(globalThis.BMAdventurePuzzleCombatIsolation?.inside(scene))return null;const s=state(scene);if(!s||!alive(scene)||!snapshot(scene).ready)return null;const d=byId.get(s.acquired);s.energy=0;s.remaining=d.duration;globalThis.BMAdventureCombatTelemetry?.add(scene,'ultimateActivations',1,d.id);return d;}
  // dt em segundos de simulação ativa (não usar tempo de parede; menus não devem chamar tick).
  function clearForPhase(scene,preserveCharge=false){const run=scene?._bmAdventure,s=run&&sessions.get(run);if(!s)return false;if(!preserveCharge||s.remaining>0)s.energy=0;s.remaining=0;return true;}
  function tick(scene,dt){if(!Number.isFinite(dt)||dt<0)throw new RangeError('Delta de tempo inválido');const s=state(scene);if(!s||!alive(scene))return false;const was=s.remaining>0;s.remaining=Math.max(0,s.remaining-dt);if(s.remaining<1e-9)s.remaining=0;return was&&s.remaining===0;}

@@ -1,0 +1,13 @@
+{
+  "version": "14C.5B",
+  "installerRevision": 2,
+  "hashes": {
+    "model/AdventurePhases.js": "7f81d7b99e5a196de8ee25f5d0d353bb78bb2dbd6b05c921cc29cfaa036197a1",
+    "Scene.js": "0680e874d65eb6fd4eba17735212d13505a1d2fa2a64d4e34471697f69559887",
+    "model/AdventureCombat.js": "9b4e08986628683e365d7a4c8f4260603b3a375e993bf23eb8b2c610e474fec0",
+    "utils/AssetsInitializer.js": "cebbf90ee4dda01b152942534f0bca5635dff5962ecba37fdbd9cc280861fc8d",
+    "index.html": "3b8db8e370d0c952ae205aeb5194d3e08267ad202acde16679eed09e221612a2",
+    "model/AdventureSpikeRuntime.js": "769b36cb4959cacc4dfd8b3acf06b42a72ab102ef107956e52a2ded94ddc46ba",
+    "tests/adventure/spike-runtime.test.js": "0af0251f0a981a0f3cddfef9c34a397a145ae913eaf14d2b5be866b1f043fd16"
+  }
+}

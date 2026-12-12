@@ -10,12 +10,20 @@ function unit(root=rootDefault){
  // Parse the actual inline JavaScript, including the patched input handler.
  const inline=src.match(/<script>\s*([\s\S]*?)<\/script>/);assert(inline);new vm.Script(inline[1]);
  // Execute the actual casting branch, including insufficient mana, not a duplicate.
- const castCode=slice(src,"if (input.comandos['fireball'].valor == 1 && this.spCD <= 0 && this.globalCD <= 0)","\n\n                }\n            }\n        }");
+ const castCode=slice(src,"if (input.comandos['fireball'].valor == 1 && this.spCD <= 0 && this.globalCD <= 0","\n\n                }\n            }\n        }");
  let shots=0;const c=vm.createContext({BMAdventureCombat:Combat,BMAdventureMana:Mana,input:{comandos:{fireball:{valor:1}}},Sprite:function(o){Object.assign(this,o);},desenhaTiro(){},moverTiro(){},alinharOrigemFireball(){},assetsMng:{play(){}}});
  const s=makeScene();s.adicionar=()=>shots++;s.pc.scene=s;
  const cast=(m)=>{Object.assign(s.pc,{mana:m,spCD:0,globalCD:0,charStop:0});c.player=s.pc;vm.runInContext('(function(){'+castCode+'}).call(player)',c);return [s.pc.mana,s.pc.spCD,s.pc.globalCD,s.pc.charStop];};
  assert.deepEqual(cast(4),[4,0,0,0]);assert.equal(shots,0);assert.deepEqual(cast(5),[0,2,.2,.3]);assert.equal(shots,1);
- s._bmMode='traditional';assert.deepEqual(cast(0),[0,0,.2,.3]);assert.deepEqual(cast(1),[0,2,.2,.3]);assert.equal(shots,2);
+ // Exercise the real isolation predicate in the actual casting branch.
+ const isolation=require('../../model/AdventurePuzzleCombatIsolation');
+ const map={SIZE:32};s.map=map;s.pc.x=112;s.pc.y=144;
+ isolation.register(map,{rect:{x:3,y:3,w:5,h:5},door:{x:2,y:4},outside:{x:1,y:4}});
+ c.BMAdventurePuzzleCombatIsolation=isolation;
+ assert(isolation.inside(s));assert.deepEqual(cast(5),[5,0,0,0]);assert.equal(shots,1);
+ s.pc.x=48;assert(!isolation.inside(s));assert.deepEqual(cast(5),[0,2,.2,.3]);assert.equal(shots,2);
+ isolation.complete(map);delete c.BMAdventurePuzzleCombatIsolation;delete s.map;
+ s._bmMode='traditional';assert.deepEqual(cast(0),[0,0,.2,.3]);assert.deepEqual(cast(1),[0,2,.2,.3]);assert.equal(shots,3);
  // Execute actual pickup dispatch in Scene.checaColisao.
  const recovery=slice(sceneSrc,'if (BMAdventureMana.active(this)) {\n                // A mana já é real.','\n            var idx = this.estagio.sprites.indexOf(this.spritesPoder[i]);');
  const recover=(scene,kind)=>{scene.spritesPoder=[{props:{modelo:kind}}];c.scene=scene;vm.runInContext('(function(){var i=0;'+recovery+'}).call(scene)',c);};
@@ -31,7 +39,7 @@ function unit(root=rootDefault){
  function route(choice,action='confirm'){gs.scene=makeScene();gs.scene.pc.vidas=0;gs.scene.stageIndex=2;gs.menu={adventure:true,armed:true,elapsed:2,choice,stats:{},theme,volume:.7,previousTheme:{src:'assets/theme.ogg',loop:true,wasPlaying:true}};vm.runInContext(`action(scene,${JSON.stringify(action)});restart(scene,menu.exit.retry)`,gs);assert.equal(gs.menu,null);}
  route(0);assert.equal(routed,'restart');assert.equal(played,1);assert.equal(theme.src,'assets/theme.ogg');assert.equal(gs.scene.pc.vidas,7);route(1);assert.equal(routed,'leave:title');assert.equal(gs.scene.stageIndex,1);
  assert.deepEqual(A.snapshot(makeScene()).attributes.map(a=>a.value),[105,29,23,15,50,110,120,5]);
- return {emptyManaNoStun:true,castCost:true,traditionalCast:true,pickups:true,inventoryGates:true,gameOverDispatch:true,initialStats:true,inlineParsed:true};
+ return {emptyManaNoStun:true,castCost:true,traditionalCast:true,pickups:true,inventoryGates:true,gameOverDispatch:true,initialStats:true,inlineParsed:true,puzzleMagicGate:true};
 }
 function test(root=rootDefault){
  const result=unit(root),{createLoader}=require('../core/game-loader');const c=createLoader(root)(2026,12,true,"bmAdventureRoom=empty&bmAdventurePoints=demo");

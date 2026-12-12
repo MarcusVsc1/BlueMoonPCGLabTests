@@ -1,0 +1,49 @@
+/* Diagnostic planning only. Native Prim; local and phase-level cut certificates. */
+(function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureMazePassagePlan=api;})(globalThis,function(root){'use strict';
+const freeze=v=>{if(v&&typeof v==='object'&&!Object.isFrozen(v)){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};const key=p=>`${p.x},${p.y}`,dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+// Split the selected map into two portal components; the internal edge models
+// physical traversal, not a permanent unlock to be registered in runtime.
+function cut(graph,map,sides,T,D){
+ const id=map.id;if(id===graph.entry||id===graph.exit)return null;
+ const split=Math.max(...graph.nodes.map(n=>n.id))+1,lookup=new Map(sides.map(p=>[key(p),p.side])),portals=new Map();
+ for(const p of map.portals){const side=lookup.get(key(p));if(p.phase||![0,1].includes(side)||portals.has(p.target))return null;portals.set(p.target,side);}
+ const incident=graph.edges.filter(e=>e.a===id||e.b===id);if(incident.length!==portals.size||incident.some(e=>!portals.has(e.a===id?e.b:e.a))||new Set(portals.values()).size!==2)return null;
+ const edges=graph.edges.map(e=>({a:e.a===id&&portals.get(e.b)===1?split:e.a,b:e.b===id&&portals.get(e.a)===1?split:e.b}));
+ const gate=T.key(id,split),g={entry:graph.entry,exit:graph.exit,nodes:[...graph.nodes.map(n=>({id:n.id})),{id:split}],edges:[...edges,{a:id,b:split}]};
+ const blocked=T.evaluate(g,{blockedEdges:[gate]}),open=T.evaluate(g);
+ if(!open.exitReachable||open.unreachable.length)return null;
+ // Distances are in inter-map transitions, with the maze edge removed.
+ // When both sides are reachable, orient the route towards the nearer side;
+ // ties use side zero. This is metadata only, not a constraint on traversal.
+ const adj=new Map(g.nodes.map(n=>[n.id,[]]));for(const e of edges){adj.get(e.a).push(e.b);adj.get(e.b).push(e.a);}
+ function distances(start){const q=[start],d=new Map([[start,0]]);for(let i=0;i<q.length;i++)for(const n of adj.get(q[i]))if(!d.has(n)){d.set(n,d.get(q[i])+1);q.push(n);}return d;}
+ const fromStart=distances(graph.entry),sideDistances=[fromStart.get(id)??null,fromStart.get(split)??null];
+ const entrySide=(sideDistances[0]??Infinity)<=(sideDistances[1]??Infinity)?0:1,near=entrySide===0?id:split;
+ const mandatoryForExit=!blocked.exitReachable,alternateTransitions=distances(id).get(split)??null;
+ const proof=D.validate(g,[{id:'maze-passage',map:near,mandatory:mandatoryForExit,requires:[],gates:[gate]}]);
+ if(!proof.valid||!proof.all.exitReachable)return null;
+ return {splitMap:split,gate,entrySide,sideDistances,reachableWithout:blocked.reachable,unreachableWithout:blocked.unreachable,mandatoryForExit,exitReachableWithout:blocked.exitReachable,exitReachableWith:proof.all.exitReachable,alternativeBetweenSides:alternateTransitions!==null,alternateTransitions,portals:map.portals.map(p=>({target:p.target,side:lookup.get(key(p))})),graph:g};
+}
+// Passage candidates are evaluated against both fixed terminals rather than
+// selecting the best corner maze first. Reuse the native Prim and entrance
+// attachment, with an independent RNG and bounded search (no legacy changes).
+function generateNative(agent,h,w,terminals,rng){
+ if(!Number.isInteger(h)||!Number.isInteger(w)||h<5||w<5||!Array.isArray(terminals)||terminals.length!==2||!terminals.every(t=>Number.isInteger(t.x)&&Number.isInteger(t.y)&&t.x>=0&&t.x<h&&t.y>=0&&t.y<w&&(t.x===0||t.y===0||t.x===h-1||t.y===w-1)))return null;
+ const direct=Math.abs(terminals[0].x-terminals[1].x)+Math.abs(terminals[0].y-terminals[1].y);if(!direct||Math.max(10,Math.ceil(1.5*direct))>30)return null;
+ const nearest=(v,p,n)=>v%2===p?v:(v>0?v-1:Math.min(n-1,v+1));
+ for(let i=0;i<96;i++){
+  const start=terminals[i%2],end=terminals[1-i%2],a=Math.floor(i/2)%2,b=Math.floor(i/4)%2;
+  // Try both attachment orders, every parity and then interior roots. Prim
+  // grows a tree in all cases; never carve a shortcut to force acceptance.
+  const origin=i<32?start:{x:Math.floor(rng()*h),y:Math.floor(rng()*w)};
+  const root={x:nearest(origin.x,a,h),y:nearest(origin.y,b,w)},matrix=agent.randomizedPrim(root,agent.inicializarMatriz(h,w),rng);
+  if(!agent.connectEntrance(matrix,start)||!agent.connectEntrance(matrix,end))continue;
+  const metrics=agent.bmPassageMetrics(matrix,terminals);
+  if(metrics)return {matrix,metrics:{...metrics,generationAttempts:i+1,shortcuts:0}};
+ }
+ return null;
+}
+function certify(prepared,q,native,R){const r=q.rect,fail=reason=>({ok:false,reason});if(!native||!Array.isArray(native.matrix)||native.matrix.length!==r.h||native.matrix.some(row=>row.length!==r.w||row.some(v=>v!=='passagem'&&v!=='bloqueado')))return fail('native-refused');const open=p=>R.within(p,r)&&native.matrix[p.y-r.y][p.x-r.x]==='passagem',start=q.doors[0].inside,end=q.doors[1].inside;if(!open(start)||!open(end))return fail('blocked-terminal');const queue=[start],dist=new Map([[key(start),0]]),prev=new Map();let edges=0;for(let i=0;i<queue.length;i++){const p=queue[i];for(const [dx,dy] of dirs){const n={x:p.x+dx,y:p.y+dy};if(!open(n))continue;edges++;if(!dist.has(key(n))){dist.set(key(n),dist.get(key(p))+1);prev.set(key(n),p);queue.push(n);}}}const floor=native.matrix.flat().filter(v=>v==='passagem').length,distance=dist.get(key(end));if(queue.length!==floor||edges/2!==floor-1||floor>=r.w*r.h)return fail('not-perfect-maze');if(distance<10||distance>30||distance<1.5*q.manhattan||distance!==native.metrics?.passageDistance)return fail('passage-distance');const route=[];for(let p=end;p;p=prev.get(key(p)))route.push(p);route.reverse();const span=Math.max((Math.max(...route.map(p=>p.x))-Math.min(...route.map(p=>p.x)))/(r.w-1),(Math.max(...route.map(p=>p.y))-Math.min(...route.map(p=>p.y)))/(r.h-1));if(span<.5)return fail('passage-span');const shared=[];if(start.x===end.x&&[r.x,r.x+r.w-1].includes(start.x))shared.push([p=>Math.abs(p.x-start.x),Math.ceil((r.w-1)/2)]);if(start.y===end.y&&[r.y,r.y+r.h-1].includes(start.y))shared.push([p=>Math.abs(p.y-start.y),Math.ceil((r.h-1)/2)]);if(shared.some(([depth,min])=>Math.max(...route.map(depth))<min))return fail('shallow-passage');const matrix=prepared.matrix.map(row=>row.slice()),internalEdits=[];for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if(!open({x,y})){matrix[y][x]=6;internalEdits.push({x,y,from:0,to:6});}const all=prepared.all.filter(p=>matrix[p.y][p.x]===0),blocked=new Set(all.map(key));if(R.components(matrix).sizes.length!==1)return fail('final-disconnected');const exterior=R.components(matrix,p=>blocked.has(key(p)));if(exterior.sizes.length!==2||q.doors.some((d,i)=>exterior.at(d.outside.x,d.outside.y)!==i)||q.sides.some(p=>exterior.at(p.x,p.y)!==p.side))return fail('local-bypass');return {ok:true,matrix,all,excludedCells:all.slice(),overlap:[],internalEdits,route,certificate:{floor,edges:edges/2,cycles:0,distance,span,metrics:native.metrics,exteriorSizes:exterior.sizes}};}
+function create({graph,maps,seed,optionsFor,generatePassage,maxChecks=16,dependencies}={}){const d=dependencies??{R:root.BMAdventurePassageRegion,S:root.BMAdventurePuzzleSpatialSelector,C:root.BMAdventurePuzzleContentValidator,T:root.BMAdventurePuzzleTopology,D:root.BMAdventurePuzzleDependencies,A:root.BMAdventureMazePhasePlan};const {R,S,C,T,D,A}=d;const top=T.analyze(graph),eligible=new Set(top.maps.map(p=>p.id));const records=maps.filter(m=>eligible.has(m.id)&&m.id!==graph.exit&&A.policy.eligible(m)&&m.portals.length>=2),byId=new Map(records.map(m=>[m.descriptorId,m]));const partitionCache=new Map();function proof(map,sides){const k=map.id+':'+JSON.stringify(map.portals.map(p=>sides.find(s=>key(s)===key(p))?.side));if(!partitionCache.has(k))partitionCache.set(k,cut(graph,map,sides,T,D));return partitionCache.get(k);}
+const provider={prepare:R.prepare,analyze:(m,a,o)=>R.analyze(m,a,{...o,acceptPartition:sides=>!!proof(byId.get(o.id),sides)})};const policy={...A.policy,eligible:()=>true,objectives:q=>[q.editPercent,q.combatLoss,1-q.naturalFloor],tiers:[q=>q.editPercent<=2&&q.combatLoss<=.2,q=>q.editPercent<=5&&q.combatLoss<=.2,q=>q.editPercent<=2&&q.combatLoss<=.3,q=>q.editPercent<=5&&q.combatLoss<=.3]};const selector=S.create({maps:records,provider,policy}),validate=C.create({optionsFor:m=>[optionsFor(m)],requireConnected:false});let nativeAttempts=0;const choice=selector.select({seed:`${seed}:maze-passage`,maxChecks,validate:({map,candidate,prepared})=>{const topology=proof(map,candidate.sides);if(!topology)return {ok:false,reason:'invalid-portal-partition'};const r=candidate.rect,terminals=candidate.doors.map(p=>({x:p.inside.y-r.y,y:p.inside.x-r.x})),nativeSeed=`${seed}:${map.descriptorId}:${candidate.tie}:maze-passage`;nativeAttempts++;const final=certify(prepared,candidate,generatePassage(r.h,r.w,terminals,A.rng(nativeSeed)),R);if(!final.ok)return final;const last=validate({map,prepared:{...prepared,...final}});return last.ok?{...last,final,nativeSeed,topology}:last;}});const diagnostics={eligibleMaps:records.map(m=>m.id),spatial:selector.diagnostics,candidates:selector.candidateCount,tierCounts:selector.tierCounts,attempts:choice.attempts,nativeAttempts};if(!choice.ok)return freeze({status:'refused',kind:'maze-passage',reason:choice.reason,diagnostics});const {final,topology,nativeSeed,results}=choice.validation;return freeze({status:'planned',kind:'maze-passage',mapId:Number(choice.mapId),rect:choice.candidate.rect,candidate:choice.candidate,doors:choice.candidate.doors,route:topology.entrySide===0?final.route:final.route.slice().reverse(),certificate:final.certificate,topology,nativeSeed,matrix:final.matrix,edits:choice.prepared.edits,internalEdits:final.internalEdits,excludedCells:final.excludedCells,content:results,diagnostics});}
+return Object.freeze({cut,certify,generateNative,create});});

@@ -46,6 +46,7 @@ Scene.prototype.constructor = Scene;
 
 //adiciona os sprites ao scene
 Scene.prototype.adicionar = function (sprite) {
+    globalThis.BMAdventurePuzzleCombatIsolation?.tagShot(this,sprite);
     if (sprite?.props?.tipo === "npc" && typeof BMAdventureCombat !== "undefined" && BMAdventureCombat.active(this) && this.spritesE.includes(sprite)) return;
     DungeonMapSystem.beforeAdd(this, sprite);
     if (this.inventory.hidden(sprite)) return;
@@ -172,6 +173,7 @@ Scene.prototype.desenhar = function () {
     for (const room of this.darkRooms) {
         preencherComPreto(room)
     }
+    globalThis.BMAdventureMazeRuntime?.draw(this,BMDarkRoom);
     // A camera e atualizada uma unica vez antes de renderizar.
 };
 
@@ -207,7 +209,7 @@ Scene.prototype.bmNecromancerSameRoom = function(enemy) {
     return !!room && room === cache.owners.get(key(this.pc));
 };
 Scene.prototype.bmEnemyShouldAct = function (enemy) {
-    if (!this.pc) return false;
+    if (!this.pc || globalThis.BMAdventurePuzzleCombatIsolation?.inside(this)) return false;
     if (this.bmIsNecromancer(enemy)) {
         enemy.provocou = this.bmNecromancerSameRoom(enemy);
         return enemy.provocou;
@@ -332,6 +334,7 @@ Scene.prototype.mover = function (dt) {
     for (var i = 0; i < this.spritesSpike.length; i++) {
         this.spritesSpike[i].mover(dt);
     }
+    globalThis.BMAdventurePuzzleCombatIsolation?.update(this);
     const bmNavigation = this._bmMode === 'adventure' ? BMAdventureEnemyNavigation : null;
     bmNavigation?.beginFrame(this);
     globalThis.BMAdventureSkeleton?.tick(this,dt,(enemy,source)=>{if(BMAdventureCombat.settleSkeletonDeath(this,enemy,source))this.bmResolveEnemyDeath(enemy);});
@@ -340,6 +343,7 @@ Scene.prototype.mover = function (dt) {
     for (var i = 0; i < this.spritesE.length; i++) {
         const enemy = this.spritesE[i];
         if (!CombatArena.canContact(this, enemy)) { bmNavigation?.forget(enemy); continue; }
+        if (globalThis.BMAdventurePuzzleCombatIsolation?.inside(this)) { bmNavigation?.forget(enemy); this.bmEnemyWait(enemy,BMAdventureTemporal.delta(this,enemy,"enemy",dt),dt); globalThis.BMAdventurePuzzleCombatIsolation.retreat(this,enemy,dt,CollisionSystem); continue; }
         if (this.bmEnemyAggroExempt(enemy) || this.bmEnemyShouldAct(enemy)) {
             const enemyDt = BMAdventureTemporal.delta(this, enemy, "enemy", dt);
             if(globalThis.BMAdventureOgreImpact?.tick(this,enemy,enemyDt,dt)){bmNavigation?.forget(enemy);continue;}
@@ -411,6 +415,7 @@ Scene.prototype.bmPlaySpikeTransition = function (rooms) {
     } catch (_) { /* audio indisponivel nao interrompe a simulacao */ }
 };
 Scene.prototype.comportar = function () {
+    globalThis.BMAdventurePuzzleCombatIsolation?.update(this);
     const bmSpikeChangedRooms = new Set();
     for (var i = 0; i < this.spritesSpike.length; i++) {
         const spike = this.spritesSpike[i];
@@ -504,6 +509,7 @@ Scene.prototype.bmResolveEnemyDeath = function (enemy) {
 //checa colisao entre sprites
 Scene.prototype.checaColisao = function (dt = 1/60) {
     if(this.pc?.vidas<=0 && BMAbyss.isFalling(this.pc)) return;
+    globalThis.BMAdventurePuzzleCombatIsolation?.update(this);
     // LYRA_GAMEOVER_GUARD: nao repetir a transicao nem limpar os objetos da tela.
     if (this.stageIndex === 2 && this.pc && this.pc.vidas <= 0) return;
 
@@ -518,7 +524,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
         BMAdventureUltimateRuntime.resolveImpact(this, enemy => this.bmResolveEnemyDeath(enemy));
         BMAdventureCombat.tickEffects(this, dt, enemy => this.bmResolveEnemyDeath(enemy));
         if (BMGameOver.fatal(this, 'Status')) return;
-        globalThis.BMAdventureOgreImpact?.resolve(this,(enemy,multiplier)=>{BMAdventureCombat.ogreImpact(this,enemy,multiplier);this.pc.imune=2;this.pc.atingido=.3;this.assets.play('damage');});
+        if(!globalThis.BMAdventurePuzzleCombatIsolation?.inside(this)) globalThis.BMAdventureOgreImpact?.resolve(this,(enemy,multiplier)=>{BMAdventureCombat.ogreImpact(this,enemy,multiplier);this.pc.imune=2;this.pc.atingido=.3;this.assets.play('damage');});
         if(BMGameOver.fatal(this,'Impacto do ogro'))return;
     }
 
@@ -537,7 +543,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
             continue;
         }
         //colisao inimigo com pc
-        if (!this.spritesE[i]._bmWitchHidden && CombatArena.canContact(this, this.spritesE[i]) && this.spritesE[i].colidiuCom(this.pc) && ShieldEnemy.canContact(this.spritesE[i]) && (globalThis.BMAdventureOgreImpact?.contact(this.spritesE[i])??true) && (globalThis.BMAdventurePursuitVariants?.contact(this.spritesE[i])??true)) {
+        if (!globalThis.BMAdventurePuzzleCombatIsolation?.inside(this) && !this.spritesE[i]._bmWitchHidden && CombatArena.canContact(this, this.spritesE[i]) && this.spritesE[i].colidiuCom(this.pc) && ShieldEnemy.canContact(this.spritesE[i]) && (globalThis.BMAdventureOgreImpact?.contact(this.spritesE[i])??true) && (globalThis.BMAdventurePursuitVariants?.contact(this.spritesE[i])??true)) {
             if (this.pc.imune <= 0) {
                 BMAdventureCombat.contact(this, this.spritesE[i]);
                 if (BMGameOver.fatal(this, BMGameOver.enemyName(this.spritesE[i]))) { this.assets.play('damage'); return; }
@@ -550,7 +556,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
 
 
             //colisao tiro aliado com inimigo
-            if (!this.toRemove.includes(this.spritesT[j]) && !this.toRemove.includes(this.spritesE[i]) &&
+            if ((globalThis.BMAdventurePuzzleCombatIsolation?.canHit(this,this.spritesT[j])??true) && !this.toRemove.includes(this.spritesT[j]) && !this.toRemove.includes(this.spritesE[i]) &&
                 !this.spritesE[i]._bmWitchHidden && CombatArena.canHit(this, this.spritesE[i], this.spritesT[j]) && this.spritesE[i].colidiuCom(this.spritesT[j]) && this.spritesT[j].imune == 0 && this.spritesE[i].imune <= 0 &&
                 !this.spritesT[j]._hitEnemies?.has(this.spritesE[i])) {
                 if (this.spritesT[j].props.modelo === 'espada') {
@@ -597,7 +603,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
     //colisao tiro inimigo com pc
     for (var i = 0; i < this.spritesTE.length; i++) {
         // Limites em coordenadas de mundo verificados por cleanupProjectiles.
-        if (!this.toRemove.includes(this.spritesTE[i]) && this.spritesTE[i].colidiuCom(this.pc) && this.spritesTE[i].props.tipo == "tiroE") {
+        if (!globalThis.BMAdventurePuzzleCombatIsolation?.inside(this) && !this.toRemove.includes(this.spritesTE[i]) && this.spritesTE[i].colidiuCom(this.pc) && this.spritesTE[i].props.tipo == "tiroE") {
             if (this.pc.imune <= 0) {
                 this.pc.atingido = 0.3;
                 BMAdventureCombat.projectile(this, this.spritesTE[i]);
@@ -675,6 +681,8 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                     if (idx < this.spriteCounter) this.spriteCounter--;
                 }
             } else this.estagio.sprites.splice(idx, 1);
+            globalThis.BMAdventureMazeRuntime?.collect(this,this.spritesPoder[i]);
+            globalThis.BMAdventureSpikeRuntime?.collect(this,this.spritesPoder[i]);
             this.toRemove.push(this.spritesPoder[i]);
         }
     }
@@ -706,7 +714,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
     for (var k = 0; k < this.spritesSpike.length; k++) {
         if (this.spritesSpike[k].colidiuCom(this.pc) && this.spritesSpike[k].toggled) {
             if (this.pc.imune <= 0) {
-                BMAdventureCombat.trap(this);
+                BMAdventureCombat.trap(this,this.spritesSpike[k]);
                 if (BMGameOver.fatal(this, 'Espinhos')) { this.assets.play('damage'); return; }
                 this.pc.imune = 2;
                 this.pc.atingido = 0.3;
@@ -836,6 +844,7 @@ Scene.prototype.removeSprites = function () {
 
 Scene.prototype.desenharMapa = function () {
     this.map.desenhar(this.ctx, this);
+    globalThis.BMAdventureSpikeRuntime?.draw(this);
 }
 
 Scene.prototype.incluirInimigos = function () {

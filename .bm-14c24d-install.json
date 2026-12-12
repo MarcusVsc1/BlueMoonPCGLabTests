@@ -1,0 +1,15 @@
+{
+  "version": "14C.2.4D",
+  "hashes": {
+    "model/AdventureSokoban.js": "95d5535349c911549907e07fe8497f7b5b6d4eaed713d16542788173bcc8e68d",
+    "tests/adventure/adventure-sokoban.test.js": "4876be1eebf38120a41da3caff23ddbe50534b61752dfbac3217ffb9fc5745ce",
+    "tests/adventure/sokoban-enclosure.test.js": "1d78519a921412070e61c07c19db2476a7a4fb807ccc639615eb6aecc3768491",
+    "tests/adventure/sokoban-floor.test.js": "be831f06abc90cf7b4afab8ab064a5255924fd9268fa0ac172e7a9fa510f75b0",
+    "tests/adventure/puzzle-geometry.test.js": "a6497911b7241dd118ebfcedc3edb76e499f3b2d3eb432a32a2d91baa4886c20",
+    "model/AdventureSokobanPhasePlan.js": "4dbe3a833c1c5d8998d7ff5ce47957cbfa517ad53665769299596d639cdce7eb",
+    "tests/adventure/puzzle-spatial-integration.test.js": "c28dcebfa803c15c96841da63d2ac4ab75ecc1746f53b6b2e7117f28f17fbf48",
+    "model/AdventurePhases.js": "16f4bef20ca3ba95745b10150c6b3298212bc9a72a21040b168032b45ad6e22d",
+    "model/AdventureMapGenerator.js": "ae53c5aacdcf04865503bb88f7665d0881b6a36640e0e99dbf7ecf1117567cc7",
+    "index.html": "4f271302157cfc891baf8cb1374660320c8459b0e9f20b222dc048751938c85e"
+  }
+}

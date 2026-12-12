@@ -66,7 +66,105 @@
     const variantBudgetCache=new WeakMap();
     function variantBudget(s,i=index(s)){if(!api.active(s)||api.variantBudgetMode?.()!=='balanced')return null;const deployment=variantDeployment(s),d=deployment?.deployments.find(v=>v.mapId===i);if(!d)return null;const base=placement(s,i);if(!base)return null;if(!variantBudgetCache.has(base))variantBudgetCache.set(base,globalThis.BMAdventureVariantBudget.reconcile(base,EliteDeployment.decorate(base.enemies,deployment,i),d));return variantBudgetCache.get(base);}
     function phaseProfile(s,i){const t=state(s);return phaseOf(s,i)===0&&t.themed?{id:t.profile.id,name:t.profile.name,difficulty:t.difficulty}:null;}
-    function descriptor(s,i){const t=state(s);if(!t.descriptors.has(i)){let d;
+    // A phase snapshot is planned once, before any encounter or map cache is built.
+    function ensureSokobanPlan(s,t){
+        const A=globalThis.BMAdventureSokoban;
+        if(!A?.enabled()||!t.graph||t.sokobanPlan||phaseOf(s,index(s))!==0)return;
+        if(api.placementMode?.()==='fixed'){t.sokobanPlan=Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});return;}
+        const Planner=globalThis.BMAdventureSokobanPhasePlan,Policy=globalThis.BMAdventurePuzzleSpatialPolicy.sokoban;
+        const maps=[];for(const n of t.graph.nodes){if(!Policy.eligible(n))continue;const d=naturalDescriptor(s,n.id),start={x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)},portals=d.portals.map(({x,y})=>({x,y})),sources={entries:d.portals.filter(p=>!p.phase).map(({x,y})=>({x,y})),portals,exits:d.portals.filter(p=>p.phase).map(({x,y})=>({x,y}))};if(!sources.entries.length)sources.entries.push(start);maps.push({id:n.id,descriptorId:d.id,seed:t.seed,role:n.role,size:n.size,matrix:G.matrix(d),anchors:[start,...portals],start,sources});}
+        const selected=Planner.create({maps,seed:t.seed,generateBoard:A.generateBoard,optionsFor:map=>({seed:t.seed,id:map.descriptorId,role:map.role,start:map.start,sources:map.sources,encounter:t.budgetMode==='fixed'?null:Budget.plan({seed:t.seed,id:map.descriptorId,role:map.role,size:map.size,difficulty:t.difficulty,profile:t.budgetMode==='tactical'?'tactical':t.budgetMode==='expanded'?'expanded':'classic'})})});
+        if(selected.status==='committed'){const d=t.descriptors.get(selected.mapId),walls=globalThis.BMAdventureGeometry.rectangles(selected.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(selected.mapId,Object.freeze({...d,walls,puzzleGeometry:selected,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:globalThis.BMAdventureGeometryQuality.analyze(selected.matrix,[1,1],d.exit?[d.exit.x,d.exit.y]:null),puzzleGeometry:Object.freeze({id:'sokoban',rect:selected.rect,margin:selected.margin,tier:selected.tier,edits:selected.edits.length})})}));}
+        t.sokobanPlan=selected;
+    }
+    // Read-only optical planning. Never commit a descriptor or create a sprite here.
+    function mirrorPlan(s,level=1,withInterest=false){
+        if(!api.active(s)||!s?._bmAdventure)return null;
+        const t=state(s),A=globalThis.BMAdventureMirrorPhasePlan;
+        if(!Number.isInteger(level)||level<1||level>4)throw Error('Nivel de Espelhos invalido');
+        if(!t.graph||phaseOf(s,index(s))!==0)return Object.freeze({status:'refused',reason:'no-procedural-phase',level});
+        if(globalThis.BMAdventureSokoban?.enabled())return Object.freeze({status:'refused',reason:'sokoban-diagnostic-active',level});
+        if(api.placementMode?.()==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible',level});
+        if(!A)throw Error('Planejador de Espelhos ausente');
+        const cacheKey=level+":"+Number(withInterest);t.mirrorPlans??=new Map();if(t.mirrorPlans.has(cacheKey))return t.mirrorPlans.get(cacheKey);
+        const maps=[];for(const n of t.graph.nodes){if(!A.policy.eligible(n))continue;const d=naturalDescriptor(s,n.id),start={x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)},portals=d.portals.map(({x,y})=>({x,y})),sources={entries:d.portals.filter(p=>!p.phase).map(({x,y})=>({x,y})),portals,exits:d.portals.filter(p=>p.phase).map(({x,y})=>({x,y}))};if(!sources.entries.length)sources.entries.push(start);maps.push({id:n.id,descriptorId:d.id,seed:t.seed,role:n.role,size:n.size,matrix:G.matrix(d),anchors:[start,...portals],start,sources});}
+        const result=A.create({maps,seed:t.seed,level,withInterest,optionsFor:map=>({seed:t.seed,id:map.descriptorId,role:map.role,start:map.start,sources:map.sources,encounter:t.budgetMode==='fixed'?null:Budget.plan({seed:t.seed,id:map.descriptorId,role:map.role,size:map.size,difficulty:t.difficulty,profile:t.budgetMode==='tactical'?'tactical':t.budgetMode==='expanded'?'expanded':'classic'})})});
+        t.mirrorPlans.set(cacheKey,result);return result;
+    }
+    // Read-only diagnostic; no descriptor commits, no new enemies or sprites.
+    function mimicPlan(s,level=1){
+        if(!api.active(s)||!s?._bmAdventure)return null;
+        const t=state(s),A=globalThis.BMAdventureMimicPhasePlan;
+        if(!Number.isInteger(level)||level<1||level>4)throw Error('Nivel de Mimico invalido');
+        if(!t.graph||phaseOf(s,index(s))!==0)return Object.freeze({status:'refused',reason:'no-procedural-phase',level});
+        if(globalThis.BMAdventureSokoban?.enabled()||globalThis.BMAdventureMirrorRuntime?.level()!=null)return Object.freeze({status:'refused',reason:'other-puzzle-diagnostic-active',level});
+        if(api.placementMode?.()==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible',level});
+        if(!A)throw Error('Planejador de Mimico ausente');
+        const pc=s.pc,body={w:pc.w,h:pc.h,standardSpd:pc.standardSpd||135,collisionBox:{...pc.collisionBox},hurtBox:{...pc.hurtBox}},cacheKey=level+':'+JSON.stringify(body);
+        t.mimicPlans??=new Map();if(t.mimicPlans.has(cacheKey))return t.mimicPlans.get(cacheKey);
+        const maps=[];for(const n of t.graph.nodes){if(!A.policy.eligible(n))continue;const d=naturalDescriptor(s,n.id),start={x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)},portals=d.portals.map(({x,y})=>({x,y})),sources={entries:d.portals.filter(p=>!p.phase).map(({x,y})=>({x,y})),portals,exits:d.portals.filter(p=>p.phase).map(({x,y})=>({x,y}))};if(!sources.entries.length)sources.entries.push(start);maps.push({id:n.id,descriptorId:d.id,seed:t.seed,role:n.role,size:n.size,matrix:G.matrix(d),anchors:[start,...portals],start,sources});}
+        const result=A.create({maps,seed:t.seed,level,body,collision:CollisionSystem,optionsFor:map=>({seed:t.seed,id:map.descriptorId,role:map.role,start:map.start,sources:map.sources,encounter:t.budgetMode==='fixed'?null:Budget.plan({seed:t.seed,id:map.descriptorId,role:map.role,size:map.size,difficulty:t.difficulty,profile:t.budgetMode==='tactical'?'tactical':t.budgetMode==='expanded'?'expanded':'classic'})})});
+        t.mimicPlans.set(cacheKey,result);return result;
+    }
+    // Corner maze plan; diagnostic calls remain pure when not enabled.
+    function mazePlan(s){
+        if(!api.active(s)||!s?._bmAdventure)return null;
+        const t=state(s),A=globalThis.BMAdventureMazePhasePlan;
+        if(!t.graph||phaseOf(s,index(s))!==0)return Object.freeze({status:'refused',reason:'no-procedural-phase'});
+        if(globalThis.BMAdventureSokoban?.enabled()||globalThis.BMAdventureMirrorRuntime?.level()!=null||globalThis.BMAdventureMimicRuntime?.level()!=null)return Object.freeze({status:'refused',reason:'other-puzzle-diagnostic-active'});
+        if(api.placementMode?.()==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});
+        if(t.mazeCornerPlan)return t.mazeCornerPlan;
+        if(!A||typeof MazeAgent==='undefined')throw Error('Planejador de labirinto ausente');
+        const maps=[];for(const n of t.graph.nodes){if(!A.policy.eligible(n))continue;const d=naturalDescriptor(s,n.id),start={x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)},portals=d.portals.map(({x,y})=>({x,y})),sources={entries:d.portals.filter(p=>!p.phase).map(({x,y})=>({x,y})),portals,exits:d.portals.filter(p=>p.phase).map(({x,y})=>({x,y}))};if(!sources.entries.length)sources.entries.push(start);maps.push({id:n.id,descriptorId:d.id,seed:t.seed,role:n.role,size:n.size,matrix:G.matrix(d),anchors:[start,...portals],start,sources});}
+        const agent=new MazeAgent();t.mazeCornerPlan=A.create({maps,seed:t.seed,generateMaze:(h,w,entry,rng)=>agent.generateMaze(h,w,entry,rng),optionsFor:map=>({seed:t.seed,id:map.descriptorId,role:map.role,start:map.start,sources:map.sources,encounter:t.budgetMode==='fixed'?null:Budget.plan({seed:t.seed,id:map.descriptorId,role:map.role,size:map.size,difficulty:t.difficulty,profile:t.budgetMode==='tactical'?'tactical':t.budgetMode==='expanded'?'expanded':'classic'})})});
+        return t.mazeCornerPlan;
+    }
+    // Passage maze diagnostic only: no descriptor or runtime mutation.
+    function mazePassagePlan(s){
+        if(!api.active(s)||!s?._bmAdventure)return null;
+        const t=state(s),A=globalThis.BMAdventureMazePassagePlan;
+        if(!t.graph||phaseOf(s,index(s))!==0)return Object.freeze({status:'refused',reason:'no-procedural-phase'});
+        if(globalThis.BMAdventureSokoban?.enabled()||globalThis.BMAdventureMirrorRuntime?.level()!=null||globalThis.BMAdventureMimicRuntime?.level()!=null||globalThis.BMAdventureMazeRuntime?.enabled())return Object.freeze({status:'refused',reason:'other-puzzle-diagnostic-active'});
+        if(api.placementMode?.()==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});
+        if(t.mazePassagePlan)return t.mazePassagePlan;
+        const maps=[];for(const n of t.graph.nodes){if(n.role!=='main')continue;const d=naturalDescriptor(s,n.id),start={x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)},portals=d.portals.map(p=>({...p})),points=portals.map(({x,y})=>({x,y})),sources={entries:points,portals:points,exits:[]};maps.push({id:n.id,descriptorId:d.id,seed:t.seed,role:n.role,size:n.size,matrix:G.matrix(d),anchors:[start,...points],start,sources,portals});}
+        const agent=new MazeAgent();t.mazePassagePlan=A.create({graph:t.graph,maps,seed:t.seed,generatePassage:(h,w,terminals,rng)=>A.generateNative(agent,h,w,terminals,rng),optionsFor:map=>({seed:t.seed,id:map.descriptorId,role:map.role,start:map.start,sources:map.sources,encounter:t.budgetMode==='fixed'?null:Budget.plan({seed:t.seed,id:map.descriptorId,role:map.role,size:map.size,difficulty:t.difficulty,profile:t.budgetMode==='tactical'?'tactical':t.budgetMode==='expanded'?'expanded':'classic'})})});return t.mazePassagePlan;
+    }
+    // Spikes: diagnostic planning only, no descriptor or runtime mutation.
+    function spikePlan(s,level=1,speed=99,model=level<3?'cross':'full'){
+        if(!api.active(s)||!s?._bmAdventure)return null;
+        const t=state(s),A=globalThis.BMAdventureSpikePhasePlan;
+        if(!t.graph||phaseOf(s,index(s))!==0)return Object.freeze({status:'refused',reason:'no-procedural-phase'});
+        if(globalThis.BMAdventureSokoban?.enabled()||globalThis.BMAdventureMirrorRuntime?.level()!=null||globalThis.BMAdventureMimicRuntime?.level()!=null||globalThis.BMAdventureMazeRuntime?.enabled()||globalThis.BMAdventureMazeRuntime?.passageEnabled())return Object.freeze({status:'refused',reason:'other-puzzle-diagnostic-active'});
+        if(api.placementMode?.()==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});
+        if(!Number.isInteger(level)||level<1||level>4||!Number.isFinite(speed)||speed<=0)throw Error('Parametros de espinhos invalidos');
+        const k=level+':'+speed+':'+model; t.spikePlans??=new Map();if(t.spikePlans.has(k))return t.spikePlans.get(k);
+        const maps=[];for(const n of t.graph.nodes){if(!['main','optional'].includes(n.role))continue;const d=naturalDescriptor(s,n.id),start={x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)},portals=d.portals.map(({x,y})=>({x,y})),sources={entries:d.portals.filter(p=>!p.phase).map(({x,y})=>({x,y})),portals,exits:d.portals.filter(p=>p.phase).map(({x,y})=>({x,y}))};if(!sources.entries.length)sources.entries.push(start);maps.push({id:n.id,descriptorId:d.id,seed:t.seed,role:n.role,size:n.size,matrix:G.matrix(d),anchors:[start,...portals],start,sources});}
+        const agent=new SpikeAgent();const plan=A.create({maps,seed:t.seed,level,speed,model,difficulty:t.difficulty,nativeCross:r=>agent.celulasEmCruz(r),optionsFor:map=>({seed:t.seed,id:map.descriptorId,role:map.role,start:map.start,sources:map.sources,encounter:t.budgetMode==='fixed'?null:Budget.plan({seed:t.seed,id:map.descriptorId,role:map.role,size:map.size,difficulty:t.difficulty,profile:t.budgetMode==='tactical'?'tactical':t.budgetMode==='expanded'?'expanded':'classic'})})});t.spikePlans.set(k,plan);return plan;
+    }
+    function ensureSpikePlan(s,t){
+        const cfg=globalThis.BMAdventureSpikeRuntime?.config();if(!cfg||t.activeSpikePlan||!t.graph||phaseOf(s,index(s))!==0)return;
+        const p=spikePlan(s,cfg.level,99,cfg.model);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId);t.descriptors.set(p.mapId,Object.freeze({...d,spikeGeometry:p}));}t.activeSpikePlan=p;
+    }
+    function activeSpikePlan(s){if(!api.active(s)||!s?._bmAdventure||phaseOf(s,index(s))!==0)return null;const t=state(s);ensureSpikePlan(s,t);return t.activeSpikePlan??null;}
+    function ensureMazePlan(s,t){
+        if(!(globalThis.BMAdventureMazeRuntime?.enabled()||globalThis.BMAdventureMazeRuntime?.passageEnabled())||t.activeMazePlan||!t.graph||phaseOf(s,index(s))!==0)return;
+        const p=globalThis.BMAdventureMazeRuntime.passageEnabled()?mazePassagePlan(s):mazePlan(s);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId),walls=globalThis.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,mazeGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:globalThis.BMAdventureGeometryQuality.analyze(p.matrix,[1,1],d.exit?[d.exit.x,d.exit.y]:null),mazeGeometry:Object.freeze({rect:p.rect,edits:p.edits.length,internalEdits:p.internalEdits.length})})}));}t.activeMazePlan=p;
+    }
+    function activeMazePlan(s){if(!api.active(s)||!s?._bmAdventure||phaseOf(s,index(s))!==0)return null;const t=state(s);ensureMazePlan(s,t);return t.activeMazePlan??null;}
+    function ensureMimicPlan(s,t){
+        const level=globalThis.BMAdventureMimicRuntime?.level();if(level==null||t.activeMimicPlan||!t.graph||phaseOf(s,index(s))!==0)return;
+        const p=mimicPlan(s,level);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId),walls=globalThis.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,mimicGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:globalThis.BMAdventureGeometryQuality.analyze(p.matrix,[1,1],d.exit?[d.exit.x,d.exit.y]:null),mimicGeometry:Object.freeze({level,rect:p.rect,edits:p.edits.length,internalEdits:p.internalEdits.length})})}));}t.activeMimicPlan=p;
+    }
+    function activeMimicPlan(s){if(!api.active(s)||!s?._bmAdventure||phaseOf(s,index(s))!==0)return null;const t=state(s);ensureMimicPlan(s,t);return t.activeMimicPlan??null;}
+    function ensureMirrorPlan(s,t){
+        const level=globalThis.BMAdventureMirrorRuntime?.level();if(level==null||t.activeMirrorPlan||!t.graph||phaseOf(s,index(s))!==0)return;
+        const p=mirrorPlan(s,level,true);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId),walls=globalThis.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,mirrorGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:globalThis.BMAdventureGeometryQuality.analyze(p.matrix,[1,1],d.exit?[d.exit.x,d.exit.y]:null),mirrorGeometry:Object.freeze({level,rect:p.rect,edits:p.edits.length})})}));}t.activeMirrorPlan=p;
+    }
+    function activeMirrorPlan(s){if(!api.active(s)||!s?._bmAdventure||phaseOf(s,index(s))!==0)return null;const t=state(s);ensureMirrorPlan(s,t);return t.activeMirrorPlan??null;}
+    function descriptor(s,i){const t=state(s);ensureSokobanPlan(s,t);ensureMirrorPlan(s,t);ensureMimicPlan(s,t);ensureMazePlan(s,t);ensureSpikePlan(s,t);return naturalDescriptor(s,i);}
+    function puzzlePlan(s){if(!api.active(s)||!s?._bmAdventure)return null;const t=state(s);if(phaseOf(s,index(s))!==0)return null;ensureSokobanPlan(s,t);return t.sokobanPlan??null;}
+    function naturalDescriptor(s,i){const t=state(s);if(!t.descriptors.has(i)){let d;
         if(!t.graph){d=catalog[i];if(i===1||i===2)d=G.generate(d,t.seed,t.algorithm);}
         else if(i===t.graph.count)d=catalog[3];
         else{const node=t.graph.nodes[i];if(!node)throw Error('Mapa fora do grafo');const base=i===0?catalog[0]:node.size==='large'?catalog[1]:catalog[2];const ps=Graph.portals(t.graph,i,base.columns,base.lines);const forward=ps.find(p=>p.phase)||ps.find(p=>p.target>i)||ps[0];d={...base,id:i===0?base.id:`phase-1-map-${i+1}`,portals:ps,exit:forward?{x:forward.x,y:forward.y}:null};if(i!==0){const identity=t.identityPlan?Identities.select(t.identityPlan,i,d.allowedIdentities):null;if(t.identityPlan&&!identity)throw Error('Modelo sem identidade compatível');d=G.generate(d,t.seed,t.algorithm,t.themed?{...t.profile,identity,...(identity?{geometryStream:`${t.seed}:phase:0:${t.profile.id}`}:{})}:null);}}
@@ -97,7 +195,7 @@
     // Plan once per descriptor, independent of traversal order and combat RNG.
     const placementCache=new WeakMap();
     function placement(s,i=index(s)){if(!api.active(s))return null;const d=descriptor(s,i),t=state(s);if(!t.graph||!d.generated||api.placementMode?.()==='fixed')return null;
-        let plan=placementCache.get(d);if(!plan){const c=influencePlanning(s,i);const node=t.graph.nodes[i],encounter=t.budgetMode==='fixed'?null:Budget.plan({seed:t.seed,id:d.id,role:node.role,size:node.size,difficulty:t.difficulty,profile:t.budgetMode==='tactical'?'tactical':t.budgetMode==='expanded'?'expanded':'classic'});plan=Placement.plan(c.m,{seed:t.seed,id:d.id,role:node.role,encounter,fields:c.fields,sources:c.sources,start:{x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)}});placementCache.set(d,plan);}return plan;}
+        if(d.spikeGeometry?.status==='planned')return d.spikeGeometry.placement;if(d.mirrorGeometry?.status==='planned')return d.mirrorGeometry.placement;if(d.puzzleGeometry?.status==='committed')return d.puzzleGeometry.placement;let plan=placementCache.get(d);if(!plan){const c=influencePlanning(s,i);const node=t.graph.nodes[i],encounter=t.budgetMode==='fixed'?null:Budget.plan({seed:t.seed,id:d.id,role:node.role,size:node.size,difficulty:t.difficulty,profile:t.budgetMode==='tactical'?'tactical':t.budgetMode==='expanded'?'expanded':'classic'});plan=Placement.plan(c.m,{seed:t.seed,id:d.id,role:node.role,encounter,fields:c.fields,sources:c.sources,start:{x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)},...(d.mimicGeometry?.status==='planned'?{excludedCells:d.mimicGeometry.excludedCells}:d.mazeGeometry?.status==='planned'?{excludedCells:d.mazeGeometry.excludedCells}:{})});placementCache.set(d,plan);}return plan;}
     function spawnContent(s){const plan=placement(s);if(!plan)return api.spawn(s);const deployment=skeletonDeployment(s),necro=necromancerDeployment(s);const enemies=deployment?globalThis.BMAdventureSkeleton.decorate(plan.enemies,deployment):plan.enemies;const shield=shieldDeployment(s),decorated=necro?globalThis.BMAdventureNecromancer.decorate(enemies,necro):enemies;const shielded=shield?globalThis.BMAdventureShieldCounter.decorate(decorated,shield):decorated;const ogre=ogreDeployment(s);const ogred=ogre?globalThis.BMAdventureOgreImpact.decorate(shielded,ogre):shielded;const pursuit=pursuitDeployment(s);const forced=pursuit?globalThis.BMAdventurePursuitVariants.decorate(ogred,pursuit):ogred;const natural=variantDeployment(s);const adjusted=variantBudget(s);const spawned=api.spawn(s,adjusted?adjusted.enemies:natural?EliteDeployment.decorate(forced,natural,index(s)):forced);if(spawned!==false)globalThis.BMAdventureCombatTelemetry?.budget(s,adjusted?.budget??plan.budget);if(spawned!==false)for(const p of plan.rewards)api.reward?.(s,p);return spawned;}
     // Runtime influence uses live terrain; placement uses the initial descriptor.
     function influenceRuntime(s,profile='ground'){
@@ -144,6 +242,7 @@
     }
     function swap(s,t,tr){const run=s._bmAdventure,p=s.pc,old=s.estagio,d=descriptor(s,tr.to),phaseChange=phaseOf(s,tr.from)!==phaseOf(s,tr.to);
         // Only the current phase retains visited maps. Projectiles and transient visual effects never travel.
+        globalThis.BMAdventureSokoban?.leave(s);
         globalThis.BMAdventureCombatTelemetry?.leave(s);
         if(phaseChange){api.endUltimate(s);api.clearStatus(s,p);Contracts.clearPhase(run);t.maps.clear();t.visited.clear();t.descriptors.clear();t.descriptors.set(tr.to,d);}else{api.cancelCast?.(s);t.maps.set(tr.from,{stage:old,arrays:Object.fromEntries(lists.map(k=>[k,s[k]||[]])),cursor:s.spriteCounter,boss:s.boss,bruxa:s.bruxa});}
         api.clearDamage(s);s.limparCena();s.toRemove=[];s.spritesT=[];s.spritesTE=[];s.spritesXP=[];s.extras=[];s.paintCorridor=[];s.sceneMessages=[];s.dialogo='';s.caution=false;s.boss=null;s.bruxa=null;
@@ -153,7 +252,7 @@
         const arrival=arrivalPoint(s,tr.from,tr.to,tr.kind,d);
         if(!arrival)throw Error('Portal recíproco ausente');t.visited.add(tr.to);
         Object.assign(p,{x:arrival.x,y:arrival.y,vx:0,vy:0,onTP:true,lavaImmunity:false,_bmLavaHit:0,desaceleracao:1});p.mc=Math.floor(p.x/SIZE);p.ml=Math.floor(p.y/SIZE);
-        if(tr.cached){for(const k of lists)s[k]=tr.cached.arrays[k];s.spriteCounter=tr.cached.cursor;s.boss=tr.cached.boss;s.bruxa=tr.cached.bruxa;t.maps.delete(tr.to);}else if(!api.empty())spawnContent(s);
+        if(tr.cached){for(const k of lists)s[k]=tr.cached.arrays[k];s.spriteCounter=tr.cached.cursor;s.boss=tr.cached.boss;s.bruxa=tr.cached.bruxa;t.maps.delete(tr.to);globalThis.BMAdventureSpikeRuntime?.sync(s);}else{if(globalThis.BMAdventureSokoban?.selected(s)&&d.puzzleGeometry?.status==='committed')globalThis.BMAdventureSokoban.install(s,d,matrix(d));if(d.mirrorGeometry?.status==='planned')globalThis.BMAdventureMirrorRuntime.mount(s,d.mirrorGeometry,CollisionSystem,Sprite,Scene);if(d.mimicGeometry?.status==='planned')globalThis.BMAdventureMimicRuntime.mount(s,d.mimicGeometry);if(!api.empty())spawnContent(s);if(d.mazeGeometry?.status==='planned')globalThis.BMAdventureMazeRuntime.mount(s,d.mazeGeometry);if(d.spikeGeometry?.status==='planned')globalThis.BMAdventureSpikeRuntime.mount(s,d.spikeGeometry);}
         camera(s);t.latch=true;
     }
     function render(s,alpha){const c=s.ctx;if(!c)return; s.limpar();V.world(s,()=>{s.desenharMapa();draw(s);s.desenhar();api.drawUltimate?.(s);});s.desenharHUD();api.cancelDamageDraw?.(s);c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=alpha;c.fillStyle='#000';c.fillRect(0,0,s.w,s.h);}finally{c.restore();}}
@@ -170,9 +269,9 @@
         const z=s.map.SIZE,px=Math.floor(s.pc.x/z),py=Math.floor(s.pc.y/z),info=status(s),cells=[];
         const occupied=new Set([...(s.spritesE||[]),...(s.spritesO||[]),...(s.spritesTP||[]),...(s.spritesPoder||[])].filter(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)).map(e=>`${Math.floor(e.x/z)},${Math.floor(e.y/z)}`));
         for(const p of info.portals)occupied.add(`${Math.floor(p.x/z)},${Math.floor(p.y/z)}`);
-        for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=px+dx,y=py+dy;if(Math.hypot(dx,dy)<2||Math.hypot(dx,dy)>4||x<1||y<1||x>=s.map.COLUMNS-1||y>=s.map.LINES-1||occupied.has(`${x},${y}`)||api.tile(s.map,x,y)?.tipo!==0)continue;cells.push({x,y,d:Math.hypot(dx,dy)});}
+        for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=px+dx,y=py+dy;if(Math.hypot(dx,dy)<2||Math.hypot(dx,dy)>4||x<1||y<1||x>=s.map.COLUMNS-1||y>=s.map.LINES-1||occupied.has(`${x},${y}`)||globalThis.BMAdventurePuzzleCombatIsolation?.blockedCell(s,x,y)||api.tile(s.map,x,y)?.tipo!==0)continue;cells.push({x,y,d:Math.hypot(dx,dy)});}
         cells.sort((a,b)=>a.d-b.d||a.y-b.y||a.x-b.x);const out=[];
         for(const p of cells.slice(0,count)){const e=s.gamer.criarInimigo(type,p.x,p.y);if(!e)throw Error('Fábrica de inimigo indisponível.');e.vidas=e.maxVidas=hp;e._bmAdventureDefense=defense;e._bmAdventureContactDamage=damage;e._bmDebugSpawn=true;s.estagio.sprites.push(e);out.push(e);}s.incluirInimigos();return out;
     }
-    return Object.freeze({catalog,current,matrix,status,camera,advance,draw,spawnEnemy,transitioning,tickTransition,graphDiscovery,geometryPlan,elitePlan,skeletonDeployment,necromancerDeployment,shieldDeployment,ogreDeployment,pursuitDeployment,variantDeployment,variantBudget,markBossDefeated,influence,setInfluenceLayer,placement,navigation,planningInfluence,registerPortalRequirement,setPortalRequirement,registerPuzzle,completePuzzle,puzzleStatus,claimPuzzleReward,puzzleSkillOffer});
+    return Object.freeze({catalog,current,matrix,status,puzzlePlan,mirrorPlan,activeMirrorPlan,mimicPlan,activeMimicPlan,mazePlan,activeMazePlan,mazePassagePlan,spikePlan,activeSpikePlan,camera,advance,draw,spawnEnemy,transitioning,tickTransition,graphDiscovery,geometryPlan,elitePlan,skeletonDeployment,necromancerDeployment,shieldDeployment,ogreDeployment,pursuitDeployment,variantDeployment,variantBudget,markBossDefeated,influence,setInfluenceLayer,placement,navigation,planningInfluence,registerPortalRequirement,setPortalRequirement,registerPuzzle,completePuzzle,puzzleStatus,claimPuzzleReward,puzzleSkillOffer});
 });

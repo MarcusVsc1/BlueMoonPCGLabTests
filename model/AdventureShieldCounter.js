@@ -18,5 +18,6 @@ function rear(e,attacker){const f=[{x:0,y:1},{x:-1,y:0},{x:1,y:0},{x:0,y:-1}][e?
 function magicImmune(s,e){return active(s,e);}
 function magicBlock(s,e){if(!magicImmune(s,e))return false;e.blockFlash=Math.max(e.blockFlash||0,.2);s.assets?.play?.('sword3');return true;}
 function snapshot(s){return (s.spritesE||[]).filter(e=>active(s,e)).map(e=>({x:e.x,y:e.y,...state(e)}));}
-return Object.freeze({config,variant,active,mark,deployment,decorate,blocked,tick,contact,draw,rear,magicImmune,magicBlock,snapshot});
+function cancel(e){const t=states.get(e);if(t&&t.phase!=='idle')Object.assign(t,{phase:'idle',remaining:0,pending:false,cooldown:Math.max(t.cooldown||0,config.cooldown)});}
+return Object.freeze({config,variant,active,mark,deployment,decorate,blocked,tick,contact,draw,rear,magicImmune,magicBlock,snapshot,cancel});
 });

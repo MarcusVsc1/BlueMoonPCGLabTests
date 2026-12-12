@@ -1,0 +1,10 @@
+{
+  "version": "14C.4A",
+  "hashes": {
+    "model/AdventurePhases.js": "729f13806bbb286256dca14134f0ee5cf6cc6e30c7b9a42b81ff85096fa315e6",
+    "index.html": "f09f4f88710f38ccc84af68b6290e0f4524bb07b125e29e4e51a24d077f1f449",
+    "puzzleagents/auxagents/MazeAgent.js": "e495d83f9093b3e6ca7e0ed9551b9f829e7100e0bcdf674c18db070832f046a0",
+    "model/AdventureMazePhasePlan.js": "7d5ea9982938acc9df1d8823f0034d04cfeeefc68e23bcc94ab64a5be3a883cf",
+    "tests/adventure/maze-phase-plan.test.js": "84ce4dd49c096a16606cd30f1a4b8b00dc4576cd9ceb4138ce77b61a08d6233e"
+  }
+}

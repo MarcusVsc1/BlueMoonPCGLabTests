@@ -1,0 +1,9 @@
+/* 60 Hz schedules. Explicit break-before-make, independent of live movement speed. */
+(function(root,f){const a=f();if(typeof module==='object'&&module.exports)module.exports=a;else root.BMAdventureSpikeTiming=a;})(globalThis,function(){'use strict';
+const speedRef=141.75,rate=60,margin=[0,.60,.45,.30,.20],periods=[0,120,100,240,210];
+const ticks=s=>Math.ceil(s*rate-1e-9);function fullWindow(level,distancePx){if(![3,4].includes(level)||!Number.isFinite(distancePx)||distancePx<=0)throw Error('Janela invalida');return ticks(distancePx/speedRef*(level===3?1.5:1.25)+.5);}
+function transition(level,distancePx=32){if(!Number.isInteger(level)||level<1||level>4||!Number.isFinite(distancePx)||distancePx<=0)throw Error('Transicao invalida');return ticks(distancePx/speedRef+margin[level]);}
+function schedule(layout,level,distancePx){if(!Number.isInteger(level)||level<1||level>4||!layout.groups?.length)throw Error('Ciclo invalido');const sync=layout.groups.length===1;const periodTicks=layout.kind==='full'?fullWindow(level,distancePx):periods[level];const gap=sync?0:transition(level);const phases=[];if(sync){phases.push({active:[],ticks:periodTicks},{active:[layout.groups[0]],ticks:periodTicks});}else{const activeTicks=ticks([0,1.8,1.5,1.25,1][level]);for(const g of layout.groups){phases.push({active:[g],ticks:activeTicks},{active:[],ticks:gap});}}
+let cycleTicks=0;for(const p of phases){p.start=cycleTicks;cycleTicks+=p.ticks;}return {rate,speedRef,periodTicks:sync?periodTicks:null,transitionTicks:gap,cycleTicks,phases};}
+function activeAt(s,t){const v=((Math.floor(t)%s.cycleTicks)+s.cycleTicks)%s.cycleTicks;return s.phases.find(p=>v>=p.start&&v<p.start+p.ticks).active;}
+return Object.freeze({speedRef,rate,periods:Object.freeze(periods),fullWindow,transition,schedule,activeAt});});

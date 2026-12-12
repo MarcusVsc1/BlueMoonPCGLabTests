@@ -104,10 +104,10 @@ class MazeAgent extends AuxAgent {
     static inBounds(m,x,y){return x>=0&&x<m.length&&y>=0&&y<m[0].length;}
     static neighbors(m,c){return this.dirs.map(([dx,dy])=>({x:c.x+dx,y:c.y+dy})).filter(p=>this.inBounds(m,p.x,p.y));}
     getFrontierCells(m,x,y){const f=[];for(const [dx,dy] of MazeAgent.dirs){const a=x+2*dx,b=y+2*dy;if(MazeAgent.inBounds(m,a,b)&&m[a][b]==='bloqueado')f.push({x:a,y:b,inBetween:{x:x+dx,y:y+dy}});}return f;}
-    randomizedPrim(cell,matrix){
+    randomizedPrim(cell,matrix,rng=()=>random.nextRandFloat()){
         this.frontierCells=[];matrix[cell.x][cell.y]='passagem';this.frontierCells.push(...this.getFrontierCells(matrix,cell.x,cell.y));
         while(this.frontierCells.length){
-            const f=this.frontierCells,i=Math.floor(random.nextRandFloat()*f.length),edge=f[i];f[i]=f[f.length-1];f.pop();
+            const f=this.frontierCells,i=Math.floor(rng()*f.length),edge=f[i];f[i]=f[f.length-1];f.pop();
             if(matrix[edge.x][edge.y]!=='bloqueado')continue; // aresta obsoleta: ja visitado
             matrix[edge.x][edge.y]='passagem';matrix[edge.inBetween.x][edge.inBetween.y]='passagem';
             f.push(...this.getFrontierCells(matrix,edge.x,edge.y));
@@ -155,13 +155,13 @@ class MazeAgent extends AuxAgent {
         }
         return best;
     }
-    generateMaze(h,w,start){
+    generateMaze(h,w,start,rng=()=>random.nextRandFloat()){
         if(!Number.isInteger(h)||!Number.isInteger(w)||h<1||w<1||!MazeAgent.inBounds(Array.from({length:h},()=>Array(w)),start.x,start.y))return null;
         const parity=[[start.x%2,start.y%2],...[ [0,0],[0,1],[1,0],[1,1] ].filter(([a,b])=>a!==start.x%2||b!==start.y%2)];let best=null;
         for(let i=0;i<Math.max(1,this.candidateCount);i++){
             const [a,b]=parity[i%4];if(a>=h||b>=w)continue;
             const nearest=(v,p,n)=>{let k=Math.min(n-1,v);if(k%2!==p)k=k>0?k-1:k+1;return k;};
-            const root={x:nearest(start.x,a,h),y:nearest(start.y,b,w)},m=this.randomizedPrim(root,this.inicializarMatriz(h,w));
+            const root={x:nearest(start.x,a,h),y:nearest(start.y,b,w)},m=this.randomizedPrim(root,this.inicializarMatriz(h,w),rng);
             if(!this.connectEntrance(m,start))continue;
             const analysis=this.analyze(m,start);if(!analysis)continue;
             if(!best||analysis.score>best.score)best={matrix:m,...analysis};

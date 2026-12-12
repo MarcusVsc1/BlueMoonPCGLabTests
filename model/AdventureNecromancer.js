@@ -4,11 +4,11 @@
 const config=Object.freeze({maxAlive:2,cooldown:4.2,retry:.5,hp:25,damage:12,speed:36,reanimationDelay:2.3,reanimationCooldown:2,bondReductions:Object.freeze([0,.25,.75])});
 const active=s=>s?._bmMode==='adventure'&&s._bmAdventure?.combatEnabled===true&&s.stageIndex===s._bmAdventure.stageIndex;
 const isNecromancer=e=>e?._bmAdventureEnemyKind==='necromante'||(e?.props?.tipo==='npc'&&e.imagem==='monster'&&e.imgX===3&&e.imgY===1&&!e.props.summoned);
-function canAct(s,e){return isNecromancer(e)&&active(s)&&!!s.map&&!!s.pc&&s.pc.vidas>0&&e?.scene===s&&e.vidas>0&&s.spritesE?.includes(e)&&!s.toRemove?.includes(e)&&!s.paused&&!(s.theEnd>0);}
+function canAct(s,e){return !globalThis.BMAdventurePuzzleCombatIsolation?.inside(s)&&isNecromancer(e)&&active(s)&&!!s.map&&!!s.pc&&s.pc.vidas>0&&e?.scene===s&&e.vidas>0&&s.spritesE?.includes(e)&&!s.toRemove?.includes(e)&&!s.paused&&!(s.theEnd>0);}
 function owned(s,e){return (s.spritesE||[]).filter(v=>v._bmNecromancerOwner===e&&v.vidas>0&&!s.toRemove?.includes(v));}
 function position(s,e){const m=s.map,z=m.SIZE||32,x=Math.floor(e.x/z),y=Math.floor(e.y/z),p=s.pc;
  const occupied=[p,...(s.spritesE||[]),...(s.spritesO||[]),...(s.spritesTP||[]),...(s.spritesPoder||[])].filter(v=>v&&Number.isFinite(v.x)&&Number.isFinite(v.y));
- const cells=[];for(const [dx,dy] of [[0,-1],[-1,0],[1,0],[0,1]]){const a=x+dx,b=y+dy,cx=(a+.5)*z,cy=(b+.5)*z;if(m.cells?.[a]?.[b]?.tipo!==0)continue;if(occupied.some(v=>Math.hypot(v.x-cx,v.y-cy)<z*.8))continue;cells.push({x:a,y:b,d:Math.hypot(p.x-cx,p.y-cy)});}
+ const cells=[];for(const [dx,dy] of [[0,-1],[-1,0],[1,0],[0,1]]){const a=x+dx,b=y+dy,cx=(a+.5)*z,cy=(b+.5)*z;if(m.cells?.[a]?.[b]?.tipo!==0||globalThis.BMAdventurePuzzleCombatIsolation?.blockedCell(s,a,b))continue;if(occupied.some(v=>Math.hypot(v.x-cx,v.y-cy)<z*.8))continue;cells.push({x:a,y:b,d:Math.hypot(p.x-cx,p.y-cy)});}
  cells.sort((a,b)=>b.d-a.d||a.y-b.y||a.x-b.x);return cells[0]||null;
 }
 const S=()=>globalThis.BMAdventureSkeleton||(typeof module==='object'&&module.exports?require('./AdventureSkeleton'):null);
