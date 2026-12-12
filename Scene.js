@@ -322,8 +322,10 @@ Scene.prototype.bmSeparateEnemies = function(dt, moved) {
         const len=Math.hypot(p.dx,p.dy);
         if(!(p.limit>0&&len>0))continue;
         const f=Math.min(1,p.limit/len),e=p.e,x=e.x,y=e.y;
-        CollisionSystem.axis(e,map,p.dx*f,'x');
-        CollisionSystem.axis(e,map,p.dy*f,'y');
+        CollisionSystem.withPlayerApproach(e,()=>{
+            CollisionSystem.axis(e,map,p.dx*f,'x');
+            CollisionSystem.axis(e,map,p.dy*f,'y');
+        });
         if(arena&&CombatArena.fullInside(arena,e)!==p.inside){e.x=x;e.y=y;}
         if(e.props?.bmAbyssEnemy&&!e.bmAbyssRoute.path.some(t=>t.x===Math.floor(e.x/z)&&t.y===Math.floor(e.y/z))){e.x=x;e.y=y;} // BM_ABYSS_COMBAT_V5
         CollisionSystem.sync(e,map);
@@ -348,7 +350,7 @@ Scene.prototype.mover = function (dt) {
             const enemyDt = BMAdventureTemporal.delta(this, enemy, "enemy", dt);
             if(globalThis.BMAdventureOgreImpact?.tick(this,enemy,enemyDt,dt)){bmNavigation?.forget(enemy);continue;}
             if(globalThis.BMAdventurePursuitVariants?.tickCharge(this,enemy,enemyDt,dt,CollisionSystem,BMAdventureEruption.clearLine)){bmNavigation?.forget(enemy);continue;}
-            const bmMoveEnemy=(step,combatStep)=>bmNavigation?bmNavigation.move(this,enemy,step,combatStep):enemy.mover(step,combatStep);
+            const bmMoveEnemy=(step,combatStep)=>CollisionSystem.withPlayerApproach(enemy,()=>bmNavigation?bmNavigation.move(this,enemy,step,combatStep):enemy.mover(step,combatStep));
             if(globalThis.BMAdventurePursuitVariants?.kind(enemy)==='morcego')globalThis.BMAdventurePursuitVariants.moveBat(this,enemy,enemyDt,dt,bmMoveEnemy);else bmMoveEnemy(enemyDt,dt);
             bmMovedEnemies.add(enemy);
         } else { bmNavigation?.forget(enemy); globalThis.BMAdventurePursuitVariants?.disengage(this,enemy); this.bmEnemyWait(enemy, BMAdventureTemporal.delta(this, enemy, "enemy", dt), dt); }

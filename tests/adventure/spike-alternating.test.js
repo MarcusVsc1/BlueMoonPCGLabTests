@@ -1,0 +1,19 @@
+'use strict';
+const assert=require('node:assert/strict');
+const P=require('../../model/AdventureSpikePatterns'),T=require('../../model/AdventureSpikeTiming'),S=require('../../model/AdventureSpikeSolver');
+const matrix=Array.from({length:24},(_,y)=>Array.from({length:24},(_,x)=>x===0||y===0||x===23||y===23?6:0));
+const anchors=[{x:2,y:2},{x:21,y:21}], cross=r=>r.cells.filter(p=>Math.abs(p.x-r.cells[0].x-(r.roomWidth-1)/2)<=.5||Math.abs(p.y-r.cells[0].y-(r.roomHeight-1)/2)<=.5);
+let valid=0,invalid=0,schedules=0,states=0,certified=0,refused=0,checkedEdges=0;const counts={};
+for(const model of ['quadrants','rings-alternating'])for(const level of [3,4]){let accepted=0;for(let w=5;w<=10;w++)for(let h=5;h<=10;h++){
+ const r={x:6,y:6,w,h},eligible=model!=='quadrants'||(w%2===0&&h%2===0);assert.equal(P.dimensionsEligible(r,model),eligible);if(!eligible){assert.throws(()=>P.make(r,level,model,cross),/pares/);invalid++;continue;}
+ const L=P.make(r,level,model,cross),t=T.schedule(L,level,256);valid++;assert.equal(t.transitionTicks,0);assert.equal(t.phases.length,L.groups.length);assert(t.phases.every(p=>p.ticks===(level===3?75:60)));if(model==='quadrants'){assert.equal(L.groups.length,4);for(const g of L.groups)assert.equal(L.spikes.filter(p=>p.group===g).length,w*h/4);}else{for(const p of L.spikes)assert.equal(Math.min(p.x-r.x,p.y-r.y,r.x+w-1-p.x,r.y+h-1-p.y)%2,0);assert(L.spikes.length<w*h);}
+ for(let i=0;i<t.phases.length;i++){const p=t.phases[i],q=t.phases[(i+1)%t.phases.length];assert.deepEqual(T.activeAt(t,p.start+p.ticks-1),p.active);assert.deepEqual(T.activeAt(t,p.start+p.ticks),q.active);assert.notEqual(p.active[0],q.active[0]);}
+ for(let tick=0;tick<t.cycleTicks*2;tick++){assert.equal(T.activeAt(t,tick).length,1);states++;}schedules++;
+ for(const speed of [99,141.75,220]){const c=S.solve(matrix,r,anchors,L,t,speed);if(!c.ok){assert(['no-temporal-route','reward-without-hazard','state-budget'].includes(c.reason),c.reason);refused++;continue;}accepted++;certified++;
+ const pickup=c.collectionPixel||L.rewardPixel;if(model==='quadrants'){assert.equal(Math.abs(pickup.x-L.rewardPixel.x),16);assert.equal(Math.abs(pickup.y-L.rewardPixel.y),16);assert(Math.abs(pickup.x-L.rewardPixel.x)<18&&Math.abs(pickup.y-L.rewardPixel.y)<18);}else assert.deepEqual(pickup,L.rewardPixel);
+ const hazard=new Map(L.spikes.map(p=>[p.x+','+p.y,p.group]));let collected=false;for(let i=0;i<c.witness.length;i++){const p=c.witness[i],a=c.witness[i-1]||p;if(i){assert(a.x===p.x||a.y===p.y);assert(Math.abs(p.x-a.x)+Math.abs(p.y-a.y)<=(p.tick-a.tick)*speed/60+1e-7);}for(let k=a.tick;k<=p.tick;k++){const active=T.activeAt(t,k);for(let y=Math.floor((Math.min(a.y,p.y)-6)/32);y<=Math.floor((Math.max(a.y,p.y)+6-1e-7)/32);y++)for(let x=Math.floor((Math.min(a.x,p.x)-6)/32);x<=Math.floor((Math.max(a.x,p.x)+6-1e-7)/32);x++){assert.equal(matrix[y][x],0);assert(!active.includes(hazard.get(x+','+y)));}}if(p.x===pickup.x&&p.y===pickup.y)collected=true;assert.equal(p.collected,collected);checkedEdges++;}assert(collected);const end=c.witness.at(-1);assert(!hazard.has(Math.floor(end.x/32)+','+Math.floor(end.y/32)));
+ }
+ }assert(accepted>0,model+' N'+level+' sem percurso certificado');counts[model+'-N'+level]=accepted;}
+// Existing checker needs a global neutral interval; the two model exceptions must not leak.
+for(const [model,levels] of Object.entries(P.models))if(!['quadrants','rings-alternating'].includes(model))for(const level of levels){const L=P.make({x:6,y:6,w:7,h:7},level,model,cross),t=T.schedule(L,level,256);if(L.groups.length>1){assert(t.transitionTicks>0);assert(t.phases.some(p=>!p.active.length));}else{assert.equal(t.phases.length,2);assert.deepEqual(t.phases[0].active,[]);}}
+console.log(JSON.stringify({valid,invalid,schedules,states,certified,refused,checkedEdges,counts},null,2));

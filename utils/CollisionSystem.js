@@ -23,6 +23,35 @@ class CollisionSystem {
     static sync(s,map) { s.mc=Math.floor(s.x/this.size(map)); s.ml=Math.floor(s.y/this.size(map)); }
     // Percorre todas as fronteiras cruzadas pela borda dianteira da AABB.
     // O eixo transversal usa a posicao ja resolvida pelo eixo anterior.
+    // BM_PLAYER_APPROACH_V1: only scoped voluntary NPC motion and crowd correction.
+    static playerApproachActors = new WeakSet();
+    static withPlayerApproach(s,move) {
+        const scene=s?.scene,pc=scene?.pc;
+        const eligible=pc && pc!==s && pc.vidas>0 && s.vidas>0 && s.props?.tipo==='npc' &&
+            s.props.hostile!==false && !s.props.boss && s!==scene.boss && s!==scene.bruxa &&
+            s.imagem!=='bruxa' && !s._bmWitchHidden && !(s.atingido>0) && !(s.charStop>0) &&
+            !scene.toRemove?.includes(s) && !BMAbyss.isFalling(pc) && !BMAbyss.isFalling(s);
+        if(!eligible || this.playerApproachActors.has(s)) return move();
+        this.playerApproachActors.add(s);
+        try { return move(); } finally { this.playerApproachActors.delete(s); }
+    }
+    static playerApproachDelta(s,delta,axis) {
+        if(!this.playerApproachActors.has(s) || !Number.isFinite(delta) || delta===0) return delta;
+        const pc=s.scene?.pc;if(!pc || !(pc.vidas>0))return delta;
+        // Native NPC contact uses collisionBox for BOTH actors, including offsets.
+        const a=this.box(s),b=this.box(pc),other=axis==='x'?'y':'x',dim=axis==='x'?'w':'h',odim=axis==='x'?'h':'w';
+        if(![a.x,a.y,a.w,a.h,b.x,b.y,b.w,b.h].every(Number.isFinite)||Math.min(a.w,a.h,b.w,b.h)<=0)return delta;
+        const cross=(a[odim]+b[odim])/2;
+        // Tangential movement along an edge is allowed; no artificial pushing.
+        if(Math.abs(a[other]-b[other])>=cross)return delta;
+        const r=(a[dim]+b[dim])/2,d=a[axis]-b[axis],dir=Math.sign(delta);
+        if(d===0 || d*dir>=0)return delta; // away from player, including existing exact overlap
+        const gap=Math.abs(d)-r;
+        if(gap<=0)return 0; // existing overlap: never deepen, never forcibly reposition
+        if(Math.abs(delta)<gap)return delta;
+        // Sub-epsilon contact tolerance: preserve inclusive native contact despite float rounding.
+        return dir*Math.min(Math.abs(delta),gap+Math.min(1e-9,r*1e-9));
+    }
     static axis(s,map,delta,axis) {
         if(BMAbyss.isFalling(s)) return 0;
         if (!Number.isFinite(delta) || delta === 0) return 0;
@@ -50,6 +79,7 @@ class CollisionSystem {
                 break;
             }
         }
+        actual=this.playerApproachDelta(s,actual,axis);
         s[axis]+=actual;
         return BMAbyss.afterAxis(s,map,axis,actual);
     }
@@ -278,13 +308,11 @@ class CollisionSystem {
             y:pc.y+(g.offsetY??(b.y-pc.y+b.h/2-5)),
             w:g.w??10,h:g.h??10};
     }
-    // desenharEspinho: imagem 24x24 em (x-w/2,y-h/2).
-    // Area visual completa de 24 px; centro visual em x-4,y-4
-    // quando as dimensoes do sprite sao 32x32.
+    // Aventura: sprite 24x24 centralizado; tradicional preserva ancora antiga.
     static hazardRect(spike) {
-        const b=spike.hazardBox||{};
-        return {x:spike.x+(b.offsetX??(12-spike.w/2)),
-            y:spike.y+(b.offsetY??(12-spike.h/2)),
+        const b=spike.hazardBox||{}, adventure=spike._bmAdventureSpikeGroup!==undefined;
+        return {x:spike.x+(b.offsetX??(adventure?0:12-spike.w/2)),
+            y:spike.y+(b.offsetY??(adventure?0:12-spike.h/2)),
             w:b.w??24,h:b.h??24};
     }
     static spikeContact(pc,spike) {

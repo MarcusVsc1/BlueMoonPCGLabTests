@@ -290,16 +290,21 @@ function desenharCaixa(ctx) {
 function desenharEspinho() {
     ctx.save();
     ctx.translate(this.x, this.y);
+    const drawSize = 24;
+    // Adventure spikes use the center of the logical tile, not its top-left.
+    const adventure = this._bmAdventureSpikeGroup !== undefined;
+    const halfW = adventure ? drawSize / 2 : this.w / 2;
+    const halfH = adventure ? drawSize / 2 : this.h / 2;
     ctx.drawImage(
         this.scene.assets.img(this.imagem),
         this.spriteSize * this.imgX,
         this.spriteSize * 3 * this.toggled + this.spriteSize * 4 * this.imgY,
         this.spriteSize,
         this.spriteSize,
-        -this.w / 2 - cena1.cameraX,
-        -this.h / 2 - cena1.cameraY,
-        24,
-        24
+        -halfW - cena1.cameraX,
+        -halfH - cena1.cameraY,
+        drawSize,
+        drawSize
     );
 
     ctx.restore();

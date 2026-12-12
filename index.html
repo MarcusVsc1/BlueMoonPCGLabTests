@@ -23,7 +23,7 @@
         }
         canvas:fullscreen { width: 100vw; height: 100vh; object-fit: contain; background: black; }
     </style>
-    <script src="utils/CollisionSystem.js?bmSokobanFloor=1&bmHoles=1&bmWitchSwordHurtbox=2&bmRuneSlide=2&bmRuneFX=3&bmRuneComplete=4&bmAbyssFall=2&bmAdventureSokoban=1&bmAdventureSokobanQuality=1&bmPuzzleIsolation=1"></script>
+    <script src="utils/CollisionSystem.js?bmSokobanFloor=1&bmHoles=1&bmWitchSwordHurtbox=2&bmRuneSlide=2&bmRuneFX=3&bmRuneComplete=4&bmAbyssFall=2&bmAdventureSokoban=1&bmAdventureSokobanQuality=1&bmPuzzleIsolation=1&bmSpikeHitboxCenter=2&bmPlayerApproach=1"></script>
     <script src="utils/CollisionDebug.js"></script>
     <script src="Sprite.js?bmCameraPixelSprite=2&bmWitchAI=1&bmWitchSkin=1&bmAbyssFall=2&bmTemporalCombat=1&bmSkeletonReassembly=1&bmNecroReanimation=1&bmNecroticBond=1&bmOgreImpact=1&bmPursuitVariants=1"></script>
     <script src="WitchAI.js?bmWitchAI=3.2"></script>
@@ -42,7 +42,7 @@
     <script src="utils/InventoryHUD.js?bmHUDTheme=5&bmControls=2&bmAdventureConsolidation=1&bmViewport=1"></script>
     <!-- BM_DUNGEON_MAP_V1 -->
     <script src="utils/DungeonMap.js?bmMapGamepad=2&bmControls=2&bmTutorial=1&bmKnownHoles=1&bmAbyssAgent=4&bmMapCarrier=3&bmMirror4B=1&bmMirror4D1=1"></script>
-    <script src="Scene.js?bmEruption=1&bmArcane=1&bmHUDTheme=3&bmScarceMana=1&bmAdventureStatus=1&bmAdventureSkillEffects=1&bmAdventureEnemyLifecycle=1&bmDamageFinalPass=1&bmAdventureCombat=1&bmSkillChoice=1&bmAdventureHUD=1&bmEquipment=1&bmAdventureConsolidation=1&refactor=3&bmEnemyAggro=2&bmGameOver=1&bmCameraPixel=1&bmDeathCause=6&bmVictory=1&bmSettings=1&bmWitchImpact=1&bmWitchAI=2&bmEnemySpacing=2&bmNecromancerRoom=1&bmWitchGhostSpacing=1&bmRuneComplete=4&bmAbyssFall=2&bmAbyssCombat=5.1&bmHostileImpact=1B&bmMagic1A=1&bmTemporal=1&bmTemporalCombat=1&bmAdventurePhases=1&bmMapFade=1&bmViewport=1&bmGraphHUD=1&bmEnemyNav=8&bmCombatTelemetry=2&bmNecromancerAdventure=1&bmSkeletonReassembly=1&bmNecroReanimation=1&bmOgreImpact=1&bmPursuitVariants=1&bmPuzzleIsolation=1&bmMimicAdventureRuntime=2&bmAdventureMazeRuntime=2&bmSpikeRuntime=1"></script>
+    <script src="Scene.js?bmEruption=1&bmArcane=1&bmHUDTheme=3&bmScarceMana=1&bmAdventureStatus=1&bmAdventureSkillEffects=1&bmAdventureEnemyLifecycle=1&bmDamageFinalPass=1&bmAdventureCombat=1&bmSkillChoice=1&bmAdventureHUD=1&bmEquipment=1&bmAdventureConsolidation=1&refactor=3&bmEnemyAggro=2&bmGameOver=1&bmCameraPixel=1&bmDeathCause=6&bmVictory=1&bmSettings=1&bmWitchImpact=1&bmWitchAI=2&bmEnemySpacing=2&bmNecromancerRoom=1&bmWitchGhostSpacing=1&bmRuneComplete=4&bmAbyssFall=2&bmAbyssCombat=5.1&bmHostileImpact=1B&bmMagic1A=1&bmTemporal=1&bmTemporalCombat=1&bmAdventurePhases=1&bmMapFade=1&bmViewport=1&bmGraphHUD=1&bmEnemyNav=8&bmCombatTelemetry=2&bmNecromancerAdventure=1&bmSkeletonReassembly=1&bmNecroReanimation=1&bmOgreImpact=1&bmPursuitVariants=1&bmPuzzleIsolation=1&bmMimicAdventureRuntime=2&bmAdventureMazeRuntime=2&bmSpikeRuntime=1&bmPlayerApproach=1"></script>
     <script src="Settings.js?bmSettings=1"></script>
     <script src="AssetsManager.js?bmGameOver=3&bmMenuAudio=2&bmSettings=1"></script>
     <script src="GameManager.js?bmArena=13&bmGameOver=3&bmFireWave=1&bmVictory=1&bmRun=1&bmTutorial=1&bmLoading=1&bmIntegrity=1"></script>
@@ -55,7 +55,7 @@
     <script src="datastructures/Graph.js"></script>
     <script src="datastructures/Edge.js"></script>
     <script src="model/Room.js"></script>
-    <script src="utils/DrawingUtils.js?bmDarkRoom=1&bmRuneSeals=1&bmRuneSlide=2&bmRuneFX=3&bmRuneComplete=4"></script>
+    <script src="utils/DrawingUtils.js?bmDarkRoom=1&bmRuneSeals=1&bmRuneSlide=2&bmRuneFX=3&bmRuneComplete=4&bmSpikeCenter=1"></script>
     <script src="utils/AssetsInitializer.js?bmEruption=1&bmArcane=1&bmAdventureCombat=1&bmCharacterMenu=1&bmAdventureHUD=1&bmWitchSkin=1&bmRuneSeals=1&bmRuneFX=3&bmAbyssFall=2&bmMagic1A=1&bmMirror1B=1&bmMirrorReceiver=1&bmMirrorComplete=1&bmEruptionVisual=2&bmTemporal=1&bmAdvancedNav=1&bmSkeletonReassembly=1&bmSkeletonBones=1&bmNecroReanimation=1&bmSpikeRuntime=1"></script>
     <script src="utils/EnemyFactory.js"></script>
     <script src="utils/UtilityMethods.js"></script>
@@ -82,12 +82,13 @@
     <script src="model/AdventureMazePhasePlan.js?bmAdventureMaze=1"></script>
     <script src="model/AdventurePassageRegion.js?bmMazePassage=1"></script>
     <script src="model/AdventureMazePassagePlan.js?bmMazePassage=3"></script>
-    <script src="model/AdventureSpikePatterns.js?bmSpikePlan=2"></script>
-    <script src="model/AdventureSpikeTiming.js?bmSpikePlan=2"></script>
+    <script src="model/AdventurePuzzleFamilySelector.js?bmPuzzleFamily=1"></script>
+    <script src="model/AdventureSpikePatterns.js?bmSpikePlan=2&bmSpikeAlternating=1&bmSpikeStripes=3"></script>
+    <script src="model/AdventureSpikeTiming.js?bmSpikePlan=2&bmSpikeAlternating=1"></script>
     <script src="model/AdventureSpikeDamage.js?bmSpikePlan=2"></script>
-    <script src="model/AdventureSpikeSolver.js?bmSpikePlan=2"></script>
-    <script src="model/AdventureSpikePhasePlan.js?bmSpikePlan=2"></script>
-    <script src="model/AdventureSpikeRuntime.js?bmSpikeRuntime=1"></script>
+    <script src="model/AdventureSpikeSolver.js?bmSpikePlan=2&bmSpikeAlternating=1"></script>
+    <script src="model/AdventureSpikePhasePlan.js?bmSpikePlan=2&bmSpikeBoundary=1&bmSpikeAlternating=1&bmSpikeStripes=3"></script>
+    <script src="model/AdventureSpikeRuntime.js?bmSpikeRuntime=1&bmSpikeAlternating=1&bmSpikeFloor=2"></script>
     <script src="model/AdventureMazeRuntime.js?bmAdventureMaze=3&bmMazePassageRuntime=1"></script>
     <script src="puzzleagents/auxagents/SokobanAgent.js?refactor=4&bmGameOver=1"></script>
     <script src="puzzleagents/auxagents/IceRoomAgent.js"></script>
@@ -148,7 +149,7 @@
     <script src="model/AdventurePursuitVariants.js?bmPursuitVariants=1&bmEliteDeployment=1&bmPursuitContact=1"></script>
     <script src="model/AdventureShieldCounter.js?bmShieldCounter=1&bmOgreImpact=1&bmPuzzleIsolation=1"></script>
     <script src="model/AdventureSkeleton.js?bmSkeletonReassembly=1&bmSkeletonBones=1&bmNecroReanimation=1&bmNecroticBond=1&bmShieldCounter=1&bmPuzzleIsolation=1"></script>
-    <script src="model/AdventurePhases.js?bmAdventurePhases=1&bmMapFade=1&bmAdventurePCG=1&bmGeometry=1&bmComposition=1&bmMultiregion=1&bmGeometryQuality=1&bmAdventureGraph=1&bmViewport=1&bmGraphHUD=1&bmThemes=1&bmInfluence=1&bmPlacement=1&bmEnemyBudget=1&bmIntegrity=1&bmLiveNavigation=1&bmLiveInfluence=1&bmAdvancedNav=1&bmMapContracts=1&bmRaster=1&bmGraphDiversity=1&bmGeometryIdentities=1&bmCombatTelemetry=2&bmEncounterCatalog=1&bmEncounterTactics=1&bmElitePlan=1&bmSkeletonReassembly=1&bmNecroReanimation=1&bmShieldCounter=1&bmOgreImpact=1&bmPursuitVariants=1&bmEliteDeployment=1&bmVariantBudget=1&bmAdventureSokoban=1&bmPuzzleGeometry=1&bmPuzzleNatural=1&bmPuzzleIsolation=1&bmAdventureMirrorPlan=1&bmMirrorAdventure=1&bmAdventureMimic=1&bmMimicAdventureRuntime=2&bmAdventureMaze=1&bmAdventureMazeRuntime=2&bmMazePassage=1&bmMazePassageRuntime=1&bmSpikePlan=2&bmSpikeRuntime=1"></script>
+    <script src="model/AdventurePhases.js?bmAdventurePhases=1&bmMapFade=1&bmAdventurePCG=1&bmGeometry=1&bmComposition=1&bmMultiregion=1&bmGeometryQuality=1&bmAdventureGraph=1&bmViewport=1&bmGraphHUD=1&bmThemes=1&bmInfluence=1&bmPlacement=1&bmEnemyBudget=1&bmIntegrity=1&bmLiveNavigation=1&bmLiveInfluence=1&bmAdvancedNav=1&bmMapContracts=1&bmRaster=1&bmGraphDiversity=1&bmGeometryIdentities=1&bmCombatTelemetry=2&bmEncounterCatalog=1&bmEncounterTactics=1&bmElitePlan=1&bmSkeletonReassembly=1&bmNecroReanimation=1&bmShieldCounter=1&bmOgreImpact=1&bmPursuitVariants=1&bmEliteDeployment=1&bmVariantBudget=1&bmAdventureSokoban=1&bmPuzzleGeometry=1&bmPuzzleNatural=1&bmPuzzleIsolation=1&bmAdventureMirrorPlan=1&bmMirrorAdventure=1&bmAdventureMimic=1&bmMimicAdventureRuntime=2&bmAdventureMaze=1&bmAdventureMazeRuntime=2&bmMazePassage=1&bmMazePassageRuntime=1&bmSpikePlan=2&bmSpikeRuntime=1&bmPuzzleFamily=1"></script>
     <script src="model/AdventureRectangularRegion.js?bmPuzzleSpatial=1"></script>
     <script src="model/AdventurePuzzleSpatialPolicy.js?bmPuzzleSpatial=1&bmPuzzleIsolation=1"></script>
     <script src="model/AdventurePuzzleSpatialSelector.js?bmPuzzleSpatial=1"></script>

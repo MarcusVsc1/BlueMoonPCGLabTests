@@ -142,8 +142,19 @@
         const maps=[];for(const n of t.graph.nodes){if(!['main','optional'].includes(n.role))continue;const d=naturalDescriptor(s,n.id),start={x:Math.floor(d.start.x/SIZE),y:Math.floor(d.start.y/SIZE)},portals=d.portals.map(({x,y})=>({x,y})),sources={entries:d.portals.filter(p=>!p.phase).map(({x,y})=>({x,y})),portals,exits:d.portals.filter(p=>p.phase).map(({x,y})=>({x,y}))};if(!sources.entries.length)sources.entries.push(start);maps.push({id:n.id,descriptorId:d.id,seed:t.seed,role:n.role,size:n.size,matrix:G.matrix(d),anchors:[start,...portals],start,sources});}
         const agent=new SpikeAgent();const plan=A.create({maps,seed:t.seed,level,speed,model,difficulty:t.difficulty,nativeCross:r=>agent.celulasEmCruz(r),optionsFor:map=>({seed:t.seed,id:map.descriptorId,role:map.role,start:map.start,sources:map.sources,encounter:t.budgetMode==='fixed'?null:Budget.plan({seed:t.seed,id:map.descriptorId,role:map.role,size:map.size,difficulty:t.difficulty,profile:t.budgetMode==='tactical'?'tactical':t.budgetMode==='expanded'?'expanded':'classic'})})});t.spikePlans.set(k,plan);return plan;
     }
+    // Opt-in phase lottery pilot; diagnostics and the ordinary baseline remain untouched.
+    function naturalPuzzleSelection(s){
+        if(!api.active(s)||!s?._bmAdventure)return null;
+        const q=new URLSearchParams(globalThis.location?.search||'');if(q.get('bmAdventurePuzzle')!=='natural')return null;
+        const t=state(s);if(!t.graph||phaseOf(s,index(s))!==0||api.placementMode?.()==='fixed'||api.empty?.())return null;
+        if(t.naturalPuzzleSelection)return t.naturalPuzzleSelection;
+        const level=Number(q.get('bmAdventurePuzzleLevel')||1),P=globalThis.BMAdventureSpikePatterns,S=globalThis.BMAdventurePuzzleFamilySelector;
+        const r=S.select({seed:t.seed+':phase:0',level,families:[{id:'spikes',weight:1,variants:l=>Object.keys(P.models).filter(m=>P.eligible(m,l)),plan:(l,m)=>spikePlan(s,l,99,m)}]});
+        for(const a of r.attempts){a.variants.forEach(Object.freeze);Object.freeze(a.variants);Object.freeze(a);}Object.freeze(r.attempts);t.naturalPuzzleSelection=Object.freeze(r);return t.naturalPuzzleSelection;
+    }
     function ensureSpikePlan(s,t){
-        const cfg=globalThis.BMAdventureSpikeRuntime?.config();if(!cfg||t.activeSpikePlan||!t.graph||phaseOf(s,index(s))!==0)return;
+        const cfg=globalThis.BMAdventureSpikeRuntime?.config();if(t.activeSpikePlan||!t.graph||phaseOf(s,index(s))!==0)return;
+        if(!cfg){const selected=naturalPuzzleSelection(s);if(selected?.status!=='planned')return;const p=selected.plan,d=t.descriptors.get(p.mapId);t.descriptors.set(p.mapId,Object.freeze({...d,spikeGeometry:p}));t.activeSpikePlan=p;return;}
         const p=spikePlan(s,cfg.level,99,cfg.model);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId);t.descriptors.set(p.mapId,Object.freeze({...d,spikeGeometry:p}));}t.activeSpikePlan=p;
     }
     function activeSpikePlan(s){if(!api.active(s)||!s?._bmAdventure||phaseOf(s,index(s))!==0)return null;const t=state(s);ensureSpikePlan(s,t);return t.activeSpikePlan??null;}
@@ -273,5 +284,5 @@
         cells.sort((a,b)=>a.d-b.d||a.y-b.y||a.x-b.x);const out=[];
         for(const p of cells.slice(0,count)){const e=s.gamer.criarInimigo(type,p.x,p.y);if(!e)throw Error('Fábrica de inimigo indisponível.');e.vidas=e.maxVidas=hp;e._bmAdventureDefense=defense;e._bmAdventureContactDamage=damage;e._bmDebugSpawn=true;s.estagio.sprites.push(e);out.push(e);}s.incluirInimigos();return out;
     }
-    return Object.freeze({catalog,current,matrix,status,puzzlePlan,mirrorPlan,activeMirrorPlan,mimicPlan,activeMimicPlan,mazePlan,activeMazePlan,mazePassagePlan,spikePlan,activeSpikePlan,camera,advance,draw,spawnEnemy,transitioning,tickTransition,graphDiscovery,geometryPlan,elitePlan,skeletonDeployment,necromancerDeployment,shieldDeployment,ogreDeployment,pursuitDeployment,variantDeployment,variantBudget,markBossDefeated,influence,setInfluenceLayer,placement,navigation,planningInfluence,registerPortalRequirement,setPortalRequirement,registerPuzzle,completePuzzle,puzzleStatus,claimPuzzleReward,puzzleSkillOffer});
+    return Object.freeze({catalog,current,matrix,status,puzzlePlan,mirrorPlan,activeMirrorPlan,mimicPlan,activeMimicPlan,mazePlan,activeMazePlan,mazePassagePlan,spikePlan,activeSpikePlan,naturalPuzzleSelection,camera,advance,draw,spawnEnemy,transitioning,tickTransition,graphDiscovery,geometryPlan,elitePlan,skeletonDeployment,necromancerDeployment,shieldDeployment,ogreDeployment,pursuitDeployment,variantDeployment,variantBudget,markBossDefeated,influence,setInfluenceLayer,placement,navigation,planningInfluence,registerPortalRequirement,setPortalRequirement,registerPuzzle,completePuzzle,puzzleStatus,claimPuzzleReward,puzzleSkillOffer});
 });

@@ -1,8 +1,0 @@
-{
-  "version": "14C.4B.1",
-  "hashes": {
-    "model/AdventureMazeRuntime.js": "c3ebcae7fac1baf0ab70dfed01d5d2a5c72d43c2dc7e022623754c9ddb64c6c7",
-    "tests/adventure/maze-runtime.test.js": "38051a50b7dc0a1a25ff40b372547f78584bb5ed12e29278d70f445feee6fd87",
-    "index.html": "03d40074142725f49285883aaefb6c9f4b8b9d787dc3608cf88e92488c8e89da"
-  }
-}

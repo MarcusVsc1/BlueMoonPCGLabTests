@@ -1,9 +1,0 @@
-{
-  "version": "14C.3B.1",
-  "hashes": {
-    "model/AdventurePhases.js": "86b3b17f0399fe941339d0cf8c300fd081ff2672380428460828238804a8ccab",
-    "index.html": "21dd06ca5c1f5d9607514f0fe16228379cd124bc0f5a6e541c8cc70f9677743a",
-    "model/AdventureMimicPhasePlan.js": "c1b3466491aa5af6863d1bf56e5622770cad82d0e7c646d5d665e42be4ccfd72",
-    "tests/adventure/mimic-phase-plan.test.js": "bf74e6e366398fffa4b5e7392cf5d7c52577a05b5d029af731c0ebf25540876f"
-  }
-}

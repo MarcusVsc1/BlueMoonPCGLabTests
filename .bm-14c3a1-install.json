@@ -1,9 +1,0 @@
-{
-  "version": "14C.3A.1",
-  "hashes": {
-    "model/AdventurePhases.js": "844ce488ceeca557c035dce44cafed0da0e2ab0d6327de153dde756ad4b98477",
-    "index.html": "afb6e72c5b73818a1aae58c4c88dbb9c961b32de394eb76b7d0a3b0aae9ba4c8",
-    "model/AdventureMirrorPhasePlan.js": "8b291f86c4db8f533664f0e60dd7f0ff8e6da32b3249fb09c12dc737d48e09f5",
-    "tests/adventure/mirror-phase-plan.test.js": "e801dedd7b6a8c097119e029f0dc1cf1c21eff2e9d94e19ee7197abad11bfb6f"
-  }
-}
