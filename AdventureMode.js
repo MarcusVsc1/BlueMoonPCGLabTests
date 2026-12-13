@@ -81,8 +81,10 @@
         if (!manager || typeof scene.limparCena !== 'function' || typeof scene.adicionar !== 'function') {
             throw new Error('Cena incompatível com o Modo Aventura.');
         }
+        const preparationFlow=globalThis.BMAdventurePreparation?.enabled(typeof location!=='undefined'?location.search:'')===true;
+        const preparation=preparationFlow?BMAdventurePreparation.descriptor(0):null;
         const stage = {
-            mapa: createRoomMap(scene.assets),
+            mapa: preparation?dependencies.createMap({COLUMNS:preparation.columns,LINES:preparation.lines,assets:scene.assets,m:BMAdventurePhases.matrix(preparation)}):createRoomMap(scene.assets),
             sprites: [],
             eventos: []
         };
@@ -100,14 +102,15 @@
             height: MAP_HEIGHT,
             start: { ...START },
             phaseIndex: 0,
-            mapIndex: 0,
-            roomId: 'experimental-room'
+            mapIndex: preparationFlow?BMAdventurePreparation.INDEX:0,
+            preparationFlow,
+            roomId: preparation?.id??'experimental-room'
         };
         BMAdventureSkills.initialize(scene);
         BMAdventureMana.syncCapacity(scene);
         player.mana = player.maxMana;
-        // Combate real em toda entrada na Aventura. Sala vazia só por opção de teste.
-        if (BMAdventureCombat.initialize(scene) && !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('bmAdventureRoom') === 'empty')) {
+        // Initialize progression in preparation, but never spawn hostiles there.
+        if (BMAdventureCombat.initialize(scene) && !preparationFlow && !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('bmAdventureRoom') === 'empty')) {
             BMAdventureCombat.spawnExperimentalEnemies(scene);
         }
         updateCamera(scene);

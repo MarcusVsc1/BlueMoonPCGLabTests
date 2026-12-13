@@ -1,5 +1,5 @@
 /* Discovery state belongs to the current phase, not to the HUD. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureGraphDiscovery=api;})(globalThis,function(){
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./AdventureGraphProjection'):root.BMAdventureGraphProjection);if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureGraphDiscovery=api;})(globalThis,function(Projection){
 'use strict';
 const key=(a,b)=>JSON.stringify([a,b].sort((x,y)=>String(x).localeCompare(String(y))));
 const type=n=>n?.type==='boss'||n?.role==='boss'?'boss':n?.type||'map';
@@ -8,7 +8,8 @@ function topology(graph,phase){
  const g=graph||{entry:0,exit:2,count:3,spine:[0,1,2],nodes:[{id:0},{id:1},{id:2}],edges:[{a:0,b:1},{a:1,b:2}]};
  return {entry:g.entry,spine:[...g.spine,g.count],nodes:[...g.nodes.map(n=>({id:n.id,type:type(n)})),{id:g.count,type:'phase-exit'}],edges:[...g.edges.map(e=>({a:e.a,b:e.b})),{a:g.exit,b:g.count}]};
 }
-function layout(g){
+function layout(g,plan){
+ if(plan){if(plan.nodes.length!==g.nodes.length||plan.edges.length!==g.edges.length||g.nodes.some(n=>!plan.nodes.some(p=>p.id===n.id))||g.edges.some(e=>!plan.edges.some(p=>key(p.a,p.b)===key(e.a,e.b))))throw Error('Plano espacial incompativel com descoberta');return new Map(plan.nodes.map(n=>[n.id,Object.freeze({x:n.x,y:n.y})]));}
  const pos=new Map(),spine=g.spine,cols=Math.max(2,spine.length),x=i=>cols===2&&spine.length===1?.5:i/(cols-1);
  spine.forEach((id,i)=>pos.set(id,{x:x(i),y:.5}));
  const extras=g.nodes.filter(n=>!pos.has(n.id)).map(n=>n.id),slots=[];
@@ -21,14 +22,14 @@ function layout(g){
  if(extras.length<=3)search(0,new Set());else extras.forEach((id,i)=>pos.set(id,{x:(i%cols)/(cols-1),y:Math.floor(i/cols)%2}));
  return winner||pos;
 }
-function create(g){return {g,positions:layout(g),visited:new Set([g.entry]),known:new Set([g.entry]),edges:new Map(),current:g.entry,types:new Map(g.nodes.map(n=>[n.id,n.type])),defeated:new Set()};}
+function create(g,plan=null){const positions=layout(g,plan),routing=plan?Projection.routes(plan):null;return {g,positions,projection:routing?Object.freeze({width:plan.width,height:plan.height,radius:routing.radius}):null,routes:routing?new Map(routing.edges.map(e=>[key(e.a,e.b),e])):null,visited:new Set([g.entry]),known:new Set([g.entry]),edges:new Map(),current:g.entry,types:new Map(g.nodes.map(n=>[n.id,n.type])),defeated:new Set()};}
 function observe(d,from,p){if(!d.visited.has(from))return false;const e=d.g.edges.find(e=>key(e.a,e.b)===key(from,p.target));if(!e)return false;d.known.add(p.target);if(p.destinationType==='boss'||p.kind==='boss')d.types.set(p.target,'boss');const k=key(from,p.target),old=d.edges.get(k);d.edges.set(k,{a:e.a,b:e.b,open:!!p.open||!!old?.traversed,traversed:!!old?.traversed});return true;}
 function enter(d,from,to){if(!observe(d,from,{target:to,open:true}))return false;d.edges.get(key(from,to)).traversed=true;d.visited.add(to);d.current=to;return true;}
 function defeated(d,id){if(d.visited.has(id)&&d.types.get(id)==='boss'){d.defeated.add(id);return true;}return false;}
 function visible(s,p,v){const x=p.x-s.cameraX,y=p.y-s.cameraY;return Number.isFinite(x)&&Number.isFinite(y)&&x>=v.x&&x<v.x+v.w&&y>=v.y&&y<v.y+v.h;}
 // Known portals retain their observed state. A connection between two visited maps
 // is also known, but its current availability has not necessarily been observed.
-function visibleEdges(d){const out=[...d.edges.values()].map(e=>({...e}));for(const e of d.g.edges){if(d.visited.has(e.a)&&d.visited.has(e.b)&&!d.edges.has(key(e.a,e.b)))out.push({a:e.a,b:e.b,open:null,traversed:false,inferred:true});}return out;}
-function snapshot(d){return {current:d.current,visited:d.visited.size,nodes:d.g.nodes.filter(n=>d.known.has(n.id)).map(n=>({id:n.id,type:d.types.get(n.id),...d.positions.get(n.id),visited:d.visited.has(n.id),current:n.id===d.current,defeated:d.defeated.has(n.id)})),edges:visibleEdges(d)};}
+function visibleEdges(d){const out=[...d.edges.values()].map(e=>({...e}));for(const e of d.g.edges){if(d.visited.has(e.a)&&d.visited.has(e.b)&&!d.edges.has(key(e.a,e.b)))out.push({a:e.a,b:e.b,open:null,traversed:false,inferred:true});}return out.map(e=>{const r=d.routes?.get(key(e.a,e.b));return r?{...e,...r}:e;});}
+function snapshot(d){return {current:d.current,visited:d.visited.size,...(d.projection?{projection:d.projection}:{}),nodes:d.g.nodes.filter(n=>d.known.has(n.id)).map(n=>({id:n.id,type:d.types.get(n.id),...d.positions.get(n.id),visited:d.visited.has(n.id),current:n.id===d.current,defeated:d.defeated.has(n.id)})),edges:visibleEdges(d)};}
 return Object.freeze({topology,layout,create,observe,enter,defeated,visible,snapshot});
 });

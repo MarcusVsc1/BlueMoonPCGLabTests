@@ -1,10 +1,10 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{performance}=require('node:perf_hooks');
-function createLoader(root,{skipMirrorLab=false,skipMirrorDiagnostics=false}={}){
+function createLoader(root,{skipMirrorLab=false,skipMirrorDiagnostics=false,preparation='legacy'}={}){
  root=fs.realpathSync(root);const source=n=>fs.readFileSync(path.join(root,n),'utf8'),html=source('index.html');
 const noop=()=>{},gradient=()=>({addColorStop:noop}),ctx2d=new Proxy({measureText:t=>({width:String(t).length*6}),createLinearGradient:gradient,createRadialGradient:gradient},{get:(o,k)=>k in o?o[k]:noop});
 return function loadGame(seed,rooms,control=false,extraQuery=""){
- const loc={search:`?seed=${seed}&rooms=${rooms}`+(control?'&bmMirrorNatural=0':'')+(extraQuery?'&'+extraQuery:'')};
+ const loc={search:`?seed=${seed}&rooms=${rooms}`+(control?'&bmMirrorNatural=0':'')+(preparation==='legacy'?'&bmAdventurePreparation=legacy':'')+(extraQuery?'&'+extraQuery:'')};
  const element=()=>({style:{},addEventListener:noop,removeEventListener:noop,getContext:()=>ctx2d,appendChild:noop,setAttribute:noop,focus:noop,width:576,height:384});
  const storage={getItem:()=>null,setItem:noop,removeItem:noop};
  class Audio{constructor(){this.paused=true;this.ended=true;this.duration=1;}load(){}play(){return Promise.resolve();}pause(){}addEventListener(){}}
@@ -13,6 +13,7 @@ return function loadGame(seed,rooms,control=false,extraQuery=""){
  const c=vm.createContext(sandbox);for(const m of html.matchAll(/<script\s+src="([^"?]+)[^"]*"\s*><\/script>/g)){const name=m[1];if(skipMirrorLab&&name==='utils/MagicProjectileLab.js'||skipMirrorDiagnostics&&name==='utils/MirrorDiagnostics.js')continue;vm.runInContext(source(name),c,{filename:name});}
  const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1].replace('inicializarComParametroDeSala()','/* disabled automatic startup in headless generation */').replace('BMGameOver.bootTitle(cena1);','/* no title rendering */');
  vm.runInContext(inline,c,{filename:'index.inline.js'});
+ vm.runInContext('globalThis.BMTestEnterDungeon = ('+require('./adventure-flow').enterDungeon.toString()+');',c,{filename:'tests/core/adventure-flow.js'});
  return c;
 };}
 module.exports={createLoader};

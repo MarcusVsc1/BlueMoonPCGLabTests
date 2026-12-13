@@ -12,7 +12,7 @@ function unit(){let checks=0;const ok=(v,msg)=>{assert(v,msg);checks++;};const r
     ok(m[0].every(t=>t===6)&&m.at(-1).every(t=>t===6)&&m.every(row=>row[0]===6&&row.at(-1)===6));
     const boundary=axis==='x'?m.map(row=>row[seam]):m[seam];ok(width===3&&boundary.every((v,i)=>v===(Math.abs(i-gateway)<=1?0:6)));
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)ok((axis==='x'?m[gateway+i][seam+j]:m[seam+j][gateway+i])===0,'Passagem estreita');
-    for(const [x,y] of [[1,1],[6,3],[11,8],[Math.floor(d.start.x/32),Math.floor(d.start.y/32)],[d.exit.x,d.exit.y]])for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>0&&y+dy>0&&x+dx<d.columns-1&&y+dy<d.lines-1)ok(m[y+dy][x+dx]===0,'Posição obrigatória bloqueada');
+    for(const [x,y] of G.reservedAnchors(d))for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>0&&y+dy>0&&x+dx<d.columns-1&&y+dy<d.lines-1)ok(m[y+dy][x+dx]===0,'Posição obrigatória bloqueada');
     const floor=m.flat().filter(v=>v===0).length;ok(floor===meta.regions.reduce((n,r)=>n+r.floorTiles,3));ok(Math.abs(meta.floorRatio-floor/((d.columns-2)*(d.lines-2)))<1e-12);ok(meta.floorRatio>.25&&meta.floorRatio<1);
     layouts.add(JSON.stringify(g.walls));axes.add(axis);orders.add(meta.regions.map(r=>r.algorithm).join('+'));minFloor=Math.min(minFloor,meta.floorRatio);maxFloor=Math.max(maxFloor,meta.floorRatio);repairs+=meta.repairs;
    }ok(layouts.size>200);ok(orders.size===2);report.push({map:d.id,composition:id,seeds:256,unique:layouts.size,axes:[...axes],orders:[...orders],minFloor,maxFloor,repairs});

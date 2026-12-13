@@ -1,5 +1,5 @@
 /* Seeded topology of a phase; independent of tile geometry and combat. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureMapGraph=api;})(globalThis,function(){
+(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./AdventurePortalPlacement'):root.BMAdventurePortalPlacement);if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureMapGraph=api;})(globalThis,function(Portal){
 'use strict';
 function random(seed){let n=2166136261;for(const c of String(seed)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}return max=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return Math.floor(n/4294967296*max);};}
 function generate(seed,mode='diverse'){const r=random(`${seed}:adventure:phase-1:topology`),spine=3+r(2),count=spine+2+r(2),edges=[],degree=Array(count).fill(0);
@@ -22,5 +22,6 @@ function generate(seed,mode='diverse'){const r=random(`${seed}:adventure:phase-1
  return Object.freeze({entry:0,exit:spine-1,count,spine:Object.freeze(Array.from({length:spine},(_,i)=>i)),nodes:Object.freeze(nodes),edges:Object.freeze(edges.map(Object.freeze)),cycleRank:edges.length-count+1});}
 function neighbors(g,id){return g.edges.filter(e=>e.a===id||e.b===id).map(e=>e.a===id?e.b:e.a).sort((a,b)=>a-b);}
 // Up to three doors per map, plus the irreversible phase exit on the final spine node.
-function portals(g,id,w,h){const targets=neighbors(g,id),slots=[[1,1],[w-3,h-3],[w-3,1],[1,h-3]];if(id===g.entry)slots.unshift(slots.splice(1,1)[0]);const out=targets.map((target,i)=>Object.freeze({target,x:slots[i][0],y:slots[i][1],phase:false}));if(id===g.exit){const [x,y]=slots[targets.length];out.push(Object.freeze({target:g.count,x,y,phase:true}));}return Object.freeze(out);}
+// No options: historical replay contract (old diagnostics only).
+function portals(g,id,w,h,options){if(options){const requests=neighbors(g,id).map(target=>({target,phase:false}));if(id===g.exit)requests.push({target:g.count,phase:true});return Portal.place({seed:options.seed,mapId:id,columns:w,lines:h,requests,avoid:options.avoid,requiredSides:options.requiredSides,attempt:options.attempt,preferAway:options.preferAway});}const targets=neighbors(g,id),slots=[[1,1],[w-3,h-3],[w-3,1],[1,h-3]];if(id===g.entry)slots.unshift(slots.splice(1,1)[0]);const out=targets.map((target,i)=>Object.freeze({target,x:slots[i][0],y:slots[i][1],phase:false}));if(id===g.exit){const [x,y]=slots[targets.length];out.push(Object.freeze({target:g.count,x,y,phase:true}));}return Object.freeze(out);}
 return Object.freeze({generate,neighbors,portals});});

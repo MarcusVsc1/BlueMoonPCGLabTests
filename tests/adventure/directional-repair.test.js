@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path');
+const root=path.resolve(process.argv[2]||path.join(__dirname,'../..')),G=require(path.join(root,'model/AdventureGeometry')),complete=process.argv.includes('--complete');
+function random(seed){let n=2166136261;for(const c of String(seed)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}return max=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return Math.floor(n/4294967296*max);};}
+const grid=(w,h)=>Array.from({length:h},()=>Array(w).fill(6)),clone=m=>m.map(r=>r.slice()),transpose=m=>m[0].map((_,x)=>m.map(row=>row[x]));let checks=0;const ck=(v,msg)=>{assert(v,msg);checks++;};
+const probe=grid(15,15);probe[3][3]=0;probe[9][10]=0;
+const legacy=clone(probe),legacyT=transpose(probe);ck(G.repair(legacy,[])===1,'legacy repair count');ck(G.repair(legacyT,[])===1,'legacy transpose count');const legacyDifferences=legacy.flat().filter((v,i)=>v!==transpose(legacyT).flat()[i]).length;ck(legacyDifferences===60,'legacy bias fixture changed');
+const counts={normal:{xFirst:0,yFirst:0},transposed:{xFirst:0,yFirst:0}};
+const n=complete?4096:1024;
+for(let seed=0;seed<n;seed++)for(const flip of [false,true]){const original=flip?transpose(probe):probe,m=clone(original),again=clone(original),rng=()=>random(`repair-bias:${seed}`);ck(G.repair(m,[],rng())===1,'one bridge');ck(G.repair(again,[],rng())===1,'repeat count');ck(JSON.stringify(m)===JSON.stringify(again),'deterministic');ck(G.components(m).length===1,'connected');const a=flip?transpose(m):m,first=a[3][10]===0,second=a[9][3]===0;ck(first!==second,'single bend');counts[flip?'transposed':'normal'][first?'xFirst':'yFirst']++;}
+for(const v of Object.values(counts))ck(Math.abs(v.xFirst/n-.5)<.05,'axis imbalance');
+let randomCases=0,repairs=0;const dimensions=[[20,14],[17,17],[14,20],[30,22],[26,26],[22,30]];
+for(let seed=0;seed<(complete?1000:100);seed++){const r=random('repair-matrix:'+seed),[w,h]=dimensions[seed%6],original=grid(w,h);for(let i=0;i<2+r(12);i++)original[1+r(h-2)][1+r(w-2)]=0;const anchors=Array.from({length:1+r(4)},()=>[1+r(w-2),1+r(h-2)]);for(const flip of [false,true]){const src=flip?transpose(original):original,ps=flip?anchors.map(([x,y])=>[y,x]):anchors,m=clone(src),again=clone(src),rng=()=>random('repair-ties:'+seed);const k=G.repair(m,ps,rng());repairs+=k;randomCases++;ck(k===G.repair(again,ps,rng())&&JSON.stringify(m)===JSON.stringify(again),'replay');ck(G.components(m).length===1,'random connected');ck(m[0].every(v=>v===6)&&m.at(-1).every(v=>v===6)&&m.every(row=>row[0]===6&&row.at(-1)===6),'boundary');ck(src.every((row,y)=>row.every((v,x)=>v!==0||m[y][x]===0)),'floor loss');for(const [x,y] of ps)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=x+dx,b=y+dy;if(a>0&&b>0&&a<m[0].length-1&&b<m.length-1)ck(m[b][a]===0,'anchor');}ck(G.repair(m,ps,rng())===0,'idempotence');}}
+console.log(JSON.stringify({checks,probeSeeds:n,counts,legacyDifferences,randomCases,repairs,errors:[]}));
