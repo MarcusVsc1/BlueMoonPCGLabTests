@@ -775,7 +775,7 @@
         }
 
         function playTheme(themeIdx) {
-            gerenciador.tema.src = "assets/tema" + themeIdx+".mp3";
+            gerenciador.tema.src = "assets/tema" + themeIdx+".ogg";
             gerenciador.tema.loop = true;
             BMSettings.attach(gerenciador.tema);
             BMGameOver.playAudio(gerenciador.tema, 'tema'); /* BM_GAMEOVER_AUDIO_V3 */

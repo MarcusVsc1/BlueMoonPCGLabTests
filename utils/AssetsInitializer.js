@@ -80,9 +80,9 @@ assetsMng.loadImage("runeSeal", "assets/runeseal.png");
         assetsMng.loadAudio("earth", "assets/earth.ogg");
         assetsMng.loadAudio("door", "assets/door.ogg");
         assetsMng.loadAudio("earth2", "assets/earth2.ogg");
-        assetsMng.loadAudio("tema1", "assets/tema1.mp3")
-        assetsMng.loadAudio("tema2", "assets/tema2.mp3")
-        assetsMng.loadAudio("tema3", "assets/tema3.mp3")
+        assetsMng.loadAudio("tema1", "assets/tema1.ogg")
+        assetsMng.loadAudio("tema2", "assets/tema2.ogg")
+        assetsMng.loadAudio("tema3", "assets/tema3.ogg")
         assetsMng.loadAudio("key", "assets/key.ogg")
         assetsMng.loadAudio("switchOn", "assets/switch.ogg")
         assetsMng.loadAudio("switchOn2", "assets/switch2.ogg")
@@ -96,7 +96,7 @@ assetsMng.loadAudio("runereset", "assets/runereset.ogg");
         assetsMng.loadAudio("cancel", "assets/cancel.ogg")
         assetsMng.loadAudio("water", "assets/water.ogg")
         assetsMng.loadAudio("spike", "assets/spike.ogg")
-        assetsMng.loadAudio("boss", "assets/boss.mp3")
+        assetsMng.loadAudio("boss", "assets/boss.ogg")
 assetsMng.loadImage("zombie", "assets/zombie.png");
 
 assetsMng.loadAudio("sword3", "assets/sword3.ogg");

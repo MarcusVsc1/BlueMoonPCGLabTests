@@ -7,7 +7,7 @@ function GameManager(pc) {
     this.dungeonGenerator = null
     this.estagios = [];
     this.criarEstagios();
-    this.tema = new Audio();
+    this.tema = BMAudio.create();
     this.globalVar = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 }
 
@@ -175,7 +175,7 @@ GameManager.prototype.criarEstagios = function () {
 
     }
     evento1 = function () {
-        gerenciador.tema.src = "assets/boss.mp3";
+        gerenciador.tema.src = "assets/boss.ogg";
         gerenciador.tema.loop = true;
         gerenciador.tema.play();
         cena1.dialogo = "Você chegou ao fim da masmorra! Derrote a bruxa!";
