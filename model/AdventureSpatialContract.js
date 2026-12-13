@@ -21,4 +21,14 @@ function create(d,{spawn=false}={}){
 }
 function attach(d,options){const spatial=create(d,options);return Object.freeze({...d,start:spatial.spawn?d.start:pixel(spatial.reference),spatial});}
 function sources(d){if(!d.spatial)throw Error('Contrato espacial ausente');const {entries,portals,exits}=d.spatial;return Object.freeze({entries,portals,exits});}
-return Object.freeze({create,attach,sources,pixel,tile});});
+// Reservations are clipped to the interior, never to an edited puzzle rectangle.
+// Pure tile contract: no carving and no assumptions about transient occupancy.
+function clearanceViolations(matrix,anchors){
+ if(!Array.isArray(matrix)||matrix.length<3||!Array.isArray(matrix[0])||matrix[0].length<3||matrix.some(row=>!Array.isArray(row)||row.length!==matrix[0].length)||!Array.isArray(anchors))throw Error('Matriz/reserva espacial invalida');
+ const h=matrix.length,w=matrix[0].length,blocked=new Map();
+ for(const p of anchors){if(!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<1||p.y<1||p.x>=w-1||p.y>=h-1)throw Error('Ancora de reserva fora do interior');
+  for(let y=Math.max(1,p.y-1);y<=Math.min(h-2,p.y+1);y++)for(let x=Math.max(1,p.x-1);x<=Math.min(w-2,p.x+1);x++)if(matrix[y][x]!==0){const k=key({x,y});if(!blocked.has(k))blocked.set(k,{x,y,value:matrix[y][x]});}
+ }
+ return [...blocked.values()].sort((a,b)=>a.y-b.y||a.x-b.x);
+}
+return Object.freeze({create,attach,sources,pixel,tile,clearanceViolations});});

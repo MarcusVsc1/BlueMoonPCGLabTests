@@ -3,7 +3,8 @@
  if(typeof module==='object'&&module.exports)module.exports=factory;
  else root.BMAdventureEnemyNavigation=factory({
   active:s=>BMAdventureCombat.active(s)&&!BMAdventurePhases.transitioning(s),
-  snapshot:s=>BMAdventurePhases.navigation(s,'ground'),
+  snapshot:s=>BMAdventurePhases.navigation(s,'hostile-ground'),
+  domain:s=>root.BMAdventurePuzzleCombatIsolation?.regionForMap(s.map)??null,
   box:e=>CollisionSystem.box(e), arena:s=>!!CombatArena.active(s)
  },new URLSearchParams(root.location?.search||'').get('bmAdventureEnemyNavigation')||'flow');
 })(globalThis,function(api,requested){'use strict';
@@ -20,7 +21,7 @@
  for(let j=0;j<peers.length;j++){if(j===i)continue;const q=peers[j];let x=p.x-q.x,y=p.y-q.y,d=Math.hypot(x,y);if(d>=20)continue;const tx=s.pc.x-(p.x+q.x)/2,ty=s.pc.y-(p.y+q.y)/2;const lateral=Math.abs(tx)>=Math.abs(ty);const sign=Math.sign(lateral?y:x)||(i<j?1:-1);const force=e.vm*2*Math.max(0,1-d/20);if(lateral)dy+=sign*force;else dx+=sign*force;}
 
  if(Math.abs(dx)+Math.abs(dy)<eps)return null;const clamp=x=>Math.max(-e.vm,Math.min(e.vm,x));return {vx:clamp(vx+dx),vy:clamp(vy+dy)};}
- function view(s){let f=frames.get(s);if(!f||f.map!==s.map){f={map:s.map,view:null};frames.set(s,f);}if(!f.view){f.view=api.snapshot(s);metrics(s).scans++;}return f.view;}
+ function view(s){let f=frames.get(s);if(!f||f.map!==s.map){f={map:s.map,view:null};frames.set(s,f);}const domain=api.domain?.(s)??null;if(!f.view||f.domain!==domain){f.view=api.snapshot(s);f.domain=domain;metrics(s).scans++;}return f.view;}
  function eligible(s,e){return mode!=='legacy'&&api.active(s)&&!s.paused&&!(s.theEnd>0)&&s.pc?.vidas>0&&e?.scene===s&&e.vidas>0&&e.props?.tipo==='npc'&&e.props.hostile!==false&&(!e.props.summoned||e.props.bmNecromancerSummon===true)&&!e.props.bmAbyssEnemy&&!e.props.bmProjectileGuard&&!e.props.bmMimic&&!e.props.bmPuzzleMimic&&!e.props.boss&&e!==s.boss&&e!==s.bruxa&&e.atravessa!=1&&e.ortogonal==0&&e.imagem==='monster'&&['0,0','0,1','1,1','2,0'].includes(`${e.imgX},${e.imgY}`)&&e.comportar?._bmAdventurePursuitTarget===s.pc&&!s.toRemove?.includes(e)&&!api.arena?.(s)&&!!e.provocou&&Number.isFinite(e.vm)&&e.vm>0;}
  function forget(e){states.delete(e);}
  function walk(v,x,y){return v?.matrix[y]?.[x]===0;}
@@ -73,7 +74,8 @@
    // a sprite would turn back to the old tile centre on the next frame.
    const v=view(s),z=s.map.SIZE||32,tx=Math.floor(s.pc.x/z),ty=Math.floor(s.pc.y/z),cx=Math.floor(b.x/z),cy=Math.floor(b.y/z),q=t.waypoint;
    const reached=!!(mode==='flow'&&q&&t.reached&&cx===Math.floor(q.x/z)&&cy===Math.floor(q.y/z));
-   if(cx===tx&&cy===ty&&walk(v,tx,ty))r='direct';
+   if(!walk(v,tx,ty))r=null;
+   else if(cx===tx&&cy===ty)r='direct';
    else if(mode==='flow'&&q&&!reached&&(Math.abs(q.x-b.x)>eps||Math.abs(q.y-b.y)>eps)&&(q.view===v||clearSegment(v,z,b,q.x,q.y))){
     // Commit to a reachable waypoint even when Lyra changes tiles. Refresh
     // the target at the next waypoint; only abandon early for a clear direct

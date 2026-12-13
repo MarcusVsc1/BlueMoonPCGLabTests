@@ -23,13 +23,18 @@ function layout(g,plan){
  return winner||pos;
 }
 function create(g,plan=null){const positions=layout(g,plan),routing=plan?Projection.routes(plan):null;return {g,positions,projection:routing?Object.freeze({width:plan.width,height:plan.height,radius:routing.radius}):null,routes:routing?new Map(routing.edges.map(e=>[key(e.a,e.b),e])):null,visited:new Set([g.entry]),known:new Set([g.entry]),edges:new Map(),current:g.entry,types:new Map(g.nodes.map(n=>[n.id,n.type])),defeated:new Set()};}
-function observe(d,from,p){if(!d.visited.has(from))return false;const e=d.g.edges.find(e=>key(e.a,e.b)===key(from,p.target));if(!e)return false;d.known.add(p.target);if(p.destinationType==='boss'||p.kind==='boss')d.types.set(p.target,'boss');const k=key(from,p.target),old=d.edges.get(k);d.edges.set(k,{a:e.a,b:e.b,open:!!p.open||!!old?.traversed,traversed:!!old?.traversed});return true;}
+function observe(d,from,p){if(!d.visited.has(from))return false;const e=d.g.edges.find(e=>key(e.a,e.b)===key(from,p.target));if(!e)return false;d.known.add(p.target);if(p.destinationType==='boss'||p.kind==='boss')d.types.set(p.target,'boss');const k=key(from,p.target),old=d.edges.get(k);// Each observation belongs to the origin of the actual portal. Traversal is history.
+ const observed=new Map(old?.observed);observed.set(from,!!p.open);d.edges.set(k,{a:e.a,b:e.b,open:!!p.open,traversed:!!old?.traversed,observed});return true;}
 function enter(d,from,to){if(!observe(d,from,{target:to,open:true}))return false;d.edges.get(key(from,to)).traversed=true;d.visited.add(to);d.current=to;return true;}
 function defeated(d,id){if(d.visited.has(id)&&d.types.get(id)==='boss'){d.defeated.add(id);return true;}return false;}
 function visible(s,p,v){const x=p.x-s.cameraX,y=p.y-s.cameraY;return Number.isFinite(x)&&Number.isFinite(y)&&x>=v.x&&x<v.x+v.w&&y>=v.y&&y<v.y+v.h;}
 // Known portals retain their observed state. A connection between two visited maps
 // is also known, but its current availability has not necessarily been observed.
-function visibleEdges(d){const out=[...d.edges.values()].map(e=>({...e}));for(const e of d.g.edges){if(d.visited.has(e.a)&&d.visited.has(e.b)&&!d.edges.has(key(e.a,e.b)))out.push({a:e.a,b:e.b,open:null,traversed:false,inferred:true});}return out.map(e=>{const r=d.routes?.get(key(e.a,e.b));return r?{...e,...r}:e;});}
+function visibleEdges(d){const out=[...d.edges.values()];for(const e of d.g.edges){if(d.visited.has(e.a)&&d.visited.has(e.b)&&!d.edges.has(key(e.a,e.b)))out.push({a:e.a,b:e.b,open:null,traversed:false,inferred:true});}return out.map(({observed,...e})=>{const r=d.routes?.get(key(e.a,e.b)),edge=r?{...e,...r}:e;
+ // The route may order its endpoints differently from the topology.
+ // 'open' is retained for legacy callers as the last observed value, not a
+ // bidirectional guarantee. New consumers use the two independent values.
+ return {...edge,openFromA:observed?.get(edge.a)??null,openFromB:observed?.get(edge.b)??null};});}
 function snapshot(d){return {current:d.current,visited:d.visited.size,...(d.projection?{projection:d.projection}:{}),nodes:d.g.nodes.filter(n=>d.known.has(n.id)).map(n=>({id:n.id,type:d.types.get(n.id),...d.positions.get(n.id),visited:d.visited.has(n.id),current:n.id===d.current,defeated:d.defeated.has(n.id)})),edges:visibleEdges(d)};}
 return Object.freeze({topology,layout,create,observe,enter,defeated,visible,snapshot});
 });

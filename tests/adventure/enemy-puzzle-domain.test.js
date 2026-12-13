@@ -1,0 +1,51 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),vm=require('node:vm');
+const root=path.resolve(process.argv[2]||path.join(__dirname,'../..'));
+const unit=()=>{
+ const I=require(path.join(root,'model/AdventurePuzzleCombatIsolation')),make=require(path.join(root,'model/AdventureNavigation')),E=require(path.join(root,'model/AdventureEnemyNavigation'));
+ const tile=(m,x,y)=>m.cells[x]?.[y],solid=(m,x,y,a)=>!tile(m,x,y)||Number(tile(m,x,y).tipo)===13||a.atravessa!==1&&Number(tile(m,x,y).tipo)>=6;
+ const N=make({tile,solid,isolation:I.regionForMap,blocked:I.containsCell});let checks=0,grids=0;
+ const ck=(v,m)=>{assert(v,m);checks++;};const eq=(a,b,m)=>{assert.deepEqual(a,b,m);checks++;};
+ const grid=(w,h)=>({COLUMNS:w,LINES:h,SIZE:32,cells:Array.from({length:w},(_,x)=>Array.from({length:h},(_,y)=>({tipo:x===0||y===0||x===w-1||y===h-1?6:0})))});
+ for(const [w,h] of [[20,14],[17,17],[14,20],[30,22],[26,26],[22,30]])for(let i=0;i<32;i++){
+  const m=grid(w,h),s={_bmAdventure:{},map:m,pc:{x:48,y:48}},other=grid(w,h),npc={props:{tipo:'npc'},scene:s},mimic={props:{tipo:'npc',bmMimic:true},scene:s},shot={props:{tipo:'tiro'},scene:s};
+  const x=3+i%(w-8),y=3+i%(h-8),rect={x,y,w:3,h:3},door={x:x-1,y:y+1},outside={x:x-2,y:y+1},kind=['mimic','sokoban','maze'][i%3];
+  const g=N.snapshot(m),v=N.snapshot(m,'hostile-ground'),lyra=N.snapshot(m,'lyra'),ether=N.snapshot(m,'ethereal'),projectile=N.snapshot(m,'projectile'),unrelated=N.snapshot(other,'hostile-ground');
+  ck(v.matrix===g.matrix&&v.revision===0,'sem isolamento');
+  const cfg=kind==='maze'?{kind,rect,doors:[{...door,outside},{x:x+3,y:y+1,outside:{x:x+4,y:y+1}}]}:{kind,rect,door,outside};
+  I.register(m,cfg);const a=N.snapshot(m,'hostile-ground');ck(a!==v&&a.revision===1&&a===N.snapshot(m,'hostile-ground'),'registro e cache');
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+   const mask=xx>=x&&xx<x+3&&yy>=y&&yy<y+3||xx===x-1&&yy===y+1||kind==='maze'&&xx===x+3&&yy===y+1;
+   ck(I.blocksMovement(npc,m,xx,yy)===mask,'mascara colisao');ck(a.matrix[yy][xx]===(mask?6:g.matrix[yy][xx]),'matriz hostil');ck(N.walkable(m,xx,yy,'hostile-ground')===(a.matrix[yy][xx]===0),'walkable');
+   ck(!I.blocksMovement(mimic,m,xx,yy)&&!I.blocksMovement(shot,m,xx,yy),'excecoes');
+  }
+  ck(g===N.snapshot(m)&&lyra===N.snapshot(m,'lyra')&&ether===N.snapshot(m,'ethereal')&&projectile===N.snapshot(m,'projectile')&&unrelated===N.snapshot(other,'hostile-ground'),'perfis e mapas independentes');
+  ck(a.matrix[door.y][door.x]===6&&g.matrix[door.y][door.x]===0,'porta');
+  I.register(m,cfg);const b=N.snapshot(m,'hostile-ground');ck(b!==a&&b.revision===2,'nova identidade de registro');
+  m.cells[1][1].tipo=13;const c=N.snapshot(m,'hostile-ground');ck(c.revision===3&&c.matrix[1][1]===6,'edicao viva');
+  I.complete(m);const d=N.snapshot(m,'hostile-ground');ck(d.revision===4&&d.matrix===N.snapshot(m).matrix&&d.matrix[y][x]===0&&a.matrix[y][x]===6,'liberacao imutavel');
+  I.complete(m);ck(d===N.snapshot(m,'hostile-ground'),'liberacao idempotente');grids++;
+ }
+ // A complete local cut and a detour, using the actual recovery field.
+ const m=grid(11,9),s={_bmAdventure:{},map:m,pc:{x:7.5*32,y:3.5*32}},A=E({},'flow'),at=(v,x,y)=>A.field(v,7,3)[y*v.columns+x];
+ eq(at(N.snapshot(m,'hostile-ground'),3,3),4);I.register(m,{kind:'maze',rect:{x:5,y:2,w:1,h:5},doors:[{x:5,y:1,outside:{x:4,y:1}},{x:5,y:7,outside:{x:6,y:7}}]});eq(at(N.snapshot(m,'hostile-ground'),3,3),-1);I.complete(m);eq(at(N.snapshot(m,'hostile-ground'),3,3),4);
+ I.register(m,{kind:'mimic',rect:{x:5,y:3,w:1,h:3},door:{x:5,y:2},outside:{x:4,y:2}});eq(at(N.snapshot(m,'hostile-ground'),3,3),8);I.complete(m);eq(at(N.snapshot(m,'hostile-ground'),3,3),4);
+ return {checks,grids,profiles:true,cache:true,cut:true,detour:true,passed:true};
+};
+function mimicScenario(before){const s=cena1,M=BMAdventureMode,H=BMAdventurePhases,A=BMAdventureMimicRuntime,I=BMAdventurePuzzleCombatIsolation,C=CollisionSystem,E=BMAdventureEnemyNavigation;let checks=0;const ck=(v,m)=>{if(!v)throw Error(m);checks++;};M.start(s);BMTestEnterDungeon(s);const p=H.activeMimicPlan(s);ck(p?.status==='planned','seed 1028 sem plano');const g=M.phaseStatus(s).graph,queue=[[g.entry]],seen=new Set([g.entry]);let route;for(let i=0;i<queue.length;i++){const a=queue[i],id=a.at(-1);if(id===p.mapId){route=a;break;}for(const e of g.edges){const j=e.a===id?e.b:e.b===id?e.a:null;if(j!==null&&!seen.has(j)){seen.add(j);queue.push([...a,j]);}}}ck(route,'rota');
+ function go(j){for(const e of [...new Set([...s.spritesE,...s.estagio.sprites])])if(e?.props?.tipo==='npc'&&e.props.hostile!==false)e.vidas=0;const ports=M.phaseStatus(s).portals,m=H.matrix(H.current(s));let off;for(let y=1;y<m.length-1&&!off;y++)for(let x=1;x<m[y].length-1;x++)if(m[y][x]===0&&ports.every(p=>Math.hypot(p.x-(x+.5)*32,p.y-(y+.5)*32)>32)){off={x:(x+.5)*32,y:(y+.5)*32};break;}ck(off,'afastamento');Object.assign(s.pc,off);C.sync(s.pc,s.map);M.stepPhase(s);const portal=M.phaseStatus(s).portals.find(v=>v.target===j);ck(portal?.open,'portal');Object.assign(s.pc,{x:portal.x,y:portal.y});C.sync(s.pc,s.map);ck(M.stepPhase(s),'transicao');for(let k=0;k<100&&M.transitionActive(s);k++)M.tickTransition(s,1/60);ck(!M.transitionActive(s),'fade');}
+ for(const j of route.slice(1))go(j);const map=s.map,r=A.record(s),f=p.layout,[x,y]=f.trigger,enemy={props:{tipo:'npc'},scene:s,atravessa:0},mimic={props:{tipo:'npc',bmMimic:true},scene:s,atravessa:0};ck(r&&I.region(s)&&C.solid(map,x,y,enemy)&&!C.solid(map,x,y,mimic),'isolamento montado');const ground=H.navigation(s,'ground');ck(ground.matrix[y][x]===0,'terreno livre');if(before)return {seed:1028,map:p.mapId,trigger:[x,y],checks,reproduced:true,terrain:0,collisionBlocked:true};
+ const view=H.navigation(s,'hostile-ground');ck(view.matrix[y][x]===6,'dominio hostil');ck(H.navigation(s,'lyra').matrix[y][x]===0,'Lyra livre');ck(E.field(view,x,y).every(d=>d===-1),'sem rota para trigger');ck(H.navigation(s,'hostile-ground')===view,'cache');let floors=0;for(let yy=0;yy<view.lines;yy++)for(let xx=0;xx<view.columns;xx++){const want=ground.matrix[yy][xx]!==0||C.solid(map,xx,yy,enemy);ck(view.matrix[yy][xx]===(want?6:0),'colisao x navegacao');floors+=+(ground.matrix[yy][xx]===0&&view.matrix[yy][xx]===6);}
+ const prev=route.at(-2);ck(prev!==undefined,'vizinho');go(prev);ck(s.map!==map&&H.navigation(s,'hostile-ground')!==view,'outro mapa');go(p.mapId);ck(s.map===map&&H.navigation(s,'hostile-ground')===view&&A.record(s)===r,'revisita');
+ return {seed:1028,map:p.mapId,trigger:[x,y],checks,blockedFloorCells:floors,terrainPreserved:true,collisionAgreement:true,revisited:true};}
+function controlledScenario(kind){const s=cena1,M=BMAdventureMode,H=BMAdventurePhases,I=BMAdventurePuzzleCombatIsolation,C=CollisionSystem,E=BMAdventureEnemyNavigation;let checks=0;const ck=(v,m)=>{if(!v)throw Error(m);checks++;};M.start(s);BMTestEnterDungeon(s);const m=Array.from({length:9},(_,y)=>Array.from({length:11},(_,x)=>x===0||x===10||y===0||y===8?6:0));const map=new Grid({COLUMNS:11,LINES:9,assets:s.assets,m});s.map=s.estagio.mapa=map;const e=s.gamer.criarInimigo('ogro',3,3);s.estagio.sprites.push(e);s.incluirInimigos();Object.assign(e,{x:112,y:112,vm:40,provocou:true,vx:0,vy:0});Object.assign(s.pc,{x:240,y:112,vx:0,vy:0});C.sync(e,map);C.sync(s.pc,map);ck(e.scene===s,'npc nativo');const base=H.navigation(s,'hostile-ground'),terrain=H.navigation(s,'ground');const cfg=kind==='maze'?{kind,rect:{x:5,y:2,w:1,h:5},doors:[{x:5,y:1,outside:{x:4,y:1}},{x:5,y:7,outside:{x:6,y:7}}]}:{kind,rect:{x:5,y:3,w:1,h:3},door:{x:5,y:2},outside:{x:4,y:2}};I.register(map,cfg);const v=H.navigation(s,'hostile-ground');ck(v.revision===base.revision+1&&terrain===H.navigation(s,'ground'),'revisao isolamento');const d=E.field(v,7,3)[3*v.columns+3];ck(d===(kind==='maze'?-1:8),'campo do inimigo');ck(C.solid(map,5,3,e)&&!C.solid(map,5,3,s.pc),'dominios');
+ // The real collision system must stop an ordinary NPC at the protected tile,
+ // while the ground view and Lyra still see the floor.
+ const probe={x:4.5*32,y:3.5*32,w:12,h:12,scene:s,props:{tipo:'npc'},atravessa:0};ck(C.axis(probe,map,32,'x')<32,'colisao de entrada');
+ let contact=false,frames=0;for(;frames<1800;frames++){if(s.bmEnemyShouldAct(e)){e.comportar();E.beginFrame(s);E.move(s,e,1/60,1/60);}const b=C.box(e),x=Math.floor(b.x/32),y=Math.floor(b.y/32);ck(!I.blockedCell(s,x,y),'inimigo entrou na regiao');if(e.colidiuCom(s.pc)){contact=true;break;}if(kind==='maze'&&frames===239)break;}
+ ck(contact===(kind!=='maze'),'rota real '+kind+' '+JSON.stringify(E.diagnostics(s)));if(kind==='maze')ck(E.diagnostics(s).noRouteSteps>0,'sem rota detectada');else ck(E.diagnostics(s).detourSteps>0,'desvio executado');
+ I.complete(map);const restored=H.navigation(s,'hostile-ground');ck(restored.revision===v.revision+1&&restored.matrix===terrain.matrix&&!C.solid(map,5,3,e),'liberacao');ck(E.field(restored,7,3)[3*restored.columns+3]===4,'campo restaurado');if(kind==='maze'){for(let i=0;i<1800&&!contact;i++){if(s.bmEnemyShouldAct(e)){e.comportar();E.beginFrame(s);E.move(s,e,1/60,1/60);}contact=e.colidiuCom(s.pc);}ck(contact,'perseguicao retomada');}
+ return {kind,checks,frames,contact,cut:kind==='maze',released:true,diagnostics:E.diagnostics(s)};}
+function native(before,complete){const load=require(path.join(root,'tests/core/game-loader')).createLoader(root,{preparation:'current'}),cases=[];const run=(c,fn,arg)=>JSON.parse(JSON.stringify(vm.runInContext('('+fn.toString()+')('+JSON.stringify(arg)+')',c,{timeout:240000})));
+ const c=load(1028,12,true,'bmAdventurePuzzle=mimic&bmAdventureMimicLevel=4&bmAdventureBudget=tactical&bmAdventureDifficulty=2&bmAdventureTheme=ruinas');cases.push(run(c,mimicScenario,before));if(!before)for(const kind of complete?['mimic','sokoban','maze']:['maze'])cases.push(run(load(1,12,true,'bmAdventureRoom=empty'),controlledScenario,kind));return {status:'completed',before,cases,checks:cases.reduce((n,c)=>n+c.checks,0),errors:[]};}
+if(require.main===module){const mode=process.argv[3],out=process.argv[4];const r=mode==='unit'?unit():native(mode==='before',process.argv.includes('--complete'));if(out&&!out.startsWith('--'))fs.writeFileSync(out,JSON.stringify(r,null,2)+'\n');console.log(JSON.stringify(r));}module.exports={unit,native};
