@@ -11,9 +11,10 @@ function analyze(m, anchors, opts={}){
  if(!Array.isArray(anchors)||anchors.some(p=>!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<1||p.y<1||p.x>=W-1||p.y>=H-1))throw Error('Ancora invalida');
  const floor=Uint8Array.from(m.flat(),v=>v===0?1:0),total=floor.reduce((a,b)=>a+b,0),idx=(x,y)=>y*W+x;
  const a=[...new Set(anchors.map(p=>idx(p.x,p.y)))];if(!a.length||a.some(i=>!floor[i]))throw Error('Ancora fora do piso');
- const nbr=Array.from({length:N},(_,i)=>{const x=i%W,y=(i-x)/W;return DIR.map(([dx,dy])=>[x+dx,y+dy]).filter(([x,y])=>x>=0&&y>=0&&x<W&&y<H).map(([x,y])=>idx(x,y));});
- const bfs=(start,blocked)=>{const d=new Int16Array(N).fill(-1),q=new Int32Array(N);let tail=0;if(floor[start]&&!blocked(start)){q[tail++]=start;d[start]=0;}for(let k=0;k<tail;k++){const i=q[k];for(const j of nbr[i])if(floor[j]&&d[j]<0&&!blocked(j)){d[j]=d[i]+1;q[tail++]=j;}}return {d,count:tail};};
- const none=()=>false,base=a.map(i=>bfs(i,none));if(base[0].count!==total)throw Error('Geometria original desconectada');
+ const nbr=Array.from({length:N},(_,i)=>{const x=i%W,y=(i-x)/W;return DIR.map(([dx,dy])=>[x+dx,y+dy]).filter(([x,y])=>x>=0&&y>=0&&x<W&&y<H).map(([x,y])=>idx(x,y)).filter(j=>floor[j]);});
+ const q=new Int32Array(N),blockedCells=new Uint8Array(N);
+ const bfs=(start,blocked)=>{const d=new Int16Array(N).fill(-1);let tail=0;if(floor[start]&&(!blocked||!blocked[start])){q[tail++]=start;d[start]=0;}for(let k=0;k<tail;k++){const i=q[k],next=d[i]+1;for(const j of nbr[i])if(d[j]<0&&(!blocked||!blocked[j])){d[j]=next;q[tail++]=j;}}return {d,count:tail};};
+ const base=a.map(i=>bfs(i,null));if(base[0].count!==total)throw Error('Geometria original desconectada');
  const near=Float64Array.from(floor,(_,i)=>floor[i]?Math.min(...base.map(b=>b.d[i])):0),central=new Float64Array(N);let pairs=0;
  for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){pairs++;const len=base[i].d[a[j]];for(let k=0;k<N;k++)if(floor[k]&&base[i].d[k]+base[j].d[k]===len)central[k]++;}
  const prefix=v=>{const p=Array.from({length:H+1},()=>new Float64Array(W+1));for(let y=0;y<H;y++)for(let x=0;x<W;x++)p[y+1][x+1]=v[idx(x,y)]+p[y][x+1]+p[y+1][x]-p[y][x];return p;};
@@ -31,8 +32,9 @@ function analyze(m, anchors, opts={}){
     if(ax<1||ay<1||ax>=W-1||ay>=H-1||!floor[idx(ox,oy)]||!floor[idx(ax,ay)])continue;
     const open=1-floor[idx(xx,yy)],seal=rimFloor-floor[idx(xx,yy)],edits=carve+open+seal;if(100*edits<=cap*area)doors.push({x:xx,y:yy,inside:{x:xx-dx,y:yy-dy},outside:{x:ox,y:oy},approach:{x:ax,y:ay},open,seal,edits});}}
   if(!doors.length){counts.access++;continue;}
-  const ext=bfs(a[0],inside);if(ext.count!==total-outerFloor||!ext.count){counts.disconnect++;continue;}
-  let detour=0,maxDetour=0;for(let i=0;i<a.length;i++){const d=i===0?ext.d:bfs(a[i],inside).d;for(let j=i+1;j<a.length;j++){const delta=d[a[j]]-base[i].d[a[j]];detour+=delta;maxDetour=Math.max(maxDetour,delta);}}
+  blockedCells.fill(0);for(let yy=T;yy<=B;yy++)blockedCells.fill(1,yy*W+L,yy*W+R+1);
+  const ext=bfs(a[0],blockedCells);if(ext.count!==total-outerFloor||!ext.count){counts.disconnect++;continue;}
+  let detour=0,maxDetour=0;for(let i=0;i<a.length-1;i++){const d=i===0?ext.d:bfs(a[i],blockedCells).d;for(let j=i+1;j<a.length;j++){const delta=d[a[j]]-base[i].d[a[j]];detour+=delta;maxDetour=Math.max(maxDetour,delta);}}
   const zx=Math.max(1,L-margin),zy=Math.max(1,T-margin),zr=Math.min(W-2,R+margin),zb=Math.min(H-2,B+margin),zoneFloor=sum(F,zx,zy,zr-zx+1,zb-zy+1),maskFloor=zoneFloor-outerFloor;
   const pathExposure=pairs&&outerFloor?sum(C,L,T,ow,oh)/(pairs*outerFloor):0,anchorDistance=outerFloor?sum(D,L,T,ow,oh)/outerFloor:0;
   counts.acceptedRectangles++;counts.acceptedDoors+=doors.length;

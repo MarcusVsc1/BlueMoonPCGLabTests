@@ -43,6 +43,27 @@ function candidate(w,h,style,mode,kind,rand,count,C,level,entranceRow){const roo
 // 4D: construct connected terrain, then choose paired objectives from the
 // state graph. A bounded relaxed reachability filter rejects cheap solutions
 // before the original, independent difficulty/physical certificates run.
+function traceMotion(C,scene){
+ const enabled=typeof CollisionSystem!=='undefined'&&C===CollisionSystem;
+ const cache=new Map(),limit=2048;
+ return function track(actor,dx,dy){
+  const vx=dx*135,vy=dy*135;
+  const native=()=>{actor.vx=vx;actor.vy=vy;C.move(actor,1/60);};
+  if(!enabled)return native;
+  // Fixed terrain (0/6), 12x12 bodies, no live combat/abyss/approach state.
+  // The player and NPC have different native policies; never share their keys.
+  // Exact coordinates only: the beam's rounded deduplication key is NOT used.
+  const key=actor.props.tipo+':'+actor.x+','+actor.y+':'+dx+','+dy;
+  let frames=cache.get(key);
+  if(!frames){if(cache.size>=limit)return native;frames=[];cache.set(key,frames);}
+  return function step(f){
+   const i=f-1,p=frames[i];
+   if(p){actor.x=p[0];actor.y=p[1];actor.vx=p[2];actor.vy=p[3];actor.mc=p[4];actor.ml=p[5];return;}
+   // Lazy extension: never simulate frames beyond a contact-rejected prefix.
+   native();frames[i]=[actor.x,actor.y,actor.vx,actor.vy,actor.mc,actor.ml];
+  };
+ };
+}
 function directedCandidate(w,h,style,mode,rand,C,level,entranceRow){
  const room={x:4,y:1,w,h},n=w*h,all=Array.from({length:n},(_,i)=>i),xy=i=>[i%w,Math.floor(i/w)],world=i=>{const [x,y]=xy(i);return [x+room.x,y+room.y];};
  const ey=entranceRow===undefined?rand(h):entranceRow,entry=ey*w,gy=rand(h),gate=gy*w+w-1,nearGate=gate-1,profile=D.profiles[level];
@@ -72,11 +93,12 @@ function directedCandidate(w,h,style,mode,rand,C,level,entranceRow){
  // graph alone cannot predict the offsets left by an actor stopped at a wall.
  const cells=Array.from({length:w+2},(_,x)=>Array.from({length:h+2},(_,y)=>({tipo:x>0&&x<=w&&y>0&&y<=h&&floor.has((y-1)*w+x-1)?0:6}))),scene={map:{SIZE:32,COLUMNS:w+2,LINES:h+2,cells}};
  const pos=i=>{const [x,y]=xy(i);return {x:(x+1.5)*32,y:(y+1.5)*32};},tile=b=>(Math.floor(b.y/32)-1)*w+Math.floor(b.x/32)-1,offset=(b,i)=>{const p=pos(i);return Math.max(Math.abs(b.x-p.x),Math.abs(b.y-p.y));};
+ const trackMotion=traceMotion(C,scene);
  function trace(t,m,actions){
   let beam=[{l:pos(t),m:pos(m),inputs:[],score:0,ep:0,last:0}];
   for(const action of actions){const [dx,dy]=action.input,[mx,my]=V.transform(mode,dx,dy),a=action.to.player[1]*w+action.to.player[0],b=action.to.mimic[1]*w+action.to.mimic[0],results=new Map();
-   for(const state of beam){const make=(p,type)=>({...p,scene,w:12,h:12,collisionBox:{w:12,h:12},props:{tipo:type},vx:0,vy:0});const l=make(state.l,'pc'),m=make(state.m,'npc');scene.pc=l;let safe=true,episodes=state.ep,last=state.last,run=0;
-    for(let f=1;f<=25;f++){const lx=l.x,ly=l.y,mx0=m.x,my0=m.y;l.vx=dx*135;l.vy=dy*135;m.vx=mx*135;m.vy=my*135;C.move(l,1/60);C.move(m,1/60);if(C.overlaps(C.box(l),C.box(m),false)){safe=false;break;}const la=Math.hypot(l.x-lx,l.y-ly)>1e-6,ma=Math.hypot(m.x-mx0,m.y-my0)>1e-6,r=la===ma?0:la?1:2;if(r&&r!==last){run++;if(run===3){episodes++;last=r;}}else run=0;if(!safe||f<5||tile(l)!==a||tile(m)!==b)continue;
+   for(const state of beam){const make=(p,type)=>({...p,scene,w:12,h:12,collisionBox:{w:12,h:12},props:{tipo:type},vx:0,vy:0});const l=make(state.l,'pc'),m=make(state.m,'npc');scene.pc=l;const lStep=trackMotion(l,dx,dy),mStep=trackMotion(m,mx,my);let safe=true,episodes=state.ep,last=state.last,run=0;
+    for(let f=1;f<=25;f++){const lx=l.x,ly=l.y,mx0=m.x,my0=m.y;lStep(f);mStep(f);if(C.overlaps(C.box(l),C.box(m),false)){safe=false;break;}const la=Math.hypot(l.x-lx,l.y-ly)>1e-6,ma=Math.hypot(m.x-mx0,m.y-my0)>1e-6,r=la===ma?0:la?1:2;if(r&&r!==last){run++;if(run===3){episodes++;last=r;}}else run=0;if(!safe||f<5||tile(l)!==a||tile(m)!==b)continue;
      const score=offset(l,a)+offset(m,b)-episodes*2,key=[l.x,l.y,m.x,m.y].map(v=>Math.round(v/2)).join(',');const prior=results.get(key);if(!prior||score<prior.score)results.set(key,{l:{x:l.x,y:l.y},m:{x:m.x,y:m.y},inputs:[...state.inputs,{dx,dy,frames:f}],score,ep:episodes,last});
     }
    }

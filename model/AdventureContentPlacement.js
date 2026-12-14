@@ -12,17 +12,23 @@ function place(m,{seed='0',id='',role='main',fields,sources={entries:[],portals:
  if(anchors.some(p=>puzzleExclusions.has(key(p))))throw Error("Exclusao de puzzle sobre portal ou chegada");
  const puzzleRules=puzzlePlacement?(typeof module==='object'&&module.exports?require('./AdventurePuzzlePlacement'):globalThis.BMAdventurePuzzlePlacement).compile(m,puzzlePlacement,I):null;
  const floor=[];for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x]===0)floor.push({x,y});
- function pick(kind,slot=0){const occupied=[...enemies,...rewards],spacing=I.distance(m,occupied),dynamic={enemy:I.heat(m,enemies),treasure:I.heat(m,rewards)},layers={...structural,...dynamic},weights=recipes[kind];
+ // Terrain, anchors and puzzle constraints do not change during this placement.
+ const staticPools=new Map();let enemyHeat=null,treasureHeat=null,enemyCount=-1,treasureCount=-1;
+ function pick(kind,slot=0){const occupied=[...enemies,...rewards],spacing=I.distance(m,occupied);
+  if(enemyCount!==enemies.length){enemyHeat=I.heat(m,enemies);enemyCount=enemies.length;}
+  if(treasureCount!==rewards.length){treasureHeat=I.heat(m,rewards);treasureCount=rewards.length;}
+  const dynamic={enemy:enemyHeat,treasure:treasureHeat},layers={...structural,...dynamic},weights=recipes[kind];
   const score=I.combine(m,Object.entries(weights).map(([name,weight])=>({field:layers[name],weight})));
   // Hard exclusion: every possible arrival/portal, even if currently locked. No wall, overlap or adjacent spawn.
-  const eligible=floor.filter(p=>(kind!=='necromante'||(structural.clearance[p.y][p.x]>=C.entries.necromante.minClearance&&[-1,0,1].every(dy=>[-1,0,1].every(dx=>m[p.y+dy]?.[p.x+dx]===0))))&&(kind!=='escudeiro'||(structural.clearance[p.y][p.x]>=C.entries.escudeiro.minClearance&&[-1,0,1].every(dy=>[-1,0,1].every(dx=>m[p.y+dy]?.[p.x+dx]===0))))&&(!puzzleRules||puzzleRules.allows(kind,p))&&!reserved.has(key(p))&&!puzzleExclusions.has(key(p))&&(!puzzleExclusions.size||!["escudeiro","necromante"].includes(kind)||[-1,0,1].every(dy=>[-1,0,1].every(dx=>!puzzleExclusions.has(key({x:p.x+dx,y:p.y+dy})))))&&arrival[p.y][p.x]!==null&&arrival[p.y][p.x]>=4&&anchors.every(a=>manhattan(a,p)>=3)&&!occupied.some(a=>manhattan(a,p)<3)&&(spacing[p.y][p.x]===null||spacing[p.y][p.x]>=4));
+  if(!staticPools.has(kind))staticPools.set(kind,floor.filter(p=>(kind!=='necromante'||(structural.clearance[p.y][p.x]>=C.entries.necromante.minClearance&&[-1,0,1].every(dy=>[-1,0,1].every(dx=>m[p.y+dy]?.[p.x+dx]===0))))&&(kind!=='escudeiro'||(structural.clearance[p.y][p.x]>=C.entries.escudeiro.minClearance&&[-1,0,1].every(dy=>[-1,0,1].every(dx=>m[p.y+dy]?.[p.x+dx]===0))))&&(!puzzleRules||puzzleRules.allows(kind,p))&&!reserved.has(key(p))&&!puzzleExclusions.has(key(p))&&(!puzzleExclusions.size||!["escudeiro","necromante"].includes(kind)||[-1,0,1].every(dy=>[-1,0,1].every(dx=>!puzzleExclusions.has(key({x:p.x+dx,y:p.y+dy})))))&&arrival[p.y][p.x]!==null&&arrival[p.y][p.x]>=4&&anchors.every(a=>manhattan(a,p)>=3)));
+  const eligible=staticPools.get(kind).filter(p=>!occupied.some(a=>manhattan(a,p)<3)&&(spacing[p.y][p.x]===null||spacing[p.y][p.x]>=4));
   const preferred=eligible.filter(p=>structural.clearance[p.y][p.x]>=2),pool=preferred.length?preferred:eligible;
   if(!pool.length){refusals.push({kind,reason:'no-safe-cell'});return null;}
   const links=spatial&&kind!=='recovery'?S.partners(m,kind,enemies,encounter):[];
   const candidates=links.length?pool.map(p=>({...p,link:S.preference(links,p)})):pool;
   const near=links.length?candidates.filter(p=>p.link.nearby>0):[];
-  const ranked=(near.length?near:candidates).map(p=>({...p,score:score[p.y][p.x],rank:score[p.y][p.x]+(puzzleRules?.bonus(kind,p)??0)+(p.link?.bonus??0)*1.3+.6*hash(`${seed}:${id}:placement:${kind}:${encounter&&kind!=="recovery"?slot+":" : ""}${key(p)}${placementAttempt?`:retry:${placementAttempt}`:''}`)})).sort((a,b)=>b.rank-a.rank||a.y-b.y||a.x-b.x);
-  const {x,y,score:raw}=ranked[0];decisions.push({kind,x,y,score:raw,candidates:eligible.length,preferred:preferred.length,clearance:structural.clearance[y][x],arrivalDistance:arrival[y][x],spacing:spacing[y][x],...(links.length?{spatial:{preferredCandidates:near.length,nearestPartner:ranked[0].link.nearest,partnersInBand:ranked[0].link.nearby}}:{})});return {x,y};
+  const ranked=(near.length?near:candidates).map(p=>({...p,score:score[p.y][p.x],rank:score[p.y][p.x]+(puzzleRules?.bonus(kind,p)??0)+(p.link?.bonus??0)*1.3+.6*hash(`${seed}:${id}:placement:${kind}:${encounter&&kind!=="recovery"?slot+":" : ""}${key(p)}${placementAttempt?`:retry:${placementAttempt}`:''}`)})).reduce((best,p)=>!best||(best.rank-p.rank||p.y-best.y||p.x-best.x)<0?p:best,null);
+  const {x,y,score:raw}=ranked;decisions.push({kind,x,y,score:raw,candidates:eligible.length,preferred:preferred.length,clearance:structural.clearance[y][x],arrivalDistance:arrival[y][x],spacing:spacing[y][x],...(links.length?{spatial:{preferredCandidates:near.length,nearestPartner:ranked.link.nearest,partnersInBand:ranked.link.nearby}}:{})});return {x,y};
  }
  // Optional branches get one native recovery pickup. No new economy or guardian mechanics.
  const roster=encounter?.roster??[{kind:'diabinho'},{kind:'ogro'}];
@@ -46,6 +52,6 @@ function planOnce(m,opts={}){
  return Object.freeze({...chosen,budget:Object.freeze({...chosen.budget,spatialTactics:diagnostic})});
 }
 // Bounded recovery only for the new spatial policy. Keep every safety predicate, roster and reward RNG.
-function plan(m,opts={}){const original=planOnce(m,opts);if(!opts.retryPlacement||!original.refusals.length)return original;for(let attempt=1;attempt<=8;attempt++){const candidate=planOnce(m,{...opts,placementAttempt:attempt});if(!candidate.refusals.length&&candidate.enemies.length===(opts.encounter?.roster.length??2)&&candidate.rewards.length===(opts.role==='optional'?1:0))return Object.freeze({...candidate,placementRecovery:Object.freeze({attempt,originalRefusals:original.refusals})});}return original;}
+function plan(m,opts={}){if(!opts.fields)opts={...opts,fields:I.structural(m,opts.sources)};const original=planOnce(m,opts);if(!opts.retryPlacement||!original.refusals.length)return original;for(let attempt=1;attempt<=8;attempt++){const candidate=planOnce(m,{...opts,placementAttempt:attempt});if(!candidate.refusals.length&&candidate.enemies.length===(opts.encounter?.roster.length??2)&&candidate.rewards.length===(opts.role==='optional'?1:0))return Object.freeze({...candidate,placementRecovery:Object.freeze({attempt,originalRefusals:original.refusals})});}return original;}
 return Object.freeze({recipes,plan});
 });
