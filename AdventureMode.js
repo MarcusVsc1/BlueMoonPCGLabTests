@@ -43,7 +43,19 @@
         return dependencies.createMap({ COLUMNS, LINES, assets, m: matrix });
     }
 
+    // Planning lifecycle may publish through the phase authority; never owns live maps.
+    function planningHook(method,...args) {
+        try {
+            const result=globalThis.BMAdventurePlanningLifecycle?.[method](...args);
+            if(method==='start'&&result!==true) BMAdventurePhases.planningFallback(args[0],'planning-not-started');
+        }
+        catch (error) {
+            console.warn('Adventure planning lifecycle:',error);
+            if(method==='start') BMAdventurePhases.planningFallback(args[0],String(error.message||error));
+        }
+    }
     function resetScene(scene, stage, player) {
+        planningHook('stop',scene,'scene-reset');
         globalThis.BMAdventureCombatTelemetry?.finish(scene,stage.index===STAGE_INDEX?'restart':'selection');
         BMAdventureUltimateRuntime.endPhase(scene);
         scene.limparCena();
@@ -115,6 +127,7 @@
         }
         updateCamera(scene);
         scene.paused = false;
+        planningHook('start',scene);
         return status(scene);
     }
 
@@ -170,7 +183,11 @@
         restart: scene => installAdventure(scene, active(scene) && scene._bmAdventure?.seed != null ? scene._bmAdventure.seed : resolveSeed()),
         returnToSelection: installSelection,
         updateCamera,
-        stepPhase: scene => BMAdventurePhases.advance(scene, dependencies.createMap),
+        stepPhase: scene => {
+            const started=BMAdventurePhases.advance(scene, dependencies.createMap);
+            planningHook('afterStep',scene,started);
+            return started;
+        },
         drawPhase: scene => BMAdventurePhases.draw(scene),
         transitionActive: scene => BMAdventurePhases.transitioning(scene),
         tickTransition: (scene,dt) => BMAdventurePhases.tickTransition(scene,dt),

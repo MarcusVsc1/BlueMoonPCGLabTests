@@ -1,0 +1,15 @@
+/* Classic same-origin Worker; no scene, canvas, DOM, or gameplay RNG. */
+'use strict';
+importScripts('AdventurePlanningProtocol.js?bmPlanningProtocol=2','AdventurePlanningWorkerEndpoint.js?bmPlanningWorker=1','AdventurePlanningWorkerDependencies.js?bmPlanningWorker=1');
+// Use the exact native script order recorded by the installer. No dynamic code from messages.
+for(const path of BMAdventurePlanningWorkerDependencies)importScripts('../'+path);
+// Fail before handshake if a required native agent was omitted from the manifest.
+if(typeof SpikeAgent!=='function'||typeof SpikeAgent.prototype.celulasEmCruz!=='function')throw Error('Native SpikeAgent.celulasEmCruz missing');
+// Native Sokoban's scoped seeded RNG adapter refers to the traditional global random.
+// It is private to this Worker. Any unseeded Math.random draw during planning fails.
+const random=new SeedGenerator('worker-local','sfc32');
+const native=globalThis.BMAdventurePuzzleNative,planner=globalThis.BMAdventurePhasePuzzles;
+if(typeof native?.dependencies!=='function'||typeof planner?.planPhase!=='function')throw Error('Native phase planning dependencies missing');
+const deps=native.dependencies();
+const endpoint=BMAdventurePlanningWorkerEndpoint.create({send:m=>postMessage(m),planPhase:cfg=>{const saved=Math.random;try{Math.random=()=>{throw Error('Unseeded RNG in Worker planner');};return planner.planPhase(cfg,deps);}finally{Math.random=saved;}}});
+onmessage=e=>{try{endpoint.receive(e.data).catch(err=>{setTimeout(()=>{throw err;},0);});}catch(err){throw err;}};

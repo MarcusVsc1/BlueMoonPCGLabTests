@@ -1,0 +1,146 @@
+/* Scene-independent Adventure puzzle orchestration and phase package. */
+(function(root,factory){
+ if(typeof module==='object'&&module.exports)module.exports=factory(require('./AdventurePhasePlanner'),require('./AdventurePhaseInputs'),require('./AdventureMapGenerator'),require('./AdventureSpatialContract'),require('./AdventureElitePlan'),require('./AdventureEliteDeployment'));
+ else root.BMAdventurePhasePuzzles=factory(root.BMAdventurePhasePlanner,root.BMAdventurePhaseInputs,root.BMAdventureMapGenerator,root.BMAdventureSpatialContract,root.BMAdventureElitePlan,root.BMAdventureEliteDeployment);
+})(globalThis,function(Planner,Inputs,G,Spatial,ElitePlan,EliteDeployment){'use strict';
+    const phaseOf=(t,i)=>i<(t.graph?.count??3)?0:1;
+    function assertPuzzleClearance(t,d,p){
+        if(!t.spatialLayout||!d.spatial)return;
+        const m=p.boardPlan?p.matrix.map(row=>row.slice()):p.matrix;
+        if(p.boardPlan)for(const q of p.boardPlan.walls)m[q.y][q.x]=6;
+        const blocked=Spatial.clearanceViolations(m,d.spatial.anchors);
+        if(blocked.length)throw Error('Certificado de reserva espacial divergente: '+d.id+' '+JSON.stringify(blocked));
+    }
+    function ensureSokobanPlan(t,i,cfg,deps){
+        if(!cfg.sokoban||!t.graph||t.sokobanPlan||phaseOf(t,i)!==0)return;
+        if(cfg.placementMode==='fixed'){t.sokobanPlan=Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});return;}
+        const SokobanPlanner=deps.BMAdventureSokobanPhasePlan,Policy=deps.BMAdventurePuzzleSpatialPolicy.sokoban;
+        const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>Policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
+        const selected=SokobanPlanner.create({maps,seed:t.seed,generateBoard:deps.generateBoard,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        if(selected.status==='committed'){const d=t.descriptors.get(selected.mapId);assertPuzzleClearance(t,d,selected);const walls=deps.BMAdventureGeometry.rectangles(selected.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(selected.mapId,Object.freeze({...d,walls,puzzleGeometry:selected,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(selected.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null),puzzleGeometry:Object.freeze({id:'sokoban',rect:selected.rect,margin:selected.margin,tier:selected.tier,edits:selected.edits.length})})}));}
+        t.sokobanPlan=selected;
+    }
+    // Read-only optical planning. Never commit a descriptor or create a sprite here.
+    function mirrorPlan(t,i,cfg,deps,level=1,withInterest=false){
+        
+        const A=deps.BMAdventureMirrorPhasePlan;
+        if(!Number.isInteger(level)||level<1||level>4)throw Error('Nivel de Espelhos invalido');
+        if(!t.graph||phaseOf(t,i)!==0)return Object.freeze({status:'refused',reason:'no-procedural-phase',level});
+        if(cfg.sokoban)return Object.freeze({status:'refused',reason:'sokoban-diagnostic-active',level});
+        if(cfg.placementMode==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible',level});
+        if(!A)throw Error('Planejador de Espelhos ausente');
+        const cacheKey=level+":"+Number(withInterest);t.mirrorPlans??=new Map();if(t.mirrorPlans.has(cacheKey))return t.mirrorPlans.get(cacheKey);
+        const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
+        const result=A.create({maps,seed:t.seed,level,withInterest,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        t.mirrorPlans.set(cacheKey,result);return result;
+    }
+    // Read-only diagnostic; no descriptor commits, no new enemies or sprites.
+    function mimicPlan(t,i,cfg,deps,level=1){
+        
+        const A=deps.BMAdventureMimicPhasePlan;
+        if(!Number.isInteger(level)||level<1||level>4)throw Error('Nivel de Mimico invalido');
+        if(!t.graph||phaseOf(t,i)!==0)return Object.freeze({status:'refused',reason:'no-procedural-phase',level});
+        if(cfg.sokoban||cfg.mirrorLevel!=null)return Object.freeze({status:'refused',reason:'other-puzzle-diagnostic-active',level});
+        if(cfg.placementMode==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible',level});
+        if(!A)throw Error('Planejador de Mimico ausente');
+        const body=cfg.body,cacheKey=level+':'+JSON.stringify(body);
+        t.mimicPlans??=new Map();if(t.mimicPlans.has(cacheKey))return t.mimicPlans.get(cacheKey);
+        const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
+        const result=A.create({maps,seed:t.seed,level,body,collision:deps.collision,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        t.mimicPlans.set(cacheKey,result);return result;
+    }
+    // Corner maze plan; diagnostic calls remain pure when not enabled.
+    function mazePlan(t,i,cfg,deps){
+        
+        const A=deps.BMAdventureMazePhasePlan;
+        if(!t.graph||phaseOf(t,i)!==0)return Object.freeze({status:'refused',reason:'no-procedural-phase'});
+        if(cfg.sokoban||cfg.mirrorLevel!=null||cfg.mimicLevel!=null)return Object.freeze({status:'refused',reason:'other-puzzle-diagnostic-active'});
+        if(cfg.placementMode==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});
+        if(t.mazeCornerPlan)return t.mazeCornerPlan;
+        if(!A||!deps.mazeAvailable())throw Error('Planejador de labirinto ausente');
+        const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
+        const agent=deps.makeMazeAgent();t.mazeCornerPlan=A.create({maps,seed:t.seed,generateMaze:(h,w,entry,rng)=>agent.generateMaze(h,w,entry,rng),optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        return t.mazeCornerPlan;
+    }
+    // Passage maze diagnostic only: no descriptor or runtime mutation.
+    function mazePassagePlan(t,i,cfg,deps){
+        
+        const A=deps.BMAdventureMazePassagePlan;
+        if(!t.graph||phaseOf(t,i)!==0)return Object.freeze({status:'refused',reason:'no-procedural-phase'});
+        if(cfg.sokoban||cfg.mirrorLevel!=null||cfg.mimicLevel!=null||cfg.maze)return Object.freeze({status:'refused',reason:'other-puzzle-diagnostic-active'});
+        if(cfg.placementMode==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});
+        if(t.mazePassagePlan)return t.mazePassagePlan;
+        const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>n.role==='main',descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg),projection:'passage'});
+        const agent=deps.makeMazeAgent();t.mazePassagePlan=A.create({graph:t.graph,maps,seed:t.seed,generatePassage:(h,w,terminals,rng)=>A.generateNative(agent,h,w,terminals,rng),optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});return t.mazePassagePlan;
+    }
+    // Spikes: diagnostic planning only, no descriptor or runtime mutation.
+    function spikePlan(t,i,cfg,deps,level=1,speed=99,model=level<3?'cross':'full'){
+        
+        const A=deps.BMAdventureSpikePhasePlan;
+        if(!t.graph||phaseOf(t,i)!==0)return Object.freeze({status:'refused',reason:'no-procedural-phase'});
+        if(cfg.sokoban||cfg.mirrorLevel!=null||cfg.mimicLevel!=null||cfg.maze||cfg.passage)return Object.freeze({status:'refused',reason:'other-puzzle-diagnostic-active'});
+        if(cfg.placementMode==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});
+        if(!Number.isInteger(level)||level<1||level>4||!Number.isFinite(speed)||speed<=0)throw Error('Parametros de espinhos invalidos');
+        const k=level+':'+speed+':'+model; t.spikePlans??=new Map();if(t.spikePlans.has(k))return t.spikePlans.get(k);
+        const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>['main','optional'].includes(n.role),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
+        const plan=A.create({maps,seed:t.seed,level,speed,model,difficulty:t.difficulty,nativeCross:deps.nativeCross,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});t.spikePlans.set(k,plan);return plan;
+    }
+    // Opt-in phase lottery pilot; diagnostics and the ordinary baseline remain untouched.
+    function naturalPuzzleSelection(t,i,cfg,deps){
+        
+        if(!cfg.natural)return null;
+        if(!t.graph||phaseOf(t,i)!==0||cfg.placementMode==='fixed'||cfg.empty)return null;
+        if(t.naturalPuzzleSelection)return t.naturalPuzzleSelection;
+        const level=cfg.naturalLevel,P=deps.BMAdventureSpikePatterns,S=deps.BMAdventurePuzzleFamilySelector;
+        const r=S.select({seed:t.seed+':phase:0',level,families:[{id:'spikes',weight:1,variants:l=>Object.keys(P.models).filter(m=>P.eligible(m,l)),plan:(l,m)=>spikePlan(t,i,cfg,deps,l,99,m)}]});
+        for(const a of r.attempts){a.variants.forEach(Object.freeze);Object.freeze(a.variants);Object.freeze(a);}Object.freeze(r.attempts);t.naturalPuzzleSelection=Object.freeze(r);return t.naturalPuzzleSelection;
+    }
+    function ensureSpikePlan(t,i,cfg,deps){
+        const spike=cfg.spike;if(t.activeSpikePlan||!t.graph||phaseOf(t,i)!==0)return;
+        if(!spike){const selected=naturalPuzzleSelection(t,i,cfg,deps);if(selected?.status!=='planned')return;const p=selected.plan,d=t.descriptors.get(p.mapId);t.descriptors.set(p.mapId,Object.freeze({...d,spikeGeometry:p}));t.activeSpikePlan=p;return;}
+        const p=spikePlan(t,i,cfg,deps,spike.level,99,spike.model);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId);t.descriptors.set(p.mapId,Object.freeze({...d,spikeGeometry:p}));}t.activeSpikePlan=p;
+    }
+    function activeSpikePlan(t,i,cfg,deps){if(phaseOf(t,i)!==0)return null;ensureSpikePlan(t,i,cfg,deps);return t.activeSpikePlan??null;}
+    function ensureMazePlan(t,i,cfg,deps){
+        if(!(cfg.maze||cfg.passage)||t.activeMazePlan||!t.graph||phaseOf(t,i)!==0)return;
+        const p=cfg.passage?mazePassagePlan(t,i,cfg,deps):mazePlan(t,i,cfg,deps);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId);assertPuzzleClearance(t,d,p);const walls=deps.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,mazeGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(p.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null),mazeGeometry:Object.freeze({rect:p.rect,edits:p.edits.length,internalEdits:p.internalEdits.length})})}));}t.activeMazePlan=p;
+    }
+    function activeMazePlan(t,i,cfg,deps){if(phaseOf(t,i)!==0)return null;ensureMazePlan(t,i,cfg,deps);return t.activeMazePlan??null;}
+    function ensureMimicPlan(t,i,cfg,deps){
+        const level=cfg.mimicLevel;if(level==null||t.activeMimicPlan||!t.graph||phaseOf(t,i)!==0)return;
+        const p=mimicPlan(t,i,cfg,deps,level);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId);assertPuzzleClearance(t,d,p);const walls=deps.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,mimicGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(p.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null),mimicGeometry:Object.freeze({level,rect:p.rect,edits:p.edits.length,internalEdits:p.internalEdits.length})})}));}t.activeMimicPlan=p;
+    }
+    function activeMimicPlan(t,i,cfg,deps){if(phaseOf(t,i)!==0)return null;ensureMimicPlan(t,i,cfg,deps);return t.activeMimicPlan??null;}
+    function ensureMirrorPlan(t,i,cfg,deps){
+        const level=cfg.mirrorLevel;if(level==null||t.activeMirrorPlan||!t.graph||phaseOf(t,i)!==0)return;
+        const p=mirrorPlan(t,i,cfg,deps,level,true);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId);assertPuzzleClearance(t,d,p);const walls=deps.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,mirrorGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(p.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null),mirrorGeometry:Object.freeze({level,rect:p.rect,edits:p.edits.length})})}));}t.activeMirrorPlan=p;
+    }
+    function activeMirrorPlan(t,i,cfg,deps){if(phaseOf(t,i)!==0)return null;ensureMirrorPlan(t,i,cfg,deps);return t.activeMirrorPlan??null;}
+    function puzzlePlan(t,i,cfg,deps){if(phaseOf(t,i)!==0)return null;ensureSokobanPlan(t,i,cfg,deps);return t.sokobanPlan??null;}
+
+    function ensureAll(t,i,cfg,deps){ensureSokobanPlan(t,i,cfg,deps);ensureMirrorPlan(t,i,cfg,deps);ensureMimicPlan(t,i,cfg,deps);ensureMazePlan(t,i,cfg,deps);ensureSpikePlan(t,i,cfg,deps);}
+    function elitePlan(t,i){if(!t.graph||phaseOf(t,i)!==0)return null;if(!t.elitePlan)t.elitePlan=ElitePlan.plan(t.graph,{seed:t.seed,phase:phaseOf(t,i)+1});return t.elitePlan;}
+    function variantDeployment(t,i,cfg,deps,placementFor){const mode=cfg.skeletonMode;if(t.budgetMode!=='tactical'||(mode!=null&&mode!=='natural')||!t.graph||phaseOf(t,i)!==0||cfg.placementMode==='fixed')return null;
+        if(!t.variantDeployment)t.variantDeployment=EliteDeployment.plan(t.graph,{seed:t.seed,phase:phaseOf(t,i)+1,roster:id=>placementFor(id)?.enemies||[],canDeploy:(id,v)=>cfg.variantBudgetMode!=='balanced'||deps.BMAdventureVariantBudget.eligible(placementFor(id),v)});return t.variantDeployment;}
+    const variantBudgetCache=new WeakMap();
+    function variantBudget(t,i,cfg,deps,deployment,placementFor){if(cfg.variantBudgetMode!=='balanced')return null;const d=deployment?.deployments.find(v=>v.mapId===i);if(!d)return null;const base=placementFor(i);if(!base)return null;let cache=variantBudgetCache.get(t);if(!cache){cache=new WeakMap();variantBudgetCache.set(t,cache);}if(!cache.has(base))cache.set(base,deps.BMAdventureVariantBudget.reconcile(base,EliteDeployment.decorate(base.enemies,deployment,i),d));return cache.get(base);}
+    const forcedModules=Object.freeze(['BMAdventureSkeleton','BMAdventureNecromancer','BMAdventureShieldCounter','BMAdventureOgreImpact','BMAdventurePursuitVariants']);
+    function forcedDeployment(t,i,cfg,deps,kind,placementFor){if(t.budgetMode!=='tactical')return null;const mode=cfg.skeletonMode;if(kind===0&&!['on','caveira'].includes(mode))return null;return deps[forcedModules[kind]]?.deployment(placementFor(i),elitePlan(t,i),i,mode)??null;}
+    function encounterRecipe(plan,i,deps,forced,natural,adjusted){if(!plan)return null;let enemies=plan.enemies;for(let k=0;k<forcedModules.length;k++)if(forced[k])enemies=deps[forcedModules[k]].decorate(enemies,forced[k]);return Object.freeze({enemies:adjusted?adjusted.enemies:natural?EliteDeployment.decorate(enemies,natural,i):enemies,rewards:plan.rewards,budget:adjusted?.budget??plan.budget});}
+    // This is a data-only phase package. The live runtime still decides when
+    // to install sprites, award rewards, open portals and retain visited maps.
+    function planPhase(cfg,deps){
+        const t=Planner.createBase(cfg);if(!t.graph)throw Error('Pacote de fase exige grafo procedural');
+        const i=t.graph.entry;ensureAll(t,i,cfg,deps);
+        const descriptors=t.graph.nodes.map(n=>Planner.naturalDescriptor(t,n.id,cfg));
+        const byId=new Map(t.graph.nodes.map((n,k)=>[n.id,descriptors[k]]));
+        const placementFor=id=>Planner.placement(t,byId.get(id),id,cfg);
+        const deployment=variantDeployment(t,i,cfg,deps,placementFor);
+        const maps=t.graph.nodes.map(n=>{const descriptor=byId.get(n.id),matrix=G.matrix(descriptor),board=descriptor.puzzleGeometry?.boardPlan;const permanentMatrix=board?matrix.map(row=>row.slice()):matrix;if(board)for(const q of board.walls)permanentMatrix[q.y][q.x]=6;
+            const placement=placementFor(n.id),adjusted=variantBudget(t,n.id,cfg,deps,deployment,placementFor),forced=forcedModules.map((_,k)=>forcedDeployment(t,n.id,cfg,deps,k,placementFor));
+            return Object.freeze({mapId:n.id,descriptor,matrix,permanentMatrix,placement,variantBudget:adjusted,encounter:cfg.empty?null:encounterRecipe(placement,n.id,deps,forced,deployment,adjusted)});});
+        const puzzles=Object.freeze({sokoban:t.sokobanPlan??null,mirrors:t.activeMirrorPlan??null,mimic:t.activeMimicPlan??null,maze:t.activeMazePlan??null,spikes:t.activeSpikePlan??null,natural:t.naturalPuzzleSelection??null});
+        return Object.freeze({phaseId:0,seed:t.seed,graph:t.graph,identityPlan:t.identityPlan??null,spatialLayout:t.spatialLayout??null,puzzles,elitePlan:elitePlan(t,i),variantDeployment:deployment,maps:Object.freeze(maps)});
+    }
+    return Object.freeze({mirrorPlan,mimicPlan,mazePlan,mazePassagePlan,spikePlan,naturalPuzzleSelection,activeSpikePlan,activeMazePlan,activeMimicPlan,activeMirrorPlan,puzzlePlan,ensureAll,elitePlan,variantDeployment,variantBudget,forcedDeployment,encounterRecipe,planPhase});
+});

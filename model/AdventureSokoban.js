@@ -4,10 +4,7 @@ const sessions=new WeakMap(),ID='sokoban',key=p=>`${p.x},${p.y}`;
 const enabled=()=>new URLSearchParams(root.location?.search||'').get('bmAdventurePuzzle')==='sokoban';
 function record(s){return sessions.get(s._bmAdventure);}
 function selected(s){if(!enabled()||!s?._bmAdventure)return false;const p=root.BMAdventurePhases?.puzzlePlan(s);return p?.status==='committed'&&p.mapId===s._bmAdventure.mapIndex;}
-function nativeGenerate(r,seed){const {x,y,w,h}=r.rect,st=r.access.inside,game=new Game(),state=game.start({x:st.y-y,y:st.x-x},h,w);let n=2166136261;for(const c of String(seed)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}const old=random.nextRandFloat,own=Object.prototype.hasOwnProperty.call(random,"nextRandFloat"),play=Play.id,box=Play.boxId;
- try{random.nextRandFloat=function(){n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};return SokobanDifficulty.generate(game,state,{deadline:Infinity,totalMoves:1000,maxAttempts:4,maxCandidatesPerBatch:8,maxExpanded:4000,rejectTrivial:true});}finally{if(own)random.nextRandFloat=old;else delete random.nextRandFloat;Play.id=play;Play.boxId=box;}}
-// Native board construction happens only after a candidate passed spatial validation.
-function generateBoard(m,enclosure,seed){return root.BMAdventureSokobanPlan.choose(m,enclosure,{generate:r=>nativeGenerate(r,seed),solve:w=>SokobanSolver.fromState(w).solve({maxExpanded:6000,deadline:Infinity})});}
+function generateBoard(m,enclosure,seed){const N=typeof module==='object'&&module.exports?require('./AdventurePuzzleNative'):root.BMAdventurePuzzleNative;return N.generateBoard(m,enclosure,seed); }
 function install(s,d,m){if(!selected(s)||record(s))return false;const geometry=d.puzzleGeometry;
  if(geometry?.status!=='committed'){sessions.set(s._bmAdventure,{status:'refused',reason:geometry?.reason??'no-precomposition-region',reservation:{reservations:[],refusals:[{id:ID,reason:geometry?.reason??'no-precomposition-region'}],diagnostics:geometry?.diagnostics??null},geometry,generationStats:geometry?.generationStats??null,rejections:geometry?.rejections??[]});return false;}
  const r=geometry.reservation,reserve={reservations:[r],excludedCells:geometry.excludedCells,refusals:[],diagnostics:geometry.diagnostics},P=root.BMAdventureSokobanPlan;
