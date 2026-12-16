@@ -1,8 +1,8 @@
 /* Scene-independent Adventure puzzle orchestration and phase package. */
 (function(root,factory){
- if(typeof module==='object'&&module.exports)module.exports=factory(require('./AdventurePhasePlanner'),require('./AdventurePhaseInputs'),require('./AdventureMapGenerator'),require('./AdventureSpatialContract'),require('./AdventureElitePlan'),require('./AdventureEliteDeployment'));
- else root.BMAdventurePhasePuzzles=factory(root.BMAdventurePhasePlanner,root.BMAdventurePhaseInputs,root.BMAdventureMapGenerator,root.BMAdventureSpatialContract,root.BMAdventureElitePlan,root.BMAdventureEliteDeployment);
-})(globalThis,function(Planner,Inputs,G,Spatial,ElitePlan,EliteDeployment){'use strict';
+ if(typeof module==='object'&&module.exports)module.exports=factory(require('./AdventurePhasePlanner'),require('./AdventurePhaseInputs'),require('./AdventureMapGenerator'),require('./AdventureSpatialContract'),require('./AdventureElitePlan'),require('./AdventureEliteDeployment'),require('./AdventurePhaseTopology'),()=>require('./AdventureLavaPhasePlan'));
+ else root.BMAdventurePhasePuzzles=factory(root.BMAdventurePhasePlanner,root.BMAdventurePhaseInputs,root.BMAdventureMapGenerator,root.BMAdventureSpatialContract,root.BMAdventureElitePlan,root.BMAdventureEliteDeployment,root.BMAdventurePhaseTopology,()=>root.BMAdventureLavaPhasePlan);
+})(globalThis,function(Planner,Inputs,G,Spatial,ElitePlan,EliteDeployment,Topology,getLava){'use strict';
     const phaseOf=(t,i)=>i<(t.graph?.count??3)?0:1;
     function assertPuzzleClearance(t,d,p){
         if(!t.spatialLayout||!d.spatial)return;
@@ -12,6 +12,7 @@
         if(blocked.length)throw Error('Certificado de reserva espacial divergente: '+d.id+' '+JSON.stringify(blocked));
     }
     function ensureSokobanPlan(t,i,cfg,deps){
+        if(cfg.naturalFamilies){naturalPuzzleSelection(t,i,cfg,deps);return;}
         if(!cfg.sokoban||!t.graph||t.sokobanPlan||phaseOf(t,i)!==0)return;
         if(cfg.placementMode==='fixed'){t.sokobanPlan=Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});return;}
         const SokobanPlanner=deps.BMAdventureSokobanPhasePlan,Policy=deps.BMAdventurePuzzleSpatialPolicy.sokoban;
@@ -85,33 +86,71 @@
         const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>['main','optional'].includes(n.role),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
         const plan=A.create({maps,seed:t.seed,level,speed,model,difficulty:t.difficulty,nativeCross:deps.nativeCross,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});t.spikePlans.set(k,plan);return plan;
     }
+    // Multi-family opt-in. Each candidate uses the same directed native path,
+    // with its own descriptor map. Only the winning trial is committed.
+    const familyPlans=Object.freeze({sokoban:['sokobanPlan',ensureSokobanPlan],mirrors:['activeMirrorPlan',ensureMirrorPlan],mimic:['activeMimicPlan',ensureMimicPlan],maze:['activeMazePlan',ensureMazePlan],'maze-passage':['activeMazePlan',ensureMazePlan],spikes:['activeSpikePlan',ensureSpikePlan]});
+    function multifamilySelection(t,i,cfg,deps){
+        const level=cfg.naturalLevel, P=deps.BMAdventureSpikePatterns, S=deps.BMAdventurePuzzleFamilySelector;
+        let winner=null;
+        const families=Object.keys(familyPlans).map(id=>({id,weight:1,
+            variants:l=>id==='spikes'?Object.keys(P.models).filter(m=>P.eligible(m,l)):['native'],
+            plan:(l,model)=>{
+                // Discard diagnostic caches too: a failed candidate cannot leave an
+                // active plan, geometry mutation or cached refusal in the live phase.
+                const trial={...t,descriptors:new Map(t.descriptors)};
+                for(const [key] of Object.values(familyPlans))delete trial[key];
+                for(const key of ['mirrorPlans','mimicPlans','mazeCornerPlan','mazePassagePlan','spikePlans','naturalPuzzleSelection','variantDeployment'])delete trial[key];
+                const directed={...cfg,natural:false,naturalFamilies:false,sokoban:id==='sokoban',mirrorLevel:id==='mirrors'?l:null,mimicLevel:id==='mimic'?l:null,maze:id==='maze',passage:id==='maze-passage',spike:id==='spikes'?{level:l,model}:null};
+                const [key,ensure]=familyPlans[id];ensure(trial,i,directed,deps);
+                const native=trial[key];if(!native||!['planned','committed','refused'].includes(native.status))throw Error('Resultado nativo ausente: '+id);
+                if(native.status==='refused')return native;
+                if((native.status==='committed')!==(id==='sokoban'))throw Error('Estado nativo incompatível: '+id);
+                winner={trial,key,native};
+                // The selector's public contract is planned/refused. The Sokoban
+                // certificate retains its original committed status in the package.
+                return native.status==='committed'?{status:'planned',native}:native;
+            }}));
+        const result=S.select({seed:t.seed+':phase:0',level,families});
+        if(result.status==='planned'){
+            if(!winner)throw Error('Seleção sem candidato');
+            for(const [id,d] of winner.trial.descriptors)t.descriptors.set(id,d);
+            t[winner.key]=winner.native;result.plan=winner.native;
+        }
+        for(const a of result.attempts){a.variants.forEach(Object.freeze);Object.freeze(a.variants);Object.freeze(a);}Object.freeze(result.attempts);
+        t.naturalPuzzleSelection=Object.freeze(result);return t.naturalPuzzleSelection;
+    }
     // Opt-in phase lottery pilot; diagnostics and the ordinary baseline remain untouched.
     function naturalPuzzleSelection(t,i,cfg,deps){
         
         if(!cfg.natural)return null;
         if(!t.graph||phaseOf(t,i)!==0||cfg.placementMode==='fixed'||cfg.empty)return null;
         if(t.naturalPuzzleSelection)return t.naturalPuzzleSelection;
+        if(cfg.naturalFamilies)return multifamilySelection(t,i,cfg,deps);
         const level=cfg.naturalLevel,P=deps.BMAdventureSpikePatterns,S=deps.BMAdventurePuzzleFamilySelector;
         const r=S.select({seed:t.seed+':phase:0',level,families:[{id:'spikes',weight:1,variants:l=>Object.keys(P.models).filter(m=>P.eligible(m,l)),plan:(l,m)=>spikePlan(t,i,cfg,deps,l,99,m)}]});
         for(const a of r.attempts){a.variants.forEach(Object.freeze);Object.freeze(a.variants);Object.freeze(a);}Object.freeze(r.attempts);t.naturalPuzzleSelection=Object.freeze(r);return t.naturalPuzzleSelection;
     }
     function ensureSpikePlan(t,i,cfg,deps){
+        if(cfg.naturalFamilies){naturalPuzzleSelection(t,i,cfg,deps);return;}
         const spike=cfg.spike;if(t.activeSpikePlan||!t.graph||phaseOf(t,i)!==0)return;
         if(!spike){const selected=naturalPuzzleSelection(t,i,cfg,deps);if(selected?.status!=='planned')return;const p=selected.plan,d=t.descriptors.get(p.mapId);t.descriptors.set(p.mapId,Object.freeze({...d,spikeGeometry:p}));t.activeSpikePlan=p;return;}
         const p=spikePlan(t,i,cfg,deps,spike.level,99,spike.model);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId);t.descriptors.set(p.mapId,Object.freeze({...d,spikeGeometry:p}));}t.activeSpikePlan=p;
     }
     function activeSpikePlan(t,i,cfg,deps){if(phaseOf(t,i)!==0)return null;ensureSpikePlan(t,i,cfg,deps);return t.activeSpikePlan??null;}
     function ensureMazePlan(t,i,cfg,deps){
+        if(cfg.naturalFamilies){naturalPuzzleSelection(t,i,cfg,deps);return;}
         if(!(cfg.maze||cfg.passage)||t.activeMazePlan||!t.graph||phaseOf(t,i)!==0)return;
         const p=cfg.passage?mazePassagePlan(t,i,cfg,deps):mazePlan(t,i,cfg,deps);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId);assertPuzzleClearance(t,d,p);const walls=deps.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,mazeGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(p.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null),mazeGeometry:Object.freeze({rect:p.rect,edits:p.edits.length,internalEdits:p.internalEdits.length})})}));}t.activeMazePlan=p;
     }
     function activeMazePlan(t,i,cfg,deps){if(phaseOf(t,i)!==0)return null;ensureMazePlan(t,i,cfg,deps);return t.activeMazePlan??null;}
     function ensureMimicPlan(t,i,cfg,deps){
+        if(cfg.naturalFamilies){naturalPuzzleSelection(t,i,cfg,deps);return;}
         const level=cfg.mimicLevel;if(level==null||t.activeMimicPlan||!t.graph||phaseOf(t,i)!==0)return;
         const p=mimicPlan(t,i,cfg,deps,level);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId);assertPuzzleClearance(t,d,p);const walls=deps.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,mimicGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(p.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null),mimicGeometry:Object.freeze({level,rect:p.rect,edits:p.edits.length,internalEdits:p.internalEdits.length})})}));}t.activeMimicPlan=p;
     }
     function activeMimicPlan(t,i,cfg,deps){if(phaseOf(t,i)!==0)return null;ensureMimicPlan(t,i,cfg,deps);return t.activeMimicPlan??null;}
     function ensureMirrorPlan(t,i,cfg,deps){
+        if(cfg.naturalFamilies){naturalPuzzleSelection(t,i,cfg,deps);return;}
         const level=cfg.mirrorLevel;if(level==null||t.activeMirrorPlan||!t.graph||phaseOf(t,i)!==0)return;
         const p=mirrorPlan(t,i,cfg,deps,level,true);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId);assertPuzzleClearance(t,d,p);const walls=deps.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,mirrorGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(p.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null),mirrorGeometry:Object.freeze({level,rect:p.rect,edits:p.edits.length})})}));}t.activeMirrorPlan=p;
     }
@@ -129,9 +168,36 @@
     function encounterRecipe(plan,i,deps,forced,natural,adjusted){if(!plan)return null;let enemies=plan.enemies;for(let k=0;k<forcedModules.length;k++)if(forced[k])enemies=deps[forcedModules[k]].decorate(enemies,forced[k]);return Object.freeze({enemies:adjusted?adjusted.enemies:natural?EliteDeployment.decorate(enemies,natural,i):enemies,rewards:plan.rewards,budget:adjusted?.budget??plan.budget});}
     // This is a data-only phase package. The live runtime still decides when
     // to install sprites, award rewards, open portals and retain visited maps.
-    function planPhase(cfg,deps){
+    // Distributed planning is a data-only diagnostic until scene publication supports
+    // the registry. Candidate planners see the original topology and only free maps.
+    const plannerModules=Object.freeze({sokoban:'BMAdventureSokobanPhasePlan',mirrors:'BMAdventureMirrorPhasePlan',mimic:'BMAdventureMimicPhasePlan',maze:'BMAdventureMazePhasePlan','maze-passage':'BMAdventureMazePassagePlan',spikes:'BMAdventureSpikePhasePlan'});
+    function distributePhase(t,i,cfg,deps){
+        const budget=cfg.puzzleBudget,level=cfg.naturalLevel,entries=[],slots=[],used=new Set(),familiesUsed=new Set(),P=deps.BMAdventureSpikePatterns,S=deps.BMAdventurePuzzleFamilySelector;
+        for(let slot=1;slot<=budget;slot++){
+            const families=Object.keys(familyPlans).filter(id=>!familiesUsed.has(id));
+            if(!families.length||used.size>=t.graph.count){slots.push({slot,status:'refused',reason:'capacity-exhausted',attempts:[]});break;}
+            let winner=null;
+            const result=S.select({seed:t.seed+':phase:0'+(slot===1?'':':slot:'+slot),level,families:families.map(id=>({id,weight:1,variants:l=>id==='spikes'?Object.keys(P.models).filter(m=>P.eligible(m,l)):['native'],plan:(l,model)=>{
+                const directed={...cfg,natural:false,naturalFamilies:false,naturalLevel:1,sokoban:id==='sokoban',mirrorLevel:id==='mirrors'?l:null,mimicLevel:id==='mimic'?l:null,maze:id==='maze',passage:id==='maze-passage',spike:id==='spikes'?{level:l,model}:null};delete directed.puzzleBudget;
+                const trial=Planner.createBase(directed),name=plannerModules[id],nativePlanner=deps[name];
+                const restricted=slot===1?deps:{...deps,[name]:{...nativePlanner,create(args){const maps=args.maps.filter(m=>!used.has(m.id));return maps.length?nativePlanner.create({...args,maps}):Object.freeze({status:'refused',reason:'no-unreserved-candidate-map'});}}};
+                const [key,ensure]=familyPlans[id];ensure(trial,i,directed,restricted);const native=trial[key];
+                if(!native||!['planned','committed','refused'].includes(native.status))throw Error('Invalid native candidate '+id);
+                if(native.status==='refused')return native;
+                if((native.status==='committed')!==(id==='sokoban')||used.has(native.mapId)||native.mapId===i||!trial.descriptors.has(native.mapId))throw Error('Invalid native reservation '+id);
+                winner={native,descriptor:trial.descriptors.get(native.mapId)};return native.status==='committed'?{status:'planned',native}:native;
+            }}))});
+            if(result.status==='refused'){slots.push({slot,status:'refused',reason:result.reason,attempts:result.attempts});break;}
+            if(!winner)throw Error('Missing distributed winner');
+            const {family,model,attempts}=result,{native,descriptor}=winner,mapId=native.mapId;
+            t.descriptors.set(mapId,descriptor);used.add(mapId);familiesUsed.add(family);
+            entries.push({id:'phase:0:map:'+mapId+':'+family,slot,family,model,level,mapId,plan:native});slots.push({slot,status:'planned',id:entries.at(-1).id,attempts});
+        }
+        for(const s of slots){for(const a of s.attempts){a.variants.forEach(Object.freeze);Object.freeze(a.variants);Object.freeze(a);}Object.freeze(s.attempts);Object.freeze(s);}return Object.freeze({budget,entries:Object.freeze(entries.map(Object.freeze)),slots:Object.freeze(slots)});
+    }
+    function buildPhase(cfg,deps,draftBudget=null){
         const t=Planner.createBase(cfg);if(!t.graph)throw Error('Pacote de fase exige grafo procedural');
-        const i=t.graph.entry;ensureAll(t,i,cfg,deps);
+        const i=t.graph.entry,registry=(draftBudget!==null||cfg.puzzleBudget)?distributePhase(t,i,cfg,deps):null;if(!registry)ensureAll(t,i,cfg,deps);
         const descriptors=t.graph.nodes.map(n=>Planner.naturalDescriptor(t,n.id,cfg));
         const byId=new Map(t.graph.nodes.map((n,k)=>[n.id,descriptors[k]]));
         const placementFor=id=>Planner.placement(t,byId.get(id),id,cfg);
@@ -139,8 +205,21 @@
         const maps=t.graph.nodes.map(n=>{const descriptor=byId.get(n.id),matrix=G.matrix(descriptor),board=descriptor.puzzleGeometry?.boardPlan;const permanentMatrix=board?matrix.map(row=>row.slice()):matrix;if(board)for(const q of board.walls)permanentMatrix[q.y][q.x]=6;
             const placement=placementFor(n.id),adjusted=variantBudget(t,n.id,cfg,deps,deployment,placementFor),forced=forcedModules.map((_,k)=>forcedDeployment(t,n.id,cfg,deps,k,placementFor));
             return Object.freeze({mapId:n.id,descriptor,matrix,permanentMatrix,placement,variantBudget:adjusted,encounter:cfg.empty?null:encounterRecipe(placement,n.id,deps,forced,deployment,adjusted)});});
-        const puzzles=Object.freeze({sokoban:t.sokobanPlan??null,mirrors:t.activeMirrorPlan??null,mimic:t.activeMimicPlan??null,maze:t.activeMazePlan??null,spikes:t.activeSpikePlan??null,natural:t.naturalPuzzleSelection??null});
-        return Object.freeze({phaseId:0,seed:t.seed,graph:t.graph,identityPlan:t.identityPlan??null,spatialLayout:t.spatialLayout??null,puzzles,elitePlan:elitePlan(t,i),variantDeployment:deployment,maps:Object.freeze(maps)});
+        if(registry)Topology.validateRegistry(t.graph,maps,registry.entries);
+        const puzzles=registry?Object.freeze({registry}):Object.freeze({sokoban:t.sokobanPlan??null,mirrors:t.activeMirrorPlan??null,mimic:t.activeMimicPlan??null,maze:t.activeMazePlan??null,spikes:t.activeSpikePlan??null,natural:t.naturalPuzzleSelection??null});
+        const base={phaseId:0,seed:t.seed,graph:t.graph,identityPlan:t.identityPlan??null,spatialLayout:t.spatialLayout??null,puzzles,elitePlan:elitePlan(t,i),variantDeployment:deployment,maps:Object.freeze(maps)};
+        const environmental=cfg.lavaMode?{...base,environment:getLava().create(base,cfg.lavaMode)}:base;
+        const KD=typeof module==='object'&&module.exports?require('./AdventureKeyDoorPlan'):globalThis.BMAdventureKeyDoorPlan;
+        const Pair=typeof module==='object'&&module.exports?require('./AdventureKeyDoorComposition'):globalThis.BMAdventureKeyDoorComposition;
+        const keyed=cfg.keyDoorMode?{...environmental,keyDoor:(KD.modes.includes(cfg.keyDoorMode)?KD:Pair).create(environmental,cfg.keyDoorMode)}:environmental;
+        const Lever=typeof module==='object'&&module.exports?require('./AdventureLeverPhasePlan'):globalThis.BMAdventureLeverPhasePlan;
+        return Object.freeze(cfg.leverMode?{...keyed,lever:Lever.create(keyed)}:keyed);
     }
-    return Object.freeze({mirrorPlan,mimicPlan,mazePlan,mazePassagePlan,spikePlan,naturalPuzzleSelection,activeSpikePlan,activeMazePlan,activeMimicPlan,activeMirrorPlan,puzzlePlan,ensureAll,elitePlan,variantDeployment,variantBudget,forcedDeployment,encounterRecipe,planPhase});
+    function planPhase(cfg,deps){if(cfg.jointMode){const J=typeof module==='object'&&module.exports?require('./AdventureObstaclePackage'):globalThis.BMAdventureObstaclePackage;const base={...cfg};delete base.jointMode;return J.create(cfg,n=>planBudgetCandidate(base,deps,n));}return buildPhase(cfg,deps);}
+    // Offline candidate only. Zero/one slot are not public protocol configurations.
+    function planBudgetCandidate(cfg,deps,budget){
+        if(![2,3].includes(cfg.puzzleBudget)||!Number.isInteger(budget)||budget<0||budget>cfg.puzzleBudget||!cfg.natural||!cfg.naturalFamilies||cfg.lavaMode||cfg.keyDoorMode||cfg.leverMode)throw Error("Invalid draft budget configuration");
+        return buildPhase({...cfg,puzzleBudget:budget},deps,budget);
+    }
+    return Object.freeze({planBudgetCandidate,mirrorPlan,mimicPlan,mazePlan,mazePassagePlan,spikePlan,naturalPuzzleSelection,activeSpikePlan,activeMazePlan,activeMimicPlan,activeMirrorPlan,puzzlePlan,ensureAll,elitePlan,variantDeployment,variantBudget,forcedDeployment,encounterRecipe,planPhase});
 });

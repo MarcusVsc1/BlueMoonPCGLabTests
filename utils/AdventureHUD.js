@@ -107,28 +107,36 @@
         c.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
         skin.frame(c,assets,{x,y,w,h},'portrait');
     }
-    function currency(c, scene, gold) {
-        const x = scene.w - 43, y = 36;
-        c.fillStyle = '#cba153'; c.strokeStyle = '#f0cf85'; c.lineWidth = 1;
-        c.beginPath(); c.arc(x, y, 10, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.strokeStyle = '#98713a'; c.beginPath(); c.arc(x, y, 6.5, 0, Math.PI * 2); c.stroke();
-        text(c, gold, x - 16, y, 16, '#dfc080', 'right', true);
+    function resources(c, scene, gold) {
+        const box=V.resourcePanel(scene);
+        if (box.h<44) return;
+        panel(c,box.x,box.y,box.w,box.h,'#211d29','#65566b');
+        const label=String(gold),y=31,r=9,gap=6;
+        c.font='bold 15px Arial';
+        const width=Math.min(box.w-42,c.measureText?.(label)?.width??label.length*9);
+        const left=box.x+(box.w-width-gap-r*2)/2,x=left+width+gap+r;
+        c.fillStyle='#cba153'; c.strokeStyle='#f0cf85'; c.lineWidth=1;
+        c.beginPath(); c.arc(x,y,r,0,Math.PI*2);c.fill();c.stroke();
+        c.strokeStyle='#98713a';c.beginPath();c.arc(x,y,6,0,Math.PI*2);c.stroke();
+        c.textAlign='right';c.textBaseline='middle';c.fillStyle='#dfc080';
+        c.fillText(label,left+width,y,box.w-42);
+        c.fillStyle='#65566b';c.fillRect(box.x+14,49,box.w-28,1);
     }
     function consumable(c, scene, state) {
-        // Mesmo centro da roleta original (56, h-66). Os dados de demonstração
-        // não são inseridos no inventário real, não podem ser utilizados ou coletados.
-        const x = 24, y = scene.h - 98, w = 64, h = 64;
+        const l = V.consumableLayout(scene), k=l.scale;
+        if (k<=0) return;
         if (scene.inventory?.consumables?.selected && scene.inventoryHUD) {
             scene.inventoryHUD.draw(scene);
             return;
         }
-        skin.slot(c,scene.assets,{x,y,w,h});
+        skin.slot(c,scene.assets,{x:l.x,y:l.y,w:l.w,h:l.h});
+        // Visual previews only; never change the actual inventory.
         if (state.demoItem > 0) {
             const img = scene.assets.img('heart');
-            if (drawable(img)) c.drawImage(img, 36, scene.h - 82, 40, 34);
-            text(c, '×' + state.demoItem, 80, scene.h - 44, 13, '#fff', 'right', true);
+            if (drawable(img)) c.drawImage(img, l.cx-20*k, l.cy-16*k, 40*k, 34*k);
+            text(c, '×' + state.demoItem, l.cx+24*k, l.cy+22*k, Math.round(13*k), '#fff', 'right', true);
         } else {
-            text(c, '—', 56, scene.h - 66, 20, '#766d7c', 'center');
+            text(c, '—', l.cx, l.cy, Math.round(20*k), '#766d7c', 'center');
         }
     }
     function draw(scene) {
@@ -151,11 +159,12 @@
             bar(c, scene.assets, l, xpY, layout.xpH, state.xp / state.nextXp, '#25332e', '#79ac95', '#6d806d', null, 'flat-leaf');
             text(c, `XP ${state.xp} / ${state.nextXp}`, l.barX, xpY + 17, 11, '#a1bfae');
             statusHUD?.drawPlayer(c,scene,l.barX,xpY+25);
-            currency(c, scene, state.gold);
+            resources(c, scene, state.gold);
             consumable(c, scene, state);
             if (scene.pc?.atravessa === 1 && scene.pc.vidas > 0) {
-                panel(c, scene.w - 137, 54, 125, 24, '#20232a', '#796c52');
-                text(c, 'NOCLIP ATIVO', scene.w - 16, 66, 12, '#f2cd81', 'right', true);
+                const b=V.resourcePanel(scene);
+                if(b.h>=76){panel(c,b.x+8,b.y+b.h-15,b.w-16,14,'#20232a','#796c52');
+                    text(c,'NOCLIP ATIVO',b.x+b.w/2,b.y+b.h-8,10,'#f2cd81','center',true);}
             }
         } finally { c.restore(); }
         return true;

@@ -522,6 +522,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
     this.updateLavaTerrain(playerTile, dt);
     // BM_GAMEOVER_V1: a morte e definitiva, antes de curas/teleportes no mesmo tick.
     if (BMGameOver.fatal(this, 'Lava')) return;
+    globalThis.BMAdventureLavaRuntime?.step(this);
     if (BMAdventureCombat.active(this)) {
         BMAdventureUltimateRuntime.resolveImpact(this, enemy => this.bmResolveEnemyDeath(enemy));
         BMAdventureCombat.tickEffects(this, dt, enemy => this.bmResolveEnemyDeath(enemy));
@@ -683,8 +684,8 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                     if (idx < this.spriteCounter) this.spriteCounter--;
                 }
             } else this.estagio.sprites.splice(idx, 1);
-            globalThis.BMAdventureMazeRuntime?.collect(this,this.spritesPoder[i]);
-            globalThis.BMAdventureSpikeRuntime?.collect(this,this.spritesPoder[i]);
+            if(globalThis.BMAdventureMazeRuntime?.collect(this,this.spritesPoder[i]))globalThis.BMAdventureLavaRuntime?.complete(this,'maze');
+            if(globalThis.BMAdventureSpikeRuntime?.collect(this,this.spritesPoder[i]))globalThis.BMAdventureLavaRuntime?.complete(this,'spikes');
             this.toRemove.push(this.spritesPoder[i]);
         }
     }
@@ -699,11 +700,13 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                         this.inventory.collect(this, this.spritesO[k]);
                         break;
                     case 'porta':
-                        this.inventory.tryDoor(this, this.spritesO[k], this.spritesT[j]);
+                        if (this.spritesO[k]._bmAdventureKeyDoor && globalThis.BMAdventureKeyDoorRuntime) globalThis.BMAdventureKeyDoorRuntime.tryDoor(this,this.spritesO[k],this.spritesT[j]);
+                        else this.inventory.tryDoor(this, this.spritesO[k], this.spritesT[j]);
                         break;
                     case 'alavanca':
                         this.spritesO[k].swCD = 0.6;
-                        this.spritesO[k].event();
+                        if(this.spritesO[k]._bmAdventureLever)globalThis.BMAdventureLeverRuntime.tryToggle(this,this.spritesO[k],this.spritesT[j]);
+                        else this.spritesO[k].event();
                         break;
                 }
 
@@ -874,6 +877,7 @@ Scene.prototype.desenharHUD = function () {
     if (typeof BMAdventureHUD !== "undefined" && BMAdventureMana.active(this)) {
         BMAdventureViewport.world(this,()=>{
             BMAdventureEquipmentMenu.drawOffers(this);
+            globalThis.BMAdventureLavaRuntime?.draw(this);
             BMAdventureSkillChoiceMenu.drawMarkers(this);
             BMAdventureStatusHUD.drawEnemies(this);
         });
@@ -1286,6 +1290,7 @@ Scene.prototype.lavaTerrainRules = Object.freeze({
 });
 
 Scene.prototype.hasLavaTerrainProtection = function () {
+    if (BMAdventureMode.active(this)) return globalThis.BMAdventureLavaRuntime.protectedBy(BMAdventureEquipment.snapshot(this));
     return this.inventory.hasPermanent("lavaBoots");
 };
 

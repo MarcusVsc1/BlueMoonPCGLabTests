@@ -1,7 +1,7 @@
 /* Private, persistent classic Worker transport. No scene or publication authority. */
 (function(root,factory){const api=factory(root,typeof module==='object'&&module.exports?require('./AdventurePlanningReceiver'):root.BMAdventurePlanningReceiver);if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventurePlanningTransport=api;})(globalThis,function(root,R){'use strict';
 let serial=0;
-function create({workerUrl='model/AdventurePlanningWorker.js?bmPlanningWorker=1',workerFactory=url=>new root.Worker(url),clientId=`planning:${root.crypto?.randomUUID?.()??Date.now()}:${++serial}`,initTimeoutMs=15000,taskTimeoutMs=180000,subtle}={}){
+function create({workerUrl='model/AdventurePlanningWorker.js?bmPlanningWorker=13',workerFactory=url=>new root.Worker(url),clientId=`planning:${root.crypto?.randomUUID?.()??Date.now()}:${++serial}`,initTimeoutMs=15000,taskTimeoutMs=180000,subtle}={}){
  if(!Number.isFinite(initTimeoutMs)||initTimeoutMs<=0||!Number.isFinite(taskTimeoutMs)||taskTimeoutMs<=0)throw Error('Invalid transport timeout');
  const r=R.create({clientId,subtle});let worker=null,boot=null,job=null,closed=false,hasRun=false,starts=0;
  const snapshot=()=>Object.freeze({...r.snapshot(),workerStarts:starts,closed});

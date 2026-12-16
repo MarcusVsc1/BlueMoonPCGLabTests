@@ -18,6 +18,7 @@ class CollisionSystem {
         if(BMAbyss.isPit(this.tile(map,x,y)) && BMAbyss.allowsPit(s,map)) return false; // BM_ABYSS_FALL_V2
         if(globalThis.BMAdventurePuzzleCombatIsolation?.blocksMovement(s,map,x,y))return true;
         const tile = this.tile(map,x,y);
+        if(globalThis.BMAdventureLavaRuntime?.blocksNPC(map,tile,s))return true;
         return !tile || Number(tile.tipo) === 13 || (s.atravessa != 1 && Number(tile.tipo) >= 6); // BLUEMOON_COMBAT_ARENA_V1
     }
     static sync(s,map) { s.mc=Math.floor(s.x/this.size(map)); s.ml=Math.floor(s.y/this.size(map)); }

@@ -21,7 +21,7 @@
  const active=s=>s?._bmMode==='adventure'&&!!s._bmAdventure&&s.stageIndex===s._bmAdventure.stageIndex;
  function state(scene){if(!active(scene))return null;const run=scene._bmAdventure;if(!sessions.has(run))sessions.set(run,{equipped:Object.fromEntries(initial.map(i=>[i.slot,i])),taken:new Set(),near:null});return sessions.get(run);}
  function snapshot(scene){const s=state(scene);return s?slots.map(k=>s.equipped[k]):[];}
- function available(scene){const s=state(scene);return s?offers.filter(o=>!s.taken.has(o.item.id)):[];}
+ function available(scene){const s=state(scene);const local=globalThis.BMAdventureLavaRuntime?.offers(scene);return s?(local??offers).filter(o=>!s.taken.has(o.item.id)):[];}
  function nearby(scene){const s=state(scene);if(!s||!scene.pc)return null;const offer=available(scene).find(o=>Math.hypot(scene.pc.x-o.x,scene.pc.y-o.y)<=18);if(!offer){s.near=null;return null;}return s.near===offer.item.id?null:offer;}
  function begin(scene,offer){const s=state(scene);if(!s||!available(scene).includes(offer))return false;s.near=offer.item.id;return true;}
  function compare(scene,offer){const s=state(scene);if(!s||!available(scene).includes(offer))return null;

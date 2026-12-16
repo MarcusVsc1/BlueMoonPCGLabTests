@@ -62,7 +62,31 @@ class InventoryHUD {
             ctx.drawImage(assets.img(item.imagem),s*item.imgX,0,s,s,x-size/2,y-size/2,size,size);
         } finally { ctx.restore(); }
     }
+    drawAdventure(scene, V) {
+        const ctx=scene.ctx, l=V.consumableLayout(scene), k=l.scale;
+        if(k<=0)return;
+        const skin=typeof BMUIHUDRenderer==='undefined'?null:BMUIHUDRenderer;
+        ctx.save();
+        try {
+            // Confine transient previews (including incoming/outgoing items)
+            // to the right column, even during consecutive swaps.
+            const b=l.clip;ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();
+            if(skin)skin.slot(ctx,scene.assets,{x:l.x,y:l.y,w:l.w,h:l.h});
+            for(const p of this.frame()) {
+                const q=V.consumableIcon(l,p);
+                this.drawIcon(ctx,scene.assets,p.node.item,q.x,q.y,q.size,p.alpha);
+            }
+            const selected=this.inventory.consumables.selected;
+            if(selected?.quantity>1){
+                ctx.save();try{ctx.globalAlpha=1;ctx.font='bold '+Math.round(13*k)+'px Arial';ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.fillStyle='#fff';ctx.fillText('×'+selected.quantity,l.cx+24*k,l.cy+22*k);}finally{ctx.restore();}
+            }
+            if(this.flash>0){
+                ctx.save();try{ctx.globalAlpha=this.flash/.32;ctx.strokeStyle=this.flashColor;ctx.lineWidth=2*k;ctx.strokeRect(l.x+k,l.y+k,l.w-2*k,l.h-2*k);}finally{ctx.restore();}
+            }
+        } finally {ctx.restore();}
+    }
     draw(scene) {
+        if(typeof BMAdventureViewport!=='undefined'&&BMAdventureViewport.active(scene))return this.drawAdventure(scene,BMAdventureViewport);
         const ctx=scene.ctx, h=scene.h;
         const skin=typeof BMUIHUDRenderer==='undefined'?null:BMUIHUDRenderer;
         if(skin)skin.slot(ctx,scene.assets,{x:24,y:h-98,w:64,h:64});

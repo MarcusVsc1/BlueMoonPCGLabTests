@@ -202,7 +202,30 @@ const BMAutoTile = (() => {
         return true;
     }
 
-    return Object.freeze({draw,maskFor,recipes,visualType});
+    // BM_ADVENTURE_LAVA_AUTOTILE_V1: purely visual overlay on the native floor.
+    const lavaRecipes=Array.from({length:3},(_,frame)=>recipes.map(r=>({
+        key:'lava:q:'+frame+':'+r.map(q=>q.join(',')).join(';'),
+        parts:r.map(([sx,sy],i)=>[frame*96+sx,sy,24,(i%2)*24,(i>>1)*24])
+    })));
+    function drawLava(g,ctx,scene,x,y,floor){
+        if(scene._bmMode!=='adventure'||type(g,x,y)!==5)return false;
+        const atlas=g.assets.img('adventureLavaOverlay');
+        if(!atlas||atlas.complete===false||(atlas.naturalWidth??atlas.width)!==288||(atlas.naturalHeight??atlas.height)!==144)return false;
+        const z=g.SIZE,dx=x*z-scene.cameraX,dy=y*z-scene.cameraY;
+        if(Number.isFinite(scene.w)&&Number.isFinite(scene.h)&&scene.w>0&&scene.h>0&&
+            (dx+z<=0||dy+z<=0||dx>=scene.w||dy>=scene.h))return true;
+        if(!globalThis.BMAdventureSokobanFloor?.drawBase(g,ctx,scene,x,y))ctx.drawImage(floor,96,144,48,48,dx,dy,z,z);
+        let mask=0;for(let i=0;i<dirs.length;i++){const [ox,oy]=dirs[i];if(type(g,x+ox,y+oy)===5)mask|=1<<i;}
+        const now=typeof performance!=='undefined'?performance.now():Date.now();
+        const frame=Math.floor(now/200)%3;
+        // The standard four outer quarters give a barely visible isolated pool.
+        // Use the full 96x96 body scaled to one tile when no cardinal connects.
+        if((mask&15)===0){ctx.drawImage(atlas,frame*96,48,96,96,dx,dy,z,z);return true;}
+        const recipe=lavaRecipes[frame][mask];
+        paintTexture(ctx,atlas,recipe.key,recipe.parts,dx,dy,z);
+        return true;
+    }
+    return Object.freeze({draw,drawLava,maskFor,recipes,visualType});
 })();;
 
 Grid.prototype.desenhar = function (ctx, scene) {
@@ -234,6 +257,7 @@ Grid.prototype.desenhar = function (ctx, scene) {
                 } finally {ctx.restore();}
                 continue;
             }
+            if (BMAutoTile.drawLava(this,ctx,scene,c,l,standardTileset)) continue;
             if (globalThis.BMAdventureSokobanFloor?.draw(this,ctx,scene,c,l)) continue;
             if (BMAutoTile.draw(this, ctx, scene, c, l, standardTileset)) continue;
             switch (this.cells[c][l].tipo) {
@@ -361,8 +385,8 @@ Grid.prototype.desenhar = function (ctx, scene) {
                     positionY = 3;
                     break;
                 case 10:
-                    //barreira
-                    y = 0;
+                    // Keep the original thematic floor under an Adventure stair grille.
+                    y = globalThis.BMAdventureKeyDoorRuntime?.floor(scene,this,c,l) ? 1 : 0;
                     x = 1;
                     break;
                 case 11:

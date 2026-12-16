@@ -2,11 +2,11 @@
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureSokoban=api;})(globalThis,function(root){'use strict';
 const sessions=new WeakMap(),ID='sokoban',key=p=>`${p.x},${p.y}`;
 const enabled=()=>new URLSearchParams(root.location?.search||'').get('bmAdventurePuzzle')==='sokoban';
-function record(s){return sessions.get(s._bmAdventure);}
-function selected(s){if(!enabled()||!s?._bmAdventure)return false;const p=root.BMAdventurePhases?.puzzlePlan(s);return p?.status==='committed'&&p.mapId===s._bmAdventure.mapIndex;}
+function record(s){const r=s?._bmAdventure&&s.map?sessions.get(s.map):null;return r?.run===s._bmAdventure?r:null;}
+function selected(s){if(!s?._bmAdventure)return false;const p=root.BMAdventurePhases?.puzzlePlan(s);return p?.status==='committed'&&p.mapId===s._bmAdventure.mapIndex;}
 function generateBoard(m,enclosure,seed){const N=typeof module==='object'&&module.exports?require('./AdventurePuzzleNative'):root.BMAdventurePuzzleNative;return N.generateBoard(m,enclosure,seed); }
 function install(s,d,m){if(!selected(s)||record(s))return false;const geometry=d.puzzleGeometry;
- if(geometry?.status!=='committed'){sessions.set(s._bmAdventure,{status:'refused',reason:geometry?.reason??'no-precomposition-region',reservation:{reservations:[],refusals:[{id:ID,reason:geometry?.reason??'no-precomposition-region'}],diagnostics:geometry?.diagnostics??null},geometry,generationStats:geometry?.generationStats??null,rejections:geometry?.rejections??[]});return false;}
+ if(geometry?.status!=='committed'){sessions.set(s.map,{run:s._bmAdventure,status:'refused',reason:geometry?.reason??'no-precomposition-region',reservation:{reservations:[],refusals:[{id:ID,reason:geometry?.reason??'no-precomposition-region'}],diagnostics:geometry?.diagnostics??null},geometry,generationStats:geometry?.generationStats??null,rejections:geometry?.rejections??[]});return false;}
  const r=geometry.reservation,reserve={reservations:[r],excludedCells:geometry.excludedCells,refusals:[],diagnostics:geometry.diagnostics},P=root.BMAdventureSokobanPlan;
  const result={plan:geometry.boardPlan,rejections:geometry.rejections??[],stats:geometry.generationStats};
  if(!P.certify(m,result.plan,{status:'solved',pushes:result.plan?.solution}))throw Error('Sokoban: solucao diverge da geometria reservada');
@@ -20,7 +20,7 @@ function install(s,d,m){if(!selected(s)||record(s))return false;const geometry=d
  root.BMAdventureSokobanFloor.register(s.map,puzzle);
  root.BMAdventurePuzzleCombatIsolation.register(s.map,p);
  s.sokobans.push(puzzle); // native Scene/CollisionSystem render, push and completion
- sessions.set(s._bmAdventure,{status:'active',puzzle,plan:p,reservation:reserve,rejections:result.rejections,generationStats:result.stats,geometry,resets:0,rejectedPushes:0,map:s.map});return true;}
+ sessions.set(s.map,{run:s._bmAdventure,status:'active',puzzle,plan:p,reservation:reserve,rejections:result.rejections,generationStats:result.stats,geometry,resets:0,rejectedPushes:0,map:s.map});return true;}
 // Check the exact solver domain; the only external doorway adjoins start.
 // A sword push from outside the board is never part of the solver's state space.
 function canPush(s,puzzle,box,dir){if(!puzzle?._bmAdventureSokoban)return true;const r=record(s);if(!r||r.puzzle!==puzzle||r.map!==s.map||r.status!=='active')return false;const x=box.posX,y=box.posY,P=root.BMAdventureSokobanPlan;const ok=P.inRect(r.plan.rect,{x:x-dir.x,y:y-dir.y})&&P.inRect(r.plan.rect,{x:x+dir.x,y:y+dir.y});if(!ok)r.rejectedPushes++;return ok;}

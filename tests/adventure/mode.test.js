@@ -78,10 +78,10 @@ function mode(root) {
     assert.equal(initial.map.width, 576);
     assert.equal(initial.map.height, 384);
     assert.deepEqual(initial.viewport, { width: 860, height: 640, canvasWidth: 860, canvasHeight: 640 });
-    assert.deepEqual(initial.gameplayViewport, {x:0,y:152,w:860,h:384});
-    assert.deepEqual(initial.camera, { x: -142, y: -152 });
-    assert.deepEqual(initial.rendered.player, { x: 430, y: 344 });
-    assert.deepEqual(initial.rendered.room, { x: 142, y: 152, width: 576, height: 384 });
+    assert.deepEqual(initial.gameplayViewport, {x:0,y:152,w:860,h:488});
+    assert.deepEqual(initial.camera, { x: -142, y: -204 });
+    assert.deepEqual(initial.rendered.player, { x: 430, y: 396 });
+    assert.deepEqual(initial.rendered.room, { x: 142, y: 204, width: 576, height: 384 });
     for (let x = 0; x < initial.map.columns; x++) {
         for (let y = 0; y < initial.map.lines; y++) {
             const border = x === 0 || y === 0 || x === initial.map.columns - 1 || y === initial.map.lines - 1;
@@ -118,7 +118,7 @@ function mode(root) {
     })()`, adventure);
     assert.deepEqual(plain(sword.models), ['espada']);
     assert.deepEqual(plain(sword.viewport), [860, 640, 860, 640]);
-    assert.deepEqual(plain(sword.screen), [430, 344]);
+    assert.deepEqual(plain(sword.screen), [430, 396]);
 
     const fire = vm.runInContext(`(()=>{
         BMAdventureMode.restart(cena1);
