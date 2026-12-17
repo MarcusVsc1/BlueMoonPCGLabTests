@@ -5,6 +5,7 @@ function stage(t,staged,expected,actual,local=false){
  if(!t||(local?!['disabled','fallback'].includes(t.workerState):t.workerState!=='pending')||t.published||t.transition||t.maps.size||t.visited.size)fail('session not pristine');
  if(!M.isPrepared(staged)||(local?staged.identity!==null:staged.identity===null)||!staged.stillCurrent()||staged.phaseId!==0||staged.seed!==t.seed||P.encode(expected)!==P.encode(actual))fail('obsolete inputs');
  if(P.encode(t.graph)!==P.encode(staged.graph)||P.encode(t.identityPlan??null)!==P.encode(staged.identityPlan)||P.encode(t.spatialLayout??null)!==P.encode(staged.spatialLayout))fail('base topology differs');
+ if(!!expected.jointMode!==!!staged.joint)fail('joint mode mismatch');
  const descriptors=new Map(t.planning.descriptors);for(const id of staged.mapIds){if(descriptors.has(id))fail('native descriptor already computed');descriptors.set(id,staged.record(id).descriptor);}
  const planning={...t.planning,graph:staged.graph,identityPlan:staged.identityPlan,spatialLayout:staged.spatialLayout,descriptors};
  // Do not mutate an existing session. Caller owns the only authoritative WeakMap.

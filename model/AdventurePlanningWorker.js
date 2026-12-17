@@ -1,6 +1,6 @@
 /* Classic same-origin Worker; no scene, canvas, DOM, or gameplay RNG. */
 'use strict';
-importScripts('AdventurePlanningProtocol.js?bmPlanningProtocol=12','AdventurePlanningWorkerEndpoint.js?bmPlanningWorker=1','AdventurePlanningWorkerDependencies.js?bmPlanningWorker=13');
+importScripts('AdventurePlanningProtocol.js?bmPlanningProtocol=12&bmFunctionalSites=2','AdventurePlanningWorkerEndpoint.js?bmPlanningWorker=1','AdventurePlanningWorkerDependencies.js?bmPlanningWorker=13&bmFunctionalSites=2');
 // Use the exact native script order recorded by the installer. No dynamic code from messages.
 for(const path of BMAdventurePlanningWorkerDependencies)importScripts('../'+path);
 // Fail before handshake if a required native agent was omitted from the manifest.

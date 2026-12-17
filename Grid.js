@@ -207,22 +207,44 @@ const BMAutoTile = (() => {
         key:'lava:q:'+frame+':'+r.map(q=>q.join(',')).join(';'),
         parts:r.map(([sx,sy],i)=>[frame*96+sx,sy,24,(i%2)*24,(i>>1)*24])
     })));
+    // Fixed frame of the original overlay, recolored once; retain every alpha byte.
+    const drainedAtlases=new WeakMap();
+    function drainedAtlas(ctx,img){
+        const stamp=img.currentSrc||img.src||'';
+        const old=drainedAtlases.get(img);if(old?.stamp===stamp)return old.canvas;
+        const doc=ctx.canvas?.ownerDocument||(typeof document!=='undefined'?document:null);
+        const canvas=doc?doc.createElement('canvas'):typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(96,144):null;
+        if(!canvas)return null;canvas.width=96;canvas.height=144;
+        const c=canvas.getContext('2d');if(!c)return null;c.imageSmoothingEnabled=false;
+        c.drawImage(img,0,0,96,144,0,0,96,144);
+        try{const p=c.getImageData(0,0,96,144),d=p.data;
+            for(let i=0;i<d.length;i+=4){const l=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;
+                d[i]=Math.round(46+84*l);d[i+1]=Math.round(27+52*l);d[i+2]=Math.round(17+33*l);
+            }c.putImageData(p,0,0);
+        }catch(e){ // Tainted canvas: tint only the existing alpha, never the floor rectangle.
+            c.globalCompositeOperation='source-atop';c.fillStyle='rgba(75,43,25,0.92)';c.fillRect(0,0,96,144);c.globalCompositeOperation='source-over';
+        }
+        drainedAtlases.set(img,{stamp,canvas});return canvas;
+    }
     function drawLava(g,ctx,scene,x,y,floor){
-        if(scene._bmMode!=='adventure'||type(g,x,y)!==5)return false;
+        if(scene._bmMode!=='adventure')return false;
+        const wet=type(g,x,y)===5,drained=(a,b)=>globalThis.BMAdventureLavaRuntime?.isDrainedCell(g,scene,a,b)===true;
+        if(!wet&&!drained(x,y))return false;
         const atlas=g.assets.img('adventureLavaOverlay');
         if(!atlas||atlas.complete===false||(atlas.naturalWidth??atlas.width)!==288||(atlas.naturalHeight??atlas.height)!==144)return false;
         const z=g.SIZE,dx=x*z-scene.cameraX,dy=y*z-scene.cameraY;
         if(Number.isFinite(scene.w)&&Number.isFinite(scene.h)&&scene.w>0&&scene.h>0&&
             (dx+z<=0||dy+z<=0||dx>=scene.w||dy>=scene.h))return true;
         if(!globalThis.BMAdventureSokobanFloor?.drawBase(g,ctx,scene,x,y))ctx.drawImage(floor,96,144,48,48,dx,dy,z,z);
-        let mask=0;for(let i=0;i<dirs.length;i++){const [ox,oy]=dirs[i];if(type(g,x+ox,y+oy)===5)mask|=1<<i;}
+        let mask=0;for(let i=0;i<dirs.length;i++){const [ox,oy]=dirs[i];if(wet?type(g,x+ox,y+oy)===5:drained(x+ox,y+oy))mask|=1<<i;}
         const now=typeof performance!=='undefined'?performance.now():Date.now();
-        const frame=Math.floor(now/200)%3;
+        const frame=wet?Math.floor(now/200)%3:0;
+        const overlay=wet?atlas:drainedAtlas(ctx,atlas);if(!overlay)return true;
         // The standard four outer quarters give a barely visible isolated pool.
         // Use the full 96x96 body scaled to one tile when no cardinal connects.
-        if((mask&15)===0){ctx.drawImage(atlas,frame*96,48,96,96,dx,dy,z,z);return true;}
+        if((mask&15)===0){ctx.drawImage(overlay,frame*96,48,96,96,dx,dy,z,z);return true;}
         const recipe=lavaRecipes[frame][mask];
-        paintTexture(ctx,atlas,recipe.key,recipe.parts,dx,dy,z);
+        paintTexture(ctx,overlay,recipe.key,recipe.parts,dx,dy,z);
         return true;
     }
     return Object.freeze({draw,drawLava,maskFor,recipes,visualType});

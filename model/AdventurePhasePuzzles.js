@@ -16,7 +16,7 @@
         if(!cfg.sokoban||!t.graph||t.sokobanPlan||phaseOf(t,i)!==0)return;
         if(cfg.placementMode==='fixed'){t.sokobanPlan=Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});return;}
         const SokobanPlanner=deps.BMAdventureSokobanPhasePlan,Policy=deps.BMAdventurePuzzleSpatialPolicy.sokoban;
-        const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>Policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
+        const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>Policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
         const selected=SokobanPlanner.create({maps,seed:t.seed,generateBoard:deps.generateBoard,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
         if(selected.status==='committed'){const d=t.descriptors.get(selected.mapId);assertPuzzleClearance(t,d,selected);const walls=deps.BMAdventureGeometry.rectangles(selected.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(selected.mapId,Object.freeze({...d,walls,puzzleGeometry:selected,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(selected.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null),puzzleGeometry:Object.freeze({id:'sokoban',rect:selected.rect,margin:selected.margin,tier:selected.tier,edits:selected.edits.length})})}));}
         t.sokobanPlan=selected;
@@ -31,7 +31,7 @@
         if(cfg.placementMode==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible',level});
         if(!A)throw Error('Planejador de Espelhos ausente');
         const cacheKey=level+":"+Number(withInterest);t.mirrorPlans??=new Map();if(t.mirrorPlans.has(cacheKey))return t.mirrorPlans.get(cacheKey);
-        const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
+        const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
         const result=A.create({maps,seed:t.seed,level,withInterest,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
         t.mirrorPlans.set(cacheKey,result);return result;
     }
@@ -46,7 +46,7 @@
         if(!A)throw Error('Planejador de Mimico ausente');
         const body=cfg.body,cacheKey=level+':'+JSON.stringify(body);
         t.mimicPlans??=new Map();if(t.mimicPlans.has(cacheKey))return t.mimicPlans.get(cacheKey);
-        const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
+        const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
         const result=A.create({maps,seed:t.seed,level,body,collision:deps.collision,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
         t.mimicPlans.set(cacheKey,result);return result;
     }
@@ -59,7 +59,7 @@
         if(cfg.placementMode==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});
         if(t.mazeCornerPlan)return t.mazeCornerPlan;
         if(!A||!deps.mazeAvailable())throw Error('Planejador de labirinto ausente');
-        const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
+        const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
         const agent=deps.makeMazeAgent();t.mazeCornerPlan=A.create({maps,seed:t.seed,generateMaze:(h,w,entry,rng)=>agent.generateMaze(h,w,entry,rng),optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
         return t.mazeCornerPlan;
     }
@@ -71,7 +71,7 @@
         if(cfg.sokoban||cfg.mirrorLevel!=null||cfg.mimicLevel!=null||cfg.maze)return Object.freeze({status:'refused',reason:'other-puzzle-diagnostic-active'});
         if(cfg.placementMode==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});
         if(t.mazePassagePlan)return t.mazePassagePlan;
-        const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>n.role==='main',descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg),projection:'passage'});
+        const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>n.role==='main',descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg),projection:'passage'});
         const agent=deps.makeMazeAgent();t.mazePassagePlan=A.create({graph:t.graph,maps,seed:t.seed,generatePassage:(h,w,terminals,rng)=>A.generateNative(agent,h,w,terminals,rng),optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});return t.mazePassagePlan;
     }
     // Spikes: diagnostic planning only, no descriptor or runtime mutation.
@@ -83,7 +83,7 @@
         if(cfg.placementMode==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});
         if(!Number.isInteger(level)||level<1||level>4||!Number.isFinite(speed)||speed<=0)throw Error('Parametros de espinhos invalidos');
         const k=level+':'+speed+':'+model; t.spikePlans??=new Map();if(t.spikePlans.has(k))return t.spikePlans.get(k);
-        const maps=Inputs.maps({nodes:t.graph.nodes,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>['main','optional'].includes(n.role),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
+        const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>['main','optional'].includes(n.role),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
         const plan=A.create({maps,seed:t.seed,level,speed,model,difficulty:t.difficulty,nativeCross:deps.nativeCross,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});t.spikePlans.set(k,plan);return plan;
     }
     // Multi-family opt-in. Each candidate uses the same directed native path,
