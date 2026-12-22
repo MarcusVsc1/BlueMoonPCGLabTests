@@ -141,7 +141,8 @@ function drawReceiver(scene,r,time=0){const c=scene.ctx,x=r.x-scene.cameraX,y=r.
 const COMPLETION={seconds:.8,rewardType:'hp'};
 function completeIfReady(scene,st,C){if(!st.completionEnabled||st.completed||!st.receivers?.length||!st.receivers.every(r=>r.active))return false;
  if(st.prepareReward&&!st.prepareReward(scene,st,C))return false;
- st.completed=true;st.completedAt=st.dungeon?st.time:(st.time||0);
+  st.completed=true;st.completedAt=st.dungeon?st.time:(st.time||0);
+  if(st.reward?.sprite)globalThis.BMAdventureRewardRuntime?.complete(scene,st.reward.sprite);
  for(const p of scene.spritesTE)if(owned.get(p)===st&&!p._collisionExpired&&!p._bmMirrorEnd){finishAbsorb(p,'complete');p._collisionSweep=null;p._bmMirrorSegments=null;p._bmMirrorTarget=null;}
  scene.assets.play('bmMirrorComplete');if(st.onComplete)st.onComplete(scene,st);return true;
 }

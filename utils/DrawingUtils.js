@@ -329,6 +329,8 @@ const BMRuneComplete = (() => {
                 if(tile) tile.tipo=0;
             }
             state.released=true;
+            // Resolve the preview on the same cleared floor used for delivery.
+            if(puzzle.rewardPreview) state.rewardPreview=puzzle.rewardPreview(scene);
         }
         return state.age+1e-7>=duration;
     }
@@ -354,8 +356,9 @@ const BMRuneComplete = (() => {
         }
         const t=state.age, alpha=ctx.globalAlpha;
         const fade=1-smooth((t-.6)/.4);
-        const reward=puzzle.collectible;
-        const rx=reward?.x-scene.cameraX,ry=reward?.y-scene.cameraY;
+        const reward=state.rewardPreview??puzzle.collectible;
+        const anchor=reward??puzzle.rewardAnchor;
+        const rx=anchor?.x-scene.cameraX,ry=anchor?.y-scene.cameraY;
         ctx.save();
         try {
             if(fade>0) {
@@ -388,17 +391,19 @@ const BMRuneComplete = (() => {
                     }
                 });
             }
-            if(t>=1 && reward && Number.isFinite(rx) && Number.isFinite(ry)) {
+            if(t>=1 && Number.isFinite(rx) && Number.isFinite(ry)) {
                 const p=smooth((t-1)/.5);
                 const glow=ctx.createRadialGradient(rx,ry,2,rx,ry,25);
                 glow.addColorStop(0,'rgba(156,230,255,.65)');glow.addColorStop(1,'rgba(156,230,255,0)');
                 ctx.globalAlpha=alpha*Math.sin(Math.PI*p)*.7;ctx.fillStyle=glow;
                 ctx.fillRect(rx-25,ry-25,50,50);
                 // Cópia somente para desenhar: preserva identidade e inventario do original.
-                const preview=Object.create(reward);
-                preview.scene=scene;
-                ctx.globalAlpha=alpha*p;
-                if(typeof preview.desenhar==='function') preview.desenhar(ctx);
+                if(reward) {
+                    const preview=Object.create(reward);
+                    preview.scene=scene;
+                    ctx.globalAlpha=alpha*p;
+                    if(typeof preview.desenhar==='function') preview.desenhar(ctx);
+                }
             }
         } finally {ctx.restore();}
     }

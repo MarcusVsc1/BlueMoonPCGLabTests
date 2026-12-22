@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32" shape-rendering="crispEdges">
+  <defs>
+    <g id="bottle">
+      <path fill="#222737" d="M10 2h12v7h-1v5h2v2h2v3h2v9h-2v2H7v-2H5v-9h2v-3h2v-2h2V9h-1z"/>
+      <path fill="#b8c9dc" d="M12 8h8v7h2v2h2v3h1v7h-2v2H9v-2H7v-7h1v-3h2v-2h2z"/>
+      <path fill="#986c42" d="M11 3h10v6H11z"/>
+      <path fill="#ddaa70" d="M11 3h10v2H11z"/>
+      <path fill="#f1e9d8" d="M12 8h8v2h-8z"/>
+    </g>
+    <path id="liquid" d="M9 20h2v-2h3v1h5v-2h2v2h2v7h-2v1H11v-1H9z"/>
+    <path id="shine" fill="#fff" opacity=".63" d="M10 21h2v4h-2zM13 11h1v4h-1z"/>
+  </defs>
+  <use href="#bottle"/><use href="#liquid" fill="#d94b57"/><use href="#shine"/>
+  <g transform="translate(32)">
+    <use href="#bottle"/><use href="#liquid" fill="#368de2"/><use href="#shine"/>
+  </g>
+</svg>

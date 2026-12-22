@@ -25,8 +25,8 @@ function unit(root=rootDefault){
  isolation.complete(map);delete c.BMAdventurePuzzleCombatIsolation;delete s.map;
  s._bmMode='traditional';assert.deepEqual(cast(0),[0,0,.2,.3]);assert.deepEqual(cast(1),[0,2,.2,.3]);assert.equal(shots,3);
  // Execute actual pickup dispatch in Scene.checaColisao.
- const recovery=slice(sceneSrc,'if (BMAdventureMana.active(this)) {\n                // A mana já é real.','\n            var idx = this.estagio.sprites.indexOf(this.spritesPoder[i]);');
- const recover=(scene,kind)=>{scene.spritesPoder=[{props:{modelo:kind}}];c.scene=scene;vm.runInContext('(function(){var i=0;'+recovery+'}).call(scene)',c);};
+  const recovery=slice(sceneSrc,'if(functional!==true){','var idx = this.estagio.sprites.indexOf(pickup);');
+  const recover=(scene,kind)=>{scene.assets={play(){}};scene.spritesPoder=[{props:{modelo:kind}}];c.scene=scene;vm.runInContext('(function(){const i=0,functional=null;'+recovery+'}).call(scene)',c);};
  const q=makeScene();q.pc.mana=40;recover(q,'manaHeart');assert.equal(q.pc.mana,45);recover(q,'manaHeart');assert.equal(q.pc.mana,50);recover(q,'manaHeart');assert.equal(q.pc.mana,50);q.pc.mana=40;recover(q,'mana');assert.equal(q.pc.mana,50);q.pc.vidas=3;recover(q,'heart');assert.equal(q.pc.vidas,4);recover(q,'hp');assert.equal(q.pc.vidas,7);
  q._bmMode='traditional';q.pc.mana=2;recover(q,'manaHeart');assert.equal(q.pc.mana,3);recover(q,'mana');assert.equal(q.pc.mana,5);
  // Verify both item-switch conditions refer to Adventure, without modifying pause gating.

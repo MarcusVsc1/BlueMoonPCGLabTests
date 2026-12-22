@@ -8,7 +8,7 @@ class InventoryHUD {
     // A esquerda tem apenas 24 px livres. As previas ficam em arco, acima
     // da linha de dialogo, sem mover a HUD ou sobrepor os coracoes.
     static slots = { '-1':{x:12,y:-113,size:22,alpha:.55}, '0':{x:56,y:-66,size:48,alpha:1}, '1':{x:101,y:-113,size:22,alpha:.55} };
-    inventoryChanged() { this.transition=null; if (this.inventory.consumables.size<2) this.reveal=0; }
+    inventoryChanged() { this.transition=null; if (this.layout().size<2) this.reveal=0; }
     permanentAcquired(id) { this.glows.set(id,.5); }
     feedback(success) { this.flash=.32; this.flashColor=success?'#f3d37b':'#ff4343'; }
     select(direction) {
@@ -31,8 +31,9 @@ class InventoryHUD {
         if (!l.selected) return map;
         const put=(node,slot)=>map.set(node,{...InventoryHUD.slots[slot]});
         put(l.selected,0);
-        if (l.size>=2) put(l.selected.next,1);
-        if (l.size>=3) put(l.selected.prev,-1);
+        const next=l.nextEligible(l.selected), prev=l.nextEligible(l.selected,-1);
+        if (next && next!==l.selected) put(next,1);
+        if (prev && !map.has(prev)) put(prev,-1);
         return map;
     }
     frame() {
@@ -118,14 +119,15 @@ class InventoryHUD {
     static bindControls(scene, target) {
         const held=new Set();
         // BM_CONTROLS_V1
-        const key=e=>['previous','next'].includes(BMControls.keyAction(e.code))?e.code:null;
         target.addEventListener('keydown',e=>{
-            const k=key(e); if (!k || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
-            if (e.target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||'')) return;
+            const k=e.code, action=BMControls.keyAction(k);
+            if (!['previous','next','useItem'].includes(action) || !BMControls.validEvent(e)) return;
+            if (action==='useItem'&&!globalThis.BMAdventureConsumables?.active(scene)) return;
             e.preventDefault(); if (e.repeat||held.has(k)) return; held.add(k);
-            if (scene.pc?.vidas>0 && scene.theEnd<=0 && (scene.stageIndex===0||scene.stageIndex===3||(typeof BMAdventureMode!=='undefined'&&BMAdventureMode.active(scene))) && !scene.paused) scene.inventoryHUD.select(BMControls.keyAction(k)==='previous'?-1:1);
+            if (action==='useItem') return BMAdventureConsumables.useSelected(scene);
+            if (scene.pc?.vidas>0 && scene.theEnd<=0 && (scene.stageIndex===0||scene.stageIndex===3||(typeof BMAdventureMode!=='undefined'&&BMAdventureMode.active(scene))) && !scene.paused) scene.inventoryHUD.select(action==='previous'?-1:1);
         });
-        target.addEventListener('keyup',e=>{ const k=key(e); if (k) held.delete(k); });
+        target.addEventListener('keyup',e=>held.delete(e.code));
         target.addEventListener('blur',()=>held.clear());
     }
 }

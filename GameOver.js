@@ -110,6 +110,7 @@ const BMGameOver = (() => {
     }
     function stopAudio(scene,theme=true,preserveDecision=false){if(theme)scene.gamer?.tema?.pause();const decision=scene.assets?.audios?.[DECISION_KEY];for(const channel of scene.assets?.channels||[]){if(preserveDecision&&decision&&channel.audio.src===decision.src&&channel.fim>=0&&!channel.audio.ended)continue;channel.audio.pause();channel.fim=-1;}for(const a of Object.values(scene.assets?.audios||{}))a.pause?.();}
     function begin(scene,victory=false,themeWasPlaying=false){if(menu)return;const r=BMRun.snapshot(scene);const adventure=scene._bmMode==='adventure'&&!!scene._bmAdventure;const theme=scene.gamer?.tema;menu={adventure,previousTheme:adventure&&theme?{src:theme.getAttribute?.('src')??theme.src??'',loop:theme.loop,wasPlaying:themeWasPlaying}:null,victory,health:scene.pc.vidas,elapsed:0,choice:0,armed:false,error:null,stats:{option:r?.option,seed:r?.seed,seconds:r?.seconds||0,kills:r?.kills||0,visited:r?.visited||0,total:r?.total||0,cause:r?.cause||'Desconhecida'}};
+        globalThis.BMAdventureRewardRuntime?.finish(scene,victory?'victory':'defeat');
         BMRun.finish(scene,victory?'victory':'defeat');DungeonMapSystem.close(scene,scene.map?._bmDungeonMap);scene.pc.vx=scene.pc.vy=0;if(!victory)scene.pc.vidas=0;menu.theme=scene.gamer?.tema;menu.volume=menu.theme?.volume??1;menu.musicStarted=false;stopAudio(scene,false);scene.stageIndex=2;scene.paused=true;lastPad=pad();}
     function restart(scene,retry){
         if(menu.adventure){
@@ -255,10 +256,12 @@ const BMGameOver = (() => {
         txt(owner.bindingMessage||(!BMControls.storageOK()?'Preferências apenas nesta sessão.':'Alterações salvas automaticamente.'),430,522,15,ui.muted);
         txt(owner.capture?'Esc: cancelar':'↑ ↓: navegar   •   Enter: alterar   •   Esc: voltar',430,560,15,ui.muted);
     }finally{c.restore();}}
-    function controlRows(){const g=preferredPad();return [
+    function controlRows(adventure=false){const g=preferredPad();return [
         [['up','left','down','right'].map(a=>BMControls.keyLabel(BMControls.key(a))).join('/')+' / direcional','Movimentar'],
         [BMControls.combo('sword',g),'Espada'],[BMControls.combo('fire',g),'Magia'],
-        [BMControls.combo('previous',g)+' e '+BMControls.combo('next',g),'Trocar item'],[BMControls.combo('map',g),'Mapa'],[BMControls.combo('resetSokoban',g),'Restaurar selos'],[BMControls.combo('pause',g),'Pausar'],[BMControls.keyLabel(BMControls.key('sword'))+'/'+BMControls.combo('confirm',g),'Confirmar nos menus']];}
+        [BMControls.combo('previous',g)+' e '+BMControls.combo('next',g),'Trocar item'],
+        ...(adventure?[[BMControls.combo('useItem',g),'Usar consumível selecionado']]:[]),
+        [BMControls.combo('map',g),'Mapa'],[BMControls.combo('resetSokoban',g),'Restaurar selos'],[BMControls.combo('pause',g),'Pausar'],[BMControls.keyLabel(BMControls.key('sword'))+'/'+BMControls.combo('confirm',g),'Confirmar nos menus']];}
     function menuHint(){return '↑ ↓ / direcional: navegar  •  '+BMControls.keyLabel(BMControls.key('sword'))+'/'+BMControls.combo('confirm')+': confirmar  •  Esc / '+BMControls.padLabel(preferredPad(),'fire')+': voltar';}
     const pauseEligible=s=>!loading&&!!s&&(!!s._bmRun||BMAdventureMode.active(s))&&[0,3,BMAdventureMode.STAGE_INDEX].includes(s.stageIndex)&&s.pc?.vidas>0&&!(s.theEnd>0)&&!menu&&!dying&&!entryFade&&!resumeBlocked;
     function preferredPad(){return BMControls.preferred();}
@@ -293,6 +296,10 @@ const BMGameOver = (() => {
         BMAdventureUltimateRuntime.suspend(scene);
         const theme=scene.gamer?.tema;
         pausedMenu={scene,reason,screen:'main',choice:0,armed:false,previousPaused:scene.paused,frame:captureFrame(scene),theme,volume:theme?.volume??1,wasPlaying:!!theme&&!theme.paused&&!theme.ended,exit:null,adventure:BMAdventureMode.active(scene)};
+        if(pausedMenu.adventure){
+            pausedMenu.inventory=scene.inventory;
+            pausedMenu.itemExclusions=new Set(scene.inventory.consumables.excluded);
+        }
         pausedMenu.ultimateAvailable=!!(pausedMenu.adventure&&BMAdventureUltimateMenu.eligible(scene));
         scene.paused=true;neutralize();
         if(theme)theme.volume=pausedMenu.volume*PAUSE_BGM_FACTOR; // BGM continua; efeitos de gameplay param.
@@ -345,7 +352,7 @@ const BMGameOver = (() => {
         switch(pauseOptionId(p)){
             case 'continue':resumePause();break;
             case 'ultimate':ultimateBegin(p,false);break;
-            case 'character':p.mainChoice=p.choice;p.character=BMAdventureCharacterMenu.open(p.scene);if(p.character){p.screen='character';p.armed=false;}break;
+            case 'character':p.mainChoice=p.choice;p.character=BMAdventureCharacterMenu.open(p.scene,p.itemExclusions);if(p.character){p.screen='character';p.armed=false;}break;
             case 'controls':p.mainChoice=p.choice;p.screen='controls';break;
             case 'settings':openSettings(p);break;
             case 'restart':case 'leave':p.mainChoice=p.choice;p.screen='confirm';p.choice=0;break;
@@ -361,6 +368,8 @@ const BMGameOver = (() => {
             level:BMAdventureHUD.snapshot(scene).level,
             equipmentActions:'↑ ↓: consultar • Esc / '+BMControls.padLabel(preferredPad(),'fire')+': voltar',
             tabs:'← → / '+BMControls.combo('previous')+' / '+BMControls.combo('next')+': abas',
+            itemConfirm:BMControls.combo('confirm'),
+            itemBack:'Esc / '+BMControls.padLabel(preferredPad(),'fire'),
             actions:'↑ ↓: selecionar • '+BMControls.combo('confirm')+': aplicar • Esc / '+BMControls.padLabel(preferredPad(),'fire')+': voltar'
         }))return;
         const c=scene.ctx,w=scene.w,h=scene.h;
@@ -378,7 +387,7 @@ const BMGameOver = (() => {
             BMUIMenuRenderer.panel(c,scene.assets,compactConfirm?{x:-310,y:-164,w:620,h:328}:{x:-310,y:-258,w:620,h:516},theme);
             text(p.failed?(p.initialFailure?'FALHA AO INICIAR':'FALHA AO REINICIAR'):p.screen==='controls'?'CONTROLES':p.screen==='confirm'?'CONFIRMAR':'P A U S A D O',compactConfirm?-124:-208,32,ui.title);
             if(p.failed){text(p.initialFailure?'Não foi possível gerar a run. Confira o console (F12).':'Não foi possível recriar a run. Confira o console (F12).',-110,16);item('Voltar à seleção de fases',0,true);}
-            else if(p.screen==='controls'){controlRows().forEach(([a,b],i)=>{text(a,-151+i*37,16,ui.muted,-250,'left');text(b,-151+i*37,16,ui.text,250,'right');});text(menuHint(),204,15,ui.muted);}
+            else if(p.screen==='controls'){controlRows(p.adventure).forEach(([a,b],i)=>{text(a,-151+i*37,16,ui.muted,-250,'left');text(b,-151+i*37,16,ui.text,250,'right');});text(menuHint(),204,15,ui.muted);}
             else if(p.screen==='confirm'){text(pauseIsRestart(p)?(p.adventure?'Reiniciar a sala experimental?':'Reiniciar esta run com a mesma seed?'):(p.adventure?'Voltar à seleção de modos?':'Abandonar a run e voltar à seleção?'),-74,19);text('Todo o progresso atual será perdido.',-42,16,ui.warning);item('Cancelar',-2,p.choice===0);item(pauseIsRestart(p)?'Reiniciar desde o início':p.adventure?'Voltar aos modos':'Abandonar run',52,p.choice===1);}
             else{const r=scene._bmRun;const reason=({blur:'Janela sem foco — retome quando estiver pronto.',disconnect:'Controle desconectado — use o teclado ou reconecte.'})[p.reason];text(p.seedMessage||reason||(p.adventure?'Modo Aventura  •  Sala experimental':'Seed: '+(r?.seed??'—')+'  •  Tempo: '+time(r?.seconds||0)+'  •  →: copiar seed'),-151,15,ui.muted);pauseItems(p).forEach((s,i)=>item(s,(p.ultimateAvailable?-128:-115)+i*(p.ultimateAvailable?46:p.adventure?52:60),p.choice===i));}
             if(p.screen!=='controls')text(p.failed?'Enter / X: confirmar':menuHint(),compactConfirm?132:205,14,ui.muted);
@@ -390,7 +399,16 @@ const BMGameOver = (() => {
         if(!pausedMenu&&!pauseRelease){if(disconnected)openPause(scene,'disconnect');else if(focusLost)openPause(scene,'blur');else if(start)openPause(scene);}
         if(pauseRelease){const p=pauseRelease;
             if(focusLost||disconnected){pauseRelease=null;pausedMenu=p;if(p.screen==='equipmentRelease'){p.screen='main';p.choice=0;}p.armed=false;p.reason=disconnected?'disconnect':'blur';}
-            else if(!keys.size&&!pauseHeld(g)){neutralize();scene.paused=p.previousPaused;pauseRelease=null;if(p.theme)p.theme.volume=p.volume;if(p.frame){const c=scene.ctx;c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(p.frame,0,0);}finally{c.restore();}}pauseLast=now;return true;}
+            else if(!keys.size&&!pauseHeld(g)){
+                neutralize();
+                if(!p.previousPaused&&p.itemExclusions&&p.inventory===scene.inventory){
+                    if(scene.inventory.consumables.applyExclusions(p.itemExclusions))scene.inventoryHUD.inventoryChanged();
+                }
+                scene.paused=p.previousPaused;pauseRelease=null;
+                if(p.theme)p.theme.volume=p.volume;
+                if(p.frame){const c=scene.ctx;c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(p.frame,0,0);}finally{c.restore();}}
+                pauseLast=now;return true;
+            }
             else{drawPause(scene,p);pauseLast=now;return true;}
         }
         if(!pausedMenu&&!focusLost&&pauseEligible(scene)&&!scene.paused){

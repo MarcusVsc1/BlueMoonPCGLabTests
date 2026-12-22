@@ -213,7 +213,7 @@
         const Pair=typeof module==='object'&&module.exports?require('./AdventureKeyDoorComposition'):globalThis.BMAdventureKeyDoorComposition;
         const keyed=cfg.keyDoorMode?{...environmental,keyDoor:(KD.modes.includes(cfg.keyDoorMode)?KD:Pair).create(environmental,cfg.keyDoorMode)}:environmental;
         const Lever=typeof module==='object'&&module.exports?require('./AdventureLeverPhasePlan'):globalThis.BMAdventureLeverPhasePlan;
-        return Object.freeze(cfg.leverMode?{...keyed,lever:Lever.create(keyed)}:keyed);
+        return Object.freeze(cfg.leverMode?{...keyed,lever:Lever.create(keyed,cfg.leverMode)}:keyed);
     }
     function planPhase(cfg,deps){if(cfg.jointMode){const J=typeof module==='object'&&module.exports?require('./AdventureObstaclePackage'):globalThis.BMAdventureObstaclePackage;const base={...cfg};delete base.jointMode;return J.create(cfg,n=>planBudgetCandidate(base,deps,n));}return buildPhase(cfg,deps);}
     // Offline candidate only. Zero/one slot are not public protocol configurations.

@@ -50,6 +50,7 @@ Scene.prototype.adicionar = function (sprite) {
     if (sprite?.props?.tipo === "npc" && typeof BMAdventureCombat !== "undefined" && BMAdventureCombat.active(this) && this.spritesE.includes(sprite)) return;
     DungeonMapSystem.beforeAdd(this, sprite);
     if (this.inventory.hidden(sprite)) return;
+    globalThis.BMAdventurePuzzleRewardSpatial?.place(this,sprite);
     if (sprite.props.tipo == "pc") {
         this.pc = sprite;
     }
@@ -74,6 +75,9 @@ Scene.prototype.adicionar = function (sprite) {
     }
     if (sprite.props.tipo == "poder") {
         this.spritesPoder.push(sprite);
+    }
+    if (sprite.props.tipo === "objeto" || sprite.props.tipo === "poder") {
+        globalThis.BMAdventureRewardRuntime?.mounted(this,sprite);
     }
 
     if (sprite.props.tipo == "boom") {
@@ -160,8 +164,10 @@ Scene.prototype.desenhar = function () {
     if (this.pc.direcao != 0) {
         if (this.pc.desenhar) { this.pc.desenhar(this.ctx); }
     }
-    for (var i = 0; i < this.spritesO.length; i++) {
-        if (!CollisionSystem.isLavaDevice(this.spritesO[i]) && this.spritesO[i].y > this.pc.y && this.spritesO[i].switchId == null) this.spritesO[i].desenhar(this.ctx);
+    for (const obj of this.spritesO) {
+        // No empate, a alavanca da Aventura fica à frente de Lyra.
+        const inFront = obj.y > this.pc.y || (obj._bmAdventureLever && obj.y === this.pc.y);
+        if (inFront && obj.switchId == null && !CollisionSystem.isLavaDevice(obj)) obj.desenhar(this.ctx);
     }
 
 
@@ -637,9 +643,16 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
         }
     }
 
+    globalThis.BMAdventureFunctionalRewardRuntime?.flush(this);
+
     //colisao pc com poder
     for (var i = 0; i < this.spritesPoder.length; i++) {
         if (this.spritesPoder[i].colidiuCom(this.pc)) {
+            const pickup=this.spritesPoder[i];
+            if (pickup.props.consumableId) {
+                if (globalThis.BMAdventureConsumables?.active(this) && this.pc.vidas>0) this.inventory.collect(this,pickup);
+                continue;
+            }
             this.assets.play("heal");
             if (BMAdventureMana.active(this)) {
                 // A mana já é real. HP ainda usa a escala de combate antiga até a Etapa 7.
@@ -677,16 +690,23 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                         break
                 }
             }
-            var idx = this.estagio.sprites.indexOf(this.spritesPoder[i]);
+            var idx = this.estagio.sprites.indexOf(pickup);
             if (BMAdventureCombat.active(this)) {
                 if (idx >= 0) {
                     this.estagio.sprites.splice(idx, 1);
                     if (idx < this.spriteCounter) this.spriteCounter--;
                 }
             } else this.estagio.sprites.splice(idx, 1);
-            if(globalThis.BMAdventureMazeRuntime?.collect(this,this.spritesPoder[i]))globalThis.BMAdventureLavaRuntime?.complete(this,'maze');
-            if(globalThis.BMAdventureSpikeRuntime?.collect(this,this.spritesPoder[i]))globalThis.BMAdventureLavaRuntime?.complete(this,'spikes');
-            this.toRemove.push(this.spritesPoder[i]);
+            if(globalThis.BMAdventureMazeRuntime?.collect(this,pickup)){
+                globalThis.BMAdventureRewardRuntime?.complete(this,pickup);
+                globalThis.BMAdventureLavaRuntime?.complete(this,'maze');
+            }
+            if(globalThis.BMAdventureSpikeRuntime?.collect(this,pickup)){
+                globalThis.BMAdventureRewardRuntime?.complete(this,pickup);
+                globalThis.BMAdventureLavaRuntime?.complete(this,'spikes');
+            }
+            globalThis.BMAdventureRewardRuntime?.acquired(this,pickup);
+            this.toRemove.push(pickup);
         }
     }
 

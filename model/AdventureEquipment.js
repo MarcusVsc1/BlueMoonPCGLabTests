@@ -30,6 +30,6 @@
   const changes=before.map((d,i)=>({id:d.id,label:d.label,before:d.value,after:after[i].value,delta:Math.round((after[i].value-d.value)*100)/100,percent:!!d.percent}))
    .filter(d=>d.delta!==0||[current,candidate].some(i=>Object.hasOwn(i.bonuses,d.id)||Object.hasOwn(i.percentBonuses||{},d.id)));
   return {current,candidate,changes};}
- function replace(scene,offer){const s=state(scene),comparison=compare(scene,offer);if(!s||!comparison)return false;s.equipped[offer.item.slot]=offer.item;s.taken.add(offer.item.id);getMana().syncCapacity(scene);return true;}
+ function replace(scene,offer){const s=state(scene),comparison=compare(scene,offer);if(!s||!comparison)return false;s.equipped[offer.item.slot]=offer.item;s.taken.add(offer.item.id);getMana().syncCapacity(scene);globalThis.BMAdventureRewardRuntime?.acquireOffer(scene,offer.item.id);return true;}
  return Object.freeze({slots,labels,stats,percent,active,snapshot,available,nearby,begin,compare,replace,offers});
 });

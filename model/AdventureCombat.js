@@ -13,7 +13,7 @@
   const stage=scene.estagio,run=scene._bmAdventure,x=enemy.x,y=enemy.y;let ticks=60,done=false;
   const event=()=>{if(done)return;if(--ticks>0)return;done=true;const i=stage.eventos.indexOf(event);if(i>=0)stage.eventos.splice(i,1);
    if(!active(scene)||scene._bmAdventure!==run||scene.estagio!==stage)return;
-   const item=scene.gamer.criarPoder(kind,x/32,y/32);item.x=x;item.y=y;item._bmAdventureLoot=true;stage.sprites.push(item);scene.incluirInimigos();
+    const item=scene.gamer.criarPoder(kind,x/32,y/32);item.x=x;item.y=y;item._bmAdventureLoot=true;globalThis.BMAdventureRewardRuntime?.tagDrop(scene,item,kind);stage.sprites.push(item);scene.incluirInimigos();
   };stage.eventos.push(event);return kind;
  }
  function rng(scene){const run=scene._bmAdventure;let n=sessions.get(run);if(n===undefined){n=2166136261;for(const c of String(run.seed??2026)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}}n=(Math.imul(n,1664525)+1013904223)>>>0;sessions.set(run,n);return n/4294967296;}
@@ -73,6 +73,16 @@
  function projectile(scene,e){return hurt(scene,e?._bmAdventureDamage??config.projectileDamage,'projectile');}
  function trap(scene,spike){return hurt(scene,active(scene)?(globalThis.BMAdventureSpikeRuntime?.damage(scene,spike)??config.trapDamage):config.trapDamage,'trap');}
  function mimicContact(scene){return hurt(scene,config.contactDamage,'mimic');}
- function heal(scene,full=false){if(!active(scene))return 0;const {current,max}=sync(scene);if(current<=0)return 0;const amount=Math.min(max-current,full?max:config.heartHeal);scene.pc.vidas+=amount;globalThis.BMAdventureCombatTelemetry?.add(scene,'healed',amount);numbers.emit(scene,scene.pc,amount,'heal');return amount;}
- return Object.freeze({config,active,roll,initialize,spawnExperimentalEnemies,removeEnemy,sync,speed,swordInterval,magicCooldown,hitEnemy,eruptionHit,tickEffects,prepareShot,projectileImpact,contact,ogreImpact,projectile,trap,mimicContact,heal,recoverMana,lootKind,queueLoot,settleSkeletonDeath});
+  function heal(scene,full=false){return restoreHealth(scene,full?Infinity:config.heartHeal);}
+  function restoreHealth(scene,requested){
+   if(!active(scene)||!(requested>0))return 0;
+   const {current,max}=sync(scene);
+   const amount=Math.min(max-current,requested);
+   if(current<=0||amount<=0)return 0;
+   scene.pc.vidas+=amount;
+   globalThis.BMAdventureCombatTelemetry?.add(scene,'healed',amount);
+   numbers.emit(scene,scene.pc,amount,'heal');
+   return amount;
+  }
+  return Object.freeze({config,active,roll,initialize,spawnExperimentalEnemies,removeEnemy,sync,speed,swordInterval,magicCooldown,hitEnemy,eruptionHit,tickEffects,prepareShot,projectileImpact,contact,ogreImpact,projectile,trap,mimicContact,heal,restoreHealth,recoverMana,lootKind,queueLoot,settleSkeletonDeath});
 });

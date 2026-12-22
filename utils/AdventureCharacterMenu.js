@@ -1,26 +1,27 @@
 /* Blue Moon — menu compartilhado de personagem da Aventura. Usa a pausa nativa. */
 (function(root,factory){
-    if(typeof module==='object'&&module.exports)module.exports=factory(require('../model/AdventureAttributePreview'),require('./AdventureEquipmentMenu'),require('./AdventureSkillsMenu'),require('./UIMenuRenderer'));
-    else root.BMAdventureCharacterMenu=factory(root.BMAdventureAttributePreview,root.BMAdventureEquipmentMenu,root.BMAdventureSkillsMenu,root.BMUIMenuRenderer);
-})(globalThis,function(preview,equipment,skills,ui){
+    if(typeof module==='object'&&module.exports)module.exports=factory(require('../model/AdventureAttributePreview'),require('./AdventureEquipmentMenu'),require('./AdventureSkillsMenu'),require('./AdventureItemsMenu'),require('./UIMenuRenderer'));
+    else root.BMAdventureCharacterMenu=factory(root.BMAdventureAttributePreview,root.BMAdventureEquipmentMenu,root.BMAdventureSkillsMenu,root.BMAdventureItemsMenu,root.BMUIMenuRenderer);
+})(globalThis,function(preview,equipment,skills,items,ui){
     'use strict';
-    const tabs=Object.freeze(['Atributos','Equipamentos','Habilidades']);
+    const tabs=Object.freeze(['Atributos','Equipamentos','Habilidades','Itens']);
     const assets=Object.freeze({lyra:'lyraAdventureFull',sword:'lyraAdventureSword'});
     const colors={bg:'#11131e',panel:'#1b1d2b',edge:'#655b4e',gold:'#dfc28b',text:'#e8e3dd',muted:'#d1c7b8',green:'#95cba7'};
     const resetIndex=preview.allocatable.length;
-    function open(scene){
+    function open(scene,itemExclusions=new Set(scene.inventory?.consumables.excluded)){
         const state=preview.snapshot(scene);
         if(!state)return null;
         // Referência visual exclusiva desta abertura; a distribuição continua na run.
-        return {tab:0,row:0,initialValues:Object.freeze(Object.fromEntries(state.attributes.map(d=>[d.id,d.value])))};
+        return {tab:0,row:0,itemAction:null,itemExclusions,initialValues:Object.freeze(Object.fromEntries(state.attributes.map(d=>[d.id,d.value])))};
     }
     // The pause owner is responsible for inputs, sound, focus and the simulation clock.
     function action(scene,menu,name){
         if(!menu||!preview.active(scene))return 'close';
-        if(name==='back'||name==='start')return 'close';
         if(['left','right','previous','next'].includes(name)){
-            menu.tab=(menu.tab+(['left','previous'].includes(name)?-1:1)+tabs.length)%tabs.length;menu.row=0;return 'cursor';
+            menu.tab=(menu.tab+(['left','previous'].includes(name)?-1:1)+tabs.length)%tabs.length;menu.row=0;menu.itemAction=null;return 'cursor';
         }
+        if(menu.tab===3)return items.action(scene,menu,name);
+        if(name==='back'||name==='start')return 'close';
         if(menu.tab===1){if(name==='up'||name==='down'){menu.row=(menu.row+(name==='up'?-1:1)+4)%4;return 'cursor';}return null;}
         if(menu.tab===2)return skills.action(scene,menu,name);
         if(menu.tab!==0)return null;
@@ -73,15 +74,20 @@
             ui.panel(c,scene.assets,{x:24,y:22,w:812,h:596},'character');
             txt(c,'LYRA',46,49,24,colors.gold,'left',true);
             txt(c,'Nível '+preview.level(scene),812,49,17,colors.gold,'right',true);
-            tabs.forEach((label,i)=>{const x=46+i*256;ui.row(c,{x,y:76,w:250,h:40},i===menu.tab);txt(c,label,x+125,96,17,i===menu.tab?colors.gold:colors.muted,'center',i===menu.tab);});
-            rect(c,46,130,312,435,'#241f23','#77645d');
-            // Transparent artwork fitted without stretching; separate reusable assets.
-            fit(c,scene.assets.img(assets.lyra),52,143,246,405);
-            fit(c,scene.assets.img(assets.sword),292,173,59,365);
-            if(menu.tab===0)attributeRows(c,scene,menu);else if(menu.tab===1)equipment.rows(c,scene,menu);else skills.rows(c,scene,menu);
+            tabs.forEach((label,i)=>{const x=46+i*193;ui.row(c,{x,y:76,w:187,h:40},i===menu.tab);txt(c,label,x+93.5,96,19,i===menu.tab?colors.gold:colors.muted,'center',i===menu.tab);});
+            if(menu.tab===3)items.draw(c,scene,menu,txt,rect,colors);
+            else{
+                rect(c,46,130,312,435,'#241f23','#77645d');
+                fit(c,scene.assets.img(assets.lyra),52,143,246,405);
+                fit(c,scene.assets.img(assets.sword),292,173,59,365);
+                if(menu.tab===0)attributeRows(c,scene,menu);else if(menu.tab===1)equipment.rows(c,scene,menu);else skills.rows(c,scene,menu);
+            }
             if(preview.demo(scene))txt(c,'Pontos de teste',46,584,12,colors.muted);
-            txt(c,controls.tabs||'← → / T Y / L1 R1: abas',812,581,12,colors.muted,'right');
-            txt(c,menu.tab!==0?(controls.equipmentActions||'↑ ↓: consultar • Esc / O: voltar'):(controls.actions||'↑ ↓: selecionar • Enter / X: aplicar • Esc / O: voltar'),812,600,12,colors.muted,'right');
+            txt(c,controls.tabs||'← → / T Y / L1 R1: abas',812,581,menu.tab===3?16:12,colors.muted,'right');
+            const hint=menu.tab===3
+                ? `↑ ↓: selecionar • ${controls.itemConfirm||'Enter / X'}: ${menu.itemAction===null?'abrir ações':'confirmar'} • ${controls.itemBack||'Esc / O'}: voltar`
+                : menu.tab===0?controls.actions:controls.equipmentActions;
+            txt(c,hint||'↑ ↓: selecionar • Esc / O: voltar',812,600,menu.tab===3?16:12,colors.muted,'right');
         }finally{c.restore();}
         return true;
     }

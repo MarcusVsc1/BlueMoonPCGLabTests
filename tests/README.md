@@ -19,6 +19,12 @@ node tests/run-all.js --output ../BlueMoon-testes.json
 - `legacy`: executa os seis scripts de regressão originais, modernizados em 4E.5B. `core/isolated-loader.js` carrega dependências reais de colisão (incluindo PitFallSystem) e do labirinto; `core/projectile-fixtures.js` compartilha fixtures e a função real de desenho. Nenhum teste exige instaladores antigos. Scripts de patch históricos permanecem fora da execução. Falha ou ausência de qualquer um dos seis scripts faz a execução geral retornar código diferente de zero.
 - Contratos certificados: espinho 24×24, pés 10×10, projéteis atravessam tipos -1/8/9, param e dissipam em paredes por 0,35 s, caixas Sokoban tipo 7 com interpolação visual. Estes valores estão no código de produção anterior à refatoração, não são mudanças de balanceamento. As verificações de renderização usam canvas simulado.
 
+## Recompensas da Aventura
+
+- `node tests/adventure/reward-history.test.js`: entrega, histórico e dependências funcionais. `--mount-rewards` verifica chaves, botas e alavancas em espinhos/labirinto de canto e a preservação de entrega após resolução em Sokoban e Mímico. `--lever-runtime` restringe às alavancas de alternância.
+- `node tests/adventure/reward-browser.test.js`: abre o jogo via HTTP em Chromium headless e compara o pacote do Worker real com o planejador síncrono, além de verificar movimento durante o planejamento, publicação e entrada na dungeon. Usa Edge no caminho padrão do Windows ou `chromium` no `PATH`; defina `BM_CHROMIUM` para indicar outro executável.
+- `node tests/adventure/reward-browser.test.js --lever-runtime`: valida a alternância na seed 2019 e a drenagem na seed 2024. Em `bmAdventureLever=local`, os espinhos ficam no **Mapa 2** (`mapId: 1`) e a alavanca convencional no **Mapa 3** (`mapId: 2`). As alavancas de recompensa de espinhos aparecem desde a entrada, nas respectivas âncoras do plano. `BM_TEST_ORIGIN=http://127.0.0.1:8773` permite executar contra um servidor existente.
+
 ## Benchmark de masmorras
 
 ```powershell

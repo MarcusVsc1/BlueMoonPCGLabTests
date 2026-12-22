@@ -21,6 +21,7 @@
   const v=functionalContext(s);if(!v)throw Error('Functional reward: stale map');
   const fields=['sourceId','family','kind','targetId','targetMap'];
   if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==fields.length||!fields.every(k=>Object.hasOwn(raw,k))||!idOk(raw.sourceId)||!idOk(raw.targetId)||!functionalFamilies.has(raw.family)||!functionalKinds.has(raw.kind)||!Number.isSafeInteger(raw.targetMap)||raw.targetMap<0)throw Error('Functional reward: invalid specification');
+  if(raw.family==='maze-passage')throw Error('Functional reward: passage puzzle has no material reward');
   if(raw.kind==='lever'&&(raw.family==='maze'||raw.targetMap!==v.index))throw Error('Functional reward: lever requires non-corner puzzle in the same map');
   return Object.freeze(Object.fromEntries(fields.map(k=>[k,raw[k]])));
  }

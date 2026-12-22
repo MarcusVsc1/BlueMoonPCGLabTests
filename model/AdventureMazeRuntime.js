@@ -8,11 +8,15 @@ function mount(s,p,I=root.BMAdventurePuzzleCombatIsolation){if(!s?._bmAdventure|
  const map=s.map,stage=s.estagio,rect=p.rect,passage=p.kind==='maze-passage',doors=passage?p.doors:[p.candidate.door];
  if(!Array.isArray(doors)||doors.length!==(passage?2:1)||doors.some(d=>!d||map.cells[d.x]?.[d.y]?.tipo!==0||map.cells[d.outside?.x]?.[d.outside?.y]?.tipo!==0))throw Error('Portas do labirinto invalidas');
  for(let y=rect.y;y<rect.y+rect.h;y++)for(let x=rect.x;x<rect.x+rect.w;x++)if(map.cells[x]?.[y]?.tipo!==p.matrix[y][x])throw Error('Matriz do labirinto divergente');
- if(!passage&&map.cells[p.goal.x]?.[p.goal.y]?.tipo!==0)throw Error('Objetivo invalido');
- const item=passage?null:s.gamer.criarPoder('heart',p.goal.x,p.goal.y),room={cells:[{x:rect.x,y:rect.y}],roomWidth:rect.w,roomHeight:rect.h},r={scene:s,map,stage,stageIndex:s.stageIndex,plan:p,room,item,completed:false};
- I.register(map,passage?{rect,doors,kind:'maze'}:{rect,door:doors[0],outside:doors[0].outside,kind:'maze'});records.set(map,r);if(item){stage.sprites.push(item);s.incluirInimigos();}return r;
+  const rewards=root.BMAdventureFunctionalRewardRuntime;
+  const item=passage||rewards?.replaces(s,'maze')?null:s.gamer.criarPoder('heart',p.goal.x,p.goal.y);
+  const room={cells:[{x:rect.x,y:rect.y}],roomWidth:rect.w,roomHeight:rect.h},r={scene:s,map,stage,stageIndex:s.stageIndex,plan:p,room,item,completed:false};
+  I.register(map,passage?{rect,doors,kind:'maze'}:{rect,door:doors[0],outside:doors[0].outside,kind:'maze'});
+  records.set(map,r);
+  if(item){rewards?.mark(s,'maze',item,p);stage.sprites.push(item);s.incluirInimigos();}
+  return r;
 }
 function draw(s,D){const r=record(s);if(!r)return false;D.draw(r.room,s);return true;}
-function collect(s,item){const r=record(s);if(!r||!r.item||r.completed||r.item!==item)return false;r.completed=true;return true;}
+ function collect(s,item){const r=record(s);if(!r||!r.item||r.completed||r.item!==item)return false;r.completed=true;return true;}
 function status(s){const r=record(s);return r?r.plan.kind==='maze-passage'?{kind:'maze-passage',rect:{...r.plan.rect},doors:r.plan.doors.map(d=>({...d})),dark:true,reward:false}:{completed:r.completed,goal:{...r.plan.goal},rect:{...r.plan.rect},dark:true}:null;}
-return Object.freeze({enabled,passageEnabled,mount,record,draw,collect,status});});
+  return Object.freeze({enabled,passageEnabled,mount,record,draw,collect,status});});

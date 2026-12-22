@@ -14,7 +14,7 @@
         falling:p=>BMAbyss.isFalling(p),
         blocked:s=>BMGameOver.active()||s.paused||s.theEnd>0,
         spawn:(s,positions)=>BMAdventureCombat.spawnExperimentalEnemies(s,positions),
-        reward:(s,p)=>{const item=s.gamer.criarPoder(p.kind,p.x,p.y);item._bmAdventurePlacedReward=true;s.estagio.sprites.push(item);s.incluirInimigos();},
+        reward:(s,p)=>{const item=s.gamer.criarPoder(p.kind,p.x,p.y);item._bmAdventurePlacedReward=true;root.BMAdventureRewardRuntime?.tagEncounter(s,item,p);s.estagio.sprites.push(item);s.incluirInimigos();},
         budgetMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureBudget'),
         variantBudgetMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureVariantBudget'),
         skeletonMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureElite'),
@@ -73,9 +73,9 @@
     function puzzleConfig(s){const q=new URLSearchParams(globalThis.location?.search||''),g=geometryConfig(s),mode=q.get('bmAdventurePuzzle');
         const distributed=mode==='distributed',lavaMode=q.get('bmAdventureLava'),keyDoorMode=q.get('bmAdventureKeyDoor'),leverMode=q.get('bmAdventureLever'),jointMode=q.get('bmAdventureJoint');
         if(jointMode!==null&&(!distributed||jointMode!=='policy'||q.getAll('bmAdventureJoint').length!==1||lavaMode!==null||keyDoorMode!==null||leverMode!==null||!s._bmAdventure?.preparationFlow))throw Error('Composicao conjunta exige antessala, modo distribuido e policy sem obstaculos dirigidos');
-        if(leverMode!==null&&(!distributed||leverMode!=='local'||lavaMode!==null||keyDoorMode!==null))throw Error('Alavanca dirigida exige modo distribuido sem outros obstaculos de fase');
-        if(keyDoorMode!==null&&(!distributed||!['mandatory','optional','serial','independent','cycle'].includes(keyDoorMode)))throw Error('Chave e porta exige modo distribuido e modelo valido');
-        if(lavaMode!==null&&(!distributed||!['spatial','optional','focus','drain','drain-puzzle','drain-unlock'].includes(lavaMode)))throw Error('Lava dirigida exige bmAdventurePuzzle=distributed e lavaMode valido');
+        if(leverMode!==null&&(!distributed||!["local","reward-local-sokoban","reward-local-mirrors","reward-local-mimic","reward-local-spikes"].includes(leverMode)||lavaMode!==null||keyDoorMode!==null))throw Error('Alavanca dirigida exige modo distribuido sem outros obstaculos de fase');
+        if(keyDoorMode!==null&&(!distributed||!['mandatory','optional','serial','independent','cycle','reward-mandatory','reward-optional'].includes(keyDoorMode)))throw Error('Chave e porta exige modo distribuido e modelo valido');
+        if(lavaMode!==null&&(!distributed||!['spatial','optional','focus','drain','drain-puzzle','drain-unlock','reward-optional','reward-lever','reward-lever-sokoban','reward-lever-mirrors','reward-lever-mimic'].includes(lavaMode)))throw Error('Lava dirigida exige bmAdventurePuzzle=distributed e lavaMode valido');
         const budget=distributed?Number(q.get('bmAdventurePuzzleBudget')||2):null;
         if(distributed&&(![2,3].includes(budget)||q.getAll('bmAdventurePuzzleBudget').length>1||q.get('bmAdventurePlanning')==='shadow'||!Planner.useProceduralEntry(g)||['legacy','linear'].includes(api.graphMode?.())||api.algorithm?.()||api.empty?.()))throw Error('Modo multipuzzle exige fase procedural e orcamento 2 ou 3');
         const defaultNatural=mode===null&&q.get('bmAdventurePlanning')!=='shadow'&&Planner.useProceduralEntry(g)&&api.graphMode?.()!=='legacy'&&api.graphMode?.()!=='linear'&&!api.algorithm?.()&&!api.empty?.();
@@ -94,7 +94,9 @@
         const pkg=Puzzles.planPhase(cfg,puzzleDeps),current=()=>s._bmAdventure===run&&sessions.get(run)===t;
         const candidate=globalThis.BMAdventurePhaseMaterialization.prepareLocal(pkg,cfg,current);
         const next=globalThis.BMAdventurePhasePublication.stage(t,candidate,cfg,effectiveConfiguration(s,t),true);
-        if(!current())throw Error('Partida obsoleta');next.productionJoint=!!candidate.joint&&!new URLSearchParams(globalThis.location?.search||'').has('bmAdventureJoint');sessions.set(run,next);return next;
+        if(!current())throw Error('Partida obsoleta');
+        commitPublication(s,run,next);
+        return next;
     }
     function planningConfiguration(s){
         if(!api.active(s)||!workerRequested(s))return null;
@@ -108,7 +110,14 @@
         const t=state(s),actual=planningConfiguration(s);if(!actual)return false;
         const next=globalThis.BMAdventurePhasePublication.stage(t,staged,cfg,actual);
         if(s._bmAdventure!==run||sessions.get(run)!==t||!staged.stillCurrent())return false;
-        next.productionJoint=!!staged.joint&&!new URLSearchParams(globalThis.location?.search||'').has('bmAdventureJoint');sessions.set(run,next);return true;
+        commitPublication(s,run,next);
+        return true;
+    }
+    function commitPublication(s,run,next){
+        next.productionJoint=!!next.published.joint&&!new URLSearchParams(globalThis.location?.search||'').has('bmAdventureJoint');
+        const record=globalThis.BMAdventureRewardRuntime?.prepare(s,next.published,next.productionJoint);
+        sessions.set(run,next);
+        record?.();
     }
     function planningStatus(s){if(!api.active(s))return null;const t=state(s);return Object.freeze({state:t.workerState,reason:t.workerFailure??null,identity:t.published?.identity??null,maps:t.published?.mapIds.length??0,...(t.published?.joint?{joint:t.published.joint}: {})});}
     const certified=(s,i=index(s))=>{const t=state(s);return t.published&&i>=0&&i<t.graph.count?t.published.record(i):null;};
@@ -226,7 +235,11 @@
         // Only the current phase retains visited maps. Projectiles and transient visual effects never travel.
         globalThis.BMAdventureSokoban?.leave(s);
         globalThis.BMAdventureCombatTelemetry?.leave(s);
-        if(phaseChange){t.published=null;t.workerState='phase-ended';t.spatialLayout=null;t.planning.spatialLayout=null;api.endUltimate(s);api.clearStatus(s,p);Contracts.clearPhase(run);t.maps.clear();t.visited.clear();t.descriptors.clear();t.descriptors.set(tr.to,d);}else{api.cancelCast?.(s);if(!isPreparation(s,tr.from))t.maps.set(tr.from,{stage:old,arrays:Object.fromEntries(lists.map(k=>[k,s[k]||[]])),cursor:s.spriteCounter,boss:s.boss,bruxa:s.bruxa});}
+        if(phaseChange){globalThis.BMAdventureRewardRuntime?.closePhase(s);t.published=null;t.workerState='phase-ended';t.spatialLayout=null;t.planning.spatialLayout=null;api.endUltimate(s);api.clearStatus(s,p);Contracts.clearPhase(run);
+            // Clear phase-owned obstacle and entitlement state before dropping cached maps.
+            const expired=[s.map,...[...t.maps.values()].map(v=>v.stage.mapa)];
+            for(const map of expired){globalThis.BMAdventureFunctionalRewardRuntime?.clearMap(map);globalThis.BMAdventureLeverRuntime?.clearMap(map);globalThis.BMAdventureLavaRuntime?.clearMap(map);}
+            globalThis.BMAdventureKeyDoorRuntime?.clearRun(run);globalThis.BMAdventureLavaRuntime?.clearRun(run);t.maps.clear();t.visited.clear();t.descriptors.clear();t.descriptors.set(tr.to,d);}else{api.cancelCast?.(s);if(!isPreparation(s,tr.from))t.maps.set(tr.from,{stage:old,arrays:Object.fromEntries(lists.map(k=>[k,s[k]||[]])),cursor:s.spriteCounter,boss:s.boss,bruxa:s.bruxa});}
         api.clearDamage(s);s.limparCena();s.toRemove=[];s.spritesT=[];s.spritesTE=[];s.spritesXP=[];s.extras=[];s.paintCorridor=[];s.sceneMessages=[];s.dialogo='';s.caution=false;s.boss=null;s.bruxa=null;
         s.gamer.estagios[s.stageIndex]=tr.stage;s.estagio=tr.stage;s.map=tr.stage.mapa;
         Object.assign(run,{phaseIndex:phaseOf(s,tr.to),mapIndex:tr.to,roomId:d.id,width:d.columns*SIZE,height:d.lines*SIZE,start:{...d.start},combatSpawned:!!tr.cached});globalThis.BMAdventureCombatTelemetry?.enter(s,{theme:d.generation?.theme,identity:d.generation?.identity,difficulty:phaseProfile(s,tr.to)?.difficulty});
@@ -234,11 +247,13 @@
         const arrival=arrivalPoint(s,tr.from,tr.to,tr.kind,d);
         if(!arrival)throw Error('Portal recíproco ausente');if(!isPreparation(s,tr.to))t.visited.add(tr.to);
         Object.assign(p,{x:arrival.x,y:arrival.y,vx:0,vy:0,onTP:true,lavaImmunity:false,_bmLavaHit:0,desaceleracao:1});p.mc=Math.floor(p.x/SIZE);p.ml=Math.floor(p.y/SIZE);
+        if(!phaseChange&&phaseOf(s,tr.to)===0&&t.published)globalThis.BMAdventureFunctionalRewardRuntime?.prepare(s,t.published);
         if(!phaseChange&&phaseOf(s,tr.to)===0&&t.published?.environment)globalThis.BMAdventureLavaRuntime?.mount(s,t.published.environment,{production:t.productionJoint===true});
         if(tr.cached){for(const k of lists)s[k]=tr.cached.arrays[k];s.spriteCounter=tr.cached.cursor;s.boss=tr.cached.boss;s.bruxa=tr.cached.bruxa;t.maps.delete(tr.to);globalThis.BMAdventureSpikeRuntime?.sync(s);}else{if(globalThis.BMAdventureSokoban?.selected(s)&&d.puzzleGeometry?.status==='committed')globalThis.BMAdventureSokoban.install(s,d,matrix(d));if(d.mirrorGeometry?.status==='planned')globalThis.BMAdventureMirrorRuntime.mount(s,d.mirrorGeometry,CollisionSystem,Sprite,Scene);if(d.mimicGeometry?.status==='planned')globalThis.BMAdventureMimicRuntime.mount(s,d.mimicGeometry);if(!api.empty())spawnContent(s);if(d.mazeGeometry?.status==='planned')globalThis.BMAdventureMazeRuntime.mount(s,d.mazeGeometry);if(d.spikeGeometry?.status==='planned')globalThis.BMAdventureSpikeRuntime.mount(s,d.spikeGeometry);}
         if(!phaseChange&&phaseOf(s,tr.to)===0&&t.published?.keyDoor)globalThis.BMAdventureKeyDoorRuntime.mount(s,t.published.keyDoor);
         if(!phaseChange&&phaseOf(s,tr.to)===0&&t.published?.lever)globalThis.BMAdventureLeverRuntime.mount(s,t.published.lever,PitFallSystem);
         if(!phaseChange&&phaseOf(s,tr.to)===0&&t.published?.environment)globalThis.BMAdventureLavaRuntime?.mountDevice(s);
+        if(!tr.cached&&t.published&&phaseOf(s,tr.to)===0)globalThis.BMAdventureFunctionalRewardRuntime?.mount(s);
         camera(s);t.latch=true;
     }
     function render(s,alpha){const c=s.ctx;if(!c)return; s.limpar();V.world(s,()=>{s.desenharMapa();draw(s);s.desenhar();api.drawUltimate?.(s);});s.desenharHUD();api.cancelDamageDraw?.(s);c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=alpha;c.fillStyle='#000';c.fillRect(0,0,s.w,s.h);}finally{c.restore();}}

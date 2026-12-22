@@ -15,6 +15,7 @@ input.setupComandos([
     // BM_GAMEPAD_ACTIONS_V2: atalhos exclusivos do gamepad; T/Y/M continuam nos listeners originais.
     { comando: "itemAnterior", joystick: 0, botao: 4 },
     { comando: "itemProximo", joystick: 0, botao: 5 },
+    { comando: "usarItem", joystick: 0, botao: 6 },
     { comando: "mapa", joystick: 0, botao: 3 },
     { comando: "espada", tecla: "espada", joystick: 0, botao: 2 },
     { comando: "fireball", tecla: "fireball", joystick: 0, botao: 1 },

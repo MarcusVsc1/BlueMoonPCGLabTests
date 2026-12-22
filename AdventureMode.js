@@ -56,6 +56,7 @@
     }
     function resetScene(scene, stage, player) {
         planningHook('stop',scene,'scene-reset');
+        globalThis.BMAdventureRewardRuntime?.finish(scene,stage.index===STAGE_INDEX?'restart':'abandoned');
         globalThis.BMAdventureCombatTelemetry?.finish(scene,stage.index===STAGE_INDEX?'restart':'selection');
         BMAdventureUltimateRuntime.endPhase(scene);
         scene.limparCena();
@@ -125,6 +126,7 @@
         if (BMAdventureCombat.initialize(scene) && !preparationFlow && !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('bmAdventureRoom') === 'empty')) {
             BMAdventureCombat.spawnExperimentalEnemies(scene);
         }
+        globalThis.BMAdventureConsumableScenario?.mount(scene, globalThis.location?.search ?? '');
         updateCamera(scene);
         scene.paused = false;
         planningHook('start',scene);

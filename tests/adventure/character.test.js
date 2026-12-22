@@ -38,6 +38,7 @@ function unit(root=rootDefault){
     assert.equal(menu.action(scene,m,'start'),'close');m=menu.open(scene);render();assert.equal(colorOf('110'),'#e8e3dd');assert.equal(colorOf('31'),'#e8e3dd');
     assert.equal(menu.action(scene,m,'next'),'cursor');render();assert(text('Espada'));assert(text('Bracelete'));assert(!text('Pontos disponíveis'));assert.equal(menu.action(scene,m,'confirm'),null);
     assert.equal(menu.action(scene,m,'right'),'cursor');render();assert(text('Nenhuma habilidade adquirida'));
+    assert.equal(menu.action(scene,m,'next'),'cursor');assert.equal(m.tab,3);assert.equal(menu.tabs[3],'Itens');
     assert.equal(menu.action(scene,m,'next'),'cursor');assert.equal(m.tab,0);assert.equal(m.row,0);
     assert.equal(menu.action(scene,m,'up'),'cursor');assert.equal(m.row,4);assert.equal(menu.action(scene,m,'confirm'),'decision');assert.equal(model.snapshot(scene).points,3);assert.equal(get('hp'),105);assert.equal(get('physicalAttack'),29);
     assert.equal(menu.action(scene,m,'back'),'close');assert.equal(menu.action(scene,m,'start'),'close');
@@ -66,7 +67,7 @@ function unit(root=rootDefault){
             }else{assert.equal(p.screen,id);if(id==='controls'){vm.runInContext('pauseAction("confirm")',sandbox);assert.equal(p.choice,index);}}
         }
     }
-    return {tabs:3,attributes:8,allocation:true,reset:true,runIsolation:true,contextRestored:true,transparentPngs:2,pauseDispatch:true};
+    return {tabs:4,attributes:8,allocation:true,reset:true,runIsolation:true,contextRestored:true,transparentPngs:2,pauseDispatch:true};
 }
 function test(root=rootDefault){
     const result=unit(root),{createLoader}=require('../core/game-loader');

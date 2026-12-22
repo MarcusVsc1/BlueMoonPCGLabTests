@@ -15,8 +15,15 @@ function install(s,d,m){if(!selected(s)||record(s))return false;const geometry=d
  for(const tile of rim)tile.tipo=6;
  const walls=new Set(p.walls.map(key)),boxes=new Set(p.boxes.map(key));for(const q of p.cells)CollisionSystem.tile(s.map,q.x,q.y).tipo=walls.has(key(q))?11:boxes.has(key(q))?7:0;
  const make=(name,q)=>{const sprite=s.gamer[name](q.x,q.y);sprite.scene=s;return sprite;};
- const collectible=s.gamer.criarPoder('heart',p.start.x,p.start.y);collectible.scene=s;collectible.swCD=.6;
- const puzzle={_bmAdventureSokoban:true,boxes:p.boxes.map(q=>make('criarCaixaSokoban',q)),goals:p.goals.map(q=>make('criarGoalSokoban',q)),room:{cells:p.cells,roomWidth:p.rect.w,roomHeight:p.rect.h},startCell:{x:p.start.y-p.rect.y,y:p.start.x-p.rect.x},countDown:.5,collectible,difficulty:p.analysis};
+  const rewards=root.BMAdventureFunctionalRewardRuntime;
+  const collectible=rewards?.replaces(s,'sokoban')?null:s.gamer.criarPoder('heart',p.start.x,p.start.y);
+  if(collectible){collectible.scene=s;collectible.swCD=.6;rewards?.mark(s,'sokoban',collectible,geometry,p.analysis?.level);}
+  const puzzle={_bmAdventureSokoban:true,boxes:p.boxes.map(q=>make('criarCaixaSokoban',q)),goals:p.goals.map(q=>make('criarGoalSokoban',q)),room:{cells:p.cells,roomWidth:p.rect.w,roomHeight:p.rect.h},startCell:{x:p.start.y-p.rect.y,y:p.start.x-p.rect.x},countDown:.5,collectible,difficulty:p.analysis};
+  if(!collectible){
+   const size=s.map.SIZE;
+   puzzle.rewardAnchor={x:(p.start.x+.5)*size,y:(p.start.y+.5)*size};
+   puzzle.rewardPreview=scene=>rewards.preview(scene,'sokoban');
+  }
  root.BMAdventureSokobanFloor.register(s.map,puzzle);
  root.BMAdventurePuzzleCombatIsolation.register(s.map,p);
  s.sokobans.push(puzzle); // native Scene/CollisionSystem render, push and completion
@@ -29,7 +36,14 @@ function canPush(s,puzzle,box,dir){if(!puzzle?._bmAdventureSokoban)return true;c
 function leave(s){const r=record(s);if(!r||r.map!==s.map||r.status!=='active')return;const p=r.puzzle;if(!s.sokobans.includes(p)){r.status='completed';root.BMAdventurePuzzleCombatIsolation.complete(s.map);return;}const all=p.boxes.every(b=>p.goals.some(g=>b.posX===g.posX&&b.posY===g.posY));if(all||p._bmRuneComplete){for(const b of p.boxes)delete b._bmRuneSlide;comportarSokoban(p,0);comportarSokoban(p,1.5);r.status='completed';root.BMAdventurePuzzleCombatIsolation.complete(s.map);return;}
  // Same native reset logic, without moving Lyra or resetting other entities.
  if(!CollisionSystem.restorePuzzleBoxes(p,s))throw Error('Sokoban: reset incompatível');r.resets++;}
-function completed(s,p){const r=record(s);if(r?.puzzle===p){r.status='completed';root.BMAdventurePuzzleCombatIsolation.complete(r.map);}}
+ function completed(s,p){
+  const r=record(s);if(r?.puzzle!==p||r.status==='completed')return;
+  r.status='completed';root.BMAdventurePuzzleCombatIsolation.complete(r.map);
+  if(!p.collectible){root.BMAdventureFunctionalRewardRuntime?.complete(s,'sokoban');return;}
+  root.BMAdventureRewardRuntime?.complete(s,p.collectible);
+  if(!s.estagio.sprites.includes(p.collectible))s.estagio.sprites.push(p.collectible);
+  s.incluirInimigos();
+ }
 function snapshot(s){const r=record(s);if(!r){const p=root.BMAdventurePhases?.puzzlePlan(s);return p?.status==='refused'?{status:'refused',reason:p.reason,diagnostics:p.diagnostics}:null;}return {status:r.status,reason:r.reason??null,plan:r.plan??null,reservation:r.reservation,geometry:r.geometry??null,rejections:r.rejections??[],generationStats:r.generationStats??null,resets:r.resets??0,rejectedPushes:r.rejectedPushes??0,boxes:r.puzzle?.boxes.map(b=>({x:b.posX,y:b.posY}))??[],rewardAvailable:!!r.puzzle&&s.map===r.map&&s.spritesPoder.includes(r.puzzle.collectible)};}
 return Object.freeze({enabled,selected,generateBoard,install,leave,canPush,completed,snapshot});
 });
