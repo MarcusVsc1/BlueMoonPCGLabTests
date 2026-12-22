@@ -44,7 +44,7 @@ function originalAnchors() {
     const pixel={x:320,y:432};
     const spikeRect={...rect,h:6},spikePixel={x:320,y:448},spikeCell={x:10,y:14};
     const fixtures=[
-        ['sokoban',{boardPlan:{rect,start:entry}},entry,{x:240,y:432}],
+        ['sokoban',{boardPlan:{rect,start:entry}},goal,pixel],
         ['maze',{rect,entry,goal},goal,{x:336,y:432}],
         ['mirrors',{rect,candidate:{door:{inside:entry}},
             optical:{worldLayout:{rewardPixel:[pixel.x,pixel.y]}}},goal,pixel],
@@ -95,13 +95,76 @@ function potionDelivery() {
     }
 }
 
+function linkedAnchors(expected) {
+    const scene=cena1, material=BMAdventurePhaseMaterialization, S=BMAdventurePuzzleRewardSpatial;
+    const P=BMAdventurePhasePuzzles, L=BMAdventureLavaPhasePlan, D=BMAdventureKeyDoorPlan, T=BMAdventureLeverPhasePlan;
+    let cfg;
+    BMAdventurePhaseMaterialization={...material,prepareLocal(pkg,input,current){
+        cfg=input;return material.prepareLocal(pkg,input,current);
+    }};
+    BMAdventureMode.start(scene);BMTestEnterDungeon(scene);
+    const native=P.planBudgetCandidate(cfg,BMAdventurePuzzleNative.dependencies(),cfg.puzzleBudget);
+    const rows=[];
+    for(const [family,kinds] of Object.entries(expected)){
+        const entry=native.puzzles.registry.entries.find(e=>e.family===family);
+        assert(entry,`Fonte nativa ausente: ${family}`);
+        const record=native.maps.find(m=>m.mapId===entry.mapId);
+        const {x,y,cell}=S.planPosition(record,entry);
+        const rect=entry.plan.rect, inside=cell.x>=rect.x&&cell.y>=rect.y&&cell.x<rect.x+rect.w&&cell.y<rect.y+rect.h;
+        assert(inside);
+        const selection={sourceId:entry.id};
+        for(const kind of kinds){
+            if(kind==='key'){
+                const result=D.create(native,'reward-mandatory',selection);
+                assert.equal(result.door?.rewardSource,entry.id);
+                assert.deepEqual(result.door.keyCell,cell);
+            }else if(kind==='boots'){
+                const result=L.create(native,'reward-optional',undefined,undefined,selection);
+                assert.equal(result.plan?.boots?.mapId,entry.mapId);
+                assert.deepEqual(result.plan.boots.cell,cell);
+            }else if(kind==='lever'){
+                const result=T.create(native,'reward-local-'+family,entry.id);
+                assert(result.local?.certificate.valid&&result.joint.valid);
+                assert.deepEqual(result.local.plan.lever,cell);
+                assert.deepEqual(result.local.leverPixel,{x,y});
+            }else{
+                const mode=family==='spikes'?'reward-lever':'reward-lever-'+family;
+                const result=L.create(native,mode,undefined,undefined,selection), mechanism=result.plan?.mechanisms[0];
+                assert.equal(mechanism?.puzzleId,entry.id);
+                assert.deepEqual(mechanism.cell,cell);
+                assert.deepEqual(mechanism.pixel,{x,y});
+                assert(L.validate(native,mode,result,undefined,undefined,selection));
+            }
+            rows.push({family,kind,mapId:entry.mapId,rect,cell,pixel:{x,y}});
+        }
+    }
+    return rows;
+}
+
+function anchorMatrix(load) {
+    // Test only native geometries already observed to support the links. This
+    // exercises planner contracts; these are not natural-distribution results.
+    const cases=[
+        [113,'santuario',5,{sokoban:['key','boots','lever','drain'],mirrors:['key','boots','drain'],maze:['key','boots']}],
+        [2002,'cavernas',3,{mirrors:['lever'],mimic:['boots','drain']}],
+        [4,'santuario',4,{mimic:['key']}],
+        [52,'ruinas',4,{mimic:['lever']}],
+        [2019,'santuario',4,{spikes:['key','boots','lever','drain']}]
+    ];
+    return cases.flatMap(([seed,theme,difficulty,expected])=>{
+        const c=load(seed,12,true,`bmAdventureTheme=${theme}&bmAdventureDifficulty=${difficulty}&bmAdventureBudget=tactical&bmAdventurePlanning=sync`);
+        c.assert=assert;
+        return vm.runInContext(`(${linkedAnchors})(${JSON.stringify(expected)})`,c,{timeout:30000}).map(row=>({seed,...row}));
+    });
+}
+
 function test(root = path.resolve(__dirname,'../..')) {
     const checks=contract();
     const load=createLoader(root,{preparation:'current'});
     const context=load(2,12,true,'bmAdventureTheme=ruinas&bmAdventurePlanning=sync');
     context.assert=assert;
     const potion=vm.runInContext(`(${potionDelivery.toString()})()`,context,{timeout:180000});
-    return {checks,originalAnchors:originalAnchors(),potion};
+    return {checks,originalAnchors:originalAnchors(),potion,linkedAnchors:anchorMatrix(load)};
 }
 if(require.main===module)console.log(JSON.stringify(test(),null,2));
 module.exports={test};

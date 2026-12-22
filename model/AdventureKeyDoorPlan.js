@@ -8,8 +8,8 @@ function safeMount(m,portal){const mat=m.permanentMatrix,blocked=cellKey(portal)
 // that side only when its reciprocal arrival is certified floor. Keep the
 // full exclusions for key and mount maps, passage puzzles and lava maps.
 const rewardFamily=e=>['sokoban','mirrors','mimic','maze','spikes'].includes(e?.family)&&[e.plan?.rect?.x,e.plan?.rect?.y,e.plan?.rect?.w,e.plan?.rect?.h].every(Number.isInteger)&&e.plan.rect.w>0&&e.plan.rect.h>0;
-function candidates(pkg,mode,s,{strict=false}={}){
-  const reward=mode.startsWith('reward-'),baseMode=reward?mode.slice(7):mode,source=id=>pkg.puzzles.registry.entries.find(e=>e.mapId===id&&rewardFamily(e));
+ function candidates(pkg,mode,s,{strict=false,sourceId}={}){
+   const reward=mode.startsWith('reward-'),baseMode=reward?mode.slice(7):mode,source=id=>pkg.puzzles.registry.entries.find(e=>e.mapId===id&&rewardFamily(e)&&(!sourceId||e.id===sourceId));
  const {T,top,g,byId,reserved,environmentReserved,passageMaps}=s,out=[],counts={edges:0,projected:0,cut:0,mountEligible:0,destinationEligible:0,safeMount:0,beforeReachable:0,keyMaps:0,keySites:0,candidates:0,certified:0};
  const eligible=id=>id!==pkg.graph.entry&&id!==pkg.graph.exit&&!reserved.has(id)&&byId.get(id)?.descriptor.spatial;
  const graphEdges=new Set(g.edges.map(e=>edge(e.a,e.b))),siteCache=new Map();
@@ -36,7 +36,7 @@ function candidates(pkg,mode,s,{strict=false}={}){
 }
 function certify(s,d){return s.C.certify(s.g,{obstacles:[{id:d.id,family:'key-door',at:d.keyMap,edge:d.edge}],requiredNodes:s.g.nodes.map(n=>n.id),requirements:[{id:'door_required',target:d.targetComponent,scope:'physical',withoutActions:[d.id+':open']}]});}
 function search(pkg,mode,s,opts){const {out,counts}=candidates(pkg,mode,s,opts);for(const d of out){const c=certify(s,d);if(c.valid){counts.certified++;return {result:{status:'planned',reason:null,door:d},counts};}}return {result:{status:'refused',reason:'no-compatible-key-door',door:null},counts};}
-function create(pkg,mode){return search(pkg,mode,setup(pkg,mode)).result;}
+ function create(pkg,mode,options){return search(pkg,mode,setup(pkg,mode),options).result;}
 function diagnose(pkg,mode){const s=setup(pkg,mode),strict=search(pkg,mode,s,{strict:true}),current=search(pkg,mode,s);return {strictStatus:strict.result.status,currentStatus:current.result.status,strict:strict.counts,current:current.counts};}
 function validate(pkg,mode,result){const expected=create(pkg,mode);ck(same(result,expected),'noncanonical or uncertified result');return true;}
 return Object.freeze({modes,create,validate,diagnose,geometry:Object.freeze({setup,sites,safeMount})});});

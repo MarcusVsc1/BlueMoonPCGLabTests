@@ -4,6 +4,7 @@
 - DD: aproveitar regiões naturais para reservas espaciais; não usar MCTS para mera avaliação de espaço. Conectividade e ausência de bypass/softlock são restrições, diversidade é objetivo. Grafos podem ter ciclos; verificar dependências e caminhos alternativos.
 - H: Tradicional usa Kruskal nas conexões, Prim em labirintos, corredores retos; tamanhos 12/30/40 salas, sala máxima 10×10, teleportes iniciais em hexágono. Não impor estes limites históricos a todos os mapas Aventura.
 - DD: nível 1 de puzzle sem inimigos; nível 2+ pode ter inimigos em áreas elegíveis conforme família; não generalizar contratos.
+- CA 14F.4B.1: espinhos e espelhos preferem uma faixa próxima do centro do piso natural entre regiões do mesmo nível de qualidade e faixa de tamanho. Mantêm-se a seleção por seed, o fallback e os validadores. Sokoban, mímico de canto e labirintos mantêm seus contratos de reserva.
 
 | Família | Regras registradas |
 |---|---|

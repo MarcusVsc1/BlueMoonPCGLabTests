@@ -39,6 +39,7 @@ globalThis.BMAdventureRewardRuntime = (() => {
         }
         function target(map, id, category, type, dependency, required = false) {
             const binding = bindings.get(id);
+            if (binding && pkg.joint?.proof?.required) required = pkg.joint.proof.required.includes(binding.sourceId);
             const key = binding
                 ? puzzle(pkg.puzzleIndex.byId(binding.sourceId), category, type, {
                     dependency:{kind:binding.kind,targetId:binding.targetId,targetMap:binding.targetMap}, required

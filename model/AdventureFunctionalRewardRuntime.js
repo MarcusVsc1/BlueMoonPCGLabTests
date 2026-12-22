@@ -1,6 +1,6 @@
-/* Directed material reward adapter. Native plans remain the terrain authority. */
+/* Material reward adapter. Native puzzles own presentation and terrain. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureFunctionalRewardRuntime=api;})(globalThis,function(root){'use strict';
- const records=new WeakMap();
+  const records=new WeakMap(),decorated=new WeakSet();
  const kinds=new Set(['key','boots','lever']),families=new Set(['sokoban','mirrors','mimic','maze','spikes']);
  const mountedFamilies=new Set(['maze','spikes']);
  const usesMount=r=>mountedFamilies.has(r?.spec.family);
@@ -41,30 +41,54 @@ function current(s){const r=active(s)&&records.get(s.map);return r&&r.run===s._b
   if(!binding)return false;
   const {adapter,sourceMap,...spec}=binding,old=current(s);
   if(old)return old.adapter===adapter&&Object.keys(spec).every(k=>old.spec[k]===spec[k]);
-   const plan=pkg.puzzleIndex.byId(spec.sourceId).plan;
-   records.set(s.map,{run:s._bmAdventure,phase:s._bmAdventure.phaseIndex,mapId:sourceMap,spec:Object.freeze(spec),adapter,plan,puzzleId:'functional:'+spec.sourceId,completed:false,released:false});return true;
+    const entry=pkg.puzzleIndex.byId(spec.sourceId);
+    const planned=root.BMAdventurePuzzleRewardSpatial.planPosition(pkg.record(sourceMap),entry,{mechanism:spec.kind==='lever'});
+    if(!planned)throw Error('Recompensa funcional sem âncora certificada: '+spec.targetId);
+    records.set(s.map,{run:s._bmAdventure,phase:s._bmAdventure.phaseIndex,mapId:sourceMap,spec:Object.freeze(spec),adapter,plan:entry.plan,planned,puzzleId:'functional:'+spec.sourceId,ready:false,completed:false,released:false});return true;
 }
  function bound(s,kind,id){const r=current(s);return !!(r&&r.spec.kind===kind&&r.spec.targetId===id);}
  function deferred(s,kind,id){return bound(s,kind,id)&&!current(s).released;}
- const availableAtMount=(s,kind,id)=>bound(s,kind,id)&&usesMount(current(s));
  function replaces(s,family){return current(s)?.spec.family===family;}
  function mark(s,family,item,plan,level=plan?.level){
    root.BMAdventurePuzzleRewardSpatial?.attach(s,item,family,plan);
    root.BMAdventureRewardRuntime?.tagPuzzle(s,family,item,level);
  }
-  function position(s,r){return r.position??=root.BMAdventurePuzzleRewardSpatial.resolve(s,r.spec.family,r.plan);}
-  function preview(s,family){
-    const r=current(s);
-    if(r?.spec.family!==family||r.adapter!=='key'||r.released)return null;
-    const site=root.BMAdventurePuzzleRewardSpatial.resolve(s,family,r.plan);
-    return root.BMAdventureKeyDoorRuntime.previewKey(s,r.spec.targetId,site);
-  }
- const canRelease=s=>s.pc?.vidas>0&&!s.paused&&!root.BMAdventurePhases.transitioning(s);
-  function deliver(s,r){
-  if(r.adapter==='lever')return root.BMAdventureLeverRuntime?.release(s)===true;
-  if(r.adapter==='lava-device')return root.BMAdventureLavaRuntime?.releaseDevice(s)===true;
-   const site=position(s,r);
-   if(!site)return false;
+   function position(s,r){
+     const site=root.BMAdventurePuzzleRewardSpatial.resolve(s,r.spec.family,r.plan);
+     return site?.x===r.planned.x&&site.y===r.planned.y?site:null;
+   }
+   function anchor(s,family){const r=current(s);return r?.spec.family===family?r.planned:null;}
+   function preview(s,family){
+     const r=current(s);
+     if(r?.spec.family!==family||r.released)return null;
+     const site=position(s,r);
+     if(!site)return null;
+     if(r.adapter==='key')return root.BMAdventureKeyDoorRuntime.previewKey(s,r.spec.targetId,site);
+     if(r.adapter==='lever')return root.BMAdventureLeverRuntime.preview(s);
+     if(r.adapter==='lava-device')return s.gamer.criarDispositivoAntiLava(site.x,site.y,()=>false,null);
+     return {...site,desenhar:ctx=>root.BMAdventureEquipmentMenu.drawOffer(s,ctx,site,'boots')};
+   }
+   function presentation(s,family,draw){
+     const r=current(s);
+     if(r?.spec.family===family)r.presentation=draw;
+   }
+   function drawReward(s,id,ctx,draw){
+     const r=current(s);
+     return r?.spec.targetId===id&&r.presentation?r.presentation(ctx,draw):draw();
+   }
+   function decorate(s,id,sprite){
+     const r=current(s);
+     if(r?.spec.targetId!==id||!r.presentation||decorated.has(sprite))return;
+     const draw=sprite.desenhar;
+     sprite.desenhar=function(ctx=s.ctx,...args){return drawReward(s,id,ctx,()=>draw.call(this,ctx,...args));};
+     decorated.add(sprite);
+   }
+  const canRelease=s=>s.pc?.vidas>0&&!s.paused&&!root.BMAdventurePhases.transitioning(s);
+   function deliver(s,r){
+    const site=position(s,r);
+    if(!site)return false;
+    if(r.adapter==='lever')return root.BMAdventureLeverRuntime?.release(s,site)===true;
+    if(r.adapter==='lava-device')return root.BMAdventureLavaRuntime?.releaseDevice(s,site)===true;
    if(r.adapter==='key')return root.BMAdventureKeyDoorRuntime?.releaseKey(s,r.spec.targetId,site)===true;
    if(r.adapter==='boots')return root.BMAdventureLavaRuntime?.releaseBoots(s,r.spec.targetId,site)===true;
    return false;
@@ -80,7 +104,7 @@ function current(s){const r=active(s)&&records.get(s.map);return r&&r.run===s._b
   }
  function flush(s){
    const r=current(s);
-   if(!r?.completed||!canRelease(s))return false;
+    if(!r?.ready||!canRelease(s))return false;
    if(r.released)return true;
    const P=root.BMAdventurePhases,id=r.puzzleId;
    P.registerPuzzle(s,id,{});
@@ -89,14 +113,19 @@ function current(s){const r=active(s)&&records.get(s.map);return r&&r.run===s._b
    if(!status||status.sourceId!==r.spec.sourceId||status.targetId!==r.spec.targetId)return false;
    P.completePuzzle(s,id);
   const released=P.claimFunctionalReward(s,id,()=>{if(!deliver(s,r))return false;r.released=true;return true;})===true;
-  if(released)root.BMAdventureRewardRuntime?.release(s,r.spec.targetId,r.spec.kind==='lever');
+   if(released)root.BMAdventureRewardRuntime?.release(s,r.spec.targetId);
   return released;
 }
- function complete(s,family){
-   const r=current(s);
+  function noteCompletion(s,family){
+    const r=current(s);
     if(r?.spec.family!==family||usesMount(r))return false;
-   if(!r.completed){r.completed=true;root.BMAdventureRewardRuntime?.completeTarget(s,r.spec.targetId);}
-   return flush(s);
- }
+    if(!r.completed){r.completed=true;root.BMAdventureRewardRuntime?.completeTarget(s,r.spec.targetId);}
+    return true;
+  }
+  function complete(s,family){
+    if(!noteCompletion(s,family))return false;
+    current(s).ready=true;
+    return flush(s);
+  }
  function status(s){const r=current(s);return r?Object.freeze({...r.spec,adapter:r.adapter,released:r.released}):null;}
-    return Object.freeze({eligible,bindingFor,prepare,bound,deferred,availableAtMount,mount,replaces,mark,preview,complete,flush,status,clearMap:map=>records.delete(map)});});
+     return Object.freeze({eligible,bindingFor,prepare,bound,deferred,mount,replaces,mark,anchor,preview,presentation,drawReward,decorate,noteCompletion,complete,flush,status,clearMap:map=>records.delete(map)});});

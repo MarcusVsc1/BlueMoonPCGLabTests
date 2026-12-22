@@ -9,7 +9,9 @@
 | 14F.3B | Histórico de recompensas, contratos e equivalência; validação física pendente. |
 | 14F.3C | Âncoras e integração nativa; poções apenas fixture. |
 | 14F.3D | Certificação selecionada e correção por família, 2019/2024. |
-| 14F.4 | Distribuição natural pendente. |
+| 14F.4B | Seleção natural funcional: chave obrigatória + alavanca local + botas (113), drenagem (55), alavanca local + botas (7); fallback após recusas (10). CA focalizada, sem campanha estatística. |
+| 14F.4B.1 | CA: âncoras centrais preferidas, alavancas 113/55 dentro do puzzle, efeitos nativos preservados. Matriz de 18 vínculos, Worker Edge em 113/55/7 e dirigidos 2002/2024/2019. P: nova validação presencial. |
+| 14F.4B.1R1 | 55: a camada de drenagem era anterior à dos espinhos e a regra de ±6 px recusava contatos reais no centro. Correção local e regressão por teclado no Edge. Retificação 22/12: removidas as regras 1 e 2 (célula central e pés sobre espinho), centralizada a alavanca 24×24 no sprite (inclusive 32×32) e validado contato físico da lâmina, com regressão por teclado em 55 e 2019 e testes dirigidos. Ver relatório de retificação. |
 
 ## Pendências verificáveis
 - Validar manualmente cenários 2002, 2019 (duas modalidades), 2024, poções/roleta; áudio, fade, joystick e browsers normais.
@@ -23,7 +25,9 @@
 
 ## Causas de regressão a não repetir
 - 14F.3D: `AdventureRewardRuntime.tagPuzzle` confundia poção com coração; correção usa catálogo existente e categoria consumível. Não criar outro catálogo paralelo.
+- 14F.4B.1R1: regras 1 e 2 (célula central obrigatória e pés sobre espinho central) foram introduzidas sem pedido e removidas em 22/12. Para espinhos, só o contato físico da lâmina com os pixels visíveis conta; golpe de célula vizinha pode acionar e golpe recusado não consome cooldown.
+- Alavanca 32px deslocada 4 px para esquerda/cima: `desenharAlavanca` e `leverRects` devem centralizar o quadro 24×24 em `(s.x, s.y)`, sem usar `w/2` do sprite.
 - Alavanca invisível quando y coincidia com Lyra: verificar ordenação/renderização, não deslocar arbitrariamente o mecanismo.
 - Âncora (2,11) dos espinhos de 2019 rejeitada; (10,13) certificada. Não transformar coordenada de fixture em regra global.
 - Drenagem 2024 dependia indevidamente de chegar ao objetivo dos espinhos; corrigida por família, não por seed. Ver 03.
-- P: verificar coexistência buracos + chave/lava e estabilidade do servidor HTTP. Não inferir aprovação física a partir de teste dirigido.
+- A coexistência buracos + chave/lava foi certificada no plano e na publicação Worker da seed natural 113. P: percurso presencial e estabilidade do servidor HTTP usado pelo jogador.

@@ -14,7 +14,28 @@ function candidate(pkg,ds){const P=get('AdventurePhaseTopology'),C=get('Adventur
  const reserved=new Set([...envMaps,...dm,...entries.map(e=>e.mapId),pkg.graph.entry,pkg.graph.exit]);const lever=byFamily.get('lever'),attempts=[];let local=null,joint=null;
  if(lever){for(const m of [...pkg.maps].sort((a,b)=>a.mapId-b.mapId)){if(reserved.has(m.mapId)||!m.descriptor.spatial||m.descriptor.portals.some(p=>p.phase))continue;const raw=L.input(m,pkg.seed),r=Local.create(raw);if(r.status!=='planned'){attempts.push({mapId:m.mapId,status:r.status,reason:r.reason});continue;}ck(same(Local.certify(raw,r.plan),r.certificate),'local replay');const trial=J.compose(top,entries,global,r);attempts.push({mapId:m.mapId,status:trial.valid?'planned':'refused',reason:trial.valid?null:'joint-contract',issues:trial.issues});if(trial.valid){local=r;joint=trial;break;}}if(!local)return refused('lever:no-separated-certified-map',{attempts,reserved:sorted(reserved)});overlays.lever={status:'planned',reason:null,seed:pkg.seed,local,joint:J.compose(top,entries,null,local),attempts};}
  else joint=J.compose(top,entries,global,null);
- if(!joint.valid)return refused('joint-contract',{issues:joint.issues});
+  return certify(overlays,joint);
+ }
+ function certifyFunctional(pkg,overlays){
+  const entries=pkg.puzzles.registry.entries;
+  const top=get('AdventurePhaseTopology').validateRegistry(pkg.graph,pkg.maps,entries);
+  const C=get('AdventureObstacleContract'),J=get('AdventureObstacleComposition');
+  const occupied=lavaMaps(overlays.environment),doors=doorMaps(overlays.keyDoor);
+  const lever=overlays.lever;
+  if([...doors].some(id=>occupied.has(id))||(lever&&(occupied.has(lever.local.mapId)||doors.has(lever.local.mapId))))
+   return {status:'refused',reason:'spatial-family-overlap',detail:{}};
+  const plan=doorContract(overlays.keyDoor,top.projected);
+  const global=plan?{status:'planned',plan,certificate:C.certify(top.projected,plan),placements:[]}:null;
+  if(global&&!global.certificate.valid)return {status:'refused',reason:'door-contract',detail:{issues:global.certificate.issues}};
+  // The lever shares only its own already-protected puzzle reservation.
+  const remaining=entries.filter(e=>e.id!==lever?.rewardSource);
+  return certify(overlays,J.compose(top,remaining,global,lever?.local??null));
+ }
+ function certify(overlays,joint){
+  const refused=(reason,detail={})=>({status:'refused',reason,detail});
+  if(!joint.valid)return refused('joint-contract',{issues:joint.issues});
+  const C=get('AdventureObstacleContract'),env=overlays.environment,local=overlays.lever?.local??null;
+  const envMaps=lavaMaps(env),dm=doorMaps(overlays.keyDoor);
  // Environmental lava preserves all native dry portal routes. Its optional
  // island is a leaf, never a cut on the main graph. Model access opportunity,
  // not equipment persistence or damage survival. Linked puzzle completion
@@ -31,4 +52,4 @@ function select(input,baseFor){const B=get('AdventureObstacleBudgetPlan');ck(inp
  const locals=base.puzzles.registry.entries.map(e=>({id:e.id,family:e.family,source:'local',mapId:e.mapId})),slots=locals.slice(),environmental=[];for(const d of ds){const p=r.overlays[d.family==='lava'?'environment':d.family==='key-door'?'keyDoor':'lever'];const a=B.account(base,d,p,input.budget);slots.push(...a.slots.filter(s=>s.source==='obstacle'));environmental.push(...a.environmental);}ck(slots.length===locals.length+cost&&slots.length<=input.budget&&new Set(slots.map(s=>s.id)).size===slots.length,'ledger');const ledger={total:input.budget,localLimit:limit,localSpent:locals.length,obstacleSpent:cost,spent:slots.length,unused:input.budget-slots.length,slots,environmental};attempts.push({ids,status:'planned',reason:null,localLimit:limit});return {status:'joint-draft',seed:input.seed,selected:ids,base,overlays:r.overlays,ledger,proof:r.proof,attempts};}
  throw Error('Joint obstacle draft: fallback unavailable');}
 function validate(input,baseFor,draft){ck(same(select(input,baseFor),draft),'noncanonical draft');return true;}
-return Object.freeze({select,validate});});
+ return Object.freeze({select,validate,certifyFunctional});});

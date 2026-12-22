@@ -63,6 +63,12 @@ function runtime(kind) {
     const keyEntry = () => snapshot({category:'key'}).opportunities[0];
     const bootsEntry = () => snapshot({type:'anti-lava-boots'}).opportunities[0];
     const potion = ['hp-potion','mana-potion'].includes(kind) ? kind : null;
+    function drawnAboveSpikes(spike,drawReward){
+        const order=[], paint=spike.desenhar;
+        spike.desenhar=function(...args){order.push('spike');return paint.apply(this,args);};
+        try{drawReward(order);}finally{spike.desenhar=paint;}
+        assert.deepEqual(order,['spike','reward']);
+    }
     function at(x,y){Object.assign(s.pc,{x,y});C.sync(s.pc,s.map);}
     function collide(sprite){at(sprite.x,sprite.y);s.checaColisao(1/60);s.removeSprites();}
     M.start(s);
@@ -116,6 +122,12 @@ function runtime(kind) {
         assert.equal(entry.map,2);
         assert.equal(entry.family,null);
         go(1);
+        const spikes=BMAdventureSpikeRuntime.record(s);
+        const heart=spikes.item, paintHeart=heart.desenhar;
+        drawnAboveSpikes(spikes.spikes.at(-1),order=>{
+            heart.desenhar=function(...args){order.push('reward');return paintHeart.apply(this,args);};
+            try{s.desenhar();}finally{heart.desenhar=paintHeart;}
+        });
         const drawn=[];
         const drawLever=desenharAlavanca;
         desenharAlavanca=function(...args){if(this._bmAdventureLever)drawn.push(this);return drawLever.apply(this,args);};
@@ -179,7 +191,7 @@ function runtime(kind) {
         const goal=spikes.plan.layout.rewardPixel;
         assert.equal(sprite.x,goal.x);
         assert.equal(sprite.y,goal.y);
-        collide(goal);
+        collide(spikes.plan.certificate.collectionPixel);
         check(!spikes.completed&&!lever().sourceCompleted&&lever().state==='available'&&
             BMAdventureLeverRuntime.status(s).state===local.state,'chegar ao centro não conclui puzzle nem alterna a barreira');
         assert(BMAdventureLeverRuntime.tryToggle(s,sprite,{props:{modelo:'espada'}}));
@@ -191,18 +203,32 @@ function runtime(kind) {
              'acionamentos seguintes não duplicam a aquisição no histórico');
         return {checks,examples:{granted}};
     }
-    if(kind==='maze-key'||kind==='spikes-boots'){
-        const isKey=kind==='maze-key', reward=isKey?keyEntry:bootsEntry, first=reward();
-        const family=isKey?'maze':'spikes', route=routeTo(first.map);
+    if(kind==='maze-key'||kind==='spikes-key'||kind==='spikes-boots'){
+        const isKey=kind!=='spikes-boots', reward=isKey?keyEntry:bootsEntry, first=reward();
+        const family=kind==='maze-key'?'maze':'spikes', route=routeTo(first.map);
         assert.equal(first.family,family);
         assert.equal(first.state,'planned');
         for(const map of route.slice(1))go(map);
-        const rec=(isKey?BMAdventureMazeRuntime:BMAdventureSpikeRuntime).record(s);
+        const rec=(family==='maze'?BMAdventureMazeRuntime:BMAdventureSpikeRuntime).record(s);
         const locate=()=>isKey?s.spritesO.find(o=>o._bmAdventureKeyDoorKey===first.dependency.targetId):
             BMAdventureLavaRuntime.offers(s).find(o=>o.item.id===first.dependency.targetId);
         const item=locate(), site=BMAdventurePuzzleRewardSpatial.resolve(s,family,rec.plan);
         check(item&&reward().state==='available'&&!reward().sourceCompleted&&!rec.item&&
             item.x===site.x&&item.y===site.y,`${first.type} de ${family} disponível na montagem na âncora do puzzle`);
+        if(kind==='spikes-key'){
+            at(item.x,item.y);
+            const paint=item.desenhar;
+            drawnAboveSpikes(rec.spikes.at(-1),order=>{
+                item.desenhar=function(...args){order.push('reward');return paint.apply(this,args);};
+                try{s.desenhar();}finally{item.desenhar=paint;}
+            });
+        }else if(!isKey){
+            const label=s.ctx.fillText;
+            drawnAboveSpikes(rec.spikes.at(-1),order=>{
+                s.ctx.fillText=function(text,...args){if(text===item.item.name)order.push('reward');return label.call(this,text,...args);};
+                try{s.desenhar();BMAdventureEquipmentMenu.drawOffers(s);}finally{s.ctx.fillText=label;}
+            });
+        }
         go(route.at(-2));go(first.map);
         assert.equal(locate(),item);
         at(item.x,item.y);
@@ -238,6 +264,13 @@ function runtime(kind) {
         assert.deepEqual(stageHearts(),hearts);
         assert.equal(offer.x,(plan.layout.reward[0]+.5)*32);
         assert.equal(offer.y,(plan.layout.reward[1]+.5)*32);
+        const originalAlpha=s.ctx.globalAlpha,originalDraw=s.ctx.fillText,alpha=[];
+        s.ctx.fillText=function(text,...args){if(text===offer.item.name)alpha.push(this.globalAlpha);return originalDraw.call(this,text,...args);};
+        try{
+            s.ctx.globalAlpha=1;
+            for(const age of [0,.175,.35]){rec.rewardAge=age;BMAdventureEquipmentMenu.drawOffers(s);}
+        }finally{Object.assign(s.ctx,{globalAlpha:originalAlpha,fillText:originalDraw});}
+        assert.deepEqual(alpha,[0,.5,1],'a oferta de botas usa o fade nativo do Mímico');
         go(route.at(-2));go(loot.map);
         assert.equal(offers().find(o=>o.item.id===loot.dependency.targetId),offer);
         check(BMAdventureEquipment.replace(s,offer)&&bootsEntry().state==='acquired',
@@ -287,7 +320,7 @@ function runtime(kind) {
     const sound=[];
     const play=s.assets.play;
     s.assets.play=function(name,...args){sound.push(name);return play.call(this,name,...args);};
-    const anchor={x:(plan.start.x+.5)*32,y:(plan.start.y+.5)*32};
+    const anchor={x:(plan.rect.x+plan.rect.w/2)*32,y:(plan.rect.y+plan.rect.h/2)*32};
     function drawRunes(){
         const ctx=s.ctx, drawImage=ctx.drawImage, fillRect=ctx.fillRect, gradient=ctx.createRadialGradient;
         const savedAlpha=ctx.globalAlpha, images=[], glows=[];
@@ -391,8 +424,8 @@ function runtime(kind) {
     const {rect}=plan;
     assert(x>=rect.x&&x<rect.x+rect.w&&y>=rect.y&&y<rect.y+rect.h);
     assert.equal(s.map.cells[x][y].tipo,0);
-    assert.equal(offeredKey.x,(plan.start.x+.5)*s.map.SIZE);
-    assert.equal(offeredKey.y,(plan.start.y+.5)*s.map.SIZE);
+     assert.equal(offeredKey.x,anchor.x);
+     assert.equal(offeredKey.y,anchor.y);
     examples.keySite={rect,cell:{x,y},identity:P.current(s).generation.identity};
     // Remontar a lista e repetir a conclusão não deve oferecer outra oportunidade.
     const count=snapshot().opportunities.length;
@@ -403,8 +436,8 @@ function runtime(kind) {
     const key=s.spritesO.find(sprite=>sprite._bmAdventureKeyDoorKey);
     assert.equal(key,offeredKey);
     assert.deepEqual(hearts(s.spritesPoder),activeHearts);
-    assert.equal(key.x,(x+.5)*s.map.SIZE);
-    assert.equal(key.y,(y+.5)*s.map.SIZE);
+    assert.equal(key.x,anchor.x);
+    assert.equal(key.y,anchor.y);
     assert(s.inventory.collect(s,key));s.removeSprites();
     check(keyEntry().state==='acquired'&&!s.inventory.collect(s,key),'A: aquisição real e única após resolver o puzzle');
     assert.equal(progress(),before);
@@ -422,12 +455,12 @@ function runtime(kind) {
         check(device&&devices().length===1&&row().state==='available'&&!row().sourceCompleted&&
             lava.mechanismStatus(s).unlocked&&!lava.mechanismStatus(s).drained,
             'alavanca de drenagem disponível desde a montagem sem coração ou drenagem automática');
-        const cell=lava.mechanismStatus(s).cell;
-        assert.equal(device.x,(cell.x+.5)*32);
-        assert.equal(device.y,(cell.y+.5)*32);
+        assert.equal(device.x,spikes.plan.layout.rewardPixel.x);
+        assert.equal(device.y,spikes.plan.layout.rewardPixel.y);
         collide(spikes.plan.layout.rewardPixel);
         assert(!spikes.completed&&!lava.mechanismStatus(s).drained&&row().state==='available');
-        at(device.x,device.y);
+        const goal=spikes.plan.certificate.collectionPixel;
+        at(goal.x,goal.y);
         const sword=new Sprite({props:{tipo:'tiro',modelo:'espada'},_swordBlade:C.leverRects(device)});
         device.swCD=-1;
         s.spritesT.push(sword);
@@ -489,6 +522,7 @@ function test(root = path.resolve(__dirname,'../..'), deliveryOnly=false, sokoba
     const mimic=[2002,directed.replace('&bmAdventureKeyDoor=reward-mandatory',''),'boots'];
     const traversal=original.replace('cavernas','ruinas').replace('Difficulty=3','Difficulty=4');
     const atMount=[[7,`${traversal}&bmAdventureKeyDoor=reward-mandatory`,'maze-key'],
+        [2024,directed.replace('cavernas','fortaleza').replace('&bmAdventureLava=reward-optional',''),'spikes-key'],
         [7,`${traversal}&bmAdventureLava=reward-optional`,'spikes-boots']];
     const cases=mountOnly?[...levers,drain,mimic,...atMount]:leverOnly
         ? levers

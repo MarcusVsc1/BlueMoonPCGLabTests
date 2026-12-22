@@ -147,7 +147,8 @@ function completeIfReady(scene,st,C){if(!st.completionEnabled||st.completed||!st
  scene.assets.play('bmMirrorComplete');if(st.onComplete)st.onComplete(scene,st);return true;
 }
 function updateReward(scene,st,C){const r=st.reward;if(!st.completed||!r||r.released||scene.map!==st.map||scene.pc!==st.pc||scene.estagio!==r.stage||st.time-st.completedAt+EPS<COMPLETION.seconds)return false;
- if(st.dungeon){
+  if(r.release){r.released=r.release(scene)===true;return r.released;}
+  if(st.dungeon){
   const list=r.stage.sprites;if(!list.includes(r.sprite))list.push(r.sprite);r.released=true;C.sync(r.sprite,scene.map);return true;
  }
  return st.releaseReward?st.releaseReward(scene,st,C):false;

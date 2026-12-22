@@ -29,20 +29,28 @@ function veto(s){return !s.pc||!(s.pc.vidas>0)||s.paused||s.theEnd>0;}
 function step(s){const a=current(s);if(!a?.m?.cell||globalThis.BMAdventureFunctionalRewardRuntime?.bound(s,'lever','lava-device:'+a.id)||veto(s)||a.v.drained.has(a.id)||(a.m.kind==='puzzle'&&!a.v.unlocked.has(a.id)))return false;const {x,y}=a.m.cell,z=s.map.SIZE||32;if(Math.hypot(s.pc.x-(x+.5)*z,s.pc.y-(y+.5)*z)>12)return false;return drain(s,a);}
 // The traditional sprite and sword-contact path are reused; its original
 // room-wide event is intentionally NOT reused. Existing touch activation stays valid.
-function mountDevice(s,release=false){const a=current(s);if(!a?.m?.cell||(!release&&globalThis.BMAdventureFunctionalRewardRuntime?.deferred(s,'lever','lava-device:'+a.id)))return false;const {v,id,m}=a,map=s.map,prior=v.devices.get(map);if(prior)return false;
- const z=map.SIZE||32,device=s.gamer.criarDispositivoAntiLava((m.cell.x+.5)*z,(m.cell.y+.5)*z,function(){
-   const now=current(s);if(!now||now.v!==v||now.id!==id||s.map!==map||v.devices.get(map)!==this||veto(s)||v.drained.has(id)||(m.kind==='puzzle'&&!v.unlocked.has(id)))return false;
-   if(!drain(s,now))return false;
-   const rewardId='lava-device:'+id;
-   if(globalThis.BMAdventureFunctionalRewardRuntime?.availableAtMount(s,'lever',rewardId))globalThis.BMAdventureRewardRuntime?.acquireOffer(s,rewardId);
+ function mountDevice(s,position=null){
+  const a=current(s),rewards=globalThis.BMAdventureFunctionalRewardRuntime;
+  if(!a?.m?.cell)return false;
+  const {v,id,m}=a,map=s.map,rewardId='lava-device:'+id;
+  if(v.devices.has(map)||(!position&&rewards?.deferred(s,'lever',rewardId)))return false;
+  const z=map.SIZE||32,{x,y}=position??m.pixel??{x:(m.cell.x+.5)*z,y:(m.cell.y+.5)*z};
+  const device=s.gamer.criarDispositivoAntiLava(x,y,function(){
+    const now=current(s);if(!now||now.v!==v||now.id!==id||s.map!==map||v.devices.get(map)!==this||veto(s)||v.drained.has(id)||(m.kind==='puzzle'&&!v.unlocked.has(id)))return false;
+    if(!drain(s,now))return false;
+    if(rewards?.bound(s,'lever',rewardId))globalThis.BMAdventureRewardRuntime?.acquireOffer(s,rewardId);
    return true;
  },null);
-  if(!device||device.props?.subtipo!=='alavanca')throw Error('Lava drain: native device missing');device.toggled=v.drained.has(id);v.devices.set(map,device);s.estagio.sprites.push(device);s.incluirInimigos();
-  if(!release&&(m.kind==='independent'||v.unlocked.has(id)))globalThis.BMAdventureRewardRuntime?.release(s,'lava-device:'+id,true);
+    if(!device||device.props?.subtipo!=='alavanca')throw Error('Lava drain: native device missing');
+    if(m.family==='spikes'&&rewards?.bound(s,'lever',rewardId))device._bmAdventureSpikeReward=true;
+    device.toggled=v.drained.has(id);v.devices.set(map,device);rewards?.decorate(s,rewardId,device);s.estagio.sprites.push(device);s.incluirInimigos();
+   if(!position&&(m.kind==='independent'||v.unlocked.has(id)))globalThis.BMAdventureRewardRuntime?.release(s,rewardId,true);
   return true;
 }
- function releaseDevice(s){const a=current(s);if(!a?.m?.cell||a.m.kind!=='puzzle'||!['unlock','on-unlock'].includes(a.m.activation)||veto(s))return false;
-  if(!a.v.devices.has(s.map)&&!mountDevice(s,true))return false;
+ function releaseDevice(s,position){const a=current(s);if(!position||!a?.m?.cell||a.m.kind!=='puzzle'||!['unlock','on-unlock'].includes(a.m.activation)||veto(s))return false;
+   const pixel=a.m.pixel;
+   if(pixel&&(pixel.x!==position.x||pixel.y!==position.y))return false;
+   if(!a.v.devices.has(s.map)&&!mountDevice(s,position))return false;
   a.v.unlocked.add(a.id);return true;
  }
 function isDrainedCell(g,s,x,y){return !!(active(s)&&s._bmAdventure.phaseIndex===0&&s.map===g&&g.cells[x]?.[y]?.tipo===0&&runs.get(s._bmAdventure)?.drainedCells.get(g)?.has(x+','+y));}

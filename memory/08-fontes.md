@@ -8,6 +8,10 @@ Data de consolidação: 22/12/2026. Memória sintetizada, não transcrição int
 - https://github.com/MarcusVsc1/BlueMoonPCGLabTests/blob/731cc3af659f8746b8f1ad677e3677cf14bf6a0a/model/AdventurePhasePublication.js
 
 ## Documentos recuperados
+- `C:\sokoban\BlueMoon_Aventura_14F4B1R1_retificacao_relatorio.json` (22/12): retificação da R1 no checkout local sobre `85a6acc`; remoção das regras 1/2, centralização da alavanca 24×24, validação por teclado no Edge headless (seed 55 e regressão 2019) e testes dirigidos. Sem validação presencial, campanha ampla ou commit/push.
+- `C:\sokoban\BlueMoon_Aventura_14F4B1R1_relatorio.json` (22/12): reprodução por teclado na seed 55, causas e verificação de renderização, acionamento e revisita, incluindo a regressão 2019. Contém a descrição das regras 1/2 posteriormente removidas; ver relatório de retificação. Sem validação presencial após o patch.
+- `C:\sokoban\BlueMoon_Aventura_14F4B1_relatorio.json` (22/12): coordenadas antes/depois no checkout local, comprovação em runtime Edge e matriz dirigida de planejadores. Sem aprovação manual após a correção.
+- `C:\sokoban\BlueMoon_Aventura_14F4B_relatorio.json` (22/12): checkout local sobre `85a6acc`, seleção natural funcional, diagnóstico de recusas e testes focados em Node/Edge com Worker real. Sem validação presencial ou campanha ampla.
 - BlueMoon_Aventura_14F3D_relatorio(1).json: revisão de 22/12, linhas 1–110 e 490–746 consultadas; regra por família e revalidação final. Prevalece sobre roteiro de drenagem antigo.
 - BlueMoon_Aventura_14F3D_relatorio.json: linhas 480–683, versão anterior.
 - BlueMoon_Aventura_14F3C_relatorio.json: linhas 1300–1406.

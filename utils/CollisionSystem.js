@@ -262,7 +262,7 @@ class CollisionSystem {
             if(!this.imageReady(img)) return [];
             // Botao de piso: fallback aproximado do contorno visivel, distinto da alavanca.
             // A mascara alfa real continua tendo prioridade quando disponivel.
-            const cx=s.x-s.w/2+12, cy=s.y-s.h/2+12;
+            const cx=s.x, cy=s.y;
             if(s.imagem==='switch' && s.imgX===10 && s.imgY===1) {
                 return [
                     {x:cx-.25,y:cy-4.75,w:12,h:3},
@@ -280,7 +280,7 @@ class CollisionSystem {
                 ];
             }
             // Dispositivo antilava: fallback proprio, incluindo a parte superior visivel.
-            // Coordenadas relativas ao centro do desenho 24x24, nao ao centro do tile.
+            // Coordenadas relativas ao centro do desenho 24x24, que coincide com o sprite.
             if(s.imagem==='switch' && s.imgX===0 && s.imgY===0) {
                 return [
                     {x:cx+.5,y:cy-10.5,w:16,h:3},
@@ -290,8 +290,9 @@ class CollisionSystem {
             }
             return [{x:cx,y:cy,w:12,h:12}];
         }
-        // Iguais aos deslocamentos e tamanho em desenharAlavanca().
-        return this.worldRects(mask.runs,s.x-s.w/2,s.y-s.h/2,24/size);
+        // Iguais aos deslocamentos e tamanho em desenharAlavanca(): o quadro
+        // 24x24 fica centralizado em (s.x, s.y), inclusive nos sprites de 32 px.
+        return this.worldRects(mask.runs,s.x-12,s.y-12,24/size);
     }
     static leverContact(s,lever) {
         if(!s._swordBlade?.length)return false;

@@ -151,8 +151,8 @@ function desenharAlavanca() {
         this.spriteSize * 2 * this.toggled + this.spriteSize * 4 * this.imgY,
         this.spriteSize,
         this.spriteSize,
-        -this.w / 2 - cena1.cameraX,
-        -this.h / 2 - cena1.cameraY,
+        -12 - cena1.cameraX,
+        -12 - cena1.cameraY,
         24,
         24
     );

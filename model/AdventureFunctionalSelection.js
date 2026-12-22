@@ -1,0 +1,146 @@
+/* Select existing puzzle sources, then replay the native obstacle and dependency contracts. */
+(function(root,factory){
+    const common=typeof module==='object'&&module.exports;
+    const api=factory(name=>common?require('./'+name):root['BM'+name]);
+    if(common)module.exports=api;else root.BMAdventureFunctionalSelection=api;
+})(globalThis,function(get){
+    'use strict';
+    const version='functional-selection-v1', maxAttempts=40;
+    const priority=['key-door','lever','lava'];
+    const fields={'key-door':'keyDoor',lever:'lever',lava:'environment'};
+    const drainModes={spikes:'reward-lever',sokoban:'reward-lever-sokoban',
+        mirrors:'reward-lever-mirrors',mimic:'reward-lever-mimic'};
+    const overlayFields=Object.values(fields);
+    const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    const requireValid=(ok,reason)=>{if(!ok)throw Error('Functional selection: '+reason);};
+
+    function requests(input){
+        const obstacle=get('AdventureObstacleSelectionPolicy').policy(input);
+        const order=[], seen=new Set();
+        function add(ids){
+            const row=priority.map(family=>ids.find(id=>id.startsWith(family+':'))).filter(Boolean);
+            const key=row.join('|');
+            if(row.length&&!seen.has(key)){seen.add(key);order.push(row);}
+        }
+        for(const ids of obstacle.order)add(ids);
+        // On refusal, keep a usable subset; when possible retain the progression door.
+        for(const ids of order){
+            for(const family of [...priority].reverse())add(ids.filter(id=>!id.startsWith(family+':')));
+        }
+        const progression=ids=>Number(ids.some(id=>id.startsWith('key-door:')&&id!=='key-door:optional'));
+        order.sort((a,b)=>progression(b)-progression(a));
+        return {version,seed:obstacle.seed,phaseId:obstacle.phaseId,budget:obstacle.budget,order};
+    }
+
+    function occupied(overlays){
+        const door=overlays.keyDoor?.door, local=overlays.lever?.local;
+        const maps=new Set();
+        if(door)for(const id of [door.mountMap,door.targetMap,door.keyMap])maps.add(id);
+        if(local)maps.add(local.mapId);
+        return maps;
+    }
+
+    function alternatives(id,entries){
+        const [family,mode]=id.split(':');
+        if(family==='key-door'){
+            const optional=mode==='optional';
+            return entries.filter(e=>optional||e.level<=2)
+                .map(e=>({family,mode:optional?'reward-optional':'reward-mandatory',source:e.id}));
+        }
+        if(family==='lever')return entries.filter(e=>Object.hasOwn(drainModes,e.family))
+            .map(e=>({family,mode:'reward-local-'+e.family,source:e.id}));
+        const boots=entries.map(e=>({family,mode:'reward-optional',source:e.id}));
+        const drain=entries.filter(e=>Object.hasOwn(drainModes,e.family))
+            .map(e=>({family,mode:drainModes[e.family],source:e.id}));
+        const ordered=mode.startsWith('drain')?[...drain,...boots]:[...boots,...drain];
+        const levels=new Map(entries.map(e=>[e.id,e.level]));
+        return ordered.sort((a,b)=>levels.get(a.source)-levels.get(b.source));
+    }
+
+    function overlay(base,{family,mode,source},excludedMaps){
+        if(family==='key-door')return get('AdventureKeyDoorPlan').create(base,mode,{sourceId:source});
+        if(family==='lever')return get('AdventureLeverPhasePlan').create(base,mode,source);
+        return get('AdventureLavaPhasePlan').create(base,mode,undefined,undefined,{sourceId:source,excludedMaps});
+    }
+
+    function select(input,base){
+        const policy=requests(input);
+        const registry=get('AdventureObstacleBudgetPlan').checkBase(base,policy.seed,policy.budget);
+        const spatial=get('AdventurePuzzleRewardSpatial');
+        const entries=registry.entries.filter(e=>e.mapId!==base.graph.entry&&e.mapId!==base.graph.exit&&spatial.supports(e.family))
+            .sort((a,b)=>a.level-b.level||a.slot-b.slot);
+        const byId=new Map(entries.map(e=>[e.id,e])), attempts=[], cache=new Map();
+        function reject(request,choices,reason,issues=[]){
+            attempts.push({request,choices,status:'refused',reason,issues});
+            return null;
+        }
+        function search(request,choices,overlays){
+            if(attempts.length>=maxAttempts)return null;
+            const id=request[choices.length];
+            if(!id){
+                const trial=get('AdventureObstacleJointPlan').certifyFunctional(base,overlays);
+                if(trial.status!=='planned')return reject(request,choices,trial.reason,trial.detail.issues);
+                const functional=get('AdventureFunctionalDependencies').analyze({...base,...overlays});
+                if(!functional.valid)return reject(request,choices,'functional-dependencies',functional.issues);
+                const required=functional.omissions.filter(o=>!o.exitReachable).map(o=>o.source);
+                if(required.some(source=>byId.get(source).level>2))
+                    return reject(request,choices,'mandatory-source-above-level-2',required);
+                if(overlays.keyDoor?.door.targetComponent===base.graph.exit&&
+                    !required.includes(overlays.keyDoor.door.rewardSource))
+                    return reject(request,choices,'mandatory-source-bypass');
+                attempts.push({request,choices,status:'planned',reason:null,issues:[]});
+                return {overlays,selected:choices,proof:{...trial.proof,functional,required}};
+            }
+
+            const excluded=occupied(overlays);
+            const candidates=alternatives(id,entries.filter(e=>!excluded.has(e.mapId)));
+            if(!candidates.length)return reject(request,choices,'no-eligible-source:'+id);
+            for(const choice of candidates){
+                if(attempts.length>=maxAttempts)break;
+                const key=JSON.stringify([choice,choice.family==='lava'?[...excluded].sort((a,b)=>a-b):[]]);
+                if(!cache.has(key))cache.set(key,overlay(base,choice,excluded));
+                const result=cache.get(key), next=[...choices,choice];
+                if(result.status!=='planned'){
+                    const detail=result.attempts?.find(a=>a.mapId===byId.get(choice.source).mapId);
+                    reject(request,next,choice.family+':'+result.reason,detail?.reason?[detail.reason,...(detail.issues??[])]:[]);
+                    continue;
+                }
+                const selected=search(request,next,{...overlays,[fields[choice.family]]:result});
+                if(selected)return selected;
+            }
+            return null;
+        }
+
+        for(const request of policy.order){
+            const result=search(request,[],{});
+            if(result){
+                // A functional reward replaces the material of a native slot; it never adds a puzzle.
+                const slots=registry.entries.map(e=>({id:e.id,family:e.family,source:'local',mapId:e.mapId}));
+                const ledger={total:policy.budget,localLimit:policy.budget,localSpent:slots.length,
+                    obstacleSpent:0,spent:slots.length,unused:policy.budget-slots.length,slots};
+                return {policy,attempts,ledger,...result};
+            }
+            if(attempts.length>=maxAttempts)break;
+        }
+        return {policy,attempts,selected:null};
+    }
+
+    function validate(input,base,pkg){
+        const result=select(input,base);
+        const {overlays,...joint}=result;
+        requireValid(overlays&&same(pkg.joint,joint),'selection replay mismatch');
+        const received=Object.fromEntries(overlayFields.filter(k=>Object.hasOwn(pkg,k)).map(k=>[k,pkg[k]]));
+        requireValid(same(Object.entries(received).sort(),Object.entries(overlays).sort()),'overlay replay mismatch');
+        return true;
+    }
+
+    function validateFallback(input,info){
+        const policy=requests(input);
+        return info&&Object.keys(info).length===2&&same(info.policy,policy)&&Array.isArray(info.attempts)&&
+            info.attempts.length<=maxAttempts&&(!policy.order.length||info.attempts.length>0)&&
+            info.attempts.every(row=>row?.status==='refused'&&typeof row.reason==='string'&&
+                policy.order.some(request=>same(request,row.request))&&Array.isArray(row.choices)&&Array.isArray(row.issues));
+    }
+
+    return Object.freeze({version,select,validate,validateFallback});
+});

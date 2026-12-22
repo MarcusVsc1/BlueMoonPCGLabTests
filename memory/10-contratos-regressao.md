@@ -12,8 +12,8 @@ Checklist derivado de 01–07; não substitui os detalhes desses documentos. Sta
 | Sokoban / espelhos / mímico | Entrega pelo ciclo nativo | Antes/depois de resolver, saída e revisita; não generalizar montagem imediata |
 | Labirinto de passagem | Sem recompensa material na 14F.3D | Não confundir com labirinto de canto |
 | Recompensas | Disponibilidade ≠ aquisição | Chave coleta, bota equipar, alavanca acionamento válido; sem duplicação nem coração intermediário |
-| Âncoras | Dentro da reserva certificada e sem bloquear passagem | 2019 (10,13), 2024 (19,15) são evidências dirigidas, não constantes globais |
-| Alavanca | Mesmo mapa, acionamento por espada | Travessia não aciona; veto de ocupação; empate de y não oculta; persistência |
+| Âncoras | Dentro da reserva certificada e sem bloquear passagem | 2019 (10,13), 2024 (12,15 na 14F.4B.1) são evidências dirigidas, não constantes globais |
+| Alavanca | Mesmo mapa, acionamento por espada; nos espinhos, apenas contato físico da lâmina com os pixels visíveis da alavanca | Testar caminhada e ataque com teclado; golpe de célula vizinha que encoste aciona, exterior sem alcance físico não; sem regra de célula central ou pés; sprite/hitbox 24×24 centralizados no sprite (inclusive 32×32); desenho único sobre espinhos ativos/recolhidos; veto de ocupação e persistência |
 | Lava | Dano + lentidão sem bota; pode ser irregular | Não exigir bota em todo mapa; fase focada pode não oferecer; drenagem só após acionamento |
 | Poções | Categoria consumível conforme catálogo | Fixture não comprova distribuição natural; não classificar como coração |
 | Worker | Fila serial, publicação atômica, thread principal autoritativa | Equivalência de planos/certificados; descartar obsoletos; HTTP mesma origem; medir fade completo |

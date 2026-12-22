@@ -4,7 +4,7 @@ const key=p=>`${p.x},${p.y}`,dirs=[[0,1],[-1,0],[1,0],[0,-1]];
 const freeze=x=>{if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x);}return x;};
 function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
 const dimensions=freeze(Array.from({length:6},(_,i)=>i+5).flatMap(w=>Array.from({length:6},(_,i)=>({w,h:i+5}))));
-const policy=freeze({id:'mirrors',dimensions,margin:0,editCap:5,limits:[2,5],maxChecks:32,arrivalRim:true,
+ const policy=freeze({id:'mirrors',dimensions,margin:0,editCap:5,limits:[2,5],maxChecks:32,arrivalRim:true,preferCenter:true,
  eligible:m=>!['entry','exit','boss'].includes(m.role),band:q=>{const a=q.rect.w*q.rect.h;return a<36?'25-35':a<50?'36-49':a<71?'50-70':'71-100';},
  objectives:q=>[q.editPercent,q.combatLoss,q.detour,q.pathExposure,1-q.naturalFloor],
  tiers:[q=>q.detour===0&&q.editPercent<=2&&q.combatLoss<=.2,q=>q.detour===0&&q.editPercent<=5&&q.combatLoss<=.2,q=>q.detour===0&&q.editPercent<=2&&q.combatLoss<=.3,q=>q.detour===0&&q.editPercent<=5&&q.combatLoss<=.3]});

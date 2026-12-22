@@ -17,11 +17,13 @@ function install(s,d,m){if(!selected(s)||record(s))return false;const geometry=d
  const make=(name,q)=>{const sprite=s.gamer[name](q.x,q.y);sprite.scene=s;return sprite;};
   const rewards=root.BMAdventureFunctionalRewardRuntime;
   const collectible=rewards?.replaces(s,'sokoban')?null:s.gamer.criarPoder('heart',p.start.x,p.start.y);
-  if(collectible){collectible.scene=s;collectible.swCD=.6;rewards?.mark(s,'sokoban',collectible,geometry,p.analysis?.level);}
+   if(collectible){
+    const {x,y}=root.BMAdventurePuzzleRewardSpatial.planPosition({matrix:m},{family:'sokoban',plan:geometry});
+    Object.assign(collectible,{scene:s,swCD:.6,x,y});rewards?.mark(s,'sokoban',collectible,geometry,p.analysis?.level);
+   }
   const puzzle={_bmAdventureSokoban:true,boxes:p.boxes.map(q=>make('criarCaixaSokoban',q)),goals:p.goals.map(q=>make('criarGoalSokoban',q)),room:{cells:p.cells,roomWidth:p.rect.w,roomHeight:p.rect.h},startCell:{x:p.start.y-p.rect.y,y:p.start.x-p.rect.x},countDown:.5,collectible,difficulty:p.analysis};
   if(!collectible){
-   const size=s.map.SIZE;
-   puzzle.rewardAnchor={x:(p.start.x+.5)*size,y:(p.start.y+.5)*size};
+    puzzle.rewardAnchor=rewards.anchor(s,'sokoban');
    puzzle.rewardPreview=scene=>rewards.preview(scene,'sokoban');
   }
  root.BMAdventureSokobanFloor.register(s.map,puzzle);

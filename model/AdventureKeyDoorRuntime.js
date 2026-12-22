@@ -34,8 +34,11 @@ function mount(s,plan){
   const e=localEntry(s,id);
   if(!e)return false;
   if(e.key)return true;
-  const sprite=keySprite(s,e.d,position);if(!sprite)return false;
-  sprite._bmAdventureKeyDoorKey=id;
+   const sprite=keySprite(s,e.d,position);if(!sprite)return false;
+   sprite._bmAdventureKeyDoorKey=id;
+   const rewards=globalThis.BMAdventureFunctionalRewardRuntime;
+   if(rewards?.replaces(s,'spikes'))sprite._bmAdventureSpikeReward=true;
+   rewards?.decorate(s,id,sprite);
   globalThis.BMAdventureRewardRuntime?.tagTarget(s,id,sprite);
   e.key=sprite;s.estagio.sprites.push(sprite);s.incluirInimigos();return true;
  }

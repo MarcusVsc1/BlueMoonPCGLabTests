@@ -8,10 +8,13 @@ function level(){const q=new URLSearchParams(root.location?.search||'');if(q.get
   R.installDungeon(SceneClass,C,SpriteClass);
   const w=p.optical.worldLayout,rewards=root.BMAdventureFunctionalRewardRuntime;
   const replacement=rewards?.replaces(s,'mirrors');
-  const options=replacement?{onComplete:scene=>rewards.complete(scene,'mirrors')}:undefined;
+   const options=replacement?{onComplete:scene=>rewards.noteCompletion(scene,'mirrors')}:undefined;
   const st=R.mountRegion(s,s.map,w,'adventure-mirrors',C,SpriteClass,options);
   if(!st)throw Error('Montagem optica recusada');
-  if(!replacement){
+   if(replacement){
+    const {x,y}=rewards.anchor(s,'mirrors');
+    st.reward={x,y,stage:s.estagio,released:false,release:scene=>rewards.complete(scene,'mirrors')};
+   }else{
    const [x,y]=w.rewardPixel,item=s.gamer.criarPoder('heart',...w.reward);
    item.x=x;item.y=y;rewards?.mark(s,'mirrors',item,p);
    st.reward={tx:w.reward[0],ty:w.reward[1],x,y,sprite:item,stage:s.estagio,released:false};

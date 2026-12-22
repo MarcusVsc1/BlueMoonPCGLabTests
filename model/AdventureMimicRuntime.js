@@ -16,7 +16,8 @@ function mount(s,p,R=root.BMMimicDungeonRuntime,I=root.BMAdventurePuzzleCombatIs
    root.BMAdventureRewardRuntime?.complete(s,item);
    if(!rec.rewardReleased){rec.rewardReleased=true;if(!stage.sprites.includes(item))stage.sprites.push(item);s.incluirInimigos();}
   }});
- r.referenceSpeed=referenceSpeed;mounted.set(map,r);I.register(map,{rect:p.rect,door,outside:door.outside,kind:'mimic'});return r;
+  if(!item)rewards.presentation(s,'mimic',(ctx,draw)=>R.drawReward(r,ctx,draw));
+  r.referenceSpeed=referenceSpeed;mounted.set(map,r);I.register(map,{rect:p.rect,door,outside:door.outside,kind:'mimic'});return r;
 }
  function status(s){const r=record(s);return r?{completed:r.completed,rewardReleased:r.item?!!r.rewardReleased:!!root.BMAdventureFunctionalRewardRuntime?.status(s)?.released,referenceSpeed:r.referenceSpeed,game:r.game?.status()??null}:null;}
 return Object.freeze({level,record,speed,mount,status});});

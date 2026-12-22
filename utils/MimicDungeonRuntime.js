@@ -26,6 +26,11 @@ function install(){const p=Scene.prototype;if(installed.has(p))return;const move
  p.checaColisao=function(...args){for(const r of current(this)){if(!r.game?.status().active||r.options?.deferReward&&!inside(r,this.pc))continue;for(const a of this.spritesT||[]){if(this.toRemove.includes(a)||a._collisionExpired||(a.imune||0)>0)continue;if(r.game.hit(a)&&a.props.modelo==='fireball'){a._collisionExpired=true;this.toRemove.push(a);break;}}}return collision.apply(this,args);};
  p.desenharMapa=function(...args){const result=drawMap.apply(this,args);for(const r of current(this))drawFloor(r);return result;};
  p.desenhar=function(...args){const list=current(this),dark=this.darkRooms;try{if(Array.isArray(dark))this.darkRooms=dark.filter(room=>!list.some(r=>r.room===room&&inside(r,this.pc)));const result=draw.apply(this,args);for(const r of list){drawFire(r);drawActor(r);}return result;}finally{this.darkRooms=dark;}};installed.add(p);}
+ function drawReward(r,ctx,draw){
+  if(!r.completed||!isCurrent(r.scene,r))return;
+  if(!ctx)return draw();
+  ctx.save();try{ctx.globalAlpha*=Math.min(1,r.rewardAge/.35);return draw();}finally{ctx.restore();}
+ }
  function mount(scene,stage,room,layout,item,options=null){
   install();preload();
   const map=stage.mapa,[x,y]=layout.reward;
@@ -39,9 +44,9 @@ function install(){const p=Scene.prototype;if(installed.has(p))return;const move
   byItem.set(item,r);
   item.x=(x+.5)*32;item.y=(y+.5)*32;
   const original=item.desenhar;
-  item.desenhar=function(...args){if(!r.completed||scene.inventory?.hidden?.(item)||scene.map!==r.map)return;const ctx=scene.ctx;if(!ctx)return original?.apply(this,args);ctx.save();try{ctx.globalAlpha*=Math.min(1,r.rewardAge/.35);return original?.apply(this,args);}finally{ctx.restore();}};
+  item.desenhar=function(...args){if(!scene.inventory?.hidden?.(item))return drawReward(r,scene.ctx,()=>original?.apply(this,args));};
   if(!options?.deferReward)scene.adicionar(item);
   return r;
  }
 function mountPath(scene,stage,room,layout){install();preload();const map=stage.mapa;if(records(map).some(a=>a.room===room))throw Error('Sala mimética já montada');const r={scene,map,room,layout,path:true,item:null,game:null,completed:false,rewardAge:0,shots:[]};const list=records(map);list.push(r);byMap.set(map,list);return r;}
-root.BMMimicDungeonRuntime=Object.freeze({mount,mountPath,install,records,getGame,preload,swordVisual,spawnFire,tickFire,drawFloor,drawFire});})(globalThis);
+ root.BMMimicDungeonRuntime=Object.freeze({mount,mountPath,install,records,getGame,preload,swordVisual,spawnFire,tickFire,drawFloor,drawFire,drawReward});})(globalThis);

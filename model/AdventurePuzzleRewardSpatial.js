@@ -12,13 +12,14 @@
     const valid=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y);
     const tile=(pixel,size)=>valid(pixel)?{x:Math.floor(pixel.x/size),y:Math.floor(pixel.y/size)}:null;
     const center=(p,size)=>valid(p)?{x:(p.x+.5)*size,y:(p.y+.5)*size}:null;
+    const rectCenter=(r,size)=>({x:(r.x+r.w/2)*size,y:(r.y+r.h/2)*size});
     const inside=(r,p)=>valid(p)&&p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h;
     const key=p=>`${p.x},${p.y}`;
 
     function region(family,p,size) {
         switch(family){
             case 'sokoban':
-                return {rect:p.boardPlan.rect,entry:p.boardPlan.start,preferred:center(p.boardPlan.start,size)};
+                return {rect:p.boardPlan.rect,entry:p.boardPlan.start,preferred:rectCenter(p.boardPlan.rect,size)};
             case 'maze':
                 return {rect:p.rect,entry:p.entry,preferred:center(p.goal,size)};
             case 'mirrors':
@@ -63,12 +64,14 @@
         return candidates.length?center(candidates[0],size):null;
     }
 
-    function planPosition(record,entry) {
+    function planPosition(record,entry,{mechanism=false}={}) {
         if(!supports(entry?.family))return null;
         const area=region(entry.family,entry.plan,tileSize);
         // The native rune completion dissolves the board's internal walls and boxes.
         const matrix=entry.family==='sokoban'?record.matrix:record.permanentMatrix;
         const position=choose(area,({x,y})=>matrix[y]?.[x]===0,tileSize);
+        // A substitute switch cannot fall back to an easy safe tile in a timed puzzle.
+        if(mechanism&&area.hazards&&(!position||key(position)!==key(area.preferred)))return null;
         return position?{...position,cell:tile(position,tileSize)}:null;
     }
     const planSite=(record,entry)=>planPosition(record,entry)?.cell??null;

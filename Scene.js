@@ -116,17 +116,19 @@ Scene.prototype.desenhar = function () {
         return;
     }
 
-    // Dispositivo antilava: abaixo das labaredas, uma unica vez.
+    const belowHazards = obj => CollisionSystem.isLavaDevice(obj) && !obj._bmAdventureSpikeReward;
+    // Dispositivo antilava convencional: abaixo das labaredas. A recompensa
+    // dos espinhos segue a ordem dos objetos, depois da armadilha.
     for (const obj of this.spritesO) {
-        if (CollisionSystem.isLavaDevice(obj)) obj.desenhar(this.ctx);
+        if (belowHazards(obj)) obj.desenhar(this.ctx);
     }
 
     for (var i = 0; i < this.spritesSpike.length; i++) {
         this.spritesSpike[i].desenhar(this.ctx);
     }
-    for (var i = 0; i < this.spritesO.length; i++) {
-        if (!CollisionSystem.isLavaDevice(this.spritesO[i]) && (this.spritesO[i].y < this.pc.y || this.spritesO[i].switchId))
-            this.spritesO[i].desenhar(this.ctx);
+    for (const obj of this.spritesO) {
+        if (!belowHazards(obj) && (obj.y < this.pc.y || obj.switchId))
+            obj.desenhar(this.ctx);
     }
     // BM_RUNE_COMPLETE_V4: renderiza o puzzle e a previa da recompensa, sem registrar objeto coletavel.
     for (var sokoban of this.sokobans) BMRuneComplete.draw(this,sokoban);
@@ -166,8 +168,8 @@ Scene.prototype.desenhar = function () {
     }
     for (const obj of this.spritesO) {
         // No empate, a alavanca da Aventura fica à frente de Lyra.
-        const inFront = obj.y > this.pc.y || (obj._bmAdventureLever && obj.y === this.pc.y);
-        if (inFront && obj.switchId == null && !CollisionSystem.isLavaDevice(obj)) obj.desenhar(this.ctx);
+        const inFront = obj.y > this.pc.y || ((obj._bmAdventureLever || obj._bmAdventureSpikeReward) && obj.y === this.pc.y);
+        if (inFront && obj.switchId == null && !belowHazards(obj)) obj.desenhar(this.ctx);
     }
 
 
@@ -723,11 +725,17 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                         if (this.spritesO[k]._bmAdventureKeyDoor && globalThis.BMAdventureKeyDoorRuntime) globalThis.BMAdventureKeyDoorRuntime.tryDoor(this,this.spritesO[k],this.spritesT[j]);
                         else this.inventory.tryDoor(this, this.spritesO[k], this.spritesT[j]);
                         break;
-                    case 'alavanca':
-                        this.spritesO[k].swCD = 0.6;
-                        if(this.spritesO[k]._bmAdventureLever)globalThis.BMAdventureLeverRuntime.tryToggle(this,this.spritesO[k],this.spritesT[j]);
-                        else this.spritesO[k].event();
+                    case 'alavanca': {
+                        const item = this.spritesO[k], sword = this.spritesT[j];
+                        // A lâmina pode chegar antes de Lyra; uma recusa da
+                        // recompensa dos espinhos não consome o cooldown.
+                        if (!item._bmAdventureSpikeReward) item.swCD = 0.6;
+                        const changed = item._bmAdventureLever
+                            ? globalThis.BMAdventureLeverRuntime.tryToggle(this,item,sword)
+                            : item.event();
+                        if (item._bmAdventureSpikeReward && changed) item.swCD = 0.6;
                         break;
+                    }
                 }
 
             }

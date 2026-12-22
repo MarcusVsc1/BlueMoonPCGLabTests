@@ -1,7 +1,7 @@
 # Planejamento — não é autorização de implementação
 
 ## Próximo ciclo
-14F.4: distribuição natural de recompensas. Primeiro confirmar estado local e validação física 14F.3D. Definir elegibilidade, pesos e orçamentos sem confundir política de obstáculos existente com seleção de recompensas. Preservar âncoras, contratos por família, determinismo, histórico, revisitas, ausência de bypass e equivalência Worker/sync. Proposta de critérios, não pesos aprovados. Não antecipar balanceamento proporcional dos tesouros/mímico.
+14F.4B está implementada localmente para recompensas funcionais (ver 03 e 07). A distribuição natural de poções, corações e habilidades, com pesos, metas e tetos, segue fora deste escopo. Preservar âncoras, contratos por família, determinismo, histórico, revisitas, ausência de bypass e equivalência Worker/sync. Não antecipar balanceamento proporcional dos tesouros/mímico.
 
 ## Frentes posteriores registradas
 - Identidade das fases (16), tilesets/ambientação (16B), puzzles temáticos. Aumentar gradualmente número de mapas entre fases. Chefes intermediários, NPCs e economia; sprites caminhantes estilo MV, gratuitos e não derivados de jogos existentes, verificar licença. Candidatos etanara: Lamia, Abominação, Kraken e outros; não são seleção final.

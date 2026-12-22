@@ -8,18 +8,30 @@ function mount(s,result,pit){if(!active(s)||result?.status!=='planned'||result.l
   const sprite=s.gamer.criarAlavanca(plan.lever.x,plan.lever.y,()=>false,[]);if(!sprite||sprite.props?.subtipo!=='alavanca')throw Error('Lever runtime: native switch missing');
   const pixel=result.local.leverPixel;
   if(pixel)Object.assign(sprite,{x:pixel.x,y:pixel.y});
- if(!getTerrain().install(map,plan,[...actors(s),sprite],m=>pit.enableMap(m)))throw Error('Lever runtime: initial footprint occupied');
-    const id='local-lever:'+plan.mapId;
-   sprite._bmAdventureLever=true;sprite.toggled=false;
+     const id='local-lever:'+plan.mapId;
+  const deferred=globalThis.BMAdventureFunctionalRewardRuntime?.deferred(s,'lever',id);
+  if(!getTerrain().install(map,plan,[...actors(s),sprite],m=>pit.enableMap(m),deferred))throw Error('Lever runtime: initial footprint occupied');
+    sprite._bmAdventureLever=true;
+    if(globalThis.BMAdventureFunctionalRewardRuntime?.replaces(s,'spikes'))sprite._bmAdventureSpikeReward=true;
+    sprite.toggled=false;
     mounted.set(map,{run:s._bmAdventure,plan,sprite,pit,id,attempts:new WeakSet()});
-    if(!globalThis.BMAdventureFunctionalRewardRuntime?.deferred(s,'lever',id)){
+     if(!deferred){
      release(s);
      globalThis.BMAdventureRewardRuntime?.release(s,id,true);
   }return true;}
-function release(s){const v=active(s)&&mounted.get(s.map);if(!v||v.run!==s._bmAdventure)return false;if(!s.estagio.sprites.includes(v.sprite)){s.estagio.sprites.push(v.sprite);s.incluirInimigos();}return true;}
+ function preview(s){const v=active(s)&&mounted.get(s.map);return v?.run===s._bmAdventure?v.sprite:null;}
+ function release(s,position){
+  const v=active(s)&&mounted.get(s.map);if(!v||v.run!==s._bmAdventure)return false;
+  if(position&&(v.sprite.x!==position.x||v.sprite.y!==position.y))return false;
+  if(!s.estagio.sprites.includes(v.sprite)){
+   globalThis.BMAdventureFunctionalRewardRuntime?.decorate(s,v.id,v.sprite);
+   s.estagio.sprites.push(v.sprite);s.incluirInimigos();
+  }
+  return true;
+ }
 function status(s){const v=active(s)&&mounted.get(s.map);return v&&v.run===s._bmAdventure?{...getTerrain().status(s.map),mapId:v.plan.mapId,lever:{...v.plan.lever}}:null;}
- function tryToggle(s,sprite,sword){const v=active(s)&&mounted.get(s.map);if(!v||v.run!==s._bmAdventure||globalThis.BMAdventureFunctionalRewardRuntime?.deferred(s,'lever',v.id)||sprite!==v.sprite||!sword||typeof sword!=='object'||sword.props?.modelo!=='espada'||v.attempts.has(sword))return false;v.attempts.add(sword);if(!(s.pc?.vidas>0)||v.pit.isFalling(s.pc)||!reachable(s.map,s.pc,v.plan.lever))return false;
+  function tryToggle(s,sprite,sword){const v=active(s)&&mounted.get(s.map),rewards=globalThis.BMAdventureFunctionalRewardRuntime;if(!v||v.run!==s._bmAdventure||rewards?.deferred(s,'lever',v.id)||sprite!==v.sprite||!sword||typeof sword!=='object'||sword.props?.modelo!=='espada'||v.attempts.has(sword))return false;v.attempts.add(sword);if(!(s.pc?.vidas>0)||v.pit.isFalling(s.pc)||!reachable(s.map,s.pc,v.plan.lever))return false;
   if(!getTerrain().toggle(s.map,actors(s)))return false;
-   if(globalThis.BMAdventureFunctionalRewardRuntime?.availableAtMount(s,'lever',v.id))globalThis.BMAdventureRewardRuntime?.acquireOffer(s,v.id);
+    if(rewards?.bound(s,'lever',v.id))globalThis.BMAdventureRewardRuntime?.acquireOffer(s,v.id);
   sprite.toggled=getTerrain().status(s.map).state===1;s.assets.play('switchOn');return true;}
-return Object.freeze({mount,status,tryToggle,reachable,release,clearMap:map=>mounted.delete(map)});});
+ return Object.freeze({mount,status,tryToggle,reachable,preview,release,clearMap:map=>mounted.delete(map)});});
