@@ -13,7 +13,7 @@
  function puzzle(s,id){const p=s?.puzzles.get(id);return p?Object.freeze({xp:p.xp,ultimate:p.ultimate,skill:p.skill,complete:p.complete,claimed:p.claimed}):null;}
  function claimPuzzle(s,id,credit){const p=s?.puzzles.get(id);if(!p?.complete||p.claimed||p.claiming)return false;p.claiming=true;try{credit(p);p.claimed=true;return true;}finally{p.claiming=false;}}
  // Functional entitlements are separate from XP, ultimate and skill credits.
- const functionalFamilies=new Set(['sokoban','mirrors','mimic','maze','maze-passage','spikes']);
+ const functionalFamilies=new Set(['sokoban','mirrors','mimic','maze','maze-passage','spikes','barriers','projectiles']);
  const functionalKinds=new Set(['key','boots','lever']);
  const functionalStates=new WeakMap();
  function functionalContext(s){const v=functionalStates.get(s);return v&&sessions.get(v.run)===v.maps?v:null;}

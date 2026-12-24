@@ -26,7 +26,7 @@
   if(menu.confirming){ui.row(c,{x:90,y:530,w:680,h:43},true);text(c,`Confirmar ${list[menu.index].name}?`,430,551,17,gold,'center',true);text(c,controls.confirm||'Enter / X: confirmar • Esc / O: voltar à escolha',430,590,13,muted,'center');}
   else text(c,controls.select||'← →: selecionar • Enter / X: escolher • Esc / O: adiar',430,571,13,muted,'center');
  }finally{c.restore();}return true;}
- function drawMarker(c,x,y){c.save();try{rect(c,x-16,y-16,32,32,'#221b36','#b99ae9');text(c,'H',x,y,18,'#d7baff','center',true);text(c,'Habilidade',x,y+25,11,gold,'center');}finally{c.restore();}}
- function drawMarkers(scene){const list=rewards.available(scene);if(!list.length)return;const c=scene.ctx;c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';for(const o of list)drawMarker(c,o.x-scene.cameraX,o.y-scene.cameraY);}finally{c.restore();}}
+ function drawMarker(c,scene,x,y,still){c.save();try{bmDesenharTesouro(c,scene.assets,'treasureGrimoire',x,y,still);}finally{c.restore();}}
+ function drawMarkers(scene){const list=rewards.available(scene);if(!list.length)return;const c=scene.ctx;c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';for(const o of list)drawMarker(c,scene,o.x-scene.cameraX,o.y-scene.cameraY);}finally{c.restore();}}
  return Object.freeze({open,action,draw,drawMarker,drawMarkers});
 });

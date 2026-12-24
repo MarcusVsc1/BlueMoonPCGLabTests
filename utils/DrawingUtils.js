@@ -118,12 +118,25 @@ function desenharPorta() {
     ctx.restore();
 }
 
-function desenharColecionavel() {
-    const floatAmplitude = 3.8; // Amplitude do movimento de flutuação
-    const floatSpeed = 0.005; // Velocidade de flutuação
+// Flutuacao visual dos colecionaveis: amplitude 3.8 px, velocidade 0.005 rad/ms.
+function bmFloatOffset() {
+    return 3.8 * Math.sin(0.005 * Date.now());
+}
 
-    // Calcula a posição y com base na flutuação
-    const offsetY = floatAmplitude * Math.sin(floatSpeed * Date.now());
+// 15E.1: tesouro centrado em (x, y) de tela; so o desenho flutua. still = dentro do bau.
+const BM_TREASURE_SCALE = 1.5; // escala apenas visual dos PNGs 24x24
+function bmDesenharTesouro(c, assets, name, x, y, still) {
+    const image = assets?.img(name);
+    if (!image) return;
+    c.save();
+    c.imageSmoothingEnabled = false;
+    const size = 24 * BM_TREASURE_SCALE;
+    c.drawImage(image, x - size / 2, y - size / 2 + (still ? 0 : bmFloatOffset()), size, size);
+    c.restore();
+}
+
+function desenharColecionavel() {
+    const offsetY = bmFloatOffset();
 
     ctx.save();
     ctx.translate(this.x, this.y + offsetY); // Adiciona offsetY ao y

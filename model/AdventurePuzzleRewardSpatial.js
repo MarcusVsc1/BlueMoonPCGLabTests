@@ -6,7 +6,7 @@
 })(globalThis,function () {
     'use strict';
     const tileSize=32, pickups=new WeakMap(), directions=[[1,0],[0,1],[-1,0],[0,-1]];
-    const families=new Set(['sokoban','maze','mirrors','mimic','spikes']);
+    const families=new Set(['sokoban','maze','mirrors','mimic','spikes','barriers','projectiles']);
     const supports=family=>families.has(family);
     const point=p=>Array.isArray(p)?{x:p[0],y:p[1]}:p;
     const valid=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y);
@@ -22,6 +22,10 @@
                 return {rect:p.boardPlan.rect,entry:p.boardPlan.start,preferred:rectCenter(p.boardPlan.rect,size)};
             case 'maze':
                 return {rect:p.rect,entry:p.entry,preferred:center(p.goal,size)};
+            case 'barriers':
+                return {rect:p.rect,entry:p.candidate.door.inside,preferred:center(p.goal,size)};
+            case 'projectiles':
+                return {rect:p.rect,entry:p.candidate.door.inside,preferred:point(p.rewardPixel),walk:[0,2]};
             case 'mirrors':
                 return {rect:p.rect,entry:p.candidate.door.inside,preferred:point(p.optical.worldLayout.rewardPixel)};
             case 'mimic':
@@ -89,7 +93,7 @@
 
     function resolveArea(scene,area) {
         const size=scene.map.SIZE||tileSize;
-        const position=choose(area,({x,y})=>scene.map.cells[x]?.[y]?.tipo===0,size);
+        const position=choose(area,({x,y})=>(area.walk??[0]).includes(scene.map.cells[x]?.[y]?.tipo),size);
         if(!position)return null;
         return Object.freeze({...position,cell:Object.freeze(tile(position,size))});
     }

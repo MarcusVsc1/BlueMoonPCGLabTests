@@ -22,7 +22,8 @@ function mount(s,plan){
  }
  function keySprite(s,door,position){
   const {cell,x,y}=position??{};
-  if(!cell||s.map.cells[cell.x]?.[cell.y]?.tipo!==0)return null;
+  // 2 is the walkable cold floor of the native shooter waiting strips.
+  if(!cell||![0,2].includes(s.map.cells[cell.x]?.[cell.y]?.tipo))return null;
   const sprite=s.gamer.criarChave(cell.x,cell.y,door.color);if(!sprite)return null;
   sprite.x=x;sprite.y=y;return sprite;
  }

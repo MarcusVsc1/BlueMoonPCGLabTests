@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {pinPreBarrierFamilies:pinned}=require('../core/adventure-flow');
 const root=path.resolve(__dirname,'../..'),load=n=>require(path.join(root,'model',n+'.js')),plain=x=>JSON.parse(JSON.stringify(x));
 function unit(){const A=load('AdventureMimicPhasePlan'),R=load('AdventureRectangularRegion'),S=load('AdventurePuzzleSpatialSelector'),fixtures=require('./spatial-fixtures.json');
  const maps=fixtures.map((f,i)=>({id:i+1,descriptorId:'fixture-'+i,seed:String(f.seed),role:'optional',matrix:f.before,anchors:f.anchors,start:f.anchors[0],sources:{}})),before=JSON.stringify(maps),key=p=>`${p.x},${p.y}`;
@@ -16,7 +17,7 @@ function native(complete){const loader=require('../core/game-loader').createLoad
  const accepted=examples.flatMap(x=>x.results).filter(x=>x.status==='planned');assert(accepted.length>0,'Nenhum Mimico certificado');return {seeds,byLevel:[1,2,3,4].map(level=>{const p=examples.flatMap(e=>e.results).filter(r=>r.level===level);return {level,accepted:p.filter(r=>r.status==='planned').length,refused:p.filter(r=>r.status==='refused').length,meanMs:p.reduce((n,v)=>n+v.ms,0)/p.length,maxMs:Math.max(...p.map(v=>v.ms))};}),descriptorsUnchanged:true,runtimeUnchanged:true,nativeReplay:accepted.length,examples};}
 function passage(){
  const loadGame=require('../core/game-loader').createLoader(root,{preparation:'current'});
- const context=loadGame(1012,12,false,'bmAdventureTheme=fortaleza&bmAdventureDifficulty=3&bmAdventureBudget=tactical&bmAdventurePlanning=sync');
+ const context=pinned(loadGame(1012,12,false,'bmAdventureTheme=fortaleza&bmAdventureDifficulty=3&bmAdventureBudget=tactical&bmAdventurePlanning=sync'));
  context.assert=assert;
  return vm.runInContext(`(()=>{
   const s=cena1,M=BMAdventureMode,C=CollisionSystem,R=BMAdventureMimicRuntime;

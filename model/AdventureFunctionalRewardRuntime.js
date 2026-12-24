@@ -1,8 +1,8 @@
 /* Material reward adapter. Native puzzles own presentation and terrain. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureFunctionalRewardRuntime=api;})(globalThis,function(root){'use strict';
   const records=new WeakMap(),decorated=new WeakSet();
- const kinds=new Set(['key','boots','lever']),families=new Set(['sokoban','mirrors','mimic','maze','spikes']);
- const mountedFamilies=new Set(['maze','spikes']);
+ const kinds=new Set(['key','boots','lever']),families=new Set(['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles']);
+ const mountedFamilies=new Set(['maze','spikes','barriers','projectiles']);
  const usesMount=r=>mountedFamilies.has(r?.spec.family);
 function active(s){return s?._bmMode==='adventure'&&s._bmAdventure&&s.stageIndex===s._bmAdventure.stageIndex;}
 function eligible(family,kind){return families.has(family)&&kinds.has(kind)&&!(family==='maze'&&kind==='lever');}
@@ -12,7 +12,7 @@ function current(s){const r=active(s)&&records.get(s.map);return r&&r.run===s._b
   const D=root.BMAdventureFunctionalDependencies;
   if(D?.directed(pkg))return D.bindings(pkg).find(b=>b.sourceMap===mapId)??null;
  const certifiedKeys=(pkg.keyDoor?.doors??[pkg.keyDoor?.door]).filter(d=>d?.rewardSource),lavaSeed=pkg.environment?.plan?.seed??'';
- if(certifiedKeys.length)kind='key';else if(lavaSeed.endsWith(':lava:reward-optional'))kind='boots';else if(['reward-lever','reward-lever-sokoban','reward-lever-mirrors','reward-lever-mimic'].some(m=>lavaSeed.endsWith(':lava:'+m)))kind='lever';
+ if(certifiedKeys.length)kind='key';else if(lavaSeed.endsWith(':lava:reward-optional'))kind='boots';else if(['reward-lever','reward-lever-sokoban','reward-lever-mirrors','reward-lever-mimic','reward-lever-barriers'].some(m=>lavaSeed.endsWith(':lava:'+m)))kind='lever';
  const localReward=pkg.lever?.status==='planned'&&pkg.lever.rewardSource;
  if(localReward)kind='lever';
  if(!kinds.has(kind))return false;
@@ -28,7 +28,7 @@ function current(s){const r=active(s)&&records.get(s.map);return r&&r.run===s._b
   const l=pkg.lever?.status==='planned'&&pkg.lever.local;
   if(l?.mapId===mapId&&(!localReward||localReward===e.id)){target={id:'local-lever:'+mapId,mapId};adapter='lever';}
   else if(pkg.environment?.status==='planned'){
-   const m=pkg.environment.plan.mechanisms.find(m=>m.mapId===mapId&&m.kind==='puzzle'&&m.family===e.family&&['unlock','on-unlock'].includes(m.activation)&&m.cell&&(!["reward-lever-sokoban","reward-lever-mirrors","reward-lever-mimic"].some(mode=>lavaSeed.endsWith(':lava:'+mode))||(m.puzzleId===e.id&&m.puzzleMapId===mapId)));
+   const m=pkg.environment.plan.mechanisms.find(m=>m.mapId===mapId&&m.kind==='puzzle'&&m.family===e.family&&['unlock','on-unlock'].includes(m.activation)&&m.cell&&(!["reward-lever-sokoban","reward-lever-mirrors","reward-lever-mimic","reward-lever-barriers"].some(mode=>lavaSeed.endsWith(':lava:'+mode))||(m.puzzleId===e.id&&m.puzzleMapId===mapId)));
    if(m){target={id:'lava-device:'+mapId,mapId};adapter='lava-device';}
   }
  }
@@ -49,6 +49,7 @@ function current(s){const r=active(s)&&records.get(s.map);return r&&r.run===s._b
  function bound(s,kind,id){const r=current(s);return !!(r&&r.spec.kind===kind&&r.spec.targetId===id);}
  function deferred(s,kind,id){return bound(s,kind,id)&&!current(s).released;}
  function replaces(s,family){return current(s)?.spec.family===family;}
+ function host(s,kind,id){return bound(s,kind,id)?current(s).spec.family:null;}
  function mark(s,family,item,plan,level=plan?.level){
    root.BMAdventurePuzzleRewardSpatial?.attach(s,item,family,plan);
    root.BMAdventureRewardRuntime?.tagPuzzle(s,family,item,level);
@@ -128,4 +129,4 @@ function current(s){const r=active(s)&&records.get(s.map);return r&&r.run===s._b
     return flush(s);
   }
  function status(s){const r=current(s);return r?Object.freeze({...r.spec,adapter:r.adapter,released:r.released}):null;}
-     return Object.freeze({eligible,bindingFor,prepare,bound,deferred,mount,replaces,mark,anchor,preview,presentation,drawReward,decorate,noteCompletion,complete,flush,status,clearMap:map=>records.delete(map)});});
+     return Object.freeze({eligible,bindingFor,prepare,bound,deferred,mount,replaces,host,mark,anchor,preview,presentation,drawReward,decorate,noteCompletion,complete,flush,status,clearMap:map=>records.delete(map)});});

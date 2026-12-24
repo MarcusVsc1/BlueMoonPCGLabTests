@@ -217,7 +217,7 @@ globalThis.BMAdventureRewardRuntime = (() => {
                 item = new Sprite({x:x*32+16,y:y*32+16,w:24,h:24,vm:0,
                     props:{tipo:'poder',skillRewardId:`puzzle-skill:${group.key}`},
                     desenhar(ctx=this.scene.ctx){
-                        BMAdventureSkillChoiceMenu.drawMarker(ctx,this.x-this.scene.cameraX,this.y-this.scene.cameraY);
+                        BMAdventureSkillChoiceMenu.drawMarker(ctx,this.scene,this.x-this.scene.cameraX,this.y-this.scene.cameraY,this._bmChestLocked);
                     }});
             } else {
                 item = group.type === 'heart' ? s.gamer.criarPoder('heart',x,y)

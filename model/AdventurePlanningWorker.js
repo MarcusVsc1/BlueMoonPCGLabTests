@@ -1,6 +1,6 @@
 /* Classic same-origin Worker; no scene, canvas, DOM, or gameplay RNG. */
 'use strict';
- importScripts('AdventurePlanningProtocol.js?bmPlanningProtocol=12&bmFunctionalSites=2&bmFunctionalPlanning=1&bmLeverRewardFamilies=1&bmHoleRewards=1&bmFunctionalDependencies=1&bmRewardSpatial=2&bmFunctionalSelection=3&bmRewardPresentation=1&bmMimicPassage=1','AdventurePlanningWorkerEndpoint.js?bmPlanningWorker=1','AdventurePlanningWorkerDependencies.js?bmPlanningWorker=13&bmFunctionalSites=2&bmFunctionalPlanning=1&bmLeverRewardFamilies=1&bmHoleRewards=1&bmFunctionalDependencies=1&bmRewardSpatial=2&bmFunctionalSelection=3&bmRewardPresentation=1&bmMimicPassage=1');
+ importScripts('AdventurePlanningProtocol.js?bmPlanningProtocol=12&bmFunctionalSites=2&bmFunctionalPlanning=1&bmLeverRewardFamilies=1&bmHoleRewards=1&bmFunctionalDependencies=1&bmRewardSpatial=2&bmFunctionalSelection=3&bmRewardPresentation=1&bmMimicPassage=1&bmBarriers=1&bmProjectiles=1','AdventurePlanningWorkerEndpoint.js?bmPlanningWorker=1','AdventurePlanningWorkerDependencies.js?bmPlanningWorker=13&bmFunctionalSites=2&bmFunctionalPlanning=1&bmLeverRewardFamilies=1&bmHoleRewards=1&bmFunctionalDependencies=1&bmRewardSpatial=2&bmFunctionalSelection=3&bmRewardPresentation=1&bmMimicPassage=1&bmBarriers=1&bmProjectiles=1');
 // Use the exact native script order recorded by the installer. No dynamic code from messages.
 for(const path of BMAdventurePlanningWorkerDependencies)importScripts('../'+path);
 // Fail before handshake if a required native agent was omitted from the manifest.

@@ -136,9 +136,9 @@ Scene.prototype.desenhar = function () {
     globalThis.BMAdventureSkeleton?.draw(this);
     globalThis.BMAdventureOgreImpact?.draw(this);
     globalThis.BMAdventurePursuitVariants?.draw(this);
-    for (var i = 0; i < this.spritesE.length; i++) {
-        if (this.spritesE[i].y <= this.pc.y) this.spritesE[i].desenhar(this.ctx);
-    }
+    const behind = this.spritesE.filter(e => e.y <= this.pc.y);
+    if (globalThis.BMAdventureChest) globalThis.BMAdventureChest.layer(this,false,behind);
+    else for (const e of behind) e.desenhar(this.ctx);
     if (this.pc.direcao == 0) {
         if (this.pc.desenhar) { this.pc.desenhar(this.ctx); }
     }
@@ -177,9 +177,9 @@ Scene.prototype.desenhar = function () {
     }
 
 
-    for (var i = 0; i < this.spritesE.length; i++) {
-        if (this.spritesE[i].y > this.pc.y) this.spritesE[i].desenhar(this.ctx);
-    }
+    const ahead = this.spritesE.filter(e => e.y > this.pc.y);
+    if (globalThis.BMAdventureChest) globalThis.BMAdventureChest.layer(this,true,ahead);
+    else for (const e of ahead) e.desenhar(this.ctx);
     desenharCelulas(this.extras, 'rgba(0, 0, 255, 0.2)')
     desenharCelulas(this.paintCorridor, 'rgba(125, 0, 125, 0.2)')
     for (const room of this.darkRooms) {
@@ -195,7 +195,8 @@ Scene.prototype.desenhar = function () {
 
 //move os sprites
 // BM_ENEMY_AGGRO_V1: distancias em tiles, medidas em coordenadas de mundo.
-Scene.prototype.bmEnemyAggroRules = Object.freeze({ activation: 8, release: 20 });
+// Values live in the enemy catalog so the planning Worker reads the same rule.
+Object.defineProperty(Scene.prototype, 'bmEnemyAggroRules', { get: () => BMAdventureEnemyCatalog.aggro });
 Scene.prototype.bmEnemyAggroExempt = function (enemy) {
     // Identificadores reais da fabrica. Nao usar atravessa: a bruxa tambem invoca
     // outros NPCs que atravessam paredes, e a excecao solicitada e o fogo-fatuo.
@@ -234,9 +235,11 @@ Scene.prototype.bmEnemyShouldAct = function (enemy) {
     const z = this.map?.SIZE || 32;
     const rules = this.bmEnemyAggroRules;
     if (enemy.provocou) {
-        if (d <= rules.release * z) return true;
+        // Damage-provoked from beyond the release range: keeps chasing until it first gets within it.
+        if (d <= rules.release * z) { enemy._bmDamageProvoked = false; return true; }
+        if (enemy._bmDamageProvoked) return true;
         enemy.provocou = false;
-    } else if (d < rules.activation * z) {
+    } else if (BMAdventureEnemyCatalog.provokes(d, z)) {
         enemy.provocou = true;
         return true;
     }
@@ -346,6 +349,15 @@ Scene.prototype.bmSeparateEnemies = function(dt, moved) {
     }
 };
 
+// 15D.2: the first movement or attack input of the visit restores enemy speed, even if blocked.
+Scene.prototype.bmEndFirstVisitSlow = function () {
+    const run = this._bmAdventure;
+    if (!run?.firstVisitSlow || this.paused) return;
+    const c = input.comandos, m = input.movimentos;
+    if (['esquerda', 'direita', 'cima', 'baixo', 'espada', 'fireball', 'ultimate'].some(n => !!c[n]?.valor) ||
+        m?.horizontal?.valor || m?.vertical?.valor) run.firstVisitSlow = false;
+};
+
 Scene.prototype.mover = function (dt) {
     for (var i = 0; i < this.spritesSpike.length; i++) {
         this.spritesSpike[i].mover(dt);
@@ -364,7 +376,10 @@ Scene.prototype.mover = function (dt) {
             const enemyDt = BMAdventureTemporal.delta(this, enemy, "enemy", dt);
             if(globalThis.BMAdventureOgreImpact?.tick(this,enemy,enemyDt,dt)){bmNavigation?.forget(enemy);continue;}
             if(globalThis.BMAdventurePursuitVariants?.tickCharge(this,enemy,enemyDt,dt,CollisionSystem,BMAdventureEruption.clearLine)){bmNavigation?.forget(enemy);continue;}
-            const bmMoveEnemy=(step,combatStep)=>CollisionSystem.withPlayerApproach(enemy,()=>bmNavigation?bmNavigation.move(this,enemy,step,combatStep):enemy.mover(step,combatStep));
+            // Only displacement is scaled: combatStep keeps timers, cooldowns and animations of attacks.
+            // The shield bearer applies the pace itself, so its turn timers are not slowed.
+            const bmPace=bmNavigation&&this._bmAdventure?.firstVisitSlow&&enemy.props?.modelo!=='escudeiro'?.5:1;
+            const bmMoveEnemy=(step,combatStep)=>CollisionSystem.withPlayerApproach(enemy,()=>bmNavigation?bmNavigation.move(this,enemy,step*bmPace,combatStep):enemy.mover(step*bmPace,combatStep));
             if(globalThis.BMAdventurePursuitVariants?.kind(enemy)==='morcego')globalThis.BMAdventurePursuitVariants.moveBat(this,enemy,enemyDt,dt,bmMoveEnemy);else bmMoveEnemy(enemyDt,dt);
             bmMovedEnemies.add(enemy);
         } else { bmNavigation?.forget(enemy); globalThis.BMAdventurePursuitVariants?.disengage(this,enemy); this.bmEnemyWait(enemy, BMAdventureTemporal.delta(this, enemy, "enemy", dt), dt); }
@@ -620,7 +635,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
     //colisao tiro inimigo com pc
     for (var i = 0; i < this.spritesTE.length; i++) {
         // Limites em coordenadas de mundo verificados por cleanupProjectiles.
-        if (!globalThis.BMAdventurePuzzleCombatIsolation?.inside(this) && !this.toRemove.includes(this.spritesTE[i]) && this.spritesTE[i].colidiuCom(this.pc) && this.spritesTE[i].props.tipo == "tiroE") {
+        if ((!globalThis.BMAdventurePuzzleCombatIsolation?.inside(this) || this.spritesTE[i].props.bmDamageOrigin === 'hostileProjectileLab') && !this.toRemove.includes(this.spritesTE[i]) && this.spritesTE[i].colidiuCom(this.pc) && this.spritesTE[i].props.tipo == "tiroE") {
             if (this.pc.imune <= 0) {
                 this.pc.atingido = 0.3;
                 BMAdventureCombat.projectile(this, this.spritesTE[i]);
@@ -653,10 +668,12 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
 
     globalThis.BMAdventureFunctionalRewardRuntime?.flush(this);
 
+    globalThis.BMAdventureChest?.update(this,dt);
+
     //colisao pc com poder
     for (var i = 0; i < this.spritesPoder.length; i++) {
         const pickup=this.spritesPoder[i];
-        if (pickup.props.skillRewardId) continue;
+        if (pickup.props.skillRewardId || pickup._bmChestLocked) continue;
         if (pickup.colidiuCom(this.pc)) {
             if (pickup.props.consumableId) {
                 if (globalThis.BMAdventureConsumables?.active(this) && this.pc.vidas>0 && this.inventory.collect(this,pickup)) {
@@ -709,7 +726,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
     for (var k = 0; k < this.spritesO.length; k++) {
         for (var j = 0; j < this.spritesT.length; j++) {
             if (this.spritesT[j].colidiuCom(this.spritesO[k]) && this.spritesT[j].props.modelo == "espada" &&
-                this.spritesO[k].swCD < 0) {
+                this.spritesO[k].swCD < 0 && !this.spritesO[k]._bmChestLocked) {
                 switch (this.spritesO[k].props.subtipo) {
                     case 'colecionavel':
                         this.inventory.collect(this, this.spritesO[k]);
@@ -869,6 +886,11 @@ Scene.prototype.removeSprites = function () {
 
 
 Scene.prototype.bmCompletePuzzlePickup = function (pickup) {
+    if (globalThis.BMAdventureProjectileRuntime?.collect(this,pickup)) globalThis.BMAdventureRewardRuntime?.complete(this,pickup);
+    if (globalThis.BMAdventureBarrierRuntime?.collect(this,pickup)) {
+        globalThis.BMAdventureRewardRuntime?.complete(this,pickup);
+        globalThis.BMAdventureLavaRuntime?.complete(this,'barriers');
+    }
     if (globalThis.BMAdventureMazeRuntime?.collect(this,pickup)) {
         globalThis.BMAdventureRewardRuntime?.complete(this,pickup);
         globalThis.BMAdventureLavaRuntime?.complete(this,'maze');
@@ -1253,6 +1275,7 @@ Scene.prototype.passo = function (dt) {
         if (BMGameOver.victoryPending()) return; // BM_VICTORY_V1
         const currentStage = this.stageIndex;
         if (BMAdventureCombat.active(this)) { BMAdventureUltimateRuntime.step(this, dt, !!input.comandos.ultimate?.valor); BMAdventureCombat.sync(this); BMAdventureDamageNumbers.update(this, dt); }
+        this.bmEndFirstVisitSlow();
         this.comportar();
         const inventoryTrack = currentStage === 0 && this.pc.vidas > 0 && !this.paused;
         const inventoryFrom = inventoryTrack ? { x: this.pc.x, y: this.pc.y } : null;

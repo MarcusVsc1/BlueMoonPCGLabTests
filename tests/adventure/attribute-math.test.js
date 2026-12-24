@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),path=require('node:path'),vm=require('node:vm');
 const T=require('../../model/AdventureAttributeMath'),A=require('../../model/AdventureAttributePreview'),E=require('../../model/AdventureEquipment'),S=require('../../model/AdventureSkills'),M=require('../../model/AdventureMana'),H=require('../../utils/AdventureHUD');
+globalThis.location={search:'?bmAdventureEquipment=demo'}; // fixed offers are debug-only test data
 const def=id=>T.definitions.find(d=>d.id===id), close=(a,b)=>assert(Math.abs(a-b)<1e-9,`${a} != ${b}`);
 function unit(){
  const hp=T.compose(def('hp'),{level:5,spent:2,equipmentBonus:5,skillBonus:15,percentBonus:20});assert.deepEqual([hp.growthBonus,hp.invested,hp.subtotal,hp.value],[20,10,150,180]);
@@ -21,7 +22,7 @@ function unit(){
  scene._bmAdventure={stageIndex:4,attributePointsDemo:true};assert.equal(A.value(scene,'hp'),105);assert.equal(A.snapshot(scene).level,1);assert.equal(A.snapshot(scene).points,3);scene._bmMode='traditional';assert.equal(A.snapshot(scene),null);assert.equal(M.cost(scene),1);
  return {attributes:T.definitions.length,formulaChecks:checks,percentageOrder:true,rateLimits:true,invalidInputs:true,defenseMonotonic:true,projection:true,levelGrowth:true,resetPreservesGrowth:true,manaNoFreeRecovery:true,traditionalIsolation:true};
 }
-function test(root=path.resolve(__dirname,'../..')){const result=unit();const c=require('../core/game-loader').createLoader(root)(2026,12,true,"bmAdventureRoom=empty&bmAdventurePoints=demo");const data=vm.runInContext(`(()=>{
+function test(root=path.resolve(__dirname,'../..')){const result=unit();const c=require('../core/game-loader').createLoader(root)(2026,12,true,"bmAdventureRoom=empty&bmAdventurePoints=demo&bmAdventureEquipment=demo");const data=vm.runInContext(`(()=>{
  BMAdventureMode.start(cena1);const before=BMAdventureAttributePreview.value(cena1,'hp');cena1._bmAdventure.level=5;BMAdventureAttributePreview.allocate(cena1,'hp');BMAdventureSkills.acquire(cena1,'vitality');const grown=BMAdventureAttributePreview.value(cena1,'hp'),hud=BMAdventureHUD.snapshot(cena1).maxHp;const body=BMAdventureEquipment.available(cena1).find(x=>x.item.slot==='body');const comparison=BMAdventureEquipment.compare(cena1,body).changes.find(x=>x.id==='hp');BMAdventureEquipment.replace(cena1,body);const swapped=BMAdventureAttributePreview.value(cena1,'hp');BMAdventureAttributePreview.reset(cena1);const reset=BMAdventureAttributePreview.value(cena1,'hp');BMAdventureMode.restart(cena1);const restart=BMAdventureAttributePreview.value(cena1,'hp');BMAdventureMode.returnToSelection(cena1);return {before,grown,hud,delta:comparison.delta,swapped,reset,restart,traditional:BMAdventureAttributePreview.snapshot(cena1)};
  })()`,c);assert.deepEqual(JSON.parse(JSON.stringify(data)),{before:105,grown:135,hud:135,delta:-3,swapped:132,reset:127,restart:105,traditional:null});return {...result,native:true};}
 if(require.main===module)console.log(JSON.stringify(process.argv.includes('--unit')?unit():test(),null,2));module.exports={unit,test};

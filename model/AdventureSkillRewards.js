@@ -38,7 +38,7 @@
   return true;
  }
  function available(scene){const s=state(scene);if(!s?.demo||!skills.catalog.some(d=>(skills.snapshot(scene).find(k=>k.id===d.id)?.level||0)<skills.MAX_LEVEL))return [];return demos.filter(d=>!s.claimed.has(d.id)&&(!s.offers.has(d.id)||options(scene,s.offers.get(d.id)).length));}
- const puzzleContact=(scene,item)=>item?.props?.skillRewardId&&item.colidiuCom(scene.pc)&&canChoosePuzzle(scene,item);
+ const puzzleContact=(scene,item)=>item?.props?.skillRewardId&&!item._bmChestLocked&&item.colidiuCom(scene.pc)&&canChoosePuzzle(scene,item);
  function nearby(scene){const s=state(scene);if(!s||!scene.pc)return null;
   const hit=available(scene).find(d=>Math.hypot(scene.pc.x-d.x,scene.pc.y-d.y)<=18) ??
    scene.spritesPoder?.find(item=>puzzleContact(scene,item));

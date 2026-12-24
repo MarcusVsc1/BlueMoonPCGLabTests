@@ -2,6 +2,9 @@
 const assert=require('node:assert/strict'),path=require('node:path'),vm=require('node:vm');
 const model=require('../../model/AdventureEquipment'),mana=require('../../model/AdventureMana'),menu=require('../../utils/AdventureEquipmentMenu');
 function unit(){
+ // The four fixed offers exist only on request; the normal flow has none.
+ assert.equal((globalThis.location=undefined,model.available({_bmMode:'adventure',stageIndex:4,_bmAdventure:{stageIndex:4}}).length),0);
+ globalThis.location={search:'?bmAdventureEquipment=demo'};
  const calls=[],stack=[];const ctx={globalAlpha:.4,save(){stack.push({...this});},restore(){Object.assign(this,stack.pop());},setTransform(){},translate(){},scale(){},fillRect(){},strokeRect(){},fillText(s){calls.push([String(s),this.fillStyle]);},drawImage(){}};
  const scene={_bmMode:'adventure',stageIndex:4,_bmAdventure:{stageIndex:4},pc:{x:288,y:192,vidas:7},w:860,h:640,cameraX:-142,cameraY:-128,ctx,assets:{img:()=>null}};
  mana.initialize(scene.pc);assert.equal(mana.cost(scene),5);assert.deepEqual(mana.snapshot(scene),{max:50,current:50});assert.equal(mana.cost({_bmMode:'traditional'}),1);scene.pc.mana=3;assert.equal(mana.restore(scene,5),5);assert.equal(mana.restore(scene,100),42);assert.equal(mana.restore(scene,-1),0);
@@ -13,7 +16,7 @@ function unit(){
  return {slots:4,offers:4,comparison:true,replace:true,keep:true,cancel:true,debounce:true,runReset:true,mana:true,contextRestored:true};
 }
 function test(root=path.resolve(__dirname,'../..')){
- const result=unit();const {createLoader}=require('../core/game-loader');const c=createLoader(root)(2026,12,true,"bmAdventureRoom=empty");
+ const result=unit();const {createLoader}=require('../core/game-loader');const c=createLoader(root)(2026,12,true,"bmAdventureRoom=empty&bmAdventureEquipment=demo");
  const n=vm.runInContext(`(()=>{
  const pad={index:0,id:'Test Standard Controller',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[pad];
  const seen=[];const old=ctx.fillText;ctx.fillText=(s,...a)=>seen.push(String(s));

@@ -9,7 +9,7 @@
         {target:1,limit:2,minimum:1}, {target:3,limit:4}, {target:5,limit:7},
         {target:8,limit:10}, {target:11,limit:14}, {target:14,limit:17}
     ].map(Object.freeze));
-    const families=new Set(['sokoban','mirrors','mimic','maze','spikes']);
+    const families=new Set(['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles']);
     const supports=family=>families.has(family);
     const minimumFor=phase=>budgets[phase]?.minimum??0;
     function eligible(entries,bound=new Set()){

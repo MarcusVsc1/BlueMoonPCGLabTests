@@ -14,5 +14,8 @@ const classic=Object.freeze(rows.slice(0,4).map(r=>r[0])),expanded=Object.freeze
 function ids(profile='classic'){if(profile==='classic')return classic;if(profile==='expanded')return expanded;throw Error('Perfil de encontro inválido');}
 function base(kind){const e=entries[kind];if(!e||!Object.hasOwn(entries,kind))throw Error('Espécie inválida');const {cost,hp,defense,damage,xp}=e;return Object.freeze({kind,cost,hp,defense,damage,xp});}
 function stats(kind,difficulty){const e=entries[kind];if(!e||!Object.hasOwn(entries,kind)||!Number.isInteger(difficulty)||difficulty<1||difficulty>5)throw Error('Inimigo ou dificuldade inválida');const n=difficulty-1;return Object.freeze({...base(kind),hp:e.fixedHp?e.hp:Math.round(e.hp*(1+.10*n)),damage:Math.round(e.damage*(1+.08*n)),defense:e.fixedHp?e.defense:e.defense+n,xp:Math.round(e.xp*(1+.05*n)),difficulty});}
-return Object.freeze({entries,ids,base,stats});
+// Native aggro (tiles), shared by the live AI and the arrival planner.
+const aggro=Object.freeze({activation:8,release:20});
+function provokes(distance,tile=32){return distance<aggro.activation*tile;}
+return Object.freeze({entries,ids,base,stats,aggro,provokes});
 });

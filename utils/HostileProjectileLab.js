@@ -179,16 +179,18 @@
     const states = new WeakMap(); // laboratory only
     const dungeonStates = new WeakMap(), projectileStates = new WeakMap();
     const allStates = scene => [...(states.has(scene)?[states.get(scene)]:[]),...(dungeonStates.get(scene)||[])];
-    const activeStates = scene => allStates(scene).filter(st=>scene.stageIndex===(st.dungeon?0:1)&&st.map===scene.map&&st.pc===scene.pc);
+    const activeStates = scene => allStates(scene).filter(st=>scene.stageIndex===(st.dungeon?st.stageIndex??0:1)&&st.map===scene.map&&st.pc===scene.pc);
     const owner = (scene,p) => projectileStates.get(p)||activeStates(scene)[0];
     const objectiveApi=()=>typeof module==='object'&&module.exports?require('./ProjectileObjective'):root.BMProjectileObjective;
     function reset(scene) {
+        const kept=(dungeonStates.get(scene)||[]).filter(st=>st.persist?.(scene));
         for(const previous of allStates(scene)){
+            if(kept.includes(previous))continue;
             if(previous.objectiveState)objectiveApi().cleanup(scene,previous.objectiveState);
             restoreTiles(previous.changes);
             if(scene.stageIndex===1&&scene.map===previous.map&&previous.portalList===scene.spritesTP)for(const p of previous.portals)if(!scene.spritesTP.includes(p))scene.spritesTP.push(p);
         }
-        states.delete(scene);dungeonStates.delete(scene);
+        states.delete(scene);if(kept.length)dungeonStates.set(scene,kept);else dungeonStates.delete(scene);
         if(owned(scene._bmFatalWitchExplosion))delete scene._bmFatalWitchExplosion;
         for (const list of [scene.spritesTE,scene.spritesXP,scene.toRemove]) {
             if (!Array.isArray(list)) continue;

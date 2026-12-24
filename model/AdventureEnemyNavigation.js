@@ -106,6 +106,25 @@
   const x=heading(a),y=heading(b);if(!x||!y||x.x!==y.x||x.y!==y.y||Math.abs(x.x)+Math.abs(x.y)!==1)return null;
   return {x:-x.x||0,y:-x.y||0};
  }
+ // 15D.3: straight-line movers (shield bearer) follow the same BFS field around walls.
+ const detours=new WeakMap();
+ function lineClear(v,z,b,gx,gy){const dx=gx-b.x,dy=gy-b.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/2));
+  for(let i=0;i<=n;i++){const x=b.x+dx*i/n,y=b.y+dy*i/n;if(!clearSegment(v,z,{...b,x,y},x,y))return false;}return true;}
+ // Offset to the furthest path cell reachable in a straight line, or null to chase directly.
+ function detour(s,e){if(mode==='legacy'||!api.active(s)||!s.map||!s.pc)return null;
+  const v=view(s),z=s.map.SIZE||32,b=api.box(e),p=api.box(s.pc);
+  if(!v||lineClear(v,z,b,p.x,p.y)){detours.delete(e);return null;}
+  const tx=Math.floor(s.pc.x/z),ty=Math.floor(s.pc.y/z),to=g=>({dx:g.x-b.x,dy:g.y-b.y}),far=g=>Math.abs(g.x-b.x)>eps||Math.abs(g.y-b.y)>eps,old=detours.get(e);
+  // Keep the chosen point until reached: a shield turn must not be restarted every frame.
+  if(old&&old.view===v&&old.tx===tx&&old.ty===ty&&far(old)&&lineClear(v,z,b,old.x,old.y))return to(old);
+  const d=shared(s,v,tx,ty),at=(x,y)=>walk(v,x,y)?d[y*v.columns+x]:-1;let x=Math.floor(b.x/z),y=Math.floor(b.y/z),goal=null;
+  if(at(x,y)<0)return null;
+  const centre=(cx,cy)=>({x:(cx+.5)*z,y:(cy+.5)*z}),own=centre(x,y);
+  for(let here=at(x,y);here>0;here--){const next=directions.map(([dx,dy])=>[x+dx,y+dy]).find(([nx,ny])=>at(nx,ny)===here-1);if(!next)break;
+   const c=centre(...next);if(!lineClear(v,z,b,c.x,c.y))break;goal=c;[x,y]=next;}
+  if(!goal){if(!far(own))return null;goal=own;}
+  detours.set(e,{...goal,view:v,tx,ty});return to(goal);
+ }
  function diagnostics(s){const {run,...m}=metrics(s);return {mode,blockedDelay:delay,...m};}
- return Object.freeze({beginFrame,move,forget,diagnostics,field,eligible,crowdAxis});
+ return Object.freeze({beginFrame,move,forget,diagnostics,field,eligible,crowdAxis,detour});
 });

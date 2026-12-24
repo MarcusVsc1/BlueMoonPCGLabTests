@@ -7,7 +7,7 @@ function safeMount(m,portal){const mat=m.permanentMatrix,blocked=cellKey(portal)
 // Destination is never modified by this gate. Allow an ordinary puzzle on
 // that side only when its reciprocal arrival is certified floor. Keep the
 // full exclusions for key and mount maps, passage puzzles and lava maps.
-const rewardFamily=e=>['sokoban','mirrors','mimic','maze','spikes'].includes(e?.family)&&[e.plan?.rect?.x,e.plan?.rect?.y,e.plan?.rect?.w,e.plan?.rect?.h].every(Number.isInteger)&&e.plan.rect.w>0&&e.plan.rect.h>0;
+const rewardFamily=e=>['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles'].includes(e?.family)&&[e.plan?.rect?.x,e.plan?.rect?.y,e.plan?.rect?.w,e.plan?.rect?.h].every(Number.isInteger)&&e.plan.rect.w>0&&e.plan.rect.h>0;
  function candidates(pkg,mode,s,{strict=false,sourceId}={}){
    const reward=mode.startsWith('reward-'),baseMode=reward?mode.slice(7):mode,source=id=>pkg.puzzles.registry.entries.find(e=>e.mapId===id&&rewardFamily(e)&&(!sourceId||e.id===sourceId));
  const {T,top,g,byId,reserved,environmentReserved,passageMaps}=s,out=[],counts={edges:0,projected:0,cut:0,mountEligible:0,destinationEligible:0,safeMount:0,beforeReachable:0,keyMaps:0,keySites:0,candidates:0,certified:0};

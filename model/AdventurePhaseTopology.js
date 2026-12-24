@@ -25,8 +25,8 @@ function enforce(result,{mandatoryMaps=[],requiredCuts=[]}={}){
  for(const group of requiredCuts){require(Array.isArray(group)&&group.length>0&&new Set(group).size===group.length,'invalid cut requirement');const gates=group.map(id=>{const p=result.individual.find(v=>v.mapId===id);require(p,'unknown passage '+id);return p.gate;});require(result.minimalCuts.some(c=>c.every(k=>gates.includes(k))),'required cut bypass');}return result;
 }
 function passageInput(graph,m,e,T=getT(),R=getR()){
-  const p=e.plan,t=p?.topology,mimic=e.family==='mimic-passage';
-  require(m&&m.mapId===e.mapId&&p?.status==='planned'&&p.kind===e.family&&p.mapId===m.mapId&&m.descriptor[mimic?'mimicGeometry':'mazeGeometry']===p&&t&&same(p.matrix,m.matrix),'passage certificate link');require(R&&typeof R.components==='function','native region unavailable');require(Array.isArray(p.excludedCells)&&Array.isArray(p.doors)&&p.doors.length===2,'passage geometry');const excluded=new Set();for(const q of p.excludedCells){const k=pointKey(q);require(Number.isInteger(q.x)&&Number.isInteger(q.y)&&m.matrix[q.y]?.[q.x]===0&&!excluded.has(k),'invalid traversal cell');excluded.add(k);}const full=R.components(m.matrix),outer=R.components(m.matrix,q=>excluded.has(pointKey(q)));require(full.sizes.length===1&&outer.sizes.length===2&&p.doors.every((d,i)=>outer.at(d.outside.x,d.outside.y)===i),'local passage bypass');
+  const p=e.plan,t=p?.topology,mimic=e.family==='mimic-passage',barriers=e.family==='barriers-passage',projectiles=e.family==='projectiles-passage';
+  require(m&&m.mapId===e.mapId&&p?.status==='planned'&&p.kind===e.family&&p.mapId===m.mapId&&m.descriptor[mimic?'mimicGeometry':barriers?'barrierGeometry':projectiles?'projectileGeometry':'mazeGeometry']===p&&t&&same(p.matrix,m.matrix),'passage certificate link');require(R&&typeof R.components==='function','native region unavailable');require(Array.isArray(p.excludedCells)&&Array.isArray(p.doors)&&p.doors.length===2,'passage geometry');const excluded=new Set();for(const q of p.excludedCells){const k=pointKey(q);require(Number.isInteger(q.x)&&Number.isInteger(q.y)&&m.matrix[q.y]?.[q.x]===0&&!excluded.has(k),'invalid traversal cell');excluded.add(k);}const full=R.components(m.matrix),outer=R.components(m.matrix,q=>excluded.has(pointKey(q)));require(full.sizes.length===1&&outer.sizes.length===2&&p.doors.every((d,i)=>outer.at(d.outside.x,d.outside.y)===i),'local passage bypass');
   const portals=m.descriptor.portals.map(q=>{require(!q.phase,'phase portal in passage');return {target:q.target,side:outer.at(q.x,q.y)};});require(same(portals,t.portals),'portal partition claim');const input={mapId:e.mapId,portals},result=classify(graph,[input],T),v=result.individual[0];for(const k of ['splitMap','gate','mandatoryForExit','alternativeBetweenSides','alternateTransitions','sideDistances','entrySide'])require(same(v[k],t[k]),'certificate '+k);require(same(v.reachable,t.reachableWithout)&&same(v.unreachable,t.unreachableWithout)&&v.exitReachable===t.exitReachableWithout&&t.exitReachableWith===true,'certificate reachability');require(same(result.projected,t.graph),'certificate projected graph');
   if(mimic){
    const f=p.layout,ingress=p.doors[t.entrySide],exit=p.doors[1-t.entrySide],point=q=>[q.x,q.y];
@@ -37,8 +37,19 @@ function passageInput(graph,m,e,T=getT(),R=getR()){
    require(Array.isArray(f.walls)&&[...f.walls,f.gate].every(([x,y])=>R.within({x,y},p.rect)&&
     (x===exit.inside.x&&y===exit.inside.y?m.matrix[y][x]===0:m.matrix[y][x]===6)),'mimic passage walls');
   }
+  if(projectiles){
+   const n=p.native,b=p.info?.base;
+   require(n?.pass&&n.role==='passage'&&n.certificate?.pass&&b.x===p.rect.x-1&&b.y===p.rect.y-1&&p.info.w===p.rect.w+2&&p.info.h===p.rect.h+2&&
+    n.tiles.length===p.info.w*p.info.h,'projectile passage certificate');
+  }
+  if(barriers){
+   const f=p.layout,local=q=>[q.x-p.rect.x,q.y-p.rect.y];
+   require(f?.mode==='path'&&f.persistentPath===true&&!f.explorationReward&&p.rect.w===f.w&&p.rect.h===f.h&&
+    same(f.terminals,p.doors.map(d=>local(d.inside)))&&
+    f.walls.every(([x,y])=>m.matrix[p.rect.y+y]?.[p.rect.x+x]===6),'barrier passage layout');
+  }
   return input;
 }
- function isPassage(family){return family==='maze-passage'||family==='mimic-passage';}
+ function isPassage(family){return ['maze-passage','mimic-passage','barriers-passage','projectiles-passage'].includes(family);}
  function validateRegistry(graph,maps,entries,requirements={},T=getT(),R){const byId=new Map(maps.map(m=>[m.mapId,m]));const inputs=entries.filter(e=>isPassage(e.family)).map(e=>passageInput(graph,byId.get(e.mapId),e,T,R??getR()));return enforce(classify(graph,inputs,T),requirements);}
  return Object.freeze({project,classify,enforce,passageInput,validateRegistry,isPassage});});

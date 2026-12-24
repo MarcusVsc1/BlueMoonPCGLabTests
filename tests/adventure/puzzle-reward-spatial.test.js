@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const {pinPreBarrierFamilies:pinned}=require('../core/adventure-flow');
 const path = require('node:path');
 const vm = require('node:vm');
 const Spatial = require('../../model/AdventurePuzzleRewardSpatial');
@@ -152,7 +153,7 @@ function anchorMatrix(load) {
         [2019,'santuario',4,{spikes:['key','boots','lever','drain']}]
     ];
     return cases.flatMap(([seed,theme,difficulty,expected])=>{
-        const c=load(seed,12,true,`bmAdventureTheme=${theme}&bmAdventureDifficulty=${difficulty}&bmAdventureBudget=tactical&bmAdventurePlanning=sync`);
+        const c=pinned(load(seed,12,true,`bmAdventureTheme=${theme}&bmAdventureDifficulty=${difficulty}&bmAdventureBudget=tactical&bmAdventurePlanning=sync`));
         c.assert=assert;
         return vm.runInContext(`(${linkedAnchors})(${JSON.stringify(expected)})`,c,{timeout:30000}).map(row=>({seed,...row}));
     });

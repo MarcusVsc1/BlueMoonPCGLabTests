@@ -11,9 +11,10 @@
  function open(scene,offer){return model.begin(scene,offer)?{offer,choice:0}:null;}
  function action(scene,menu,name){if(!menu||!model.active(scene))return 'close';if(name==='back'||name==='start')return 'close';if(['left','right','up','down'].includes(name)){menu.choice=1-menu.choice;return 'cursor';}if(name==='confirm'){if(menu.choice===1)model.replace(scene,menu.offer);return 'close';}return null;}
  function draw(scene,menu,controls={}){const cmp=menu&&model.compare(scene,menu.offer);if(!cmp)return false;const c=scene.ctx,w=scene.w,h=scene.h;c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.imageSmoothingEnabled=true;c.fillStyle='#090b12';c.fillRect(0,0,w,h);const sc=Math.min(w/860,h/640);c.translate((w-860*sc)/2,(h-640*sc)/2);c.scale(sc,sc);ui.panel(c,scene.assets,{x:75,y:52,w:710,h:536},'equipment');txt(c,'EQUIPAMENTO ENCONTRADO',430,83,23,color.gold,'center',true);txt(c,model.labels[cmp.candidate.slot],430,113,15,color.muted,'center');[cmp.current,cmp.candidate].forEach((it,i)=>{const x=95+i*345;ui.row(c,{x,y:136,w:325,h:166},false);txt(c,i?'NOVO EQUIPAMENTO':'EQUIPAMENTO ATUAL',x+162,156,12,i?color.gold:color.muted,'center',true);icon(c,scene,it.slot,x+12,180,60);txt(c,it.name,x+82,192,17,color.gold,'left',true);Object.entries(it.bonuses).forEach(([k,v],j)=>txt(c,bonus(k,v),x+82,223+j*22,13,color.text));if(it.traits?.lavaImmune===true)txt(c,'Imunidade à lava',x+82,285,13,color.green);});txt(c,'IMPACTO DA SUBSTITUIÇÃO',105,326,13,color.gold,'left',true);cmp.changes.forEach((d,i)=>{const y=348+i*27;txt(c,d.label,110,y,15);txt(c,`${d.before}${d.percent?'%':''} → ${d.after}${d.percent?'%':''}`,566,y,14,color.muted,'right');const sign=d.delta>0?'+':d.delta<0?'−':'';txt(c,sign+Math.abs(d.delta)+(d.percent?' p.p.':''),746,y,15,d.delta>0?color.green:d.delta<0?color.red:color.muted,'right',true);});txt(c,'O equipamento anterior será descartado ao substituir.',430,452,13,color.muted,'center');['Manter atual','Substituir'].forEach((s,i)=>{const x=95+i*345;ui.row(c,{x,y:478,w:325,h:48},menu.choice===i);txt(c,(menu.choice===i?'›  ':'')+s,x+162,502,17,menu.choice===i?color.gold:color.text,'center',true);});txt(c,controls.hint||'← →: selecionar • Enter / X: confirmar • Esc / O: manter',430,552,13,color.muted,'center');}finally{c.restore();}return true;}
- function drawOffer(scene,c,position,slot,label){
+ const treasure={sword:'treasureSword',body:'treasureBody',boots:'treasureBoots',bracelet:'treasureBracelet'};
+ function drawOffer(scene,c,position,slot){
   const x=position.x-scene.cameraX,y=position.y-scene.cameraY;
-  icon(c,scene,slot,x-16,y-16,32,c.globalAlpha);if(label)txt(c,label,x,y+25,11,color.gold,'center',true);
+  bmDesenharTesouro(c,scene.assets,treasure[slot],x,y,position.still);
  }
  function drawOffers(scene,mazeFog){if(!model.active(scene))return;const c=scene.ctx;c.save();try{
   c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
@@ -22,7 +23,10 @@
    for(const o of model.available(scene)){
     const underFog=maze&&rewards.bound(scene,'boots',o.item.id);
     if(underFog!==!!mazeFog||underFog&&!globalThis.BMAdventureMazeRuntime.rewardVisible(scene,o,mazeFog))continue;
-   const draw=()=>drawOffer(scene,c,o,o.item.slot,o.item.id.startsWith('lava-')?o.item.name:model.labels[o.item.slot]);
+   const chest=globalThis.BMAdventureChest;
+   const at=chest?chest.view(scene,o):o;
+   if(!at)continue;
+   const draw=()=>drawOffer(scene,c,at,o.item.slot);
    if(rewards)rewards.drawReward(scene,o.item.id,c,draw);else draw();
   }
  }finally{c.restore();}}

@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),vm=require('node:vm'),path=require('node:path');
 const C=require('../../model/AdventureCombat'),N=require('../../utils/AdventureDamageNumbers'),A=require('../../model/AdventureAttributePreview'),E=require('../../model/AdventureEquipment'),S=require('../../model/AdventureSkills'),H=require('../../utils/AdventureHUD');
+globalThis.location={search:'?bmAdventureEquipment=demo'}; // fixed offers are debug-only test data
 const scene=()=>({_bmMode:'adventure',stageIndex:4,_bmAdventure:{stageIndex:4,attributePointsDemo:true,seed:2026},pc:{vidas:7,maxVidas:7,x:288,y:192,mana:20,maxMana:50}});
 function unit(){const s=scene();assert(!C.active(s));assert(C.initialize(s,true));assert.equal(s.pc.vidas,105);assert.equal(H.snapshot(s).hp,105);let sum=0;for(let i=0;i<=10000;i++){let d=C.roll(29,i/10000);assert(d>=29*.85-1e-9&&d<=29*1.15+1e-9);sum+=d;}assert(Math.abs(sum/10001-29)<1e-9);
  const e={vidas:100,maxVidas:100,x:100,y:100,props:{},_bmAdventureDefense:20};const damage=C.hitEnemy(s,e,{props:{modelo:'espada'}});assert(damage>=21&&damage<=28);assert.equal(e.vidas,100-damage);assert.equal(s.pc.mana,20);assert.equal(N.snapshot(s)[0].text,String(damage));

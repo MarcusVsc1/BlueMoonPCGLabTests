@@ -9,7 +9,7 @@
     const priority=['key-door','lever','lava'];
     const fields={'key-door':'keyDoor',lever:'lever',lava:'environment'};
     const drainModes={spikes:'reward-lever',sokoban:'reward-lever-sokoban',
-        mirrors:'reward-lever-mirrors',mimic:'reward-lever-mimic'};
+        mirrors:'reward-lever-mirrors',mimic:'reward-lever-mimic',barriers:'reward-lever-barriers'};
     const overlayFields=Object.values(fields);
     const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
     const requireValid=(ok,reason)=>{if(!ok)throw Error('Functional selection: '+reason);};

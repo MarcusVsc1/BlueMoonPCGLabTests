@@ -8,7 +8,7 @@ function input(m,seed){return {...getLocal().fromMap(m,`${seed}:${m.mapId}`),res
  return {status:chosen?'planned':'refused',reason:chosen?null:'no-certified-lever-map',seed:pkg.seed,local:chosen?.local??null,joint:chosen?.joint??null,attempts};}
 function validate(pkg,result,mode="local"){ck(same(create(pkg,mode),result),'certificate/replay mismatch');return true;}
 // Directed reward-only extension. The original local and natural modes are unchanged.
-const rewardModes=Object.freeze(['reward-local-sokoban','reward-local-mirrors','reward-local-mimic','reward-local-spikes']);
+const rewardModes=Object.freeze(['reward-local-sokoban','reward-local-mirrors','reward-local-mimic','reward-local-spikes','reward-local-barriers']);
 function rewardInput(m,seed,e){
   const raw=getLocal().fromMap(m,`${seed}:${m.mapId}`),rect=e.plan?.rect;
   // The Sokoban lever is released only after the board dissolves. Its interior

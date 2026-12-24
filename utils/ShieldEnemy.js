@@ -89,7 +89,8 @@ class ShieldEnemy extends Sprite {
             this.frame = 1;
             return;
         }
-        const wanted = ShieldEnemy.direction(dx,dy,this.direcao);
+        const way = globalThis.BMAdventureEnemyNavigation?.detour(this.scene,this) ?? {dx,dy};
+        const wanted = ShieldEnemy.direction(way.dx,way.dy,this.direcao);
         if (wanted !== this.direcao) {
             if (this.turnCooldown <= 0) {
                 this.pendingDirection = wanted;
@@ -99,9 +100,12 @@ class ShieldEnemy extends Sprite {
             return;
         }
         if (dist < 1e-6) { this.frame=1; return; }
-        const speed = Math.min(r.speed, dist/dt);
-        this.vx = dx/dist*speed;
-        this.vy = dy/dist*speed;
+        const reach = Math.hypot(way.dx,way.dy);
+        // 15D.2 slows only the walk: turning keeps its native timing.
+        const pace = this.scene._bmAdventure?.firstVisitSlow ? .5 : 1;
+        const speed = Math.min(r.speed*pace, reach/dt);
+        this.vx = way.dx/reach*speed;
+        this.vy = way.dy/reach*speed;
         const x=this.x,y=this.y;
         CollisionSystem.move(this,dt);
         this.moving = Math.hypot(this.x-x,this.y-y) > 1e-7;

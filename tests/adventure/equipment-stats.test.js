@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const A=require('../../model/AdventureAttributePreview'),E=require('../../model/AdventureEquipment'),M=require('../../model/AdventureMana'),H=require('../../utils/AdventureHUD'),C=require('../../utils/AdventureCharacterMenu'),UI=require('../../utils/AdventureEquipmentMenu');
+globalThis.location={search:'?bmAdventureEquipment=demo'}; // fixed offers are debug-only test data
 const makeScene=()=>({_bmMode:'adventure',stageIndex:4,_bmAdventure:{stageIndex:4,attributePointsDemo:true},pc:{vidas:7,mana:50,maxMana:50},w:860,h:640,assets:{img:()=>null},inventory:{consumables:{selected:null}}});
 const values=(a,s)=>Object.fromEntries(a.snapshot(s).attributes.map(d=>[d.id,d.value]));
 function unit(){
@@ -27,7 +28,7 @@ function unit(){
  const root=path.resolve(__dirname,'../..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
  const source=read('model/AdventureEquipment.js');
  function variant(a,b,initialBonus){
-   const ctx=vm.createContext({});let code=source;
+   const ctx=vm.createContext({location:{search:'?bmAdventureEquipment=demo'},URLSearchParams});let code=source;
    const edit=(from,to)=>{assert.equal(code.split(from).length,2);code=code.replace(from,to);};
    edit('{magicAttack:5})]','{magicAttack:5,maxMana:'+initialBonus+'})]');
    edit('{physicalAttack:12,attackSpeed:5})','{physicalAttack:12,attackSpeed:5,maxMana:'+a+'})');

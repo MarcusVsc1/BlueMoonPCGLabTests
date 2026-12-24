@@ -16,7 +16,7 @@ function near(scene,s){
  const margin=(2+extra)*Z;
  return r+margin>=dx&&l-margin<=dx+canvas.width&&b+margin>=dy&&t-margin<=dy+canvas.height;
 }
-function active(scene,s){return !!(s&&s.dungeon&&scene.stageIndex===0&&scene.map===s.map&&scene.pc===s.pc);}
+function active(scene,s){return !!(s&&s.dungeon&&scene.stageIndex===(s.stageIndex??0)&&scene.map===s.map&&scene.pc===s.pc);}
 function removeShots(scene,s){for(const list of [scene.spritesTE,scene.toRemove])if(Array.isArray(list))for(let i=list.length-1;i>=0;i--)if(H.owner(list[i])===s)list.splice(i,1);}
 // Passage defense is a runtime addition only: no geometry, clock, reward or
 // original certificate is mutated. Both possible sides are planned at mount.
@@ -53,26 +53,27 @@ function firstEntry(scene,s,C){
  if(box.x<Z||box.x>=(w+1)*Z||box.y<0||box.y>=h*Z)return;
  const entry=box.y<2*Z?'A':box.y>=(h-2)*Z?'B':null;if(!entry)return;
  const plan=p.plans[entry],local=toLocal(s.info,s.plan),os={scene,C,plan,guards:[],reward:null,released:true,activated:false,activationReason:null,initialHealth:new Map(),toLocal:q=>{const v=local(q);return entry==='A'?{...v,y:h*Z-v.y}:v;}};
- os.guards=plan.guards.map(g=>O.attach(scene.gamer.criarInimigo(g.type,g.x,g.y),scene,os,C));for(const e of os.guards)os.initialHealth.set(e,e.vidas);
+ os.guards=plan.guards.map(g=>s.guard?s.guard(g):scene.gamer.criarInimigo(g.type,g.x,g.y)).filter(Boolean).map(e=>O.attach(e,scene,os,C));for(const e of os.guards)os.initialHealth.set(e,e.vidas);
  // Commit once; subsequent returns never relocate or recreate the enemies.
  p.entry=entry;s.objectiveState=os;for(const e of os.guards)scene.adicionar(e);
 }
-function canMount(scene,map,info,plan,reward){
+// Options let a host mount on another stage, own the reward or supply the guards. Defaults are the dungeon's.
+function canMount(scene,map,info,plan,reward,options={}){
  if(plan.mode==='fixed'&&plan.level<=2)return 'Barreiras fixas N1/N2 desativadas';
  if(!plan.pass||!plan.certificate?.pass||!map||map.SIZE!==32||H.all(scene).some(s=>s.map!==map||s.pc!==scene.pc||!(info.base.x+info.w<=s.info.base.x||s.info.base.x+s.info.w<=info.base.x||info.base.y+info.h<=s.info.base.y||s.info.base.y+s.info.h<=info.base.y)))return 'Plano/mapa invalido ou sobreposto';
- const footprint=new Set(plan.tiles.map(t=>`${t.x},${t.y}`));if(footprint.size!==info.w*info.h||plan.tiles.some(t=>t.x<info.base.x||t.y<info.base.y||t.x>=info.base.x+info.w||t.y>=info.base.y+info.h||map.cells[t.x]?.[t.y]?.tipo!==0))return 'Footprint alterado antes da populacao';
- if((plan.role==='corner')!==!!reward)return 'Recompensa original divergente';
+ const footprint=new Set(plan.tiles.map(t=>`${t.x},${t.y}`));if(footprint.size!==info.w*info.h||plan.tiles.some(t=>t.x<info.base.x||t.y<info.base.y||t.x>=info.base.x+info.w||t.y>=info.base.y+info.h||map.cells[t.x]?.[t.y]?.tipo!==(options.expected?.(t.x,t.y)??0)))return 'Footprint alterado antes da populacao';
+ if(!options.externalReward&&(plan.role==='corner')!==!!reward)return 'Recompensa original divergente';
  if(plan.role==='passage'&&(plan.guards.length||plan.reward))return 'Path com objetivo';
  if(plan.role==='passage'&&plan.level>=2&&(!passageGuardPlan(info,plan,'A')||!passageGuardPlan(info,plan,'B')))return 'Sem posicoes seguras para guardioes de passagem';
  return null;
 }
-function mount(scene,map,info,plan,reward,C,SpriteClass){
- const invalid=canMount(scene,map,info,plan,reward);if(invalid)throw Error(invalid);
+function mount(scene,map,info,plan,reward,C,SpriteClass,options={}){
+ const invalid=canMount(scene,map,info,plan,reward,options);if(invalid)throw Error(invalid);
  const emitters=plan.emitters.map(d=>{const sprite=new SpriteClass({x:(d.x+.5)*Z,y:(d.y+.5)*Z,w:20,h:20,vm:0,direcao:d.direction,imgX:0,imgY:0,imagem:'gargoyle',renderOffset:{x:-15,y:-15},props:{tipo:'bmHostileEmitter'}});sprite.scene=scene;return {d,sprite};});
- const s={dungeon:true,mode:plan.mode,level:plan.level,layout:plan.canonical,map,pc:scene.pc,changes:[],barriers:plan.tiles.filter(t=>t.tipo===6),movingBarriers:plan.movingBarriers,motion:null,lastAudible:-Infinity,prefilled:0,portals:[],portalList:null,clock:new L.ShotClock(plan.emitters),shots:0,impacts:0,impactKinds:{},traversals:{ida:0,volta:0,idaSemDano:0,voltaSemDano:0},emitters,plan,info,awake:false,wakeCount:0,sleepCount:0,bounds:{l:info.base.x*Z,r:(info.base.x+info.w)*Z,t:info.base.y*Z,b:(info.base.y+info.h)*Z}};
+ const s={dungeon:true,stageIndex:options.stageIndex,persist:options.persist,guard:options.guard,mode:plan.mode,level:plan.level,layout:plan.canonical,map,pc:scene.pc,changes:[],barriers:plan.tiles.filter(t=>t.tipo===6),movingBarriers:plan.movingBarriers,motion:null,lastAudible:-Infinity,prefilled:0,portals:[],portalList:null,clock:new L.ShotClock(plan.emitters),shots:0,impacts:0,impactKinds:{},traversals:{ida:0,volta:0,idaSemDano:0,voltaSemDano:0},emitters,plan,info,awake:false,wakeCount:0,sleepCount:0,bounds:{l:info.base.x*Z,r:(info.base.x+info.w)*Z,t:info.base.y*Z,b:(info.base.y+info.h)*Z}};
  if(plan.role==='passage'&&plan.level>=2){const plans={A:passageGuardPlan(info,plan,'A'),B:passageGuardPlan(info,plan,'B')};if(!plans.A||!plans.B)throw Error('Sem posicoes seguras para guardioes de passagem');s.passage={entry:null,plans};}
  // Construct guards before changing the map. Preserve the actual collectible object and its progression identity.
- if(reward){const os={scene,C,plan:plan.canonical.objective,toLocal:toLocal(info,plan),guards:[],reward,released:true,activated:false,activationReason:null,initialHealth:new Map()};os.guards=plan.guards.map(g=>O.attach(scene.gamer.criarInimigo(g.type,g.x,g.y),scene,os,C));for(const e of os.guards)os.initialHealth.set(e,e.vidas);s.objectiveState=os;}
+ if(reward){const os={scene,C,plan:plan.canonical.objective,toLocal:toLocal(info,plan),guards:[],reward,released:true,activated:false,activationReason:null,initialHealth:new Map()};os.guards=plan.guards.map(g=>s.guard?s.guard(g):scene.gamer.criarInimigo(g.type,g.x,g.y)).filter(Boolean).map(e=>O.attach(e,scene,os,C));for(const e of os.guards)os.initialHealth.set(e,e.vidas);s.objectiveState=os;}
  for(const t of plan.tiles){const c=map.cells[t.x][t.y];s.changes.push({cell:c,before:c.tipo,after:t.tipo});c.tipo=t.tipo;}
  H.set(scene,s);
  if(reward){reward.x=plan.reward.x;reward.y=plan.reward.y;for(const e of s.objectiveState.guards)scene.adicionar(e);scene.adicionar(reward);}

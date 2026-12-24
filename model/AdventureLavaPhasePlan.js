@@ -1,13 +1,13 @@
 /* Directed environmental lava overlay. Native matrix remains the baseline;
  * reservations are checked against the certified encounter and puzzle registry. */
 (function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(()=>common?require('./AdventureEnvironmentalLavaPlan'):root.BMAdventureEnvironmentalLavaPlan,()=>common?require('./AdventureTerrainRegion'):root.BMAdventureTerrainRegion,()=>common?require('./AdventurePuzzleRewardSpatial'):root.BMAdventurePuzzleRewardSpatial);if(common)module.exports=api;else root.BMAdventureLavaPhasePlan=api;})(globalThis,function(getE,getR,getReward){'use strict';
-const modes=Object.freeze(['spatial','optional','focus','drain','drain-puzzle','drain-unlock','reward-optional','reward-lever','reward-lever-sokoban','reward-lever-mirrors','reward-lever-mimic']),ck=(v,m)=>{if(!v)throw Error('Lava phase: '+m);},key=p=>`${p.x},${p.y}`,rank=(s,k)=>{let h=2166136261;for(const c of s+'|'+k)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
+const modes=Object.freeze(['spatial','optional','focus','drain','drain-puzzle','drain-unlock','reward-optional','reward-lever','reward-lever-sokoban','reward-lever-mirrors','reward-lever-mimic','reward-lever-barriers']),ck=(v,m)=>{if(!v)throw Error('Lava phase: '+m);},key=p=>`${p.x},${p.y}`,rank=(s,k)=>{let h=2166136261;for(const c of s+'|'+k)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
 const sort=(a,s,f)=>a.slice().sort((x,y)=>rank(s,f(x))-rank(s,f(y))||(f(x)<f(y)?-1:f(x)>f(y)?1:0));
 const linked=mode=>mode==='drain-puzzle'||mode==='drain-unlock'||mode==='reward-lever'||!!rewardLeverFamily(mode),draining=mode=>mode.startsWith('drain')||mode==='reward-lever'||!!rewardLeverFamily(mode),optional=mode=>mode==='optional'||mode==='reward-optional'||draining(mode);
-const rewardFamily=e=>['sokoban','mirrors','mimic','maze','spikes'].includes(e?.family)&&[e.plan?.rect?.x,e.plan?.rect?.y,e.plan?.rect?.w,e.plan?.rect?.h].every(Number.isInteger)&&e.plan.rect.w>0&&e.plan.rect.h>0;
+const rewardFamily=e=>['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles'].includes(e?.family)&&[e.plan?.rect?.x,e.plan?.rect?.y,e.plan?.rect?.w,e.plan?.rect?.h].every(Number.isInteger)&&e.plan.rect.w>0&&e.plan.rect.h>0;
 const bootSource=(pkg,id,mode)=>mode==='reward-optional'?pkg.puzzles.registry.entries.find(e=>e.mapId===id&&rewardFamily(e)):null;
 const settings=mode=>({focus:mode==='focus',mechanismChance:draining(mode)?1:0});
- const rewardLeverFamily=mode=>({'reward-lever-sokoban':'sokoban','reward-lever-mirrors':'mirrors','reward-lever-mimic':'mimic'})[mode]??null;
+ const rewardLeverFamily=mode=>({'reward-lever-sokoban':'sokoban','reward-lever-mirrors':'mirrors','reward-lever-mimic':'mimic','reward-lever-barriers':'barriers'})[mode]??null;
  const rewardDrain=mode=>mode==='reward-lever'||!!rewardLeverFamily(mode);
 function compatibleRewardLever(pkg,e){
  const m=pkg.maps.find(m=>m.mapId===e.mapId),r=e.plan?.rect,mat=m?.permanentMatrix??m?.matrix;

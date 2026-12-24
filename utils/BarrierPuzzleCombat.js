@@ -73,5 +73,5 @@ function spawn(region,layout,level,seed,manager,scene){
  for(const spec of p.specs){const [x,y]=spec.cell,e=manager.criarInimigo(spec.type,region.x+x,region.y+y);e.props={...e.props,bmBarrierEnemy:true};e.atravessa=0;scene.adicionar(e);enemies.push(e);}
  region.combat={wanted:p.wanted,spawnCount:enemies.length,specs:p.specs};return region.combat;
 }
-const api={plan,spawn,enabled,prepare,apply};if(typeof module==='object'&&module.exports)module.exports=api;else root.BarrierPuzzleCombat=api;
+const api={plan,spawn,install,enabled,prepare,apply};if(typeof module==='object'&&module.exports)module.exports=api;else root.BarrierPuzzleCombat=api;
 })(globalThis);

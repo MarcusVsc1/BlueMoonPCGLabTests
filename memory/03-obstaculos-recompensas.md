@@ -1,7 +1,7 @@
 # Obstáculos e recompensas
 
 ## Design
-- DD: lava irregular pode restringir caminho sem impedir passagem ou bloquear rota opcional. Sem bota: dano e lentidão. Bota anti-lava como equipamento; oportunidade depois de ver lava, próxima no grafo quando aplicável; pode vir de puzzle. Fases focadas em lava podem não oferecer bota. VM: overlay de borda transparente sobre lava.png.
+- DD: lava irregular pode restringir caminho sem impedir passagem ou bloquear rota opcional. Sem bota: dano e lentidão. Bota anti-lava como equipamento; o planejamento prefere apresentar a lava antes da bota e, quando aplicável, deixá-la próxima no grafo; pode vir de puzzle. Ver diretriz de 24/12 abaixo. Fases focadas em lava podem não oferecer bota. VM: overlay de borda transparente sobre lava.png.
 - DD: alavanca e todos os elementos associados no mesmo mapa; evitar backtracking obrigatório. Acionamento por espada, veto de ocupação, persistência na revisita.
 - DD: chave/porta obrigatória ou opcional conforme plano; verificar dependências, alternativas e ausência de bypass. Não exigir habilidade aleatória incontornável.
 
@@ -69,3 +69,9 @@
 ## Encerramento 14F — 23/12/2026
 - DD vigente: um plano publicado deve atingir o mínimo configurado de ofertas de habilidade daquela fase (F1=1; F2–F6 sem mínimo). Seleção, fallback e validação rejeitam planos abaixo do mínimo; a publicação com déficit da 14F.4G foi superada. Oferta planejada não é aquisição obrigatória.
 - CA final 14F.5R2: 100/100 planos naturais de F1 publicados com oferta (57 pelo sorteio; 43 pela garantia), zero violações, determinismo 10/10 e equivalência sync/Worker 5/5 em Node. Registros em `C:\sokoban\BlueMoon_Aventura_14F5R2_relatorio.md`. Certificação de planejamento e publicação; não equivale à validação manual.
+
+## Disponibilidade da bota antilava — 15E.1.2 (24/12/2026)
+- DD (usuário): **planejamento da progressão** e **disponibilidade da recompensa** são coisas distintas. Apresentar a lava antes da bota é preferência de planejamento, nunca condição de descoberta, materialização, disponibilidade ou coleta. A exploração não linear permite qualquer ordem; o jogador pode deixar a bota, voltar depois ou usar o consumível antilava. Não introduzir mecanismos que imponham sequência.
+- DD: bota atribuída segue só as regras da origem (montagem, resolução do puzzle, baú ou livre). Sem novas origens e sem lista de exceções por puzzle.
+- Implementação: removido o filtro "lava vista" de `AdventureLavaRuntime.offers`; substitui a exceção de espinhos da 15E.1.1. Distribuição, proximidade no planejamento, mapas e dependências inalterados.
+- CA: `boots-availability.test.js`. P: validação manual.

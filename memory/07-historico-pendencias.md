@@ -20,8 +20,25 @@
 | 14F.5R2 | 23/12: recertificada a amostra original, 100/100 fases com oferta, zero violações, 10/10 determinísticas e 5/5 equivalentes sync/Worker. Só a seed 1076 mudou a composição/recompensa; a amostra não ampliou e não houve gameplay no navegador. Ver `C:\sokoban\BlueMoon_Aventura_14F5R2_relatorio.md`. |
 | Encerramento 14F / inventário 15A | 23/12: 14F encerrada com a 14F.5R2. O mínimo por fase é estrutural para publicar (F1=1; demais fases sem mínimo). Inventário 15A por leitura do checkout, sem implementação ou testes. |
 | 15B.1 | 23/12: passagem do mímico usa reserva, partição e resolução nativa sem prêmio; compartilha o ticket com canto. CA focalizada N1–N4, revisita, mínimo de F1 e equivalência sync/Worker na seed 1012. P: validação manual; ver 02. |
+| 15B.2 | 23/12: barreiras alternáveis (canto/passagem) na Aventura F1; inimigos internos dentro do elenco do mapa; canto aceita chave/botas/alavanca. CA focalizada; seeds anteriores mudam de composição. P: validação manual, Edge/LibreWolf; ver 02. |
+| 15B.3 | 24/12: disparadores hostis (canto/passagem) na Aventura F1; guardiões no elenco do mapa; canto sem inimigos e sem alavanca. CA focalizada. P: validação manual, Edge/LibreWolf; ver 02. |
+| Melhoria futura (15B.2) | Barreiras alternáveis: refinar a proporcionalidade entre complexidade visual e lógica (um acionamento pode baixar 4 de 6 portões; botões ignorados pela solução). Comportamento nativo; não alterar sem decisão. |
+| 15C | 24/12: baús vermelho/cinza na Aventura; 4 equipamentos fixos (temporários de teste) fora do fluxo normal, só em `bmAdventureEquipment=demo`; política definitiva de distribuição pendente. CA focalizada (`chest.test.js`). P: validação manual; golpe de abertura em espinhos/disparadores fora do certificado. Preexistentes vistos: `spike-runtime` falha em `recompensas` (poções em dobro); `functional-selection` sem flags. |
+| 15C.1 | 24/12: 15C validada manualmente (mecânicas aprovadas; proporção e sobreposição não). Baú a 70%, some após 1 s + fade de 400 ms, sólido até o fim. CA focalizada; P: validação manual. |
+| 15C.1 aprovada | 24/12: validação manual em runtime pelo usuário. |
+| 15D.1 | 24/12: provocação por dano na Aventura; CA focalizada. P: validação manual. 15D.2 aprovada no planejamento (04), não implementada. |
+| 15D.1 aprovada | 24/12: validação manual em runtime pelo usuário. |
+| 15D.2 | 24/12: chegada segura e primeira visita a 50%; CA focalizada. P: validação manual. |
+| 15D.2 aprovada | 24/12: validação manual em runtime; necromante e investida do diabinho decididos (04). |
+| 15D.3 | 24/12: travamento do escudeiro em quinas corrigido; CA focalizada. P: validação manual. |
+| 15E.1 | 24/12: sprites de equipamento e grimório; CA focalizada. P: validação manual. |
+| 15E.1.2 | 24/12: bota antilava disponível pela regra da origem, sem exigir lava vista; CA focalizada. P: validação manual. |
+| 15E.1.3 | 24/12: baús centralizados e sprite por categoria (inclusive bota antilava); CA focalizada. P: validação manual. |
+| 15E.1.4 | 24/12: tesouros 1,5× maiores (só visual); CA focalizada. P: validação manual. |
+| P: spike-runtime | Falha `recompensas` (duas poções onde o teste espera uma item): anterior e sem relação com as botas. |
+| P: navegação | Pequenos retrocessos de outros inimigos no desvio BFS: observados, fora de escopo. |
+| P: seed 28 (dif. 3) | `Environmental lava: invalid site` ao entrar na dungeon, também sem a 15D.2. |
 
-## Pendências verificáveis
 - Validar manualmente cenários 2002, 2019 (duas modalidades), 2024, poções/roleta; áudio, fade, joystick e browsers normais.
 - Campanha ampla 14F.3A não repetida; falhas históricas não reclassificadas. Fonte Medieval2/OldeEnglish.ttf e faixa na moldura LibreWolf headless observadas anteriormente; verificar antes de atribuir regressão.
 - Conferir estado de escudeiro elite, diabinho, tempo de reanimação e divergência grafo/layout; histórico não comprova que continuam abertos.

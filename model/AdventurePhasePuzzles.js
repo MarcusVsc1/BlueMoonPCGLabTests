@@ -88,11 +88,11 @@
     }
     // Multi-family opt-in. Each candidate uses the same directed native path,
     // with its own descriptor map. Only the winning trial is committed.
-    const familyPlans=Object.freeze({sokoban:['sokobanPlan',ensureSokobanPlan],mirrors:['activeMirrorPlan',ensureMirrorPlan],mimic:['activeMimicPlan',ensureMimicPlan],maze:['activeMazePlan',ensureMazePlan],'maze-passage':['activeMazePlan',ensureMazePlan],spikes:['activeSpikePlan',ensureSpikePlan]});
+    const familyPlans=Object.freeze({sokoban:['sokobanPlan',ensureSokobanPlan],mirrors:['activeMirrorPlan',ensureMirrorPlan],mimic:['activeMimicPlan',ensureMimicPlan],maze:['activeMazePlan',ensureMazePlan],'maze-passage':['activeMazePlan',ensureMazePlan],spikes:['activeSpikePlan',ensureSpikePlan],barriers:['activeBarrierPlan',ensureBarrierPlan],projectiles:['activeProjectilePlan',ensureProjectilePlan]});
     function multifamilySelection(t,i,cfg,deps){
         const level=cfg.naturalLevel, P=deps.BMAdventureSpikePatterns, S=deps.BMAdventurePuzzleFamilySelector;
         let winner=null;
-        const families=Object.keys(familyPlans).map(id=>({id,weight:1,
+        const families=Object.keys(familyPlans).filter(id=>id!=='barriers'&&id!=='projectiles').map(id=>({id,weight:1,
             variants:l=>id==='spikes'?Object.keys(P.models).filter(m=>P.eligible(m,l)):['native'],
             plan:(l,model)=>{
                 // Discard diagnostic caches too: a failed candidate cannot leave an
@@ -149,6 +149,23 @@
         const p=mimicPlan(t,i,cfg,deps,level);if(p?.status==='planned'){const d=t.descriptors.get(p.mapId);assertPuzzleClearance(t,d,p);const walls=deps.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,mimicGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(p.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null),mimicGeometry:Object.freeze({level,rect:p.rect,edits:p.edits.length,internalEdits:p.internalEdits.length})})}));}t.activeMimicPlan=p;
     }
     function activeMimicPlan(t,i,cfg,deps){if(phaseOf(t,i)!==0)return null;ensureMimicPlan(t,i,cfg,deps);return t.activeMimicPlan??null;}
+    // Alternating barriers exist only in the published registry (no directed diagnostic mode).
+    function ensureBarrierPlan(t,i,cfg,deps){
+        const level=cfg.barrierLevel,passage=!!cfg.barrierPassage;if(level==null||t.activeBarrierPlan||!t.graph||phaseOf(t,i)!==0)return;
+        const A=deps.BMAdventureBarrierPlan;if(!A)throw Error('Planejador de barreiras ausente');
+        const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>passage?n.role==='main':deps.BMAdventureMazePhasePlan.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg),projection:passage?'passage':'corner'});
+        const p=A.create({graph:t.graph,maps,seed:t.seed,level,passage,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        if(p.status==='planned'){const d=t.descriptors.get(p.mapId);assertPuzzleClearance(t,d,p);const walls=deps.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,barrierGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(p.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null),barrierGeometry:Object.freeze({level,rect:p.rect,edits:p.edits.length,internalEdits:p.internalEdits.length})})}));}t.activeBarrierPlan=p;
+    }
+    // Hostile shooters exist only in the published registry (no directed diagnostic mode).
+    function ensureProjectilePlan(t,i,cfg,deps){
+        const level=cfg.projectileLevel,passage=!!cfg.projectilePassage;if(level==null||t.activeProjectilePlan||!t.graph||phaseOf(t,i)!==0)return;
+        const A=deps.BMAdventureProjectilePlan;if(!A)throw Error('Planejador de disparadores ausente');
+        const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>passage?n.role==='main':deps.BMAdventureMazePhasePlan.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg),projection:passage?'passage':'corner'});
+        const p=A.create({graph:t.graph,maps,seed:t.seed,level,passage,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        if(p.status==='planned'){const d=t.descriptors.get(p.mapId);assertPuzzleClearance(t,d,p);const walls=deps.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,projectileGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(p.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null)})}));}
+        t.activeProjectilePlan=p;
+    }
     function ensureMirrorPlan(t,i,cfg,deps){
         if(cfg.naturalFamilies){naturalPuzzleSelection(t,i,cfg,deps);return;}
         const level=cfg.mirrorLevel;if(level==null||t.activeMirrorPlan||!t.graph||phaseOf(t,i)!==0)return;
@@ -170,7 +187,7 @@
     // to install sprites, award rewards, open portals and retain visited maps.
     // Distributed planning is a data-only diagnostic until scene publication supports
     // the registry. Candidate planners see the original topology and only free maps.
-    const plannerModules=Object.freeze({sokoban:'BMAdventureSokobanPhasePlan',mirrors:'BMAdventureMirrorPhasePlan',mimic:'BMAdventureMimicPhasePlan',maze:'BMAdventureMazePhasePlan','maze-passage':'BMAdventureMazePassagePlan',spikes:'BMAdventureSpikePhasePlan'});
+    const plannerModules=Object.freeze({sokoban:'BMAdventureSokobanPhasePlan',mirrors:'BMAdventureMirrorPhasePlan',mimic:'BMAdventureMimicPhasePlan',maze:'BMAdventureMazePhasePlan','maze-passage':'BMAdventureMazePassagePlan',spikes:'BMAdventureSpikePhasePlan',barriers:'BMAdventureBarrierPlan',projectiles:'BMAdventureProjectilePlan'});
     const skillOffers=()=>typeof module==='object'&&module.exports?require('./AdventureSkillOfferPolicy'):globalThis.BMAdventureSkillOfferPolicy;
     function distributePhase(t,i,cfg,deps,reserveSkillSources=0){
         const budget=cfg.puzzleBudget,level=cfg.naturalLevel,entries=[],slots=[],used=new Set(),familiesUsed=new Set(),P=deps.BMAdventureSpikePatterns,S=deps.BMAdventurePuzzleFamilySelector;
@@ -179,11 +196,11 @@
             const families=Object.keys(familyPlans).filter(id=>!familiesUsed.has(id));
             if(!families.length||used.size>=t.graph.count){slots.push({slot,status:'refused',reason:'capacity-exhausted',attempts:[]});break;}
             let winner=null;
-         const result=S.select({seed:t.seed+':phase:0'+(slot===1?'':':slot:'+slot),level,families:families.map(id=>({id,weight:1,variants:l=>id==='spikes'?Object.keys(P.models).filter(m=>P.eligible(m,l)):id==='mimic'?['native','passage']:['native'],plan:(l,model)=>{
-                const mimicPassage=id==='mimic'&&model==='passage';
-                if(reserveSkillSources>entries.length&&(!offers.supports(id)||mimicPassage))
+         const result=S.select({seed:t.seed+':phase:0'+(slot===1?'':':slot:'+slot),level,families:families.map(id=>({id,weight:1,variants:l=>id==='spikes'?Object.keys(P.models).filter(m=>P.eligible(m,l)):id==='mimic'||id==='barriers'||id==='projectiles'?['native','passage']:['native'],plan:(l,model)=>{
+                const mimicPassage=id==='mimic'&&model==='passage',barrierPassage=id==='barriers'&&model==='passage',projectilePassage=id==='projectiles'&&model==='passage';
+                if(reserveSkillSources>entries.length&&(!offers.supports(id)||mimicPassage||barrierPassage||projectilePassage))
                     return {status:'refused',reason:'skill-offer-minimum'};
-                const directed={...cfg,natural:false,naturalFamilies:false,naturalLevel:1,sokoban:id==='sokoban',mirrorLevel:id==='mirrors'?l:null,mimicLevel:id==='mimic'?l:null,mimicPassage,maze:id==='maze',passage:id==='maze-passage',spike:id==='spikes'?{level:l,model}:null};delete directed.puzzleBudget;
+                const directed={...cfg,natural:false,naturalFamilies:false,naturalLevel:1,sokoban:id==='sokoban',mirrorLevel:id==='mirrors'?l:null,mimicLevel:id==='mimic'?l:null,mimicPassage,barrierLevel:id==='barriers'?l:null,barrierPassage,projectileLevel:id==='projectiles'?l:null,projectilePassage,maze:id==='maze',passage:id==='maze-passage',spike:id==='spikes'?{level:l,model}:null};delete directed.puzzleBudget;
                 const trial=Planner.createBase(directed),name=mimicPassage?'BMAdventureMimicPassagePlan':plannerModules[id],nativePlanner=deps[name];
                 const restricted=slot===1?deps:{...deps,[name]:{...nativePlanner,create(args){const maps=args.maps.filter(m=>!used.has(m.id));return maps.length?nativePlanner.create({...args,maps}):Object.freeze({status:'refused',reason:'no-unreserved-candidate-map'});}}};
                 const [key,ensure]=familyPlans[id];ensure(trial,i,directed,restricted);const native=trial[key];
@@ -195,7 +212,7 @@
             if(result.status==='refused'){slots.push({slot,status:'refused',reason:result.reason,attempts:result.attempts});break;}
             if(!winner)throw Error('Missing distributed winner');
             const {family:ticket,model,attempts}=result,{native,descriptor}=winner,mapId=native.mapId;
-            const family=native.kind==='mimic-passage'?'mimic-passage':ticket;
+            const family=['mimic-passage','barriers-passage','projectiles-passage'].includes(native.kind)?native.kind:ticket;
             t.descriptors.set(mapId,descriptor);used.add(mapId);familiesUsed.add(ticket);
             entries.push({id:'phase:0:map:'+mapId+':'+family,slot,family,model,level,mapId,plan:native});slots.push({slot,status:'planned',id:entries.at(-1).id,attempts});
         }

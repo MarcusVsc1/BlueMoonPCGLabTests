@@ -5,7 +5,7 @@ const recipes=Object.freeze({necromante:Object.freeze({isolation:1.3,clearance:1
 function hash(s){let n=2166136261;for(const c of String(s)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}return (n>>>0)/4294967296;}
 const key=p=>`${p.x},${p.y}`, manhattan=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const immutable=a=>Object.freeze(a.map(Object.freeze));
-function place(m,{seed='0',id='',role='main',fields,sources={entries:[],portals:[],exits:[]},start=null,encounter=null,spatial=false,excludedCells=[],puzzlePlacement=null,placementAttempt=0}={}){
+function place(m,{seed='0',id='',role='main',fields,sources={entries:[],portals:[],exits:[]},start=null,encounter=null,spatial=false,excludedCells=[],puzzlePlacement=null,placementAttempt=0,enemyAllowed=null}={}){
  const structural=fields||I.structural(m,sources),anchors=[...sources.entries,...sources.portals,...sources.exits,...(start?[start]:[])],arrival=I.distance(m,anchors),reserved=new Set(anchors.map(key)),enemies=[],rewards=[],refusals=[],decisions=[];
  if(!Array.isArray(excludedCells)||excludedCells.some(p=>!p||!Number.isSafeInteger(p.x)||!Number.isSafeInteger(p.y)||m[p.y]?.[p.x]!==0))throw Error("Exclusao de puzzle invalida");
  const puzzleExclusions=new Set(excludedCells.map(key));
@@ -21,7 +21,7 @@ function place(m,{seed='0',id='',role='main',fields,sources={entries:[],portals:
   const score=I.combine(m,Object.entries(weights).map(([name,weight])=>({field:layers[name],weight})));
   // Hard exclusion: every possible arrival/portal, even if currently locked. No wall, overlap or adjacent spawn.
   if(!staticPools.has(kind))staticPools.set(kind,floor.filter(p=>(kind!=='necromante'||(structural.clearance[p.y][p.x]>=C.entries.necromante.minClearance&&[-1,0,1].every(dy=>[-1,0,1].every(dx=>m[p.y+dy]?.[p.x+dx]===0))))&&(kind!=='escudeiro'||(structural.clearance[p.y][p.x]>=C.entries.escudeiro.minClearance&&[-1,0,1].every(dy=>[-1,0,1].every(dx=>m[p.y+dy]?.[p.x+dx]===0))))&&(!puzzleRules||puzzleRules.allows(kind,p))&&!reserved.has(key(p))&&!puzzleExclusions.has(key(p))&&(!puzzleExclusions.size||!["escudeiro","necromante"].includes(kind)||[-1,0,1].every(dy=>[-1,0,1].every(dx=>!puzzleExclusions.has(key({x:p.x+dx,y:p.y+dy})))))&&arrival[p.y][p.x]!==null&&arrival[p.y][p.x]>=4&&anchors.every(a=>manhattan(a,p)>=3)));
-  const eligible=staticPools.get(kind).filter(p=>!occupied.some(a=>manhattan(a,p)<3)&&(spacing[p.y][p.x]===null||spacing[p.y][p.x]>=4));
+  const eligible=staticPools.get(kind).filter(p=>(!enemyAllowed||kind==='recovery'||enemyAllowed(p))&&!occupied.some(a=>manhattan(a,p)<3)&&(spacing[p.y][p.x]===null||spacing[p.y][p.x]>=4));
   const preferred=eligible.filter(p=>structural.clearance[p.y][p.x]>=2),pool=preferred.length?preferred:eligible;
   if(!pool.length){refusals.push({kind,reason:'no-safe-cell'});return null;}
   const links=spatial&&kind!=='recovery'?S.partners(m,kind,enemies,encounter):[];
@@ -53,5 +53,28 @@ function planOnce(m,opts={}){
 }
 // Bounded recovery only for the new spatial policy. Keep every safety predicate, roster and reward RNG.
 function plan(m,opts={}){if(!opts.fields)opts={...opts,fields:I.structural(m,opts.sources)};const original=planOnce(m,opts);if(!opts.retryPlacement||!original.refusals.length)return original;for(let attempt=1;attempt<=8;attempt++){const candidate=planOnce(m,{...opts,placementAttempt:attempt});if(!candidate.refusals.length&&candidate.enemies.length===(opts.encounter?.roster.length??2)&&candidate.rewards.length===(opts.role==='optional'?1:0))return Object.freeze({...candidate,placementRecovery:Object.freeze({attempt,originalRefusals:original.refusals})});}return original;}
-return Object.freeze({recipes,plan});
+// 15D.2: first combat map. No enemy may start within spontaneous aggro of Lyra's arrival; the
+// arrival moves before the roster shrinks. `start` is the planned tile, `startPoint` its pixels.
+function planSafeArrival(m,{startPoint,...opts}){
+ const z=32,{start,sources}=opts,same=(a,b)=>a.x===b.x&&a.y===b.y,floor=(x,y)=>m[y]?.[x]===0;
+ const portals=sources.portals,total=opts.encounter?.roster.length??2;
+ const safeFrom=px=>p=>!C.provokes(Math.hypot(p.x*z+z/2-px.x,p.y*z+z/2-px.y),z);
+ const run=(tile,px)=>{const moved=!same(tile,start),entries=moved?[...sources.entries.filter(p=>!same(p,start)),tile]:sources.entries;
+  return plan(m,{...opts,start:tile,sources:{...sources,entries},...(moved?{fields:undefined}:{}),enemyAllowed:safeFrom(px)});};
+ let best={plan:run(start,startPoint),point:startPoint};
+ if(best.plan.enemies.length<total){
+  // Reachable floor only; a moved arrival also needs open surroundings and distance from portals.
+  const seen=new Set([key(start)]),queue=[start],cells=[];
+  for(let i=0;i<queue.length;i++){const p=queue[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const q={x:p.x+dx,y:p.y+dy};if(floor(q.x,q.y)&&!seen.has(key(q))){seen.add(key(q));queue.push(q);}}}
+  for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(floor(x,y))cells.push({x,y});
+  const excluded=new Set((opts.excludedCells??[]).map(key));
+  const candidates=queue.filter(p=>!same(p,start)&&!excluded.has(key(p))&&portals.every(q=>manhattan(p,q)>=3)&&[-1,0,1].every(dy=>[-1,0,1].every(dx=>floor(p.x+dx,p.y+dy))))
+   .map(p=>{const point={x:p.x*z+z/2,y:p.y*z+z/2};return {p,point,room:cells.filter(safeFrom(point)).length};})
+   .sort((a,b)=>b.room-a.room||manhattan(a.p,start)-manhattan(b.p,start)||a.p.y-b.p.y||a.p.x-b.p.x);
+  for(const c of candidates){const next=run(c.p,c.point);if(next.enemies.length>best.plan.enemies.length)best={plan:next,point:c.point};if(best.plan.enemies.length===total)break;}
+ }
+ if(!best.plan.enemies.length)throw Error('Primeiro mapa de combate sem posicao segura para nenhum inimigo: '+opts.id);
+ return Object.freeze({...best.plan,arrival:Object.freeze({x:best.point.x,y:best.point.y,moved:best.point!==startPoint,planned:total})});
+}
+return Object.freeze({recipes,plan,planSafeArrival});
 });

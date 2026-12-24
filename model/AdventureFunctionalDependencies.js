@@ -1,8 +1,8 @@
 /* Functional dependencies on the certified phase component graph.
  * No RNG, scene mutation, reward delivery, or natural selection. */
 (function(root,factory){const c=typeof module==='object'&&module.exports;const api=factory(n=>c?require('./'+n):root['BM'+n]);if(c)module.exports=api;else root.BMAdventureFunctionalDependencies=api;})(globalThis,function(get){'use strict';
-const ck=(v,m)=>{if(!v)throw Error('Functional dependencies: '+m);},eligible=(e,k)=>e&&['sokoban','mirrors','mimic','maze','spikes'].includes(e.family)&&!(k==='lever'&&e.family==='maze'),edge=(a,b)=>a<b?a+':'+b:b+':'+a;
-const directed=p=>!!(p.keyDoor?.status==='planned'&&(p.keyDoor.doors??[p.keyDoor.door]).some(d=>d?.rewardSource)||p.environment?.status==='planned'&&/:lava:reward-(?:optional|lever(?:-sokoban|-mirrors|-mimic)?)$/.test(p.environment.plan?.seed??'')||p.lever?.status==='planned'&&p.lever.rewardSource);
+const ck=(v,m)=>{if(!v)throw Error('Functional dependencies: '+m);},eligible=(e,k)=>e&&['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles'].includes(e.family)&&!(k==='lever'&&['maze','projectiles'].includes(e.family)),edge=(a,b)=>a<b?a+':'+b:b+':'+a;
+const directed=p=>!!(p.keyDoor?.status==='planned'&&(p.keyDoor.doors??[p.keyDoor.door]).some(d=>d?.rewardSource)||p.environment?.status==='planned'&&/:lava:reward-(?:optional|lever(?:-sokoban|-mirrors|-mimic|-barriers)?)$/.test(p.environment.plan?.seed??'')||p.lever?.status==='planned'&&p.lever.rewardSource);
 function bindings(pkg){
  const out=[],sources=new Set(),targets=new Set(),maps=new Set();
  const add=(mapId,kind,id,targetMap,source,adapter)=>{
@@ -16,7 +16,7 @@ function bindings(pkg){
  if(pkg.keyDoor?.status==='planned')for(const d of pkg.keyDoor.doors??[pkg.keyDoor.door])if(d?.rewardSource)add(d.keyMap,'key',d.id,d.targetMap,d.rewardSource,'key');
  const env=pkg.environment?.status==='planned'?pkg.environment.plan:null,mode=env?.seed?.split(':lava:').at(-1);
  if(mode==='reward-optional'){ck(env.boots,'missing boots');add(env.boots.mapId,'boots',env.boots.id,env.boots.mapId,null,'boots');}
- if(/^reward-lever(?:-sokoban|-mirrors|-mimic)?$/.test(mode??'')){
+ if(/^reward-lever(?:-sokoban|-mirrors|-mimic|-barriers)?$/.test(mode??'')){
   const m=env.mechanisms?.[0];ck(env.mechanisms?.length===1&&m.kind==='puzzle'&&m.activation==='unlock'&&m.cell&&m.puzzleId&&m.puzzleMapId===m.mapId,'invalid drain source');
   add(m.mapId,'lever','lava-device:'+m.mapId,m.mapId,m.puzzleId,'lava-device');ck(out.at(-1).family===m.family&&m.family===(mode==='reward-lever'?'spikes':mode.slice(13)),'drain family');
  }

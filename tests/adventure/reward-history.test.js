@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
+const {pinPreBarrierFamilies:pinned}=require('../core/adventure-flow');
 const path = require('node:path');
 const vm = require('node:vm');
 const History = require('../../model/AdventureRewardHistory');
@@ -161,6 +162,10 @@ function runtime(kind, families) {
             }else item=BMAdventureSpikeRuntime.record(s).item;
             assert(item.props.skillRewardId);
             assert.equal(row().available,1);
+            if(item._bmChestLocked){ // open its chest (15C) before collecting
+                at(item.x,item.y);s.spritesT.push({props:{modelo:'espada'},colidiuCom:()=>true,mover(){}});
+                BMAdventureChest.update(s,0);s.spritesT.pop();for(let i=0;i<40;i++)BMAdventureChest.update(s,1/60);
+            }
             if(family==='spikes')assert.equal(row().sourceCompleted,false);
             assert.equal(R.request(s,item.props.skillRewardId),null);
             s.pc.imune=99;
@@ -401,6 +406,9 @@ function runtime(kind, families) {
         const item=locate(), site=BMAdventurePuzzleRewardSpatial.resolve(s,family,rec.plan);
         check(item&&reward().state==='available'&&!reward().sourceCompleted&&!rec.item&&
             item.x===site.x&&item.y===site.y,`${first.type} de ${family} disponível na montagem na âncora do puzzle`);
+        // Open its chest (15C) standing on it, so nothing slides before the draw checks.
+        at(item.x,item.y);BMAdventureChest.sync(s);s.spritesT.push({props:{modelo:'espada'},colidiuCom:()=>true,mover(){}});
+        BMAdventureChest.update(s,0);s.spritesT.pop();for(let i=0;i<40;i++)BMAdventureChest.update(s,1/60);
         if(kind==='spikes-key'){
             at(item.x,item.y);
             const paint=item.desenhar;
@@ -409,10 +417,10 @@ function runtime(kind, families) {
                 try{s.desenhar();}finally{item.desenhar=paint;}
             });
         }else if(!isKey){
-            const label=s.ctx.fillText;
+            const paintOffer=bmDesenharTesouro;
             drawnAboveSpikes(rec.spikes.at(-1),order=>{
-                s.ctx.fillText=function(text,...args){if(text===item.item.name)order.push('reward');return label.call(this,text,...args);};
-                try{s.desenhar();BMAdventureEquipmentMenu.drawOffers(s);}finally{s.ctx.fillText=label;}
+                bmDesenharTesouro=(...args)=>{order.push('reward');return paintOffer(...args);};
+                try{s.desenhar();BMAdventureEquipmentMenu.drawOffers(s);}finally{bmDesenharTesouro=paintOffer;}
             });
         }
         go(route.at(-2));go(first.map);
@@ -450,12 +458,12 @@ function runtime(kind, families) {
         assert.deepEqual(stageHearts(),hearts);
         assert.equal(offer.x,(plan.layout.reward[0]+.5)*32);
         assert.equal(offer.y,(plan.layout.reward[1]+.5)*32);
-        const originalAlpha=s.ctx.globalAlpha,originalDraw=s.ctx.fillText,alpha=[];
-        s.ctx.fillText=function(text,...args){if(text===offer.item.name)alpha.push(this.globalAlpha);return originalDraw.call(this,text,...args);};
+        const originalAlpha=s.ctx.globalAlpha,originalDraw=bmDesenharTesouro,alpha=[];
+        bmDesenharTesouro=(c,...args)=>{alpha.push(c.globalAlpha);return originalDraw(c,...args);};
         try{
             s.ctx.globalAlpha=1;
             for(const age of [0,.175,.35]){rec.rewardAge=age;BMAdventureEquipmentMenu.drawOffers(s);}
-        }finally{Object.assign(s.ctx,{globalAlpha:originalAlpha,fillText:originalDraw});}
+        }finally{s.ctx.globalAlpha=originalAlpha;bmDesenharTesouro=originalDraw;}
         assert.deepEqual(alpha,[0,.5,1],'a oferta de botas usa o fade nativo do Mímico');
         go(route.at(-2));go(loot.map);
         assert.equal(offers().find(o=>o.item.id===loot.dependency.targetId),offer);
@@ -701,7 +709,7 @@ function test(root = path.resolve(__dirname,'../..'), deliveryOnly=false, sokoba
         drain,...atMount,
          [3,potion,'mana-potion']);
     for(const [seed,query,kind] of cases) {
-        const c=load(seed,12,true,query);
+        const c=pinned(load(seed,12,true,query));
         c.assert=assert;
         result[kind]={seed,query,...vm.runInContext(`(${runtime.toString()})(${JSON.stringify(kind)})`,c,{timeout:180000})};
     }
@@ -716,7 +724,7 @@ function test(root = path.resolve(__dirname,'../..'), deliveryOnly=false, sokoba
         const refused=registry.slots.filter(slot=>slot.status==='refused').length;
         const records=bmAdventureRewards().opportunities.filter(row=>row.family);
         assert(refused>0);
-        assert.equal(records.length,registry.entries.filter(entry=>entry.family!=='maze-passage').length);
+        assert.equal(records.length,registry.entries.filter(entry=>!entry.family.endsWith('-passage')).length);
         assert(records.every(row=>registry.entries.some(entry=>entry.id===row.source)));
         return {refused,materialRecords:records.length};
     })()`,refused,{timeout:180000})};
@@ -734,7 +742,7 @@ function testMaterial(root = path.resolve(__dirname,'../..')) {
         [55,base.replace('Difficulty=3','Difficulty=5')+'&bmAdventureTheme=santuario',['maze-passage']]
     ];
     return cases.map(([seed,query,families])=>{
-        const c = load(seed,12,true,query);
+        const c = pinned(load(seed,12,true,query));
         c.assert = assert;
         const results = vm.runInContext(`(${runtime})('material',${JSON.stringify(families)})`,c,{timeout:30000});
         return {seed,results};
@@ -749,7 +757,7 @@ function testPuzzleSkills(root = path.resolve(__dirname,'../..')) {
     ];
     const results=cases.map(([seed,theme,level,families])=>{
         const query=`bmAdventureTheme=${theme}&bmAdventureDifficulty=3&bmAdventureBudget=tactical&bmAdventurePuzzle=distributed&bmAdventurePuzzleBudget=3&bmAdventurePuzzleLevel=${level}&bmAdventurePlanning=sync`;
-        const c=load(seed,12,true,query);
+        const c=pinned(load(seed,12,true,query));
         c.assert=assert;
         return {seed,level,claimed:vm.runInContext(`(${runtime})('puzzle-skills',${JSON.stringify(families)})`,c,{timeout:30000})};
     });

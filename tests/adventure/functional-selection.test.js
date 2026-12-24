@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
+const {pinPreBarrierFamilies:pinned}=require('../core/adventure-flow');
 const path=require('node:path');
 const vm=require('node:vm');
 const {createLoader}=require('../core/game-loader');
@@ -155,7 +156,7 @@ function inspect(expected,skillsOnly) {
 function test(root=path.resolve(__dirname,'../..'),skillsOnly=false){
     const load=createLoader(root,{preparation:'current'});
     return cases.filter(spec=>!skillsOnly||[55,113].includes(spec.seed)).map(spec=>{
-        const query=queryFor(spec,'sync'), context=load(spec.seed,12,true,query.replace(/^seed=[^&]+&/,''));
+        const query=queryFor(spec,'sync'), context=pinned(load(spec.seed,12,true,query.replace(/^seed=[^&]+&/,'')));
         context.assert=assert;
         const result=vm.runInContext(`(${inspect})(${JSON.stringify(spec)},${skillsOnly})`,context,{timeout:30000});
         return {...spec,query,...result};
@@ -228,7 +229,7 @@ function testSaturation(root=path.resolve(__dirname,'../..')){
 }
 function testStructuralMinimum(root=path.resolve(__dirname,'../..')){
     const spec={seed:1076,theme:'santuario',difficulty:1};
-    const context=createLoader(root,{preparation:'current'})(spec.seed,12,false,queryFor(spec,'sync').replace(/^seed=[^&]+&/,''));
+    const context=pinned(createLoader(root,{preparation:'current'})(spec.seed,12,false,queryFor(spec,'sync').replace(/^seed=[^&]+&/,'')));
     context.assert=assert;
     return vm.runInContext(`(()=>{
         const s=cena1, material=BMAdventurePhaseMaterialization, P=BMAdventurePlanningProtocol;

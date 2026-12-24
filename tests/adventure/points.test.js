@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),path=require('node:path'),vm=require('node:vm');
 const A=require('../../model/AdventureAttributePreview'),P=require('../../model/AdventureProgression'),C=require('../../model/AdventureCombat'),E=require('../../model/AdventureEquipment'),S=require('../../model/AdventureSkills'),M=require('../../utils/AdventureCharacterMenu'),H=require('../../utils/AdventureHUD');
+globalThis.location={search:'?bmAdventureEquipment=demo'}; // fixed offers are debug-only test data
 function make(demo=false){const s={_bmMode:'adventure',stageIndex:4,_bmAdventure:{stageIndex:4,attributePointsDemo:demo},pc:{vidas:7,maxVidas:7,mana:50,maxMana:50,x:100,y:100},spritesE:[],estagio:{sprites:[]},toRemove:[],w:860,h:640,assets:{img:()=>null}};C.initialize(s);return s;}
 function unit(){const s=make(),points=()=>A.snapshot(s).points,total=()=>A.snapshot(s).total;assert.equal(points(),0);assert.equal(total(),0);assert(!A.allocate(s,'hp'));assert(!A.reset(s));s.pc.vidas=60;s.pc.mana=11;P.grant(s,99);assert.equal(points(),0);P.grant(s,1);assert.equal(points(),3);assert.equal(total(),3);assert.deepEqual([s.pc.vidas,s.pc.maxVidas,s.pc.mana],[60,110,11]);
  const enemy={props:{tipo:'npc'},vidas:1};s.estagio.sprites.push(enemy);assert(A.canAllocate(s));s.spritesE.push(enemy);s.estagio.sprites=[];assert(A.canAllocate(s));assert.equal(points(),3);
