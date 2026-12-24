@@ -1,5 +1,13 @@
 /* Passage allocation after existing agents, using the shared mimic lottery ticket. */
 class MimicPathAgent {
+  static plan(input){return BMMimicPathPlanner.plan(input);}
+  static split(graph,room,start){return BMMimicPathPlanner.split(graph,room,start);}
+  static mount(scene,stage,room,layout,options){
+    const map=stage.mapa;
+    for(const [x,y] of [...layout.walls,layout.gate])map.cells[x][y].tipo=6;
+    for(const {portal:[x,y]} of layout.exits)map.cells[x][y].tipo=13;
+    return BMMimicDungeonRuntime.mountPath(scene,stage,room,layout,options);
+  }
  constructor(manager,ordered,opts){Object.assign(this,{manager,ordered,opts,stage:gerenciador.estagios[0],scene:cena1,attempts:[],rooms:[],plans:new Map()});this.map=this.stage.mapa;}
  geometry(room){const graph=this.manager.mapGraph;if(!PathAgent.inspect(graph,room,this.opts).potential||room.bmPassageMaze||room.bmBarrier||room.bmAbyssPlan||room.bmMirror||room.bmMimic||room.tag?.auxiliar!=='CombatRoom')return null;
  const split=BMMimicPathPlanner.split(graph,room,this.opts.initialRoom);if(!split)return null;const b=room.cells[0],w=room.roomWidth,h=room.roomHeight,z=this.map.SIZE;if(z!==32||w>10||h>10)return null;
@@ -21,12 +29,11 @@ class MimicPathAgent {
     if(budget&&this.manager.mapGraph.getNeighbors(room).some(n=>n!==donor&&['MimicPuzzleAgent','MimicPathAgent'].includes(n.tag?.auxiliar)))continue;
     const g=this.geometry(room);if(!g)continue;remaining--;tried.add(room);
     const level=Math.max(1,Math.min(4,Math.ceil(Number(this.manager.calcularNivel(this.ordered.indexOf(room),this.ordered.length-2))||1))),start=Date.now();
-    const r=BMMimicPathPlanner.plan({...g,seed:`${seedValueURL}:mimic-path:${room.roomId}:${level}`,level,collision:CollisionSystem,body});
+     const r=MimicPathAgent.plan({...g,seed:`${seedValueURL}:mimic-path:${room.roomId}:${level}`,level,collision:CollisionSystem,body});
     const attempt={roomId:room.roomId,level,connections:g.exits.length+1,accepted:r.accepted,attempts:r.attempts,failures:r.failures,reason:r.reason,ms:Date.now()-start,...(ticket?{donorId:ticket.donorId}:{})};this.attempts.push(attempt);if(!r.accepted)continue;
     // A successful path spends its donor's single native ticket. Preserve the donor's resource via ordinary auxiliary replacement, never another late-only family ticket.
     if(donor){this.manager.replaceAuxiliaryTag(donor,budget.aux,{...this.manager.defaultReplacementPolicy('MimicPuzzleAgent'),markReallocated:true});ticket.outcome='path';ticket.roomId=room.roomId;ticket.replacement=donor.tag.auxiliar;}
-    const f=r.layout;for(const [x,y] of [...f.walls,f.gate])this.map.cells[x][y].tipo=6;for(const {portal:[x,y]} of f.exits)this.map.cells[x][y].tipo=13;
-    const runtime=BMMimicDungeonRuntime.mountPath(this.scene,this.stage,room,f);room.bmMimic={level,layout:f,inputs:r.inputs,native:r.native,difficulty:r.difficulty};room.tag={tipo:'pathAgent',subTipo:'MimicPassage',auxiliar:'MimicPathAgent'};this.plans.set(room,runtime);
+     const f=r.layout,runtime=MimicPathAgent.mount(this.scene,this.stage,room,f);room.bmMimic={level,layout:f,inputs:r.inputs,native:r.native,difficulty:r.difficulty};room.tag={tipo:'pathAgent',subTipo:'MimicPassage',auxiliar:'MimicPathAgent'};this.plans.set(room,runtime);
     this.rooms.push({roomId:room.roomId,level,connections:g.exits.length+1,entrance:g.portal,exits:g.exits,style:f.style,mode:f.mode,kind:f.objective.kind,metrics:r.metrics,...(ticket?{donorId:ticket.donorId}:{})});break;
    }
   }

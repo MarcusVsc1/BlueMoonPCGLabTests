@@ -48,7 +48,23 @@ function registerPreview(scene,st){states.set(scene,st);}
 function unregisterPreview(scene,st){if(states.get(scene)===st)states.delete(scene);}
 function owns(p,st){return owned.get(p)===st;}
 function installCollision(C){installCleanup(C);installMirrors(C);}
-function status(s,roomId){const st=roomId!==undefined?regionsFor(s).find(r=>r.roomId===roomId):stateFor(s);return st?{manualMode:st.manualMode??null,enemies:(st.enemies||[]).map(e=>({type:st.enemyType,x:e.x,y:e.y,vidas:e.vidas,alive:e.vidas>0&&s.spritesE.includes(e)})),time:st.time,shots:st.shots,hits:st.hits,exits:st.exits,live:s.spritesTE.filter(p=>owned.get(p)===st&&!p._collisionExpired).length,bounds:st.bounds,reflections:st.reflections,rotations:st.rotations,absorptions:st.absorptions,cycles:st.cycles,limits:st.limits,fades:mirrorFades(s).length,mirrors:st.mirrors.map(m=>({...m})),receivers:(st.receivers||[]).map(r=>({...r})),receiverHits:st.receiverHits||0,activated:(st.receivers||[]).filter(r=>r.active).length,allReceiversActive:!!st.receivers?.length&&st.receivers.every(r=>r.active),completed:!!st.completed,rewardError:st.rewardError??null,completedAt:st.completedAt??null,reward:st.reward?{x:st.reward.x,y:st.reward.y,released:st.reward?.released??false,collected:st.dungeon?!!s.inventory?.hidden(st.reward.sprite):st.reward.released&&!s.spritesPoder?.includes(st.reward.sprite)}:null,target:st.target?{x:st.target.x,y:st.target.y,vidas:st.target.vidas}:null}:null;}
+ function status(s,roomId){
+  const st=roomId!==undefined?regionsFor(s).find(r=>r.roomId===roomId):stateFor(s);
+  if(!st)return null;
+  const r=st.reward;
+  const reward=r?{x:r.x,y:r.y,released:r.released??false,collected:st.dungeon
+   ?(r.items??[r.sprite]).every(item=>s.inventory?.hidden(item) ||
+     !!(item?.props?.skillRewardId&&r.released&&!r.stage.sprites.includes(item)))
+   :r.released&&!s.spritesPoder?.includes(r.sprite)}:null;
+  return {manualMode:st.manualMode??null,enemies:(st.enemies||[]).map(e=>({type:st.enemyType,x:e.x,y:e.y,vidas:e.vidas,alive:e.vidas>0&&s.spritesE.includes(e)})),
+   time:st.time,shots:st.shots,hits:st.hits,exits:st.exits,live:s.spritesTE.filter(p=>owned.get(p)===st&&!p._collisionExpired).length,
+   bounds:st.bounds,reflections:st.reflections,rotations:st.rotations,absorptions:st.absorptions,cycles:st.cycles,
+   limits:st.limits,fades:mirrorFades(s).length,mirrors:st.mirrors.map(m=>({...m})),receivers:(st.receivers||[]).map(r=>({...r})),
+   receiverHits:st.receiverHits||0,activated:(st.receivers||[]).filter(r=>r.active).length,
+   allReceiversActive:!!st.receivers?.length&&st.receivers.every(r=>r.active),completed:!!st.completed,
+   rewardError:st.rewardError??null,completedAt:st.completedAt??null,reward,
+   target:st.target?{x:st.target.x,y:st.target.y,vidas:st.target.vidas}:null};
+ }
 // Four one-sided faces in clockwise order. Direction codes are travel directions.
 function isPlayerFire(p){return p.props?.tipo==='tiro'&&p.props?.modelo==='fireball';}
 function mirrorHit(p,m,d,distance,C){const a=C.box(p),horizontal=d.x!==0,axis=horizontal?'x':'y',cross=horizontal?'y':'x',sign=d[axis],half=(horizontal?a.h:a.w)/2+m.size/2;
@@ -149,7 +165,12 @@ function completeIfReady(scene,st,C){if(!st.completionEnabled||st.completed||!st
 function updateReward(scene,st,C){const r=st.reward;if(!st.completed||!r||r.released||scene.map!==st.map||scene.pc!==st.pc||scene.estagio!==r.stage||st.time-st.completedAt+EPS<COMPLETION.seconds)return false;
   if(r.release){r.released=r.release(scene)===true;return r.released;}
   if(st.dungeon){
-  const list=r.stage.sprites;if(!list.includes(r.sprite))list.push(r.sprite);r.released=true;C.sync(r.sprite,scene.map);return true;
+   const list=r.stage.sprites;
+   for(const item of r.items??[r.sprite]){
+    if(!list.includes(item))list.push(item);
+    C.sync(item,scene.map);
+   }
+   r.released=true;return true;
  }
  return st.releaseReward?st.releaseReward(scene,st,C):false;
 }

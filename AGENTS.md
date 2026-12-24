@@ -59,3 +59,13 @@ Diretório: `C:\Users\Marcus\Documents\BlueMoonPCGLabTests`.
 - Atualize apenas os documentos pertinentes ao concluir trabalho autorizado. Registre data, evidência, escopo e status de forma concisa. Use as seções pertinentes do protocolo de `memory/11-*`.
 - Não promova proposta a decisão nem teste automatizado a aprovação manual. Código local e testes descrevem a implementação, não autorizam mudanças de design. Consulte `memory/08-fontes.md` quando necessário.
 - Não avance de marco sem autorização. Se houver trabalho pendente, registre-o claramente para continuidade por outro agente.
+
+## Economia de validação
+
+- Preservar um contrato existente não implica recertificá-lo a cada alteração.
+- Execute somente testes diretamente relacionados ao código modificado.
+- Priorize testes existentes. Não crie novas suítes quando a cobertura atual for suficiente.
+- Não execute campanhas de seeds, testes completos de navegador ou auditorias abrangentes sem solicitação explícita.
+- A validação manual pelo usuário é suficiente para aspectos visuais e de jogabilidade diretamente observáveis.
+- Não repita testes já aprovados quando o código correspondente não tiver sido alterado.
+- Certificações amplas ficam reservadas ao encerramento de marcos expressamente designados.

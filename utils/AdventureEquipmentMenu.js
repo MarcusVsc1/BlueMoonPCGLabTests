@@ -15,10 +15,13 @@
   const x=position.x-scene.cameraX,y=position.y-scene.cameraY;
   icon(c,scene,slot,x-16,y-16,32,c.globalAlpha);if(label)txt(c,label,x,y+25,11,color.gold,'center',true);
  }
- function drawOffers(scene){if(!model.active(scene))return;const c=scene.ctx;c.save();try{
+ function drawOffers(scene,mazeFog){if(!model.active(scene))return;const c=scene.ctx;c.save();try{
   c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
-  const rewards=globalThis.BMAdventureFunctionalRewardRuntime;
-  for(const o of model.available(scene)){
+   const rewards=globalThis.BMAdventureFunctionalRewardRuntime;
+   const maze=!!rewards?.replaces(scene,'maze');
+   for(const o of model.available(scene)){
+    const underFog=maze&&rewards.bound(scene,'boots',o.item.id);
+    if(underFog!==!!mazeFog||underFog&&!globalThis.BMAdventureMazeRuntime.rewardVisible(scene,o,mazeFog))continue;
    const draw=()=>drawOffer(scene,c,o,o.item.slot,o.item.id.startsWith('lava-')?o.item.name:model.labels[o.item.slot]);
    if(rewards)rewards.drawReward(scene,o.item.id,c,draw);else draw();
   }

@@ -13,7 +13,9 @@ return function loadGame(seed,rooms,control=false,extraQuery=""){
  const c=vm.createContext(sandbox);for(const m of html.matchAll(/<script\s+src="([^"?]+)[^"]*"\s*><\/script>/g)){const name=m[1];if(skipMirrorLab&&name==='utils/MagicProjectileLab.js'||skipMirrorDiagnostics&&name==='utils/MirrorDiagnostics.js')continue;vm.runInContext(source(name),c,{filename:name});}
  const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1].replace('inicializarComParametroDeSala()','/* disabled automatic startup in headless generation */').replace('BMGameOver.bootTitle(cena1);','/* no title rendering */');
  vm.runInContext(inline,c,{filename:'index.inline.js'});
- vm.runInContext('globalThis.BMTestEnterDungeon = ('+require('./adventure-flow').enterDungeon.toString()+');',c,{filename:'tests/core/adventure-flow.js'});
+ const {enterDungeon,claimPuzzleSkill}=require('./adventure-flow');
+ vm.runInContext(`globalThis.BMTestEnterDungeon = (${enterDungeon}); globalThis.BMTestClaimPuzzleSkill = (${claimPuzzleSkill});`,
+     c,{filename:'tests/core/adventure-flow.js'});
  return c;
 };}
 module.exports={createLoader};

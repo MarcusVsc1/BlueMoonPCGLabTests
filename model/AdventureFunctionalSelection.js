@@ -5,7 +5,7 @@
     if(common)module.exports=api;else root.BMAdventureFunctionalSelection=api;
 })(globalThis,function(get){
     'use strict';
-    const version='functional-selection-v1', maxAttempts=40;
+    const version='functional-selection-v3', maxAttempts=40;
     const priority=['key-door','lever','lava'];
     const fields={'key-door':'keyDoor',lever:'lever',lava:'environment'};
     const drainModes={spikes:'reward-lever',sokoban:'reward-lever-sokoban',
@@ -66,30 +66,53 @@
     function select(input,base){
         const policy=requests(input);
         const registry=get('AdventureObstacleBudgetPlan').checkBase(base,policy.seed,policy.budget);
-        const spatial=get('AdventurePuzzleRewardSpatial');
-        const entries=registry.entries.filter(e=>e.mapId!==base.graph.entry&&e.mapId!==base.graph.exit&&spatial.supports(e.family))
+        const skillOffers=get('AdventureSkillOfferPolicy');
+        const materialEntries=skillOffers.eligible(registry.entries);
+        const entries=materialEntries.filter(e=>e.mapId!==base.graph.entry&&e.mapId!==base.graph.exit)
             .sort((a,b)=>a.level-b.level||a.slot-b.slot);
         const byId=new Map(entries.map(e=>[e.id,e])), attempts=[], cache=new Map();
         function reject(request,choices,reason,issues=[]){
             attempts.push({request,choices,status:'refused',reason,issues});
             return null;
         }
+        function evaluate(choices,overlays){
+            const trial=get('AdventureObstacleJointPlan').certifyFunctional(base,overlays);
+            if(trial.status!=='planned')return {reason:trial.reason,issues:trial.detail.issues};
+            const functional=get('AdventureFunctionalDependencies').analyze({...base,...overlays});
+            if(!functional.valid)return {reason:'functional-dependencies',issues:functional.issues};
+            const required=(functional.omissions??[]).filter(o=>!o.exitReachable).map(o=>o.source);
+            if(required.some(source=>byId.get(source).level>2))
+                return {reason:'mandatory-source-above-level-2',issues:required};
+            if(overlays.keyDoor?.door.targetComponent===base.graph.exit&&
+                !required.includes(overlays.keyDoor.door.rewardSource))return {reason:'mandatory-source-bypass'};
+            return {overlays,selected:choices,proof:{...trial.proof,functional,required}};
+        }
         function search(request,choices,overlays){
             if(attempts.length>=maxAttempts)return null;
             const id=request[choices.length];
             if(!id){
-                const trial=get('AdventureObstacleJointPlan').certifyFunctional(base,overlays);
-                if(trial.status!=='planned')return reject(request,choices,trial.reason,trial.detail.issues);
-                const functional=get('AdventureFunctionalDependencies').analyze({...base,...overlays});
-                if(!functional.valid)return reject(request,choices,'functional-dependencies',functional.issues);
-                const required=functional.omissions.filter(o=>!o.exitReachable).map(o=>o.source);
-                if(required.some(source=>byId.get(source).level>2))
-                    return reject(request,choices,'mandatory-source-above-level-2',required);
-                if(overlays.keyDoor?.door.targetComponent===base.graph.exit&&
-                    !required.includes(overlays.keyDoor.door.rewardSource))
-                    return reject(request,choices,'mandatory-source-bypass');
-                attempts.push({request,choices,status:'planned',reason:null,issues:[]});
-                return {overlays,selected:choices,proof:{...trial.proof,functional,required}};
+                let result=evaluate(choices,overlays);
+                if(result.reason)return reject(request,choices,result.reason,result.issues);
+                const {required,functional}=result.proof;
+                if(functional.bindings.length===materialEntries.length&&required.length<choices.length){
+                    // Reuse the existing family priority and certify each smaller draft from scratch.
+                    result=null;
+                    for(const choice of [...choices].reverse()){
+                        if(required.includes(choice.source))continue;
+                        const kept=choices.filter(c=>c!==choice);
+                        const retained=Object.fromEntries(kept.map(c=>[fields[c.family],overlays[fields[c.family]]]));
+                        const smaller=evaluate(kept,retained);
+                        if(!smaller.reason&&required.every(source=>smaller.proof.required.includes(source))){
+                            result=smaller;
+                            break;
+                        }
+                    }
+                    if(!result)return reject(request,choices,'optional-functional-saturation');
+                }
+                if(!skillOffers.canMeetMinimum(policy.phaseId,materialEntries,result.proof.functional.bindings))
+                    return reject(request,choices,'skill-offer-minimum');
+                attempts.push({request,choices:result.selected,status:'planned',reason:null,issues:[]});
+                return result;
             }
 
             const excluded=occupied(overlays);

@@ -14,15 +14,16 @@ function mount(s,p){if(!s?._bmAdventure||!s.map||!s.estagio||p?.status!=='planne
  for(const v of L.spikes){const e=s.gamer.criarEspinho(v.x,v.y,0,timing.periodTicks??timing.cycleTicks);e._bmSpikeRoom=room;e._bmAdventureSpikeGroup=v.group;e._bmAdventureSpikeDamage=L.rawDamage;e.comportar=function(){if(record(s)===rec)this.toggled=T.activeAt(timing,tick(s,rec)).includes(v.group);};rec.spikes.push(e);}
   const rewards=root.BMAdventureFunctionalRewardRuntime;
   if(!rewards?.replaces(s,'spikes')){
-   const item=s.gamer.criarPoder('heart',Math.floor(L.rewardPixel.x/32),Math.floor(L.rewardPixel.y/32));
-   if(!item)throw Error('Recompensa indisponivel');
-   Object.assign(item,L.rewardPixel);rec.item=item;rewards?.mark(s,'spikes',item,p);
+    rec.items=root.BMAdventureRewardRuntime?.createPuzzleItems(s,'spikes',Math.floor(L.rewardPixel.x/32),Math.floor(L.rewardPixel.y/32),p.level)??[s.gamer.criarPoder('heart',Math.floor(L.rewardPixel.x/32),Math.floor(L.rewardPixel.y/32))];
+   if(!rec.items.length||rec.items.some(item=>!item))throw Error('Recompensa indisponivel');
+   for(const item of rec.items){Object.assign(item,L.rewardPixel);rewards?.mark(s,'spikes',item,p);}
+   rec.item=rec.items[0];
  }
   records.set(map,rec);sync(s);stage.sprites.push(...rec.spikes);
-  if(rec.item)stage.sprites.push(rec.item);
+  if(rec.items)stage.sprites.push(...rec.items);
   s.incluirInimigos();return rec;
 }
- function collect(s,item){const r=record(s);if(!r?.item||r.completed||r.item!==item)return false;r.completed=true;return true;}
+ function collect(s,item){const r=record(s);if(!r?.item||r.completed||!(r.items??[r.item]).includes(item))return false;r.completed=true;return true;}
 function draw(s){const r=record(s);if(!r||!s.ctx)return false;const img=s.assets.img('adventureSpikeFloor');if(!img||img.complete===false||img.naturalWidth<48||img.naturalHeight<(r.plan.model==='rings-alternating'?192:144))return false;const c=s.ctx;c.save();try{c.globalAlpha=1;c.imageSmoothingEnabled=false;const L=r.plan.layout;const groups=new Map(L.spikes.map(p=>[key(p),p.group]));const tiles=P.cells(r.plan.rect);for(const p of tiles){const g=groups.get(key(p));const row=L.groups.length===1?((p.x-r.plan.rect.x+p.y-r.plan.rect.y)%2?96:48):g===undefined?144:g%2?96:48;c.drawImage(img,0,row,48,48,p.x*32-s.cameraX,p.y*32-s.cameraY,32,32);}}finally{c.restore();}return true;}
 function status(s){const r=record(s);return r?{model:r.plan.model,level:r.plan.level,rect:{...r.plan.rect},rawDamage:r.plan.layout.rawDamage,cycleTick:tick(s,r)%r.plan.layout.timing.cycleTicks,active:T.activeAt(r.plan.layout.timing,tick(s,r)),completed:r.completed,spikes:r.spikes.length}:null;}
 function damage(s,spike){const r=record(s);return r&&r.spikes.includes(spike)?r.plan.layout.rawDamage:null;}

@@ -171,13 +171,27 @@ function desenharCelulas(cells, fillStyle) {
 const BMDarkRoom = (() => {
     let layer, mask;
     const black = 'rgba(0,0,0,1)', clear = 'rgba(0,0,0,0)';
-    function draw(room, scene) {
-        if (!room?.cells?.length || !scene?.ctx || !scene.pc) return;
-        const ctx = scene.ctx, z = scene.map?.SIZE || 32;
+    function area(room, scene) {
+        if (!room?.cells?.length) return null;
+        const z = scene.map?.SIZE || 32;
         const x0 = room.cells[0].x * z, y0 = room.cells[0].y * z;
         const w = room.roomWidth * z, h = room.roomHeight * z;
-        if (![x0,y0,w,h].every(Number.isFinite) || w <= 0 || h <= 0) return;
-        const feather = z / 2, radius = z * 1.5, inner = z;
+        return [x0,y0,w,h].every(Number.isFinite) && w>0 && h>0 ? {x0,y0,w,h,z} : null;
+    }
+    function light({x0,y0,w,h,z}, pc) {
+        if (pc && pc.x>=x0 && pc.x<=x0+w && pc.y>=y0 && pc.y<=y0+h)
+            return {x:pc.x-2,y:pc.y-4,inner:z,radius:z*1.5};
+        return null;
+    }
+    function reveals(room, scene, position) {
+        const bounds = area(room,scene), glow = bounds && light(bounds,scene.pc);
+        return !!glow && Math.hypot(position.x-glow.x,position.y-glow.y) < glow.radius;
+    }
+    function draw(room, scene) {
+        if (!scene?.ctx || !scene.pc) return;
+        const bounds = area(room,scene);
+        if (!bounds) return;
+        const {x0,y0,w,h,z} = bounds, ctx = scene.ctx, feather = z/2;
         const x = x0 - scene.cameraX, y = y0 - scene.cameraY;
         const left = Math.max(0, Math.floor(x - feather)), top = Math.max(0, Math.floor(y - feather));
         const right = Math.min(ctx.canvas.width, Math.ceil(x + w + feather));
@@ -210,14 +224,13 @@ const BMDarkRoom = (() => {
             g.addColorStop(0,black); g.addColorStop(0.5,'rgba(0,0,0,0.5)'); g.addColorStop(1,clear);
             mask.fillStyle = g; mask.fillRect(rx,ry,feather,feather);
         }
-        const pc = scene.pc;
-        // Mesmo criterio de entrada e deslocamento do centro da versao original.
-        if (pc.x >= x0 && pc.x <= x0+w && pc.y >= y0 && pc.y <= y0+h) {
-            const cx = pc.x-scene.cameraX-left-2, cy = pc.y-scene.cameraY-top-4;
-            const light = mask.createRadialGradient(cx,cy,inner,cx,cy,radius);
-            light.addColorStop(0,black); light.addColorStop(1,clear);
+        const glow = light(bounds,scene.pc);
+        if (glow) {
+            const cx = glow.x-scene.cameraX-left, cy = glow.y-scene.cameraY-top, {inner,radius} = glow;
+            const gradient = mask.createRadialGradient(cx,cy,inner,cx,cy,radius);
+            gradient.addColorStop(0,black); gradient.addColorStop(1,clear);
             mask.globalCompositeOperation = 'destination-out';
-            mask.fillStyle = light;
+            mask.fillStyle = gradient;
             mask.fillRect(cx-radius,cy-radius,radius*2,radius*2);
             mask.globalCompositeOperation = 'source-over';
         }
@@ -227,7 +240,7 @@ const BMDarkRoom = (() => {
             ctx.drawImage(layer,0,0,bw,bh,left,top,bw,bh);
         } finally { ctx.restore(); }
     }
-    return Object.freeze({draw});
+    return Object.freeze({draw,reveals});
 })();
 function preencherComPreto(room) {
     BMDarkRoom.draw(room, cena1);

@@ -17,7 +17,7 @@
             !index(quantity) || !quantity || typeof required !== 'boolean' ||
             (family !== null && !text(family)) || (level !== null && (!family || !index(level) || !level)) ||
             (dependency !== null && (!text(dependency.kind) || !text(dependency.targetId) || !index(dependency.targetMap))) ||
-            family === 'maze-passage' || (family && dependency?.kind === 'lever' && dependency.targetMap !== map)) {
+            ['maze-passage','mimic-passage'].includes(family) || (family && dependency?.kind === 'lever' && dependency.targetMap !== map)) {
             throw new TypeError('Oportunidade de recompensa inválida');
         }
         const spec = {phase, map, source, category, type, quantity, required, family, level,

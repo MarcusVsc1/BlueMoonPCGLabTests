@@ -4,7 +4,7 @@ const regions=new WeakMap(),entered=new WeakMap();
 function register(map,{rect,door,outside,doors,kind='sokoban'}){
  const multiple=doors!==undefined,access=multiple?doors:[{...door,outside}];
  if(!map||!rect||![rect.x,rect.y,rect.w,rect.h].every(Number.isInteger)||rect.w<1||rect.h<1||!Array.isArray(access)||access.length!==(multiple?2:1)||access.some(d=>![d?.x,d?.y,d?.outside?.x,d?.outside?.y].every(Number.isInteger))||new Set(access.map(d=>`${d.x},${d.y}`)).size!==access.length)throw Error('Regiao de isolamento invalida');
- if(!['sokoban','mimic','maze'].includes(kind)||multiple&&kind!=='maze')throw Error('Tipo de isolamento invalido');
+  if(!['sokoban','mimic','maze'].includes(kind)||multiple&&kind==='sokoban')throw Error('Tipo de isolamento invalido');
  const first=access[0];regions.set(map,Object.freeze({kind,rect:Object.freeze({...rect}),door:Object.freeze(multiple?{x:first.x,y:first.y}:{...door}),outside:Object.freeze({...first.outside}),...(multiple?{doors:Object.freeze(access.map(d=>Object.freeze({x:d.x,y:d.y,outside:Object.freeze({...d.outside})})))}:{})}));
 }
 function complete(map){if(map)regions.delete(map);}

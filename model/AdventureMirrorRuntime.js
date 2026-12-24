@@ -15,9 +15,9 @@ function level(){const q=new URLSearchParams(root.location?.search||'');if(q.get
     const {x,y}=rewards.anchor(s,'mirrors');
     st.reward={x,y,stage:s.estagio,released:false,release:scene=>rewards.complete(scene,'mirrors')};
    }else{
-   const [x,y]=w.rewardPixel,item=s.gamer.criarPoder('heart',...w.reward);
-   item.x=x;item.y=y;rewards?.mark(s,'mirrors',item,p);
-   st.reward={tx:w.reward[0],ty:w.reward[1],x,y,sprite:item,stage:s.estagio,released:false};
+    const [x,y]=w.rewardPixel,items=root.BMAdventureRewardRuntime?.createPuzzleItems(s,'mirrors',...w.reward,p.level)??[s.gamer.criarPoder('heart',...w.reward)],item=items[0];
+   for(const reward of items){reward.x=x;reward.y=y;rewards?.mark(s,'mirrors',reward,p);}
+    st.reward={tx:w.reward[0],ty:w.reward[1],x,y,sprite:item,items,stage:s.estagio,released:false};
   }
   mounted.set(s.map,st);return st;
  }

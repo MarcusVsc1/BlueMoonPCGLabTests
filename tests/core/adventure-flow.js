@@ -19,4 +19,9 @@ function enterDungeon(s,legacyFixed=false){
  ck(pc.vidas===hp&&pc.mana===mana&&JSON.stringify(BMAdventureProgression.snapshot(s))===xp&&JSON.stringify(BMAdventureSkills.snapshot(s))===skills&&JSON.stringify(BMAdventureUltimate.snapshot(s))===ultimate,'recursos alterados');
  ck(JSON.stringify(P.matrix(d))===JSON.stringify(P.navigation(s).matrix),'matriz inicial');
 }
-module.exports={enterDungeon};
+function claimPuzzleSkill(scene,item){
+ if(!item.props.skillRewardId)return;
+ const rewards=BMAdventureSkillRewards,offer=rewards.begin(scene,item);
+ if(!offer||!rewards.claim(scene,offer,offer.ids[0]))throw Error('Escolha de habilidade recusada');
+}
+module.exports={enterDungeon,claimPuzzleSkill};

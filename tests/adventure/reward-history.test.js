@@ -55,14 +55,14 @@ function contracts() {
     return {batch:true,replay:true,invalidTransitions:true,immutable:true,serialization:true,filters:true,phaseAndRun:true};
 }
 
-function runtime(kind) {
+function runtime(kind, families) {
     const s = cena1, M = BMAdventureMode, P = BMAdventurePhases, C = CollisionSystem;
     const checks = [], examples = {};
     function check(value,label){assert.ok(value,label);checks.push(label);}
     const snapshot = filter => bmAdventureRewards(filter);
     const keyEntry = () => snapshot({category:'key'}).opportunities[0];
     const bootsEntry = () => snapshot({type:'anti-lava-boots'}).opportunities[0];
-    const potion = ['hp-potion','mana-potion'].includes(kind) ? kind : null;
+    const potion = kind==='mana-potion' ? kind : null;
     function drawnAboveSpikes(spike,drawReward){
         const order=[], paint=spike.desenhar;
         spike.desenhar=function(...args){order.push('spike');return paint.apply(this,args);};
@@ -115,6 +115,192 @@ function runtime(kind) {
             }
         }
         throw Error(`Mapa sem rota: ${target}`);
+    }
+    if(kind==='puzzle-skills'){
+        const R=BMAdventureSkillRewards, menu=BMAdventureSkillChoiceMenu;
+        const plan=BMAdventureRewardRuntime, entries=P.puzzleRegistry(s).entries;
+        const rewards=()=>snapshot({phase:0,category:'skill'});
+        const planned=rewards().opportunities;
+        assert.equal(planned.length,families.length);
+        assert.deepEqual(planned.map(row=>row.family).sort(),[...families].sort());
+        assert(planned.every(row=>row.quantity===1&&!row.available&&!row.acquired&&!row.dependency));
+        assert.equal(initial.opportunities.filter(row=>row.family).length,
+            entries.filter(entry=>entry.family!=='maze-passage').length);
+        if(s._bmAdventure.seed==='2002'){
+            assert.equal(entries.filter(e=>plan.selectPuzzleSkills(s._bmAdventure.seed,0,[e]).size).length,3);
+            assert.equal(initial.opportunities.find(row=>row.family==='sokoban').type,'hp-potion');
+        }
+        const claimed=[];
+        for(const family of families){
+            const row=()=>rewards().opportunities.find(o=>o.family===family);
+            const entry=entries.find(e=>e.id===row().source);
+            const route=routeTo(entry.mapId);
+            for(const map of route.slice(1))go(map);
+            let item;
+            if(family==='mirrors'){
+                const mirrors=MirrorPuzzleRuntime, record=BMAdventureMirrorRuntime.mount(s,entry.plan,C,Sprite,Scene);
+                item=record.reward.sprite;
+                assert(!s.spritesPoder.includes(item));
+                record.receivers.forEach(receiver=>{receiver.active=true;});
+                assert(mirrors.completeIfReady(s,record,C));
+                assert(!mirrors.updateReward(s,record,C));
+                record.time=record.completedAt+mirrors.COMPLETION.seconds;
+                assert(mirrors.updateReward(s,record,C));
+                s.incluirInimigos();
+            }else if(family==='mimic'){
+                const record=BMAdventureMimicRuntime.record(s);
+                item=record.item;
+                assert(!s.spritesPoder.includes(item));
+                record.completed=true;
+                record.options.onComplete(record);
+            }else if(family==='sokoban'){
+                const puzzle=s.sokobans.find(p=>p._bmAdventureSokoban);
+                item=puzzle.collectible;
+                assert(!s.spritesPoder.includes(item));
+                BMAdventureSokoban.completed(s,puzzle);
+            }else item=BMAdventureSpikeRuntime.record(s).item;
+            assert(item.props.skillRewardId);
+            assert.equal(row().available,1);
+            if(family==='spikes')assert.equal(row().sourceCompleted,false);
+            assert.equal(R.request(s,item.props.skillRewardId),null);
+            s.pc.imune=99;
+            collide(item);
+            assert(!s.toRemove.includes(item)&&s.spritesPoder.includes(item));
+            assert.equal(rewards().totals.acquired,claimed.length);
+            assert.equal(R.nearby(s),item);
+            const offer=R.begin(s,item);
+            let choice=menu.open(s,offer);
+            assert.equal(offer.ids.length,3);
+            assert.equal(menu.action(s,choice,'confirm'),'decision');
+            assert.equal(menu.action(s,choice,'back'),'cursor');
+            assert.equal(menu.action(s,choice,'back'),'close');
+            assert.equal(R.nearby(s),null);
+            assert.equal(rewards().totals.acquired,claimed.length);
+            if(family==='mirrors'){
+                go(route.at(-2));
+                assert.equal(R.options(s,offer).length,0);
+                assert(!R.claim(s,offer,offer.ids[0]));
+                go(entry.mapId);
+                R.nearby(s);
+            }else{
+                at(item.x+64,item.y);
+                R.nearby(s);
+            }
+            at(item.x,item.y);
+            assert.equal(R.nearby(s),item);
+            assert.equal(R.begin(s,item),offer);
+            choice=menu.open(s,offer);
+            const options=R.options(s,offer);
+            const upgrade=options.findIndex(option=>option.level>0);
+            choice.index=upgrade===-1?0:upgrade;
+            const selected=options[choice.index];
+            const progress=()=>JSON.stringify([BMAdventureProgression.snapshot(s),BMAdventureUltimate.snapshot(s)]);
+            const before=progress();
+            assert.equal(menu.action(s,choice,'confirm'),'decision');
+            assert.equal(menu.action(s,choice,'confirm'),'claimed');
+            assert.equal(progress(),before);
+            assert(!R.claim(s,offer,selected.id));
+            s.removeSprites();
+            assert(!s.spritesPoder.includes(item)&&!s.estagio.sprites.includes(item));
+            assert.equal(row().state,'acquired');
+            assert(row().sourceCompleted);
+            assert.equal(BMAdventureSkills.snapshot(s).find(d=>d.id===selected.id).level,selected.nextLevel);
+            claimed.push({family,map:entry.mapId,id:selected.id,level:selected.nextLevel});
+        }
+        assert.equal(rewards().totals.acquired,families.length);
+        assert.equal(BMAdventureSkills.snapshot(s).reduce((count,d)=>count+d.level,0),families.length);
+        return claimed;
+    }
+    if (kind === 'material') {
+        const entries = P.puzzleRegistry(s).entries;
+        const results = [];
+        for (const family of families) {
+            const entry = entries.find(e=>e.family===family);
+            assert(entry, family);
+            const row = () => snapshot().opportunities.find(o=>o.source===entry.id);
+            // A garantia de F1 pode converter um dos puzzles em oferta de habilidade.
+            if (row()?.type === 'skill-choice') {
+                results.push({family,map:entry.mapId,type:'skill-choice',quantity:row().quantity});
+                continue;
+            }
+            const route = routeTo(entry.mapId);
+            for (const map of route.slice(1)) go(map);
+            const maze = BMAdventureMazeRuntime.record(s);
+            if (family === 'maze-passage') {
+                assert.equal(row(),undefined);
+                assert.equal(maze.plan.kind,'maze-passage');
+                assert.deepEqual([...maze.items],[]);
+                results.push({family,map:entry.mapId});
+                continue;
+            }
+            const spike = BMAdventureSpikeRuntime.record(s);
+            const mounted = maze ?? spike;
+            const {type,quantity} = row();
+            const stage = s.estagio;
+            let items = mounted?.items;
+            if (family === 'mirrors') {
+                const R = MirrorPuzzleRuntime;
+                const st = BMAdventureMirrorRuntime.mount(s,entry.plan,C,Sprite,Scene);
+                items = st.reward.items;
+                assert(items.every(item=>!stage.sprites.includes(item)));
+                st.receivers.forEach(receiver=>{receiver.active=true;});
+                assert(R.completeIfReady(s,st,C));
+                assert(!R.updateReward(s,st,C));
+                st.time = st.completedAt+R.COMPLETION.seconds;
+                assert(R.updateReward(s,st,C));
+                assert(!R.updateReward(s,st,C));
+                s.incluirInimigos();
+            } else if (family === 'mimic') {
+                const rec = BMAdventureMimicRuntime.record(s);
+                items = rec.options.rewardItems;
+                assert(items.every(item=>!stage.sprites.includes(item)&&!s.inventory.collect(s,item)));
+                rec.completed = true; // Estado com que o mímico chama o callback nativo.
+                rec.options.onComplete(rec);
+                rec.options.onComplete(rec);
+            } else if (family === 'sokoban') {
+                const puzzle = s.sokobans.find(p=>p._bmAdventureSokoban);
+                items = puzzle.rewardItems;
+                assert(items.every(item=>!stage.sprites.includes(item)));
+                BMAdventureSokoban.completed(s,puzzle);
+            }
+            assert.equal(items.length,quantity);
+            assert.equal(new Set(items).size,quantity);
+            assert.equal(row().available,quantity);
+            assert.equal(row().sourceCompleted,!mounted);
+            assert(items.every(item=>s.spritesPoder.filter(p=>p===item).length===1 &&
+                item.x===items[0].x && item.y===items[0].y &&
+                (item.props.consumableId??item.props.modelo)===type));
+            if (type === 'heart') {
+                assert.equal(quantity,1);
+                collide(items[0]);
+            } else {
+                assert.equal(quantity,entry.level);
+                const bag = s.inventory.consumables, limit = BMAdventureConsumables.stackLimit;
+                let stack = [...bag.nodes()].find(n=>n.item.props.consumableId===type);
+                if (stack?.quantity===limit) bag.consume(stack);
+                while ((stack?.quantity??0) < limit-1) stack = bag.add(items[0]);
+                s.pc.imune = 99;
+                collide(items[0]);
+                assert.equal(stack.quantity,limit);
+                assert.equal(row().acquired,1,family);
+                assert.equal(row().sourceCompleted,true);
+                assert.equal(items.filter(item=>s.spritesPoder.includes(item)).length,quantity-1);
+                if (family === 'maze') {
+                    go(route.at(-2));
+                    go(entry.mapId);
+                    assert.equal(row().available,quantity);
+                    assert.equal(items.filter(item=>s.spritesPoder.includes(item)).length,quantity-1);
+                }
+                for (let unit=1; unit<quantity; unit++) bag.consume(stack);
+                collide(items[0]);
+                assert.equal(stack.quantity,limit);
+            }
+            assert.equal(row().state,'acquired');
+            assert.equal(row().acquired,quantity);
+            assert(items.every(item=>!s.spritesPoder.includes(item)));
+            results.push({family,map:entry.mapId,type,quantity});
+        }
+        return results;
     }
     if(kind==='local-lever') {
         const R=BMAdventureLeverRuntime;
@@ -278,24 +464,22 @@ function runtime(kind) {
         return {checks};
     }
     const original=kind==='original';
+    const naturalSelected=original?initial.opportunities.find(row=>row.family==='sokoban'):null;
+    if(original){
+        assert(['hp-potion','mana-potion'].includes(naturalSelected?.type),'Sokoban N1 recebe poção, não coração');
+        assert.equal(naturalSelected.quantity,1,'N1 entrega uma poção');
+        check(naturalSelected.planned&&initial.totals.available===0,'recompensa natural planejada sem montar antes da visita');
+    }
     if(!original&&!potion) {
         check(initial.totals.planned>2&&initial.totals.available===0,'I: múltiplas oportunidades publicadas sem montar recompensa');
         check(bootsEntry().state==='planned'&&bootsEntry().available===0,'D: mapa não visitado continua planejado');
         check(!initial.opportunities.some(x=>x.family==='maze-passage'),'puzzle de passagem não entra no histórico material');
     }
+    const selectedType=potion??naturalSelected?.type??null, potionLike=!!selectedType;
     const keyMap=potion?P.puzzlePlan(s).mapId:
         original?P.puzzleRegistry(s).entries.find(e=>e.family==='sokoban').mapId:keyEntry().map;
     const route=routeTo(keyMap), back=route.at(-2);
-    const createPower=s.gamer.criarPoder;
-    if(potion)s.gamer.criarPoder=function(type,x,y,...args){
-        const start=P.current(s)?.puzzleGeometry?.boardPlan?.start;
-        // Escolha dirigida da fixture, no mesmo ponto em que o agente pede o coração.
-        if(type==='heart'&&s._bmAdventure.mapIndex===keyMap&&x===start?.x&&y===start.y)
-            return BMAdventureConsumables.createPickup(potion,x,y);
-        return createPower.call(this,type,x,y,...args);
-    };
-    try{for(const map of route.slice(1))go(map);}
-    finally{if(potion)s.gamer.criarPoder=createPower;}
+    for(const map of route.slice(1))go(map);
     if(!original&&!potion)check(!keyEntry().sourceCompleted&&keyEntry().state==='planned','C: Sokoban encontrado e não resolvido');
     go(back);go(keyMap);
     const puzzle=s.sokobans.find(p=>p._bmAdventureSokoban);
@@ -303,7 +487,7 @@ function runtime(kind) {
     const hearts=list=>list.filter(p=>p.props?.modelo==='heart');
     const stageHearts=hearts(s.estagio.sprites), activeHearts=hearts(s.spritesPoder);
     assert.equal(!!puzzle.collectible,original||!!potion);
-    if(potion)assert.equal(puzzle.collectible.props.consumableId,potion);
+    if(potionLike)assert.equal(puzzle.collectible.props.consumableId,selectedType);
     const tile=i=>({x:plan.rect.x+i%plan.rect.w,y:plan.rect.y+Math.floor(i/plan.rect.w)});
     for(const move of plan.solution) {
         const from=tile(move.from),to=tile(move.to),stand=tile(move.stand);
@@ -314,9 +498,7 @@ function runtime(kind) {
     }
     const progress=()=>JSON.stringify([BMAdventureProgression.snapshot(s),BMAdventureUltimate.snapshot(s)]);
     const before=progress(), life=s.pc.vidas;
-    const reward=potion?()=>snapshot({type:potion}).opportunities.find(o=>o.family==='sokoban'):original
-        ?()=>snapshot({map:keyMap,category:'recovery'}).opportunities.find(o=>o.family==='sokoban')
-        :keyEntry;
+    const reward=potionLike?()=>snapshot({type:selectedType}).opportunities.find(o=>o.family==='sokoban'):keyEntry;
     const sound=[];
     const play=s.assets.play;
     s.assets.play=function(name,...args){sound.push(name);return play.call(this,name,...args);};
@@ -342,7 +524,7 @@ function runtime(kind) {
         assert(!s.estagio.sprites.some(sprite=>sprite._bmAdventureKeyDoorKey));
         assert.deepEqual(hearts(s.estagio.sprites),stageHearts);
         assert.deepEqual(hearts(s.spritesPoder),activeHearts);
-        if(potion)assert(!s.estagio.sprites.includes(puzzle.collectible)&&!s.spritesPoder.includes(puzzle.collectible));
+        if(potionLike)assert(!s.estagio.sprites.includes(puzzle.collectible)&&!s.spritesPoder.includes(puzzle.collectible));
         assert.equal(reward()?.state,potion?'pending':'planned');
         assert.equal(reward().sourceCompleted,false);
     }
@@ -365,10 +547,10 @@ function runtime(kind) {
         stillAnimating();
         comportarSokoban(puzzle,.2);
         const peak=drawRunes();
-        const spriteAsset=potion?/adventure-consumables\.svg/:original?/heart2\.png/:/key_\d+\.png/;
+        const spriteAsset=potionLike?/adventure-consumables\.svg/:/key_\d+\.png/;
         const preview=peak.images.find(({src})=>spriteAsset.test(src));
         assert(preview&&preview.alpha>0&&preview.alpha<1,'prévia nativa da recompensa surge com fade');
-        if(!original)assert(!peak.images.some(({src})=>/heart2\.png/.test(src)));
+        assert(!peak.images.some(({src})=>/heart2\.png/.test(src)),'prévia não usa coração intermediário');
         previewAsset=preview.src;
         assert.deepEqual(peak.glows,[{x:anchor.x-s.cameraX,y:anchor.y-s.cameraY}]);
         assert.equal(peak.particles,8*puzzle.boxes.length,'partículas continuam durante a prévia');
@@ -381,7 +563,7 @@ function runtime(kind) {
     check(true,'som, dissipação, partículas, brilho e prévia precedem a entrega aos 1,5 s');
     assert.equal(progress(),before);
     assert.equal(s.pc.vidas,life);
-    if(potion){
+    if(potionLike){
         const item=puzzle.collectible;
         assert.deepEqual({x:item.x,y:item.y},anchor);
         assert.deepEqual(hearts(s.estagio.sprites),stageHearts);
@@ -392,25 +574,12 @@ function runtime(kind) {
         collide(item);
         assert.equal(reward().state,'acquired');
         assert.equal(s.inventory.consumables.selected.quantity,1);
-        const attribute=potion==='hp-potion'?'vidas':'mana';
+        const attribute=selectedType==='hp-potion'?'vidas':'mana';
         s.pc[attribute]=1;
         check(BMAdventureConsumables.useSelected(s)&&s.pc[attribute]>1&&!s.inventory.consumables.size&&
             reward().acquired===1,'poção do puzzle persiste na revisita, é adquirida e consumida uma vez');
         go(back);go(keyMap);
         assert(!s.spritesPoder.includes(item));
-        return {checks};
-    }
-    if(original){
-        const heart=puzzle.collectible;
-        check(s.estagio.sprites.includes(heart)&&s.spritesPoder.includes(heart)&&reward()?.state==='available',
-            'sem substituição, conclusão disponibiliza o coração original');
-        go(0);go(keyMap);
-        assert(s.spritesPoder.includes(heart));
-        s.pc.vidas=Math.max(1,s.pc.maxVidas-10);
-        const injured=s.pc.vidas;
-        collide(heart);
-        check(s.pc.vidas>injured&&!s.spritesPoder.includes(heart)&&reward().state==='acquired',
-            'coração original cura e registra a coleta após revisita');
         return {checks};
     }
     assert.deepEqual(hearts(s.estagio.sprites),stageHearts);
@@ -530,7 +699,7 @@ function test(root = path.resolve(__dirname,'../..'), deliveryOnly=false, sokoba
     if(!mountOnly&&!leverOnly&&!sokobanOnly)cases.push(mimic,...levers);
     if(!mountOnly&&!leverOnly&&!deliveryOnly)cases.push([1,'bmAdventureConsumables=limit','limit'],
         drain,...atMount,
-        [2,potion,'hp-potion'],[2,potion,'mana-potion']);
+         [3,potion,'mana-potion']);
     for(const [seed,query,kind] of cases) {
         const c=load(seed,12,true,query);
         c.assert=assert;
@@ -553,10 +722,251 @@ function test(root = path.resolve(__dirname,'../..'), deliveryOnly=false, sokoba
     })()`,refused,{timeout:180000})};
     return result;
 }
+function testMaterial(root = path.resolve(__dirname,'../..')) {
+    const load = createLoader(root,{preparation:'current'});
+    const base = 'bmAdventureDifficulty=3&bmAdventureBudget=tactical&bmAdventurePlanning=sync';
+    const distributed = base+'&bmAdventurePuzzle=distributed&bmAdventurePuzzleBudget=3';
+    const cases = [
+        [2002,distributed+'&bmAdventureTheme=cavernas&bmAdventurePuzzleLevel=2',['mimic','mirrors','spikes']],
+        [2024,distributed+'&bmAdventureTheme=fortaleza&bmAdventurePuzzleLevel=3',['maze']],
+        [2002,distributed+'&bmAdventureTheme=cavernas&bmAdventurePuzzleLevel=4',['sokoban']],
+        [2019,distributed+'&bmAdventureTheme=santuario&bmAdventurePuzzleLevel=2',['spikes']],
+        [55,base.replace('Difficulty=3','Difficulty=5')+'&bmAdventureTheme=santuario',['maze-passage']]
+    ];
+    return cases.map(([seed,query,families])=>{
+        const c = load(seed,12,true,query);
+        c.assert = assert;
+        const results = vm.runInContext(`(${runtime})('material',${JSON.stringify(families)})`,c,{timeout:30000});
+        return {seed,results};
+    });
+}
+function testPuzzleSkills(root = path.resolve(__dirname,'../..')) {
+    const load=createLoader(root,{preparation:'current'});
+    const cases=[
+        [2002,'cavernas',1,['mirrors','mimic']],
+        [2019,'santuario',2,['mirrors','sokoban']],
+        [7,'ruinas',2,['spikes']]
+    ];
+    const results=cases.map(([seed,theme,level,families])=>{
+        const query=`bmAdventureTheme=${theme}&bmAdventureDifficulty=3&bmAdventureBudget=tactical&bmAdventurePuzzle=distributed&bmAdventurePuzzleBudget=3&bmAdventurePuzzleLevel=${level}&bmAdventurePlanning=sync`;
+        const c=load(seed,12,true,query);
+        c.assert=assert;
+        return {seed,level,claimed:vm.runInContext(`(${runtime})('puzzle-skills',${JSON.stringify(families)})`,c,{timeout:30000})};
+    });
+    assert(results.some(row=>row.claimed.some(claim=>claim.level===2)),'um upgrade deve consumir uma aquisição');
+    return results;
+}
+function testSkillBudget(root = path.resolve(__dirname,'../..')) {
+    const prepared = new WeakSet();
+    const sandbox = vm.createContext({
+        BMAdventureRewardHistory:History,
+        BMAdventureSkillOfferPolicy:require('../../model/AdventureSkillOfferPolicy'),
+        BMAdventurePhaseMaterialization:{isPrepared:pkg=>prepared.has(pkg)},
+        BMAdventureFunctionalRewardRuntime:{bindingFor:(pkg,map)=>pkg.binding?.sourceMap===map?pkg.binding:null},
+        BMAdventurePhases:{transitioning:()=>false},
+        Sprite:class { constructor(props){Object.assign(this,props);} }
+    });
+    const source = require('node:fs').readFileSync(path.join(root,'model/AdventureRewardRuntime.js'),'utf8');
+    vm.runInContext(source,sandbox,{filename:'model/AdventureRewardRuntime.js'});
+    const R = sandbox.BMAdventureRewardRuntime;
+    const ledger = History.create();
+    const skill = (phase,map) => ledger.record({phase,map,source:`puzzle:${map}`,category:'skill',type:'skill-choice'});
+    const empty = ledger.snapshot();
+    assert.deepEqual(Array.from(R.skillBudgets,({target,limit})=>[target,limit]),
+        [[1,2],[3,4],[5,7],[8,10],[11,14],[14,17]]);
+    assert.equal(R.skillPolicy(0,empty).probability,.5);
+    assert.equal(R.skillPolicy(1,empty).probability,.6);
+    assert.equal(R.skillPolicy(2,empty).probability,.7);
+    assert.equal(R.skillPolicy(5,empty).probability,.7);
+    assert.equal(R.skillPolicy(6,empty),null);
+
+    const claimed = skill(0,2), deferred = skill(0,3), unvisited = skill(1,4);
+    assert(ledger.set(claimed,'available',1) && ledger.set(claimed,'acquired',1));
+    const beforeDeferred = ledger.snapshot();
+    assert(ledger.set(deferred,'available',1));
+    assert(ledger.closePhase(0));
+    assert(ledger.closePhase(1));
+    const later = skill(3,5);
+    assert(ledger.set(later,'available',1) && ledger.set(later,'acquired',1));
+    const history = ledger.snapshot();
+    assert(Object.isFrozen(history) && Object.isFrozen(history.opportunities[0]));
+    assert.equal(history.opportunities.find(row=>row.id===deferred).state,'missed');
+    assert.equal(history.opportunities.find(row=>row.id===unvisited).available,0);
+    assert.equal(R.skillPolicy(2,beforeDeferred).probability,.7);
+    const phase3 = R.skillPolicy(2,history);
+    assert(Object.isFrozen(phase3));
+    assert.equal(phase3.probability,.6);
+    assert.equal(phase3.offered,2);
+    assert.equal(phase3.acquired,1);
+    assert.equal(phase3.remainingOffers,6);
+    assert.equal(R.skillPolicy(1,history).probability,.5);
+    const configured = R.skillPolicy(1,history,[{target:3,limit:3},{target:4,limit:5}]);
+    assert.equal(configured.probability,.6);
+    assert.equal(configured.remainingOffers,4);
+    assert.equal(R.skillPolicy(1,history,[{target:1,limit:1},{target:1,limit:1}]).remainingOffers,0);
+
+    const mirror = {id:'phase:0:map:2:mirrors',family:'mirrors',level:1,mapId:2};
+    const mimic = {id:'phase:0:map:6:mimic',family:'mimic',level:1,mapId:6};
+    const sokoban = {id:'phase:0:map:4:sokoban',family:'sokoban',level:1,mapId:4};
+    const passage = {id:'phase:0:map:1:maze-passage',family:'maze-passage',level:1,mapId:1};
+    for (const entry of [mirror,mimic,sokoban]) assert(R.selectPuzzleSkills(2002,0,[entry]).has(entry.id));
+    assert.equal(R.selectPuzzleSkills(2002,0,[mirror,passage]).size,1);
+    const pair = R.selectPuzzleSkills(2002,0,[mirror,mimic]);
+    assert.equal(pair.size,1);
+    assert.deepEqual([...pair],[...R.selectPuzzleSkills(2002,0,[mimic,mirror])]);
+    assert.equal(R.selectPuzzleSkills(2002,0,[mirror,mimic,sokoban]).size,2);
+    assert.equal(R.selectPuzzleSkills(2002,0,[mirror],{probability:.7,remainingOffers:0}).size,0);
+    assert.equal(R.selectPuzzleSkills(2002,0,[{...mirror,id:'phase:0:map:4:mirrors',level:2}]).size,0);
+
+    // Exercise the same projection used at publication, without a game or a Worker.
+    const entries = [mirror,mimic,sokoban,passage];
+    const makePackage = (phase, list, binding) => {
+        const pkg = {phaseId:phase,seed:'2002',graph:{exit:9},mapIds:list.map(entry=>entry.mapId),
+            puzzleIndex:{all:list,byId:id=>list.find(entry=>entry.id===id)},record:()=>({}),binding,
+            ...(binding&&{keyDoor:{status:'planned',door:{id:binding.targetId,keyMap:binding.sourceMap,targetMap:8}}})};
+        prepared.add(pkg);
+        return pkg;
+    };
+    const run = {seed:'2002',phaseIndex:0,stageIndex:4};
+    const scene = {_bmMode:'adventure',stageIndex:4,_bmAdventure:run};
+    const binding = {sourceMap:4,sourceId:sokoban.id,targetId:'door',kind:'key',targetMap:8};
+    const publish = R.prepare(scene,makePackage(0,entries,binding),true);
+    assert.equal(R.snapshot(scene).opportunities.length,0);
+    publish();
+    const first = R.snapshot(scene).opportunities;
+    assert.equal(first.length,3);
+    assert.equal(first.filter(row=>row.category==='skill').length,1);
+    assert(first.some(row=>row.source===sokoban.id&&row.type==='key'));
+    assert(!first.some(row=>row.source===passage.id));
+    R.closePhase(scene);
+
+    run.phaseIndex=1;
+    // This seed and identity draw between 50% and 60% in F2.
+    const compensated = {...mirror,id:'phase:1:map:7:mirrors',mapId:7};
+    assert.equal(R.selectPuzzleSkills('2002',1,[compensated],{probability:.5,remainingOffers:4}).size,0);
+    assert.equal(R.selectPuzzleSkills('2002',1,[compensated],{probability:.6,remainingOffers:4}).size,1);
+    R.prepare(scene,makePackage(1,[compensated]),true)();
+    assert.equal(R.snapshot(scene,{phase:1}).opportunities[0].type,'skill-choice');
+    run.mapIndex=compensated.mapId;
+    Object.assign(scene,{map:{},pc:{vidas:1},spritesPoder:[]});
+    const [item] = R.createPuzzleItems(scene,'mirrors',1,1);
+    scene.spritesPoder.push(item);
+    assert(!R.canChooseSkill(scene,item));
+    assert(R.mounted(scene,item) && R.canChooseSkill(scene,item));
+    assert(R.acquired(scene,item) && !R.canChooseSkill(scene,item));
+    return 'Orçamento, compensação e diversidade: OK';
+}
+function testSkillMinimum(root = path.resolve(__dirname,'../..')) {
+    const prepared = new WeakSet();
+    const sandbox = vm.createContext({
+        BMAdventureRewardHistory:History,
+        BMAdventureSkillOfferPolicy:require('../../model/AdventureSkillOfferPolicy'),
+        BMAdventurePhaseMaterialization:{isPrepared:pkg=>prepared.has(pkg)},
+        BMAdventureFunctionalRewardRuntime:{bindingFor:(pkg,map)=>pkg.binding?.sourceMap===map?pkg.binding:null},
+        BMAdventurePhases:{transitioning:()=>false},
+        Sprite:class { constructor(props){Object.assign(this,props);} }
+    });
+    const source = require('node:fs').readFileSync(path.join(root,'model/AdventureRewardRuntime.js'),'utf8');
+    vm.runInContext(source,sandbox,{filename:'model/AdventureRewardRuntime.js'});
+    const R = sandbox.BMAdventureRewardRuntime;
+    const empty = History.create().snapshot();
+
+    // Mínimo configurável por fase: F1=1, sem mínimo nas demais; base de 50% preservada.
+    assert.deepEqual(Array.from(R.skillBudgets,({minimum})=>minimum??0),[1,0,0,0,0,0]);
+    const first = R.skillPolicy(0,empty);
+    assert(Object.isFrozen(first));
+    assert.equal(first.minimum,1);
+    assert.equal(first.probability,.5);
+    assert.equal(first.remainingOffers,2);
+    for (const phase of [1,2,3,4,5]) assert.equal(R.skillPolicy(phase,empty).minimum,0,`F${phase+1} sem mínimo`);
+    assert.equal(R.skillPolicy(1,empty).probability,.6);
+    assert.equal(R.skillPolicy(2,empty).probability,.7);
+    assert.equal(R.skillPolicy(6,empty),null);
+    const custom = R.skillPolicy(1,empty,[{target:3,limit:3},{target:4,limit:5,minimum:2}]);
+    assert.equal(custom.minimum,2);
+    assert.equal(custom.remainingOffers,5);
+    assert.equal(custom.probability,.7);
+    assert.equal(R.skillPolicy(1,empty,[{target:3,limit:3},{target:4,limit:5}]).minimum,0);
+
+    const failingA = {id:'phase:0:map:4:mirrors',family:'mirrors',level:2,mapId:4};
+    const failingB = {id:'phase:0:map:5:sokoban',family:'sokoban',level:1,mapId:5};
+    const passage = {id:'phase:0:map:1:maze-passage',family:'maze-passage',level:1,mapId:1};
+    const passing = {id:'phase:0:map:2:mirrors',family:'mirrors',level:1,mapId:2};
+
+    // O sorteio natural continua em 50%; a garantia só age depois dele.
+    assert.equal(R.selectPuzzleSkills(2002,0,[failingA,passage]).size,0);
+    assert.equal(R.selectPuzzleSkills(2002,0,[passing]).size,1);
+    const natural = R.selectPuzzleSkills(2002,0,[failingA,failingB,passage],first);
+    assert.equal(natural.size,0);
+    const guaranteed = R.applySkillMinimum(2002,0,[failingA,failingB,passage],natural,first);
+    assert.equal(guaranteed.deficit,0);
+    assert.deepEqual([...guaranteed.skills],['phase:0:map:5:sokoban']);
+    assert.equal(natural.size,0,'a garantia não altera o conjunto natural');
+    assert.deepEqual([...R.applySkillMinimum(2002,0,[passage,failingB,failingA],natural,first).skills],
+        ['phase:0:map:5:sokoban'],'seleção determinística independe da ordem');
+    assert.equal(R.applySkillMinimum(2002,0,[],new Set(),first).deficit,1);
+    const onlyPassage = R.applySkillMinimum(2002,0,[passage],new Set(),first);
+    assert.equal(onlyPassage.skills.size,0);
+    assert.equal(onlyPassage.deficit,1);
+
+    // Limite preservado; o mínimo configurado prevalece sobre a diversidade natural.
+    const naturalOne = R.selectPuzzleSkills(2002,0,[passing,failingA],first);
+    assert.deepEqual([...naturalOne],['phase:0:map:2:mirrors']);
+    assert.deepEqual([...R.applySkillMinimum(2002,0,[passing,failingA],naturalOne,first).skills],
+        ['phase:0:map:2:mirrors']);
+    const fullDraw = R.selectPuzzleSkills(2002,0,[failingA,failingB],{...first,probability:1});
+    assert.equal(fullDraw.size,1,'diversidade natural reserva a última vaga comum');
+    const filled = R.applySkillMinimum(2002,0,[failingA,failingB],fullDraw,{...first,minimum:2});
+    assert.deepEqual([...filled.skills].sort(),[failingA.id,failingB.id].sort());
+    assert.equal(filled.deficit,0);
+    const limited = R.applySkillMinimum(2002,0,[failingA,failingB],new Set(),{...first,minimum:2,remainingOffers:1});
+    assert.equal(limited.skills.size,1);
+    assert.equal(limited.deficit,1);
+    assert.equal(R.applySkillMinimum(2002,1,[failingA,failingB],new Set(),R.skillPolicy(1,empty)).skills.size,0);
+
+    // Publicação: vínculo obrigatório preservado, sem puzzles ou oportunidades extras.
+    const makePackage = (list, binding) => {
+        const pkg = {phaseId:0,seed:'2002',graph:{exit:9},mapIds:list.map(entry=>entry.mapId),
+            puzzleIndex:{all:list,byId:id=>list.find(entry=>entry.id===id)},record:()=>({}),binding,
+            ...(binding&&{keyDoor:{status:'planned',door:{id:binding.targetId,keyMap:binding.sourceMap,targetMap:8}},
+                joint:{proof:{required:[binding.sourceId]}}})};
+        prepared.add(pkg);
+        return pkg;
+    };
+    const binding = {sourceMap:4,sourceId:failingA.id,targetId:'door',kind:'key',targetMap:8};
+    const list = [failingA,failingB,passage], ids = list.map(entry=>entry.id);
+    const run = {seed:'2002',phaseIndex:0,stageIndex:4};
+    const scene = {_bmMode:'adventure',stageIndex:4,_bmAdventure:run};
+    R.prepare(scene,makePackage(list,binding),true)();
+    const rows = R.snapshot(scene,{phase:0}).opportunities;
+    assert.equal(rows.length,2,'apenas o vínculo e a habilidade garantida');
+    const keyRow = rows.find(row=>row.source===failingA.id);
+    assert.equal(keyRow.type,'key');
+    assert(keyRow.required && keyRow.dependency.kind==='key');
+    const skillRow = rows.find(row=>row.source===failingB.id);
+    assert.equal(skillRow.type,'skill-choice');
+    assert.equal(skillRow.quantity,1);
+    assert.deepEqual(list.map(entry=>entry.id),ids,'nenhum puzzle criado');
+    assert(!rows.some(row=>row.source===passage.id));
+    assert.equal(R.snapshot(scene).skillDeficits.length,0);
+
+    // Sem elegível, a projeção não pode publicar uma fase nem alterar o vínculo.
+    const run2 = {seed:'2002',phaseIndex:0,stageIndex:4};
+    const scene2 = {_bmMode:'adventure',stageIndex:4,_bmAdventure:run2};
+    assert.throws(()=>R.prepare(scene2,makePackage([failingA,passage],binding),true),/mínimo de ofertas/);
+    assert.equal(R.snapshot(scene2).opportunities.length,0);
+    assert.equal(R.snapshot(scene2).skillDeficits.length,0);
+    return 'Garantia mínima de ofertas: OK';
+}
 if(require.main===module){
     const sokobanOnly=process.argv.includes('--sokoban-delivery');
     const leverOnly=process.argv.includes('--lever-runtime');
-    console.log(JSON.stringify(test(undefined,sokobanOnly||process.argv.includes('--direct-delivery'),
-        sokobanOnly,leverOnly,process.argv.includes('--mount-rewards')),null,2));
+    const result = process.argv.includes('--skill-minimum') ? testSkillMinimum() :
+        process.argv.includes('--skill-budget') ? testSkillBudget() :
+        process.argv.includes('--puzzle-skills') ? testPuzzleSkills() :
+        process.argv.includes('--material') ? testMaterial() :
+        test(undefined,sokobanOnly||process.argv.includes('--direct-delivery'),
+            sokobanOnly,leverOnly,process.argv.includes('--mount-rewards'));
+    console.log(typeof result==='string'?result:JSON.stringify(result,null,2));
 }
 module.exports={test};

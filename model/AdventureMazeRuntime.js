@@ -9,14 +9,24 @@ function mount(s,p,I=root.BMAdventurePuzzleCombatIsolation){if(!s?._bmAdventure|
  if(!Array.isArray(doors)||doors.length!==(passage?2:1)||doors.some(d=>!d||map.cells[d.x]?.[d.y]?.tipo!==0||map.cells[d.outside?.x]?.[d.outside?.y]?.tipo!==0))throw Error('Portas do labirinto invalidas');
  for(let y=rect.y;y<rect.y+rect.h;y++)for(let x=rect.x;x<rect.x+rect.w;x++)if(map.cells[x]?.[y]?.tipo!==p.matrix[y][x])throw Error('Matriz do labirinto divergente');
   const rewards=root.BMAdventureFunctionalRewardRuntime;
-  const item=passage||rewards?.replaces(s,'maze')?null:s.gamer.criarPoder('heart',p.goal.x,p.goal.y);
-  const room={cells:[{x:rect.x,y:rect.y}],roomWidth:rect.w,roomHeight:rect.h},r={scene:s,map,stage,stageIndex:s.stageIndex,plan:p,room,item,completed:false};
+  const items=passage||rewards?.replaces(s,'maze')?[]:(root.BMAdventureRewardRuntime?.createPuzzleItems(s,'maze',p.goal.x,p.goal.y)??[s.gamer.criarPoder('heart',p.goal.x,p.goal.y)]);
+  const item=items[0]??null;
+  const room={cells:[{x:rect.x,y:rect.y}],roomWidth:rect.w,roomHeight:rect.h},r={scene:s,map,stage,stageIndex:s.stageIndex,plan:p,room,item,items,completed:false};
   I.register(map,passage?{rect,doors,kind:'maze'}:{rect,door:doors[0],outside:doors[0].outside,kind:'maze'});
   records.set(map,r);
-  if(item){rewards?.mark(s,'maze',item,p);stage.sprites.push(item);s.incluirInimigos();}
+  if(item){for(const reward of items)rewards?.mark(s,'maze',reward,p);stage.sprites.push(...items);s.incluirInimigos();}
   return r;
 }
-function draw(s,D){const r=record(s);if(!r)return false;D.draw(r.room,s);return true;}
- function collect(s,item){const r=record(s);if(!r||!r.item||r.completed||r.item!==item)return false;r.completed=true;return true;}
+ function draw(s,D){const r=record(s);if(!r)return false;D.draw(r.room,s);return true;}
+ function rewardVisible(s,position,D){const r=record(s);return !r||D.reveals(r.room,s,position);}
+ function pickupVisible(s,item,D){
+  const r=record(s);
+  if(!r||r.plan.kind==='maze-passage')return true;
+  const key=item._bmAdventureKeyDoorKey;
+  const reward=r.items.includes(item)||(key&&root.BMAdventureFunctionalRewardRuntime?.replaces(s,'maze')&&
+   root.BMAdventureFunctionalRewardRuntime.bound(s,'key',key));
+  return !reward||D.reveals(r.room,s,item);
+ }
+ function collect(s,item){const r=record(s);if(!r||!r.item||r.completed||!(r.items??[r.item]).includes(item))return false;r.completed=true;return true;}
 function status(s){const r=record(s);return r?r.plan.kind==='maze-passage'?{kind:'maze-passage',rect:{...r.plan.rect},doors:r.plan.doors.map(d=>({...d})),dark:true,reward:false}:{completed:r.completed,goal:{...r.plan.goal},rect:{...r.plan.rect},dark:true}:null;}
-  return Object.freeze({enabled,passageEnabled,mount,record,draw,collect,status});});
+   return Object.freeze({enabled,passageEnabled,mount,record,draw,rewardVisible,pickupVisible,collect,status});});

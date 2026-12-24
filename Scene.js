@@ -127,7 +127,8 @@ Scene.prototype.desenhar = function () {
         this.spritesSpike[i].desenhar(this.ctx);
     }
     for (const obj of this.spritesO) {
-        if (!belowHazards(obj) && (obj.y < this.pc.y || obj.switchId))
+        if (!belowHazards(obj) && (obj.y < this.pc.y || obj.switchId) &&
+            (globalThis.BMAdventureMazeRuntime?.pickupVisible(this,obj,BMDarkRoom)??true))
             obj.desenhar(this.ctx);
     }
     // BM_RUNE_COMPLETE_V4: renderiza o puzzle e a previa da recompensa, sem registrar objeto coletavel.
@@ -149,7 +150,9 @@ Scene.prototype.desenhar = function () {
         this.spritesT[i].desenhar(this.ctx);
     }
     for (var i = 0; i < this.spritesPoder.length; i++) {
-        this.spritesPoder[i].desenhar(this.ctx);
+        const pickup = this.spritesPoder[i];
+        if (globalThis.BMAdventureMazeRuntime?.pickupVisible(this,pickup,BMDarkRoom)??true)
+            pickup.desenhar(this.ctx);
     }
     for (var i = 0; i < this.spritesTE.length; i++) {
         this.spritesTE[i].desenhar(this.ctx);
@@ -169,7 +172,8 @@ Scene.prototype.desenhar = function () {
     for (const obj of this.spritesO) {
         // No empate, a alavanca da Aventura fica à frente de Lyra.
         const inFront = obj.y > this.pc.y || ((obj._bmAdventureLever || obj._bmAdventureSpikeReward) && obj.y === this.pc.y);
-        if (inFront && obj.switchId == null && !belowHazards(obj)) obj.desenhar(this.ctx);
+        if (inFront && obj.switchId == null && !belowHazards(obj) &&
+            (globalThis.BMAdventureMazeRuntime?.pickupVisible(this,obj,BMDarkRoom)??true)) obj.desenhar(this.ctx);
     }
 
 
@@ -181,6 +185,8 @@ Scene.prototype.desenhar = function () {
     for (const room of this.darkRooms) {
         preencherComPreto(room)
     }
+    if (globalThis.BMAdventureFunctionalRewardRuntime?.replaces(this,'maze'))
+        BMAdventureEquipmentMenu.drawOffers(this,BMDarkRoom);
     globalThis.BMAdventureMazeRuntime?.draw(this,BMDarkRoom);
     // A camera e atualizada uma unica vez antes de renderizar.
 };
@@ -649,10 +655,13 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
 
     //colisao pc com poder
     for (var i = 0; i < this.spritesPoder.length; i++) {
-        if (this.spritesPoder[i].colidiuCom(this.pc)) {
-            const pickup=this.spritesPoder[i];
+        const pickup=this.spritesPoder[i];
+        if (pickup.props.skillRewardId) continue;
+        if (pickup.colidiuCom(this.pc)) {
             if (pickup.props.consumableId) {
-                if (globalThis.BMAdventureConsumables?.active(this) && this.pc.vidas>0) this.inventory.collect(this,pickup);
+                if (globalThis.BMAdventureConsumables?.active(this) && this.pc.vidas>0 && this.inventory.collect(this,pickup)) {
+                    this.bmCompletePuzzlePickup(pickup);
+                }
                 continue;
             }
             this.assets.play("heal");
@@ -692,23 +701,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                         break
                 }
             }
-            var idx = this.estagio.sprites.indexOf(pickup);
-            if (BMAdventureCombat.active(this)) {
-                if (idx >= 0) {
-                    this.estagio.sprites.splice(idx, 1);
-                    if (idx < this.spriteCounter) this.spriteCounter--;
-                }
-            } else this.estagio.sprites.splice(idx, 1);
-            if(globalThis.BMAdventureMazeRuntime?.collect(this,pickup)){
-                globalThis.BMAdventureRewardRuntime?.complete(this,pickup);
-                globalThis.BMAdventureLavaRuntime?.complete(this,'maze');
-            }
-            if(globalThis.BMAdventureSpikeRuntime?.collect(this,pickup)){
-                globalThis.BMAdventureRewardRuntime?.complete(this,pickup);
-                globalThis.BMAdventureLavaRuntime?.complete(this,'spikes');
-            }
-            globalThis.BMAdventureRewardRuntime?.acquired(this,pickup);
-            this.toRemove.push(pickup);
+            this.bmConsumeImmediatePower(pickup);
         }
     }
 
@@ -874,6 +867,30 @@ Scene.prototype.removeSprites = function () {
 };
 
 
+
+Scene.prototype.bmCompletePuzzlePickup = function (pickup) {
+    if (globalThis.BMAdventureMazeRuntime?.collect(this,pickup)) {
+        globalThis.BMAdventureRewardRuntime?.complete(this,pickup);
+        globalThis.BMAdventureLavaRuntime?.complete(this,'maze');
+    }
+    if (globalThis.BMAdventureSpikeRuntime?.collect(this,pickup)) {
+        globalThis.BMAdventureRewardRuntime?.complete(this,pickup);
+        globalThis.BMAdventureLavaRuntime?.complete(this,'spikes');
+    }
+};
+
+Scene.prototype.bmConsumeImmediatePower = function (pickup) {
+    const idx = this.estagio.sprites.indexOf(pickup);
+    if (BMAdventureCombat.active(this)) {
+        if (idx >= 0) {
+            this.estagio.sprites.splice(idx, 1);
+            if (idx < this.spriteCounter) this.spriteCounter--;
+        }
+    } else this.estagio.sprites.splice(idx, 1);
+    this.bmCompletePuzzlePickup(pickup);
+    globalThis.BMAdventureRewardRuntime?.acquired(this,pickup);
+    this.toRemove.push(pickup);
+};
 
 Scene.prototype.desenharMapa = function () {
     this.map.desenhar(this.ctx, this);

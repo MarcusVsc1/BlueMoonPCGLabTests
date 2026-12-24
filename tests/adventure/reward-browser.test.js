@@ -654,7 +654,7 @@ async function exerciseNatural(browser,origin,spec){
     await evaluate(`(${enterMap})(cena1,0)`);
     assert(await evaluate(`cena1.spritesE.some(e=>BMAdventureMapContracts.hostile(e))&&!BMAdventurePhases.puzzlesAt(cena1).length`));
     const drain=spec.kinds.includes('lava-device')?await evaluate(`(${checkDrain})(${enterMap},${walkSpikes},${swordContact})`):null;
-    const boots=spec.seed===7?await evaluate(`(${checkNaturalBoots})(${enterMap})`):null;
+    const boots=spec.kinds.includes('boots')?await evaluate(`(${checkNaturalBoots})(${enterMap})`):null;
     const completion=spec.seed===113?await evaluate(`(${checkNaturalCompletion})(${enterMap},${swordContact})`):null;
     assert.deepEqual(browser.faults,[]);
     return {seed:spec.seed,query,...result,combatEntry:true,...(drain?{drain}:{}),...(boots?{boots}:{}),...(completion?{completion}:{})};
@@ -861,7 +861,42 @@ async function exerciseLiveSpikes(browser,origin,query,kind){
         revisited:true};
 }
 
-async function test(root = path.resolve(__dirname,'../..'), {leverOnly=false,naturalOnly=false,liveSpikes=false,origin} = {}) {
+async function exerciseMaterialPlanning(browser,origin,query,level,expected) {
+    const {send,evaluate}=browser;
+    browser.faults.length=0;
+    await send('Page.navigate',{url:`${origin}/index.html?${query}&bmAdventurePlanning=worker`});
+    await wait(()=>evaluate(`document.readyState==='complete' && typeof BMGameOver!=='undefined' &&
+        typeof assetsMng!=='undefined' && assetsMng.progresso()===100 && BMGameOver.titleActive()`),'título');
+    assert(await evaluate(`(${observe})(false)`));
+    await wait(()=>evaluate(`(()=>{
+        const state=BMAdventurePlanningLifecycle.snapshot(cena1);
+        if(state.state==='failed')throw Error(state.reason);
+        return state.published;
+    })()`),'recompensas publicadas pelo Worker',90000);
+    const readRows=`bmAdventureRewards().opportunities.filter(row=>row.planned && row.family)`;
+    const workerRows=await evaluate(readRows);
+    assert.deepEqual(workerRows.map(({family,type,quantity,level})=>[family,type,quantity,level]).sort(),
+        expected.map(([family,type])=>[family,type,['heart','skill-choice'].includes(type)?1:level,level]).sort());
+    await evaluate(`(()=>{
+        const url=new URL(location.href);
+        url.searchParams.set('bmAdventurePlanning','sync');
+        history.replaceState(null,'',url);
+        BMAdventureMode.restart(cena1);
+    })()`);
+    await wait(()=>evaluate(`BMAdventureMode.phaseStatus(cena1).portals[0]?.open`),'portal síncrono');
+    await evaluate(`(()=>{
+        const s=cena1,p=BMAdventureMode.phaseStatus(s).portals[0];
+        Object.assign(s.pc,{x:p.x,y:p.y});CollisionSystem.sync(s.pc,s.map);
+    })()`);
+    await wait(()=>evaluate(`cena1._bmAdventure.mapIndex===0&&!BMAdventureMode.transitionActive(cena1)`),'entrada síncrona');
+    assert.deepEqual(await evaluate(readRows),workerRows);
+    assert(await evaluate(`BMAdventurePlanningProtocol.encode(rewardBrowserTest.localPackage)===
+        BMAdventurePlanningProtocol.encode(rewardBrowserTest.result)`));
+    assert.deepEqual(browser.faults,[]);
+    return {query,rewards:workerRows.length,equivalent:true};
+}
+
+async function test(root = path.resolve(__dirname,'../..'), {leverOnly=false,naturalOnly=false,liveSpikes=false,material=false,origin} = {}) {
     const edge = process.env.BM_CHROMIUM || (process.platform==='win32'
         ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : 'chromium');
     const profile = fs.mkdtempSync(path.join(os.tmpdir(),'bm-reward-browser-'));
@@ -880,7 +915,14 @@ async function test(root = path.resolve(__dirname,'../..'), {leverOnly=false,nat
         const tabs = await fetch(`http://127.0.0.1:${port}/json/list`).then(r=>r.json());
         browser = await connect(tabs.find(tab=>tab.type==='page').webSocketDebuggerUrl);
         const cases = [];
-        if(liveSpikes){
+        if(material){
+            cases.push(await exerciseMaterialPlanning(browser,origin,
+                `seed=2019&bmAdventureTheme=santuario&bmAdventureDifficulty=3&${distributed}&bmAdventurePuzzleLevel=2`,
+                2,[['mirrors','skill-choice'],['sokoban','skill-choice'],['spikes','heart']]));
+            cases.push(await exerciseMaterialPlanning(browser,origin,
+                `seed=2002&bmAdventureTheme=cavernas&bmAdventureDifficulty=3&${distributed}&bmAdventurePuzzleLevel=3`,
+                3,[['mimic','skill-choice'],['spikes','hp-potion']]));
+        }else if(liveSpikes){
             const spec=functional.cases.find(row=>row.seed===55);
             cases.push(await exerciseLiveSpikes(browser,origin,functional.queryFor(spec,'worker'),'lava-drain'));
             cases.push(await exerciseLiveSpikes(browser,origin,scenarios[2][0]+'&bmAdventurePlanning=worker','obstacle-toggle'));
@@ -911,6 +953,7 @@ if (require.main===module) test(undefined,{
     leverOnly:process.argv.includes('--lever-runtime'),
     naturalOnly:process.argv.includes('--natural-functional'),
     liveSpikes:process.argv.includes('--live-spike-switches'),
+    material:process.argv.includes('--material'),
     origin:process.env.BM_TEST_ORIGIN
 }).then(result=>console.log(JSON.stringify(result,null,2))).catch(error=>{
     console.error(error);

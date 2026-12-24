@@ -38,16 +38,16 @@
     // Read-only diagnostic; no descriptor commits, no new enemies or sprites.
     function mimicPlan(t,i,cfg,deps,level=1){
         
-        const A=deps.BMAdventureMimicPhasePlan;
+        const A=cfg.mimicPassage?deps.BMAdventureMimicPassagePlan:deps.BMAdventureMimicPhasePlan;
         if(!Number.isInteger(level)||level<1||level>4)throw Error('Nivel de Mimico invalido');
         if(!t.graph||phaseOf(t,i)!==0)return Object.freeze({status:'refused',reason:'no-procedural-phase',level});
         if(cfg.sokoban||cfg.mirrorLevel!=null)return Object.freeze({status:'refused',reason:'other-puzzle-diagnostic-active',level});
         if(cfg.placementMode==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible',level});
         if(!A)throw Error('Planejador de Mimico ausente');
-        const body=cfg.body,cacheKey=level+':'+JSON.stringify(body);
+        const body=cfg.body,cacheKey=level+':'+!!cfg.mimicPassage+':'+JSON.stringify(body);
         t.mimicPlans??=new Map();if(t.mimicPlans.has(cacheKey))return t.mimicPlans.get(cacheKey);
-        const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
-        const result=A.create({maps,seed:t.seed,level,body,collision:deps.collision,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>cfg.mimicPassage?n.role==='main':A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg),projection:cfg.mimicPassage?'passage':'corner'});
+        const result=A.create({graph:t.graph,maps,seed:t.seed,level,body,collision:deps.collision,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
         t.mimicPlans.set(cacheKey,result);return result;
     }
     // Corner maze plan; diagnostic calls remain pure when not enabled.
@@ -171,15 +171,20 @@
     // Distributed planning is a data-only diagnostic until scene publication supports
     // the registry. Candidate planners see the original topology and only free maps.
     const plannerModules=Object.freeze({sokoban:'BMAdventureSokobanPhasePlan',mirrors:'BMAdventureMirrorPhasePlan',mimic:'BMAdventureMimicPhasePlan',maze:'BMAdventureMazePhasePlan','maze-passage':'BMAdventureMazePassagePlan',spikes:'BMAdventureSpikePhasePlan'});
-    function distributePhase(t,i,cfg,deps){
+    const skillOffers=()=>typeof module==='object'&&module.exports?require('./AdventureSkillOfferPolicy'):globalThis.BMAdventureSkillOfferPolicy;
+    function distributePhase(t,i,cfg,deps,reserveSkillSources=0){
         const budget=cfg.puzzleBudget,level=cfg.naturalLevel,entries=[],slots=[],used=new Set(),familiesUsed=new Set(),P=deps.BMAdventureSpikePatterns,S=deps.BMAdventurePuzzleFamilySelector;
+        const offers=skillOffers();
         for(let slot=1;slot<=budget;slot++){
             const families=Object.keys(familyPlans).filter(id=>!familiesUsed.has(id));
             if(!families.length||used.size>=t.graph.count){slots.push({slot,status:'refused',reason:'capacity-exhausted',attempts:[]});break;}
             let winner=null;
-            const result=S.select({seed:t.seed+':phase:0'+(slot===1?'':':slot:'+slot),level,families:families.map(id=>({id,weight:1,variants:l=>id==='spikes'?Object.keys(P.models).filter(m=>P.eligible(m,l)):['native'],plan:(l,model)=>{
-                const directed={...cfg,natural:false,naturalFamilies:false,naturalLevel:1,sokoban:id==='sokoban',mirrorLevel:id==='mirrors'?l:null,mimicLevel:id==='mimic'?l:null,maze:id==='maze',passage:id==='maze-passage',spike:id==='spikes'?{level:l,model}:null};delete directed.puzzleBudget;
-                const trial=Planner.createBase(directed),name=plannerModules[id],nativePlanner=deps[name];
+         const result=S.select({seed:t.seed+':phase:0'+(slot===1?'':':slot:'+slot),level,families:families.map(id=>({id,weight:1,variants:l=>id==='spikes'?Object.keys(P.models).filter(m=>P.eligible(m,l)):id==='mimic'?['native','passage']:['native'],plan:(l,model)=>{
+                const mimicPassage=id==='mimic'&&model==='passage';
+                if(reserveSkillSources>entries.length&&(!offers.supports(id)||mimicPassage))
+                    return {status:'refused',reason:'skill-offer-minimum'};
+                const directed={...cfg,natural:false,naturalFamilies:false,naturalLevel:1,sokoban:id==='sokoban',mirrorLevel:id==='mirrors'?l:null,mimicLevel:id==='mimic'?l:null,mimicPassage,maze:id==='maze',passage:id==='maze-passage',spike:id==='spikes'?{level:l,model}:null};delete directed.puzzleBudget;
+                const trial=Planner.createBase(directed),name=mimicPassage?'BMAdventureMimicPassagePlan':plannerModules[id],nativePlanner=deps[name];
                 const restricted=slot===1?deps:{...deps,[name]:{...nativePlanner,create(args){const maps=args.maps.filter(m=>!used.has(m.id));return maps.length?nativePlanner.create({...args,maps}):Object.freeze({status:'refused',reason:'no-unreserved-candidate-map'});}}};
                 const [key,ensure]=familyPlans[id];ensure(trial,i,directed,restricted);const native=trial[key];
                 if(!native||!['planned','committed','refused'].includes(native.status))throw Error('Invalid native candidate '+id);
@@ -189,15 +194,26 @@
             }}))});
             if(result.status==='refused'){slots.push({slot,status:'refused',reason:result.reason,attempts:result.attempts});break;}
             if(!winner)throw Error('Missing distributed winner');
-            const {family,model,attempts}=result,{native,descriptor}=winner,mapId=native.mapId;
-            t.descriptors.set(mapId,descriptor);used.add(mapId);familiesUsed.add(family);
+            const {family:ticket,model,attempts}=result,{native,descriptor}=winner,mapId=native.mapId;
+            const family=native.kind==='mimic-passage'?'mimic-passage':ticket;
+            t.descriptors.set(mapId,descriptor);used.add(mapId);familiesUsed.add(ticket);
             entries.push({id:'phase:0:map:'+mapId+':'+family,slot,family,model,level,mapId,plan:native});slots.push({slot,status:'planned',id:entries.at(-1).id,attempts});
         }
         for(const s of slots){for(const a of s.attempts){a.variants.forEach(Object.freeze);Object.freeze(a.variants);Object.freeze(a);}Object.freeze(s.attempts);Object.freeze(s);}return Object.freeze({budget,entries:Object.freeze(entries.map(Object.freeze)),slots:Object.freeze(slots)});
     }
     function buildPhase(cfg,deps,draftBudget=null){
-        const t=Planner.createBase(cfg);if(!t.graph)throw Error('Pacote de fase exige grafo procedural');
-        const i=t.graph.entry,registry=(draftBudget!==null||cfg.puzzleBudget)?distributePhase(t,i,cfg,deps):null;if(!registry)ensureAll(t,i,cfg,deps);
+        let t=Planner.createBase(cfg);if(!t.graph)throw Error('Pacote de fase exige grafo procedural');
+        const i=t.graph.entry;
+        let registry=null;
+        if(draftBudget!==null||cfg.puzzleBudget){
+            registry=distributePhase(t,i,cfg,deps);
+            const offers=skillOffers(), minimum=offers.minimumFor(0);
+            if(registry.budget>=minimum&&!offers.canMeetMinimum(0,registry.entries)){
+                // Retry native selection within the same slots, before spending one on a passage.
+                t=Planner.createBase(cfg);
+                registry=distributePhase(t,i,cfg,deps,minimum);
+            }
+        }else ensureAll(t,i,cfg,deps);
         const descriptors=t.graph.nodes.map(n=>Planner.naturalDescriptor(t,n.id,cfg));
         const byId=new Map(t.graph.nodes.map((n,k)=>[n.id,descriptors[k]]));
         const placementFor=id=>Planner.placement(t,byId.get(id),id,cfg);

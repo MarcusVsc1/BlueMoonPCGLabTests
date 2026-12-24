@@ -8,6 +8,7 @@ Data de consolidação: 22/12/2026. Memória sintetizada, não transcrição int
 - https://github.com/MarcusVsc1/BlueMoonPCGLabTests/blob/731cc3af659f8746b8f1ad677e3677cf14bf6a0a/model/AdventurePhasePublication.js
 
 ## Documentos recuperados
+- `C:\sokoban\BlueMoon_Aventura_14F5R2_relatorio.md` (23/12): evidência do encerramento da 14F, no checkout local `5021a76` com as alterações da 14F.5R1. Mesmas 100 seeds naturais de F1 da 14F.5; 10 casos de determinismo e 5 de sync/Worker em Node. Sem validação manual ou repetição do Tradicional.
 - `C:\sokoban\BlueMoon_Aventura_14F4B1R1_retificacao_relatorio.json` (22/12): retificação da R1 no checkout local sobre `85a6acc`; remoção das regras 1/2, centralização da alavanca 24×24, validação por teclado no Edge headless (seed 55 e regressão 2019) e testes dirigidos. Sem validação presencial, campanha ampla ou commit/push.
 - `C:\sokoban\BlueMoon_Aventura_14F4B1R1_relatorio.json` (22/12): reprodução por teclado na seed 55, causas e verificação de renderização, acionamento e revisita, incluindo a regressão 2019. Contém a descrição das regras 1/2 posteriormente removidas; ver relatório de retificação. Sem validação presencial após o patch.
 - `C:\sokoban\BlueMoon_Aventura_14F4B1_relatorio.json` (22/12): coordenadas antes/depois no checkout local, comprovação em runtime Edge e matriz dirigida de planejadores. Sem aprovação manual após a correção.
