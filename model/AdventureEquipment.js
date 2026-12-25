@@ -1,4 +1,4 @@
-/* Um equipamento por categoria. Dados de teste, sem efeitos sobre combate. */
+/* Catálogo e equipamentos da Aventura: um por categoria, slots podem estar vazios. */
 (function(root,factory){const commonJS=typeof module==='object'&&module.exports;const api=factory(commonJS?()=>require('./AdventureMana'):()=>root.BMAdventureMana,commonJS?()=>require('./AdventureAttributePreview'):()=>root.BMAdventureAttributePreview);if(commonJS)module.exports=api;else root.BMAdventureEquipment=api;})(globalThis,function(getMana,getAttributes){
  'use strict';
  const slots=Object.freeze(['sword','body','boots','bracelet']);
@@ -6,32 +6,79 @@
  const stats=Object.freeze({physicalAttack:'Ataque físico',magicAttack:'Ataque mágico',physicalDefense:'Defesa',hp:'Vida máxima',maxMana:'Mana máxima',movementSpeed:'Velocidade',attackSpeed:'Destreza',cooldownReduction:'Redução de recarga'});
  const percent=Object.freeze(['movementSpeed','attackSpeed','cooldownReduction']);
  const item=(id,slot,name,description,bonuses)=>Object.freeze({id,slot,name,description,bonuses:Object.freeze(bonuses)});
- const initial=Object.freeze([
- item('sword-start','sword','Espada inicial','A espada utilizada por Lyra no início da jornada.',{physicalAttack:5,attackSpeed:10}),
- item('body-start','body','Vestimenta inicial','Vestimenta leve para explorar a masmorra.',{physicalDefense:3,hp:5}),
- item('boots-start','boots','Botas iniciais','Botas leves de viagem.',{movementSpeed:5}),
- item('bracelet-start','bracelet','Bracelete inicial','Um bracelete que canaliza magia.',{magicAttack:5})]);
+ const rarities=Object.freeze({common:'Comum',uncommon:'Incomum',rare:'Raro',epic:'Épico',legendary:'Lendário'});
+ // Final values per upgrade level (+0..+3), written out: references 100/115/130/145%, integers rounded half up.
+ const rows=[
+ ['sword-iron','sword','common','Espada de ferro',{physicalAttack:[8,9,10,12]}],
+ ['sword-sabre','sword','common','Sabre',{physicalAttack:[6,7,8,9],attackSpeed:[8,9.2,10.4,11.6]}],
+ ['sword-runic','sword','common','Espada rúnica',{physicalAttack:[5,6,7,7],magicAttack:[4,5,5,6]}],
+ ['sword-steel','sword','uncommon','Espada de aço',{physicalAttack:[11,13,14,16]}],
+ ['sword-rapier','sword','uncommon','Florete',{physicalAttack:[8,9,10,12],attackSpeed:[12,13.8,15.6,17.4]}],
+ ['sword-enchanted','sword','uncommon','Lâmina encantada',{physicalAttack:[7,8,9,10],magicAttack:[6,7,8,9]}],
+ ['body-chainmail','body','common','Cota de malha',{physicalDefense:[8,9,10,12]}],
+ ['body-leather','body','common','Gibão de couro',{hp:[15,17,20,22]}],
+ ['body-apprentice','body','common','Manto de aprendiz',{hp:[5,6,7,7],maxMana:[10,12,13,15]}],
+ ['body-steel','body','uncommon','Armadura de aço',{physicalDefense:[11,13,14,16]}],
+ ['body-explorer','body','uncommon','Colete de explorador',{hp:[15,17,20,22],movementSpeed:[5,5.75,6.5,7.25]}],
+ ['body-sorcerer','body','uncommon','Manto do feiticeiro',{hp:[10,12,13,15],maxMana:[12,14,16,17]}],
+ ['boots-leather','boots','common','Botas de couro',{movementSpeed:[8,9.2,10.4,11.6]}],
+ ['boots-reinforced','boots','common','Botas reforçadas',{physicalDefense:[5,6,7,7],movementSpeed:[3,3.45,3.9,4.35]}],
+ ['boots-combat','boots','common','Botas de combate',{attackSpeed:[5,5.75,6.5,7.25],movementSpeed:[5,5.75,6.5,7.25]}],
+ ['boots-wind','boots','uncommon','Botas do vento',{movementSpeed:[15,17.25,19.5,21.75]}],
+ ['boots-steel','boots','uncommon','Grevas de aço',{physicalDefense:[8,9,10,12],movementSpeed:[5,5.75,6.5,7.25]}],
+ ['boots-duelist','boots','uncommon','Botas do duelista',{attackSpeed:[10,11.5,13,14.5],movementSpeed:[7,8.05,9.1,10.15]}],
+ ['bracelet-copper','bracelet','common','Bracelete de cobre',{physicalAttack:[5,6,7,7]}],
+ ['bracelet-arcane','bracelet','common','Bracelete arcano',{magicAttack:[5,6,7,7]}],
+ ['bracelet-spirit','bracelet','common','Bracelete espiritual',{maxMana:[10,12,13,15]}],
+ ['bracelet-strength','bracelet','uncommon','Bracelete de força',{physicalAttack:[7,8,9,10]}],
+ ['bracelet-mage','bracelet','uncommon','Bracelete do mago',{magicAttack:[7,8,9,10]}],
+ ['bracelet-focus','bracelet','uncommon','Bracelete de concentração',{maxMana:[10,12,13,15],cooldownReduction:[5,5.75,6.5,7.25]}]];
+ const descriptions={'boots-wind':'Botas encantadas para movimentos velozes.'};
+ const catalog=Object.freeze(Object.fromEntries(rows.map(([id,slot,rarity,name,values])=>[id,Object.freeze([0,1,2,3].map(level=>Object.freeze({id,slot,rarity,level,name,description:descriptions[id]??'',bonuses:Object.freeze(Object.fromEntries(Object.entries(values).map(([k,v])=>[k,v[level]])))})))])));
+ const get=(id,level=0)=>Object.hasOwn(catalog,id)?catalog[id][level]??null:null;
+ const initial=get('sword-iron');
+ const spot=(x,y,i)=>Object.freeze({x,y,item:i});
+ // Debug-only test data, never distributed by the game.
  const offers=Object.freeze([
- {x:112,y:112,item:item('sword-lunar','sword','Lâmina lunar','Uma lâmina poderosa, porém menos ágil.',{physicalAttack:12,attackSpeed:5})},
- {x:464,y:112,item:item('body-guardian','body','Manto guardião','Maior proteção, menor vitalidade.',{physicalDefense:8,hp:2})},
- {x:112,y:272,item:item('boots-wind','boots','Botas do vento','Botas encantadas para movimentos velozes.',{movementSpeed:15})},
- {x:464,y:272,item:item('bracelet-astral','bracelet','Bracelete astral','Canaliza magia e reduz a recarga.',{magicAttack:9,cooldownReduction:5})}
- ].map(Object.freeze));
+ spot(112,112,item('sword-lunar','sword','Lâmina lunar','Uma lâmina poderosa, porém menos ágil.',{physicalAttack:12,attackSpeed:5})),
+ spot(464,112,item('body-guardian','body','Manto guardião','Maior proteção, menor vitalidade.',{physicalDefense:8,hp:2})),
+ spot(112,272,get('boots-wind')),
+ spot(464,272,item('bracelet-astral','bracelet','Bracelete astral','Canaliza magia e reduz a recarga.',{magicAttack:9,cooldownReduction:5}))]);
+ const spots=[[112,112],[464,112],[112,272],[464,272],[288,112],[288,272]];
+ // bmAdventureEquipment=demo, or up to six catalog entries: id or id.level (sword-sabre.2).
+ let listed={query:null,list:Object.freeze([])};
+ function testOffers(){
+  const query=/[?&]bmAdventureEquipment=([^&]*)/.exec(globalThis.location?.search||'')?.[1]??'';
+  if(query==='demo')return offers;
+  if(query!==listed.query){
+   const ids=new Set(),items=[];
+   for(const part of query.replaceAll('%2C',',').split(',')){const m=/^([a-z-]+)(?:\.([0-3]))?$/.exec(part),found=m&&get(m[1],Number(m[2]??0));if(found&&!ids.has(found.id)){ids.add(found.id);items.push(found);}}
+   listed={query,list:Object.freeze(items.slice(0,spots.length).map((i,n)=>spot(...spots[n],i)))};
+  }
+  return listed.list;
+ }
+ const isTestOffer=offer=>offers.includes(offer)||listed.list.includes(offer);
  const sessions=new WeakMap();
  const active=s=>s?._bmMode==='adventure'&&!!s._bmAdventure&&s.stageIndex===s._bmAdventure.stageIndex;
- function state(scene){if(!active(scene))return null;const run=scene._bmAdventure;if(!sessions.has(run))sessions.set(run,{equipped:Object.fromEntries(initial.map(i=>[i.slot,i])),taken:new Set(),near:null});return sessions.get(run);}
- function snapshot(scene){const s=state(scene);return s?slots.map(k=>s.equipped[k]):[];}
- // The fixed offers were temporary test resources: only on explicit request.
- const debugOffers=()=>/[?&]bmAdventureEquipment=demo(&|$)/.test(globalThis.location?.search||'');
- function available(scene){const s=state(scene);const local=globalThis.BMAdventureLavaRuntime?.offers(scene);return s?(local??(debugOffers()?offers:[])).filter(o=>!s.taken.has(o.item.id)):[];}
- function nearby(scene){const s=state(scene);if(!s||!scene.pc)return null;const offer=available(scene).find(o=>{const p=globalThis.BMAdventureChest?globalThis.BMAdventureChest.position(scene,o):o;return !!p&&Math.hypot(scene.pc.x-p.x,scene.pc.y-p.y)<=18;});if(!offer){s.near=null;return null;}return s.near===offer.item.id?null:offer;}
- function begin(scene,offer){const s=state(scene);if(!s||!available(scene).includes(offer))return false;s.near=offer.item.id;return true;}
- function compare(scene,offer){const s=state(scene);if(!s||!available(scene).includes(offer))return null;
-  const current=s.equipped[offer.item.slot],candidate=offer.item,attributes=getAttributes();
-  const before=attributes.snapshot(scene).attributes,after=attributes.project(scene,snapshot(scene).map(i=>i.slot===candidate.slot?candidate:i)).attributes;
+ function state(scene){if(!active(scene))return null;const run=scene._bmAdventure;if(!sessions.has(run))sessions.set(run,{equipped:{sword:initial},taken:new Set(),near:null});return sessions.get(run);}
+ function snapshot(scene){const s=state(scene);return s?slots.map(k=>s.equipped[k]).filter(Boolean):[];}
+ function available(scene){const s=state(scene);const local=globalThis.BMAdventureLavaRuntime?.offers(scene);return s?(local??testOffers()).filter(o=>!s.taken.has(o.item.id)):[];}
+ // Puzzle rewards are scene items: one offer per item, so identical equipment stays independent.
+ const pickupOffers=new WeakMap();
+ const takeable=(scene,item)=>!!item?.props?.equipmentRewardId&&!!globalThis.BMAdventureRewardRuntime?.canTakeEquipment(scene,item);
+ function pickupOffer(scene){const hit=scene.spritesPoder?.find(item=>takeable(scene,item)&&item.colidiuCom(scene.pc));if(!hit)return null;
+  if(!pickupOffers.has(hit))pickupOffers.set(hit,Object.freeze({pickup:hit,item:get(hit.props.equipmentId)}));return pickupOffers.get(hit);}
+ const offerKey=offer=>offer.pickup?.props.equipmentRewardId??offer.item.id;
+ const valid=(scene,offer)=>offer?.pickup?takeable(scene,offer.pickup):available(scene).includes(offer);
+ function nearby(scene){const s=state(scene);if(!s||!scene.pc)return null;const offer=available(scene).find(o=>{const p=globalThis.BMAdventureChest?globalThis.BMAdventureChest.position(scene,o):o;return !!p&&Math.hypot(scene.pc.x-p.x,scene.pc.y-p.y)<=18;})??pickupOffer(scene);if(!offer){s.near=null;return null;}return s.near===offerKey(offer)?null:offer;}
+ function begin(scene,offer){const s=state(scene);if(!s||!valid(scene,offer))return false;s.near=offerKey(offer);return true;}
+ function compare(scene,offer){const s=state(scene);if(!s||!valid(scene,offer))return null;
+  const current=s.equipped[offer.item.slot]??null,candidate=offer.item,attributes=getAttributes();
+  const before=attributes.snapshot(scene).attributes,after=attributes.project(scene,[...snapshot(scene).filter(i=>i.slot!==candidate.slot),candidate]).attributes;
   const changes=before.map((d,i)=>({id:d.id,label:d.label,before:d.value,after:after[i].value,delta:Math.round((after[i].value-d.value)*100)/100,percent:!!d.percent}))
-   .filter(d=>d.delta!==0||[current,candidate].some(i=>Object.hasOwn(i.bonuses,d.id)||Object.hasOwn(i.percentBonuses||{},d.id)));
+   .filter(d=>d.delta!==0||[current,candidate].some(i=>i&&(Object.hasOwn(i.bonuses,d.id)||Object.hasOwn(i.percentBonuses||{},d.id))));
   return {current,candidate,changes};}
- function replace(scene,offer){const s=state(scene),comparison=compare(scene,offer);if(!s||!comparison)return false;s.equipped[offer.item.slot]=offer.item;s.taken.add(offer.item.id);getMana().syncCapacity(scene);globalThis.BMAdventureRewardRuntime?.acquireOffer(scene,offer.item.id);return true;}
- return Object.freeze({slots,labels,stats,percent,active,snapshot,available,nearby,begin,compare,replace,offers});
+ function replace(scene,offer){const s=state(scene),comparison=compare(scene,offer);if(!s||!comparison)return false;s.equipped[offer.item.slot]=offer.item;getMana().syncCapacity(scene);
+  if(offer.pickup)scene.bmConsumeImmediatePower(offer.pickup);else{s.taken.add(offer.item.id);globalThis.BMAdventureRewardRuntime?.acquireOffer(scene,offer.item.id);}return true;}
+ return Object.freeze({slots,labels,stats,percent,active,snapshot,available,nearby,begin,compare,replace,offers,rarities,catalog,get,isTestOffer});
 });

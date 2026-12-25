@@ -174,7 +174,8 @@ function play(loadGame,seed,{expect,revisit=false}){
             }
             if(items.length){
                 const completed=()=>(BMAdventureBarrierRuntime.status(s)??BMAdventureSpikeRuntime.status(s))?.completed;
-                if(entry&&['barriers','spikes'].includes(entry.family)&&!chest.id.startsWith('key:'))assert(!completed(),'opening is not completion');
+                if(entry?.family==='barriers')assert(completed(),'opening solves the barriers');
+                if(entry?.family==='spikes'&&!chest.id.startsWith('key:'))assert(!completed(),'opening a hazard is not completion');
                 for(const item of [...items]){
                     pos(item.x,item.y);
                     if(item.props.skillRewardId){
@@ -191,7 +192,7 @@ function play(loadGame,seed,{expect,revisit=false}){
                 }
                 if(collected){
                     assert.equal(now().reward,'collected');
-                    if(entry&&['barriers','spikes'].includes(entry.family)&&!chest.id.startsWith('key:'))assert(completed(),'completion event lost');
+                    if(entry?.family==='spikes'&&!chest.id.startsWith('key:'))assert(completed(),'completion event lost');
                 }
             }else{
                 pos(done.at.x,done.at.y);tick();
@@ -213,9 +214,9 @@ function play(loadGame,seed,{expect,revisit=false}){
 
 if(require.main===module){
     unit();console.log('ok unit: slide, sound');
-    const loadGame=require('../core/game-loader').createLoader(root,{preparation:'current'});
+    const loadGame=require('../core/game-loader').createLoader(root,{preparation:'current',oldLavaWeight:true});
     const cases=[
-        [2,{revisit:true,expect:[{family:'barriers',color:'red',revisit:true},{map:5,color:'gray',id:'lava-reward'}]}],
+        [2,{revisit:true,expect:[{family:'barriers',color:'red',revisit:true},{map:5,color:'red'}]}],
         [1,{expect:[{family:'spikes',color:'red'}]}],
         [3,{expect:[{family:'projectiles',color:'red'}]}],
         [8,{expect:[{family:'projectiles',color:'red',id:'key:'}]}],

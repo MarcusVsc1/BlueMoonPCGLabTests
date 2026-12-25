@@ -14,7 +14,7 @@
         falling:p=>BMAbyss.isFalling(p),
         blocked:s=>BMGameOver.active()||s.paused||s.theEnd>0,
         spawn:(s,positions)=>BMAdventureCombat.spawnExperimentalEnemies(s,positions),
-        reward:(s,p)=>{const item=s.gamer.criarPoder(p.kind,p.x,p.y);item._bmAdventurePlacedReward=true;root.BMAdventureRewardRuntime?.tagEncounter(s,item,p);s.estagio.sprites.push(item);s.incluirInimigos();},
+        reward:(s,p)=>{const money=root.BMAdventureRewardRuntime?.treasure(s,p),item=money?root.BMAdventureMoney.pickup(money,p.x,p.y):s.gamer.criarPoder(p.kind,p.x,p.y);item._bmAdventurePlacedReward=true;root.BMAdventureRewardRuntime?.tagEncounter(s,item,p);s.estagio.sprites.push(item);s.incluirInimigos();if(money)root.BMAdventureChest?.treasure(s,item);},
         budgetMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureBudget'),
         variantBudgetMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureVariantBudget'),
         skeletonMode:()=>new URLSearchParams(root.location?.search||'').get('bmAdventureElite'),
@@ -256,6 +256,7 @@
         if(!phaseChange&&phaseOf(s,tr.to)===0&&t.published?.lever)globalThis.BMAdventureLeverRuntime.mount(s,t.published.lever,PitFallSystem);
         if(!phaseChange&&phaseOf(s,tr.to)===0&&t.published?.environment)globalThis.BMAdventureLavaRuntime?.mountDevice(s);
         if(!tr.cached&&t.published&&phaseOf(s,tr.to)===0)globalThis.BMAdventureFunctionalRewardRuntime?.mount(s);
+        if(!tr.cached&&!phaseChange&&phaseOf(s,tr.to)===0&&t.productionJoint===true)globalThis.BMAdventureRewardRuntime?.mountLavaTreasure(s);
         camera(s);t.latch=true;
     }
     function render(s,alpha){const c=s.ctx;if(!c)return; s.limpar();V.world(s,()=>{s.desenharMapa();draw(s);s.desenhar();api.drawUltimate?.(s);});s.desenharHUD();api.cancelDamageDraw?.(s);c.save();try{c.setTransform(1,0,0,1,0,0);c.globalAlpha=alpha;c.fillStyle='#000';c.fillRect(0,0,s.w,s.h);}finally{c.restore();}}

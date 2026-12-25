@@ -35,6 +35,11 @@
         item.desenhar=function(...args){if(!closed(c))return draw?.apply(this,args);};
         c.items.push(item);c.art.set(item,draw);
     }
+    // 15E.2C: a monetary treasure sits in a gray chest.
+    function treasure(s,item){
+        const c=add(s,`money:${cellOf(item.x)},${cellOf(item.y)}`,'gray',item);
+        if(c)hold(c,item);
+    }
     // Red belongs to puzzle rewards; gray to every other map reward. Other puzzle hosts keep their look.
     function skin(s,kind,id){
         const family=root.BMAdventureFunctionalRewardRuntime?.host(s,kind,id);
@@ -42,12 +47,12 @@
         return RED.includes(family)?{color:'red',rect:redHosts(s).find(h=>h)?.rect}:null;
     }
     const redHosts=s=>[root.BMAdventureBarrierRuntime,root.BMAdventureProjectileRuntime,root.BMAdventureSpikeRuntime]
-        .map(r=>r?.reward(s));
+        .map(r=>r?.reward(s)).concat(root.BMAdventureRewardRuntime?.lavaReward?.(s)??null);
     function offerChest(s,offer){
         const list=registry.get(s.map),id=offer.item.id;
         if(list?.has(id))return list.get(id);
         // Debug-only fixed offers keep their plain presentation.
-        if(root.BMAdventureEquipment?.offers?.includes(offer))return null;
+        if(root.BMAdventureEquipment?.isTestOffer?.(offer))return null;
         const k=skin(s,'boots',id);
         const c=k&&add(s,id,k.color,offer,k.rect);
         if(c)c.offer=true;
@@ -68,7 +73,7 @@
         for(const host of redHosts(s)){
             if(!host)continue;
             for(const item of host.items){
-                if(!item||item._bmChest||!(item.props?.consumableId||item.props?.skillRewardId))continue;
+                if(!item||item._bmChest||!(item.props?.consumableId||item.props?.skillRewardId||item.props?.equipmentRewardId||item.props?.moneyValue))continue;
                 const c=add(s,`cell:${cellOf(item.x)},${cellOf(item.y)}`,'red',item,host.rect);
                 if(c)hold(c,item);
             }
@@ -136,7 +141,8 @@
         sync(s);
         for(const c of chests(s)){
             if(c.state==='closed'){
-                if((s.spritesT??[]).some(w=>w.props?.modelo==='espada'&&w.colidiuCom(c.body)))open(s,c);
+                if((s.spritesT??[]).some(w=>w.props?.modelo==='espada'&&w.colidiuCom(c.body))&&open(s,c)&&c.color==='red')
+                    root.BMAdventureBarrierRuntime?.solve(s,c.x,c.y);
                 continue;
             }
             if(c.state==='gone')continue;
@@ -198,6 +204,6 @@
     const status=s=>chests(s).map(c=>({id:c.id,color:c.color,x:c.x,y:c.y,at:{...c.at},
         state:c.state,reward:locked(c)?'locked':c.items.some(i=>s.spritesPoder.includes(i)||s.spritesO.includes(i))||
             root.BMAdventureEquipment?.available(s).some(o=>o.item.id===c.id)?'available':'collected'}));
-    const api=Object.freeze({SKIN,SCALE,sync,update,layer,blocks,limit,position,view,status});
+    const api=Object.freeze({SKIN,SCALE,sync,update,layer,blocks,limit,position,view,status,treasure});
     if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureChest=api;
 })(globalThis);

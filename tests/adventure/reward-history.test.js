@@ -1,6 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
-const {pinPreBarrierFamilies:pinned}=require('../core/adventure-flow');
+const {pinPreBarrierFamilies}=require('../core/adventure-flow');
+// These seeds exercise potion/heart delivery: 15E.2C money is switched off in this fixture only.
+const pinned=context=>{vm.runInContext('globalThis.BMAdventureMoney={...BMAdventureMoney,economy:{...BMAdventureMoney.economy,materialMoneyChance:0}}',context);return pinPreBarrierFamilies(context);};
 const path = require('node:path');
 const vm = require('node:vm');
 const History = require('../../model/AdventureRewardHistory');
@@ -703,7 +705,7 @@ function test(root = path.resolve(__dirname,'../..'), deliveryOnly=false, sokoba
         [7,`${traversal}&bmAdventureLava=reward-optional`,'spikes-boots']];
     const cases=mountOnly?[...levers,drain,mimic,...atMount]:leverOnly
         ? levers
-        : [[2002,directed,deliveryOnly?'key':'directed'],[2002,original,'original']];
+        : [[2002,directed,deliveryOnly?'key':'directed'],[2015,original,'original']];
     if(!mountOnly&&!leverOnly&&!sokobanOnly)cases.push(mimic,...levers);
     if(!mountOnly&&!leverOnly&&!deliveryOnly)cases.push([1,'bmAdventureConsumables=limit','limit'],
         drain,...atMount,

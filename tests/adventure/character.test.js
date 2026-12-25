@@ -20,9 +20,9 @@ function unit(root=rootDefault){
     render();assert(text('Pontos disponíveis'));assert(text('110'));assert(text('31'));
     assert(text('Defesa'));assert(text('Velocidade'));assert(text('Destreza'));
     menu.action(scene,m,'down');menu.action(scene,m,'down');render();assert(text('Redução do dano recebido.'));
-    assert.equal(model.definitions.find(d=>d.id==='physicalDefense').base,12);
-    assert.equal(model.definitions.find(d=>d.id==='movementSpeed').base,105);
-    assert.equal(model.definitions.find(d=>d.id==='attackSpeed').base,110);
+    assert.equal(model.definitions.find(d=>d.id==='physicalDefense').base,15);
+    assert.equal(model.definitions.find(d=>d.id==='movementSpeed').base,100);
+    assert.equal(model.definitions.find(d=>d.id==='attackSpeed').base,100);
     const colorOf=s=>calls.find(a=>a[0]==='text'&&a[1]===s)?.at(-1);
     assert.equal(colorOf('110'),'#95cba7');assert.equal(colorOf('31'),'#95cba7');
     // Switching tabs is not leaving the character menu.
@@ -36,7 +36,7 @@ function unit(root=rootDefault){
     assert.equal(menu.action(scene,m,'down'),'cursor');assert.equal(menu.action(scene,m,'confirm'),'decision');render();assert.equal(colorOf('110'),'#95cba7');
     menu.action(scene,m,'down');menu.action(scene,m,'confirm');menu.action(scene,m,'confirm');
     assert.equal(menu.action(scene,m,'start'),'close');m=menu.open(scene);render();assert.equal(colorOf('110'),'#e8e3dd');assert.equal(colorOf('31'),'#e8e3dd');
-    assert.equal(menu.action(scene,m,'next'),'cursor');render();assert(text('Espada'));assert(text('Bracelete'));assert(!text('Pontos disponíveis'));assert.equal(menu.action(scene,m,'confirm'),null);
+    assert.equal(menu.action(scene,m,'next'),'cursor');render();assert(text('Espada • Comum'));assert(text('Bracelete'));assert(text('Slot vazio'));assert(!text('Pontos disponíveis'));assert.equal(menu.action(scene,m,'confirm'),null);
     assert.equal(menu.action(scene,m,'right'),'cursor');render();assert(text('Nenhuma habilidade adquirida'));
     assert.equal(menu.action(scene,m,'next'),'cursor');assert.equal(m.tab,3);assert.equal(menu.tabs[3],'Itens');
     assert.equal(menu.action(scene,m,'next'),'cursor');assert.equal(m.tab,0);assert.equal(m.row,0);

@@ -2,14 +2,14 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureAttributeMath=api;})(globalThis,function(){
  'use strict';
  const definitions=Object.freeze([
- {id:'hp',label:'Vida máxima',base:100,step:5,growth:5,min:1,description:'Quantidade máxima de vida da Lyra.'},
- {id:'physicalAttack',label:'Ataque físico',base:24,step:1,growth:1,min:0,description:'Dano dos ataques físicos, como a espada.'},
- {id:'magicAttack',label:'Ataque mágico',base:18,step:1,growth:1,min:0,description:'Dano dos ataques mágicos.'},
- {id:'physicalDefense',label:'Defesa',base:12,step:1,growth:1,min:0,description:'Redução do dano recebido.'},
+ {id:'hp',label:'Vida máxima',base:105,step:5,growth:5,min:1,description:'Quantidade máxima de vida da Lyra.'},
+ {id:'physicalAttack',label:'Ataque físico',base:21,step:1,growth:1,min:0,description:'Dano dos ataques físicos, como a espada.'},
+ {id:'magicAttack',label:'Ataque mágico',base:23,step:1,growth:1,min:0,description:'Dano dos ataques mágicos.'},
+ {id:'physicalDefense',label:'Defesa',base:15,step:1,growth:1,min:0,description:'Redução do dano recebido.'},
  {id:'maxMana',label:'Mana máxima',base:50,growth:0,min:1,description:'Quantidade máxima de mana da Lyra.'},
- {id:'movementSpeed',label:'Velocidade',base:105,growth:0,min:25,percent:true,description:'Velocidade relativa de deslocamento.'},
- {id:'attackSpeed',label:'Destreza',base:110,growth:0,min:25,percent:true,description:'Velocidade relativa dos ataques.'},
- {id:'cooldownReduction',label:'Redução de recarga',base:5,growth:0,min:0,max:75,percent:true,description:'Redução do tempo de recarga de habilidades.'}
+ {id:'movementSpeed',label:'Velocidade',base:100,growth:0,min:25,percent:true,description:'Velocidade relativa de deslocamento.'},
+ {id:'attackSpeed',label:'Destreza',base:100,growth:0,min:25,percent:true,description:'Velocidade relativa dos ataques.'},
+ {id:'cooldownReduction',label:'Redução de recarga',base:0,growth:0,min:0,max:75,percent:true,description:'Redução do tempo de recarga de habilidades.'}
  ].map(Object.freeze));
  const config=Object.freeze({defenseConstant:100,minimumDamage:1,maxCooldownReduction:75});
  const finite=(n,name)=>{if(!Number.isFinite(n))throw new TypeError(name+' deve ser finito.');return n;};

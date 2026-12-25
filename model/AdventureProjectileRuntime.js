@@ -30,6 +30,9 @@
                 const i=r.dormant.findIndex(e=>e._bmReservedKind===g.type);if(i<0)return null;
                 const [e]=r.dormant.splice(i,1);e.x=g.x*32+16;e.y=g.y*32+16;e.vx=e.vy=0;C.sync(e,map);return e;
             }});
+        // 15E.4E.2: the holes of this puzzle fall like every other Adventure pit.
+        for(const t of p.native.tiles)if(t.tipo===8)PitFallSystem.markPit(map.cells[t.x][t.y]);
+        if(p.native.tiles.some(t=>t.tipo===8))PitFallSystem.enableMap(map);
         records.set(map,r);
         r.dormant=reserve(s,p.reserved??[]);
         // No internal enemies: keep the roster out, while the puzzle's own shots still hurt.

@@ -54,7 +54,7 @@ function installCollision(C){installCleanup(C);installMirrors(C);}
   const r=st.reward;
   const reward=r?{x:r.x,y:r.y,released:r.released??false,collected:st.dungeon
    ?(r.items??[r.sprite]).every(item=>s.inventory?.hidden(item) ||
-     !!(item?.props?.skillRewardId&&r.released&&!r.stage.sprites.includes(item)))
+     !!((item?.props?.skillRewardId||item?.props?.equipmentRewardId)&&r.released&&!r.stage.sprites.includes(item)))
    :r.released&&!s.spritesPoder?.includes(r.sprite)}:null;
   return {manualMode:st.manualMode??null,enemies:(st.enemies||[]).map(e=>({type:st.enemyType,x:e.x,y:e.y,vidas:e.vidas,alive:e.vidas>0&&s.spritesE.includes(e)})),
    time:st.time,shots:st.shots,hits:st.hits,exits:st.exits,live:s.spritesTE.filter(p=>owned.get(p)===st&&!p._collisionExpired).length,

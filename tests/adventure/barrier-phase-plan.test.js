@@ -3,15 +3,15 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'../..');
 const {pinPreProjectileFamilies:pin}=require('../core/adventure-flow');
-const loadGame=require('../core/game-loader').createLoader(root,{preparation:'current'});
+const loadGame=require('../core/game-loader').createLoader(root,{preparation:'current',oldLavaWeight:true});
 const query='bmAdventureTheme=fortaleza&bmAdventureDifficulty=3&bmAdventureBudget=tactical&bmAdventurePlanning=sync';
 
 // Same scripts, same order as the real Worker: a missing dependency fails here.
-function workerPlan(cfg,after=()=>{}){
+function workerPlan(cfg,after=()=>{},oldLavaWeight=false){
     const c=vm.createContext({console,URLSearchParams,structuredClone,performance,postMessage(){},onmessage:null,crypto:globalThis.crypto,TextEncoder,location:{search:''}});
     c.importScripts=(...urls)=>{for(const url of urls){
         const file=path.join(root,'model',url.split('?')[0]);
-        vm.runInContext(fs.readFileSync(file,'utf8'),c,{filename:file});
+        const code=fs.readFileSync(file,'utf8');vm.runInContext(oldLavaWeight?code.replace('?.1:1','?1:1'):code,c,{filename:file}); // match the caller's loader
     }};
     c.importScripts('AdventurePlanningWorker.js');
     after(c);
@@ -71,8 +71,29 @@ function play(seed,family){
         const closed=p.layout.barriers.find(b=>r.state.mask&(1<<b[2]));
         if(closed)assert(C.solid(s.map,p.rect.x+closed[0],p.rect.y+closed[1],s.pc));
         const [sx,sy]=p.layout.terminals[0];pos(p.rect.x+sx,p.rect.y+sy);
-        // The first activation is a real sword swing with the N1 isolation active.
-        assert(BMAdventurePuzzleCombatIsolation.region(s));
+        // 15E.4A.3: no isolation. Enemies use the board; only walls and closed barriers stop them.
+        assert.equal(BMAdventurePuzzleCombatIsolation.region(s),null);
+        const npc={x:s.pc.x,y:s.pc.y,w:12,h:12,props:{tipo:'npc'},scene:s,atravessa:0};
+        assert(!CollisionSystem.blocksMovement?.(npc,s.map,p.rect.x+sx,p.rect.y+sy));
+        assert(!C.solid(s.map,p.rect.x+sx,p.rect.y+sy,npc),'terminal is open to enemies');
+        if(closed)assert(C.solid(s.map,p.rect.x+closed[0],p.rect.y+closed[1],npc),'closed gate blocks enemies');
+        const openGate=p.layout.barriers.find(b=>!(r.state.mask&(1<<b[2])));
+        if(openGate)assert(!C.solid(s.map,p.rect.x+openGate[0],p.rect.y+openGate[1],npc),'open gate is passable');
+        assert(!BMAdventurePuzzleCombatIsolation.inside(s),'Lyra fights normally inside');
+        // A native enemy chasing from a neighbouring free cell closes in on Lyra inside the board.
+        {
+            const chase=s.gamer.criarInimigo('caveira',p.rect.x+sx,p.rect.y+sy);
+            const spot=[[2,0],[-2,0],[0,2],[0,-2],[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[sx+dx,sy+dy])
+                .find(([x,y])=>x>=0&&y>=0&&x<p.rect.w&&y<p.rect.h&&[[x,y],[(x+sx)/2|0,(y+sy)/2|0]].every(([u,v])=>!C.solid(s.map,p.rect.x+u,p.rect.y+v,npc)));
+            assert(spot,'free cell next to the terminal');
+            Object.assign(chase,{x:(p.rect.x+spot[0]+.5)*32,y:(p.rect.y+spot[1]+.5)*32,provocou:true});
+            s.adicionar(chase);s.incluirInimigos?.();
+            const before=Math.hypot(chase.x-s.pc.x,chase.y-s.pc.y),kept=s.spritesE,lives=s.pc.vidas;
+            s.spritesE=[chase];let closest=before;
+            for(let i=0;i<120;i++){s.pc.vidas=lives;if(s.bmEnemyShouldAct(chase))chase.comportar();s.mover(1/60);closest=Math.min(closest,Math.hypot(chase.x-s.pc.x,chase.y-s.pc.y));}
+            assert(closest<before-8,'enemy approaches inside the board '+[before,closest,chase.x,chase.y,s.pc.x,s.pc.y]);
+            s.spritesE=kept.filter(e=>e!==chase);s.estagio.sprites=s.estagio.sprites.filter(e=>e!==chase);
+        }
         function swing(){
             const x=s.pc.x,y=s.pc.y,actions=r.state.actions;
             for(const dx of [0,-8,8,-10,10])for(const dy of [0,-8,8,-10,10])for(let d=0;d<4;d++){
@@ -123,7 +144,7 @@ function play(seed,family){
         }
         return {pkg:JSON.stringify(pkg),cfg:JSON.parse(JSON.stringify(cfg)),mapId:entry.mapId,rect:p.rect,completed,mask,levels};
     })()`,context,{timeout:300000});
-    assert.equal(workerPlan(out.cfg,pin),out.pkg,'sync/Worker');
+    assert.equal(workerPlan(out.cfg,pin,true),out.pkg,'sync/Worker');
     return {seed,family,mapId:out.mapId,map:out.mapId+1,completed:out.completed,levels:JSON.parse(JSON.stringify(out.levels)),syncWorker:true};
 }
 // Natural functional bindings: the key is taken only from legal floor and completes the puzzle; boots stay offered.
@@ -163,7 +184,7 @@ function functional(seed,kind,extra=''){
         pos(p.goal.x,p.goal.y);assert(s.inventory.collect(s,key));assert(r.state.primaryCompleted);assert.equal(BMAdventurePuzzleCombatIsolation.region(s),null);
         return {seed:${seed},mapId:entry.mapId,kind,released:true,completed:true};
     })()`,context,{timeout:300000});
-    assert.equal(workerPlan(JSON.parse(context.published.cfg),pin),context.published.pkg,'sync/Worker');
+    assert.equal(workerPlan(JSON.parse(context.published.cfg),pin,true),context.published.pkg,'sync/Worker');
     return {...JSON.parse(JSON.stringify(result)),syncWorker:true};
 }
 if(require.main===module)console.log(JSON.stringify([play(9,'barriers'),play(8,'barriers-passage'),functional(40,'key'),functional(109,'boots'),

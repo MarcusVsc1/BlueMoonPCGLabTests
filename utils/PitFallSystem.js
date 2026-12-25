@@ -73,7 +73,10 @@ const PitFallSystem = (() => {
         f.age=Math.min(duration,f.age+Math.max(0,Number.isFinite(dt)?dt:0));
         pc.vx=pc.vy=0;
         // Enquanto cai, os demais atores continuam se movendo; a colisão ignora Lyra.
-        if(!f.damaged&&f.age+1e-8>=damageAt){f.damaged=true;f.remaining=Math.max(0,pc.vidas-1);if(f.remaining>0)pc.vidas=f.remaining;}
+        if(!f.damaged&&f.age+1e-8>=damageAt){f.damaged=true;
+            // Adventure has its own HP scale; the traditional game keeps 1.
+            const damage=typeof BMAdventureCombat!=='undefined'&&BMAdventureCombat.active(s.scene)?BMAdventureCombat.fall(s.scene):1;
+            f.remaining=Math.max(0,pc.vidas-damage);if(f.remaining>0)pc.vidas=f.remaining;}
         if(f.age+1e-8<duration)return;
         if(f.remaining===0){f.fatal=true;pc.vidas=0;fatal(s.scene,'Queda no abismo');return;}
         const z=size(s.map),r=f.safe;

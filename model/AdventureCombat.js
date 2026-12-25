@@ -1,19 +1,29 @@
 /* Adventure combat profile. Legacy collision, immunity and shield checks stay in the engine. */
 (function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(common?require('./AdventureAttributeMath'):root.BMAdventureAttributeMath,common?()=>require('./AdventureAttributePreview'):()=>root.BMAdventureAttributePreview,common?require('./AdventureMana'):root.BMAdventureMana,common?require('../utils/AdventureDamageNumbers'):root.BMAdventureDamageNumbers,common?require('./AdventureCombatEffects'):root.BMAdventureCombatEffects,common?require('./AdventureStatusSystem'):root.BMAdventureStatusSystem,common?require('./AdventureProgression'):root.BMAdventureProgression,common?require('./AdventureUltimate'):root.BMAdventureUltimate);if(common)module.exports=api;else root.BMAdventureCombat=api;})(globalThis,function(math,attributes,mana,numbers,effects,status,progression,ultimate){
  'use strict';
- const config=Object.freeze({variation:.15,contactDamage:20,projectileDamage:18,trapDamage:15,heartHeal:15,manaHeartRestore:20,manaHeartChance:.05,heartChance:.18,swordInterval:.5,magicCooldown:2.5});
+ const config=Object.freeze({variation:.15,contactDamage:20,projectileDamage:18,trapDamage:15,fallDamageRatio:.10,heartHeal:15,manaHeartRestore:20,heartChance:.18,swordInterval:.5,magicCooldown:2.5});
  const active=s=>attributes().active(s)&&s._bmAdventure.combatEnabled===true;
  const sessions=new WeakMap(),lootSessions=new WeakMap();
  // Independent run-local loot stream: never consumes dungeon or damage RNG.
  function lootState(scene){const run=scene._bmAdventure;let state=lootSessions.get(run);if(!state){let n=2166136261;for(const c of 'loot:'+String(run.seed??2026)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}state={n,claimed:new WeakSet()};lootSessions.set(run,state);}return state;}
- function lootKind(u,enemy=null){if(!Number.isFinite(u)||u<0||u>=1)throw new RangeError('Sorteio de loot inválido');const r=enemy?.props?.summoned?null:enemy?._bmAdventureVariantReward,manaChance=r?.manaHeartChance??config.manaHeartChance,heartChance=r?.heartChance??config.heartChance;return u<manaChance?'manaHeart':u<manaChance+heartChance?'heart':null;}
+ const money=()=>typeof module==='object'&&module.exports?require('./AdventureMoney'):globalThis.BMAdventureMoney;
+ const lootRank=e=>!e?.props?.summoned&&(e?._bmAdventureVariantClassification??e?._bmAdventureVariantReward?.classification)==='elite'?'elite':'common';
+ // One exclusive roll per definitive death; common enemies never yield mana hearts.
+ function lootKind(u,enemy=null){if(!Number.isFinite(u)||u<0||u>=1)throw new RangeError('Sorteio de loot inválido');const E=money().economy;
+  if(lootRank(enemy)==='elite')return u<E.eliteChance.money?'money':u<E.eliteChance.money+E.eliteChance['hp-potion']?'hp-potion':'mana-potion';
+  const heart=(enemy?.props?.summoned?null:enemy?._bmAdventureVariantReward?.heartChance)??config.heartChance;return u<heart?'heart':u<heart+E.commonMoneyChance?'money':null;}
  function queueLoot(scene,enemy){if(!active(scene)||!enemy||enemy.vidas!==0||enemy.drop!=null||enemy.props?.summoned||enemy.props?.bmAbyssEnemy||enemy.props?.bmProjectileGuard)return null;
-  const state=lootState(scene);if(state.claimed.has(enemy))return null;state.claimed.add(enemy);state.n=(Math.imul(state.n,1664525)+1013904223)>>>0;
-  const kind=lootKind(state.n/4294967296,enemy);if(!kind)return null;
+  const state=lootState(scene);if(state.claimed.has(enemy))return null;state.claimed.add(enemy);
+  const next=()=>(state.n=(Math.imul(state.n,1664525)+1013904223)>>>0)/4294967296;
+  const kind=lootKind(next(),enemy);if(!kind)return null;
   const stage=scene.estagio,run=scene._bmAdventure,x=enemy.x,y=enemy.y;let ticks=60,done=false;
+  const value=kind==='money'?money().rollValue(lootRank(enemy),(run.phaseIndex??0)+1,next()):0;
   const event=()=>{if(done)return;if(--ticks>0)return;done=true;const i=stage.eventos.indexOf(event);if(i>=0)stage.eventos.splice(i,1);
    if(!active(scene)||scene._bmAdventure!==run||scene.estagio!==stage)return;
-    const item=scene.gamer.criarPoder(kind,x/32,y/32);item.x=x;item.y=y;item._bmAdventureLoot=true;globalThis.BMAdventureRewardRuntime?.tagDrop(scene,item,kind);stage.sprites.push(item);scene.incluirInimigos();
+    // Money is only scattered here; the balance changes when Lyra collects the coins.
+    if(kind==='money'){money().drop(scene,value,{x,y});return;}
+    const item=kind==='heart'?scene.gamer.criarPoder(kind,x/32,y/32):globalThis.BMAdventureConsumables.createPickup(kind,0,0);
+    item.x=x;item.y=y;item._bmAdventureLoot=true;globalThis.BMAdventureRewardRuntime?.tagDrop(scene,item,kind);stage.sprites.push(item);scene.incluirInimigos();
   };stage.eventos.push(event);return kind;
  }
  function rng(scene){const run=scene._bmAdventure;let n=sessions.get(run);if(n===undefined){n=2166136261;for(const c of String(run.seed??2026)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}}n=(Math.imul(n,1664525)+1013904223)>>>0;sessions.set(run,n);return n/4294967296;}
@@ -75,6 +85,8 @@
  function projectile(scene,e){return hurt(scene,e?._bmAdventureDamage??config.projectileDamage,'projectile',e?.props?.bmDamageOrigin==='hostileProjectileLab');}
  function trap(scene,spike){return hurt(scene,active(scene)?(globalThis.BMAdventureSpikeRuntime?.damage(scene,spike)??config.trapDamage):config.trapDamage,'trap');}
  function mimicContact(scene){return hurt(scene,config.contactDamage,'mimic');}
+ // Fall damage is a share of effective max HP: no defense, variance or difficulty. PitFallSystem applies it.
+ function fall(scene){const {current,max}=sync(scene),amount=Math.max(1,Math.round(max*config.fallDamageRatio)),applied=Math.min(current,amount);globalThis.BMAdventureCombatTelemetry?.add(scene,'damageReceived',applied,'fall');numbers.emit(scene,scene.pc,applied,'received',{fatal:applied===current});return amount;}
   function heal(scene,full=false){return restoreHealth(scene,full?Infinity:config.heartHeal);}
   function restoreHealth(scene,requested){
    if(!active(scene)||!(requested>0))return 0;
@@ -86,5 +98,5 @@
    numbers.emit(scene,scene.pc,amount,'heal');
    return amount;
   }
-  return Object.freeze({config,active,roll,initialize,spawnExperimentalEnemies,removeEnemy,sync,speed,swordInterval,magicCooldown,hitEnemy,eruptionHit,tickEffects,prepareShot,projectileImpact,contact,ogreImpact,projectile,trap,mimicContact,heal,restoreHealth,recoverMana,lootKind,queueLoot,settleSkeletonDeath});
+  return Object.freeze({config,active,roll,initialize,spawnExperimentalEnemies,removeEnemy,sync,speed,swordInterval,magicCooldown,hitEnemy,eruptionHit,tickEffects,prepareShot,projectileImpact,contact,ogreImpact,projectile,trap,fall,mimicContact,heal,restoreHealth,recoverMana,lootKind,queueLoot,settleSkeletonDeath});
 });

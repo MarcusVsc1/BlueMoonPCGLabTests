@@ -35,6 +35,16 @@
 | 15E.1.2 | 24/12: bota antilava disponível pela regra da origem, sem exigir lava vista; CA focalizada. P: validação manual. |
 | 15E.1.3 | 24/12: baús centralizados e sprite por categoria (inclusive bota antilava); CA focalizada. P: validação manual. |
 | 15E.1.4 | 24/12: tesouros 1,5× maiores (só visual); CA focalizada. P: validação manual. |
+| 15E.2A | 24/12: infraestrutura monetária (saldo, moedas, HUD, demo); sem distribuição. CA focalizada. P: validação manual. |
+| 15E.2B | 24/12: drops monetários de inimigos e poções de elite; sem corações de Mana de inimigos. CA focalizada. P: validação manual. |
+| 15E.2C | 24/12: dinheiro em tesouros opcionais e puzzles de canto. CA focalizada. P: validação manual. |
+| 15E.3A | 24/12: auditoria de atributos (ver 04) e decisões do catálogo (ver 01). Sem código. Atributos iniciais decididos (01). P: validar velocidade 100% em travessia; revisar Destreza, defesa, físico x mágico, XP de puzzle e descarte de equipamento. Catálogo aguarda discussão. |
+| 15E.3C | 24/12: catálogo básico, base natural e slots vazios (ver 04). CA; M: validada pelo usuário em runtime. |
+| 15E.3C.1 | 24/12: sprites de categoria no menu (ver 04). CA; P: validação manual. |
+| 15E.4A | 24/12: plano de equipamentos F1 (ver 04). CA. P: mínimo atingido em só 37% no padrão; 15E.4B materializa. |
+| 15E.4A.1 | 24/12: auditoria de fontes F1 (ver 04). Aprovado. |
+| 15E.4A.2 | 24/12: puzzle de canto extra na F1 (ver 04). CA; 15E.4B feita. |
+| 15E.4B | 24/12: equipamentos entregues pelos puzzles (ver 04). CA; P: validação manual. |
 | P: spike-runtime | Falha `recompensas` (duas poções onde o teste espera uma item): anterior e sem relação com as botas. |
 | P: navegação | Pequenos retrocessos de outros inimigos no desvio BFS: observados, fora de escopo. |
 | P: seed 28 (dif. 3) | `Environmental lava: invalid site` ao entrar na dungeon, também sem a 15D.2. |
@@ -56,3 +66,21 @@
 - Âncora (2,11) dos espinhos de 2019 rejeitada; (10,13) certificada. Não transformar coordenada de fixture em regra global.
 - Drenagem 2024 dependia indevidamente de chegar ao objetivo dos espinhos; corrigida por família, não por seed. Ver 03.
 - A coexistência buracos + chave/lava foi certificada no plano e na publicação Worker da seed natural 113. P: percurso presencial e estabilidade do servidor HTTP usado pelo jogador.
+| 15E.4B.1 | 24/12: conclusão do puzzle separada da aquisição (ver 04). CA; P: validação manual. |
+| 15E.4B.2 | 24/12: barreiras concluem na abertura do baú (ver 04). CA; P: validação manual. Alavanca de dreno no alvo também conclui. |
+
+## Auditoria integrada da F1 — 15E.4C (24/12/2026; observações, não decisões)
+Amostra: 300 seeds padrão (299 geraram) e 150 D3 tática; sem jogo humano; distâncias ignoram trancas.
+- Padrão: 6,1 mapas; 2,8 puzzles; habilidades 1 (90%) ou 2 (10%); convencionais 0/1/2 = 27%/72%/0,3%; funcionais (botas antilava + Lâmina lunar) 19%; sem equipamento 8%.
+- $ por exploração completa: média 29, mediana 30, 9–100 (baús 14, inimigos ~13 esperado, puzzles 2). Poções 0,1/fase; corações colocados 1,8. XP 510–850, nível final 4–5.
+- 45% dos mapas sem recompensa alguma; 70% das recompensas de habilidade/equipamento fora do caminho curto até a saída.
+- Problemas: seed 263 (D3: 28) não entra na dungeon (lava "invalid site", já no HEAD); mínimo de 1 equipamento falha em 8% (fontes usadas por habilidades); extra de 20% quase nunca vira 2º convencional (1 de 46).
+- Em aberto (usuário): Lâmina lunar (item de teste, +12 ataque e +5 destreza) deve sair em partidas naturais?
+
+## Diagnóstico da falha de lava — 15E.4D (24/12/2026; sem correção aplicada)
+- Seeds 263 (padrão) e 28 (D3): mesma causa, já no HEAD. Botas antilava do Sokoban (`reward-optional`) usam a âncora de entrega (matriz publicada, piso após resolver); `certifyPhase.site()` testa a matriz permanente, onde o tile é parede interna do tabuleiro (6). A exceção escapa na avaliação de um candidato e aborta a busca.
+- Correção B aprovada e aplicada (24/12): `AdventureLavaPhasePlan.validate` certifica o mapa do Sokoban das botas com a matriz publicada, só nessa prova. 263 gera sem lava; 28 gera com botas no Sokoban. 448 de 448 outros planos (300 padrão + 150 D3) idênticos. CA: `lava-sokoban-boots.test.js`; Edge Sync=Worker, coleta e travessia. P: validação manual.
+- Pendências p/ 15E.4E: Lâmina lunar, mínimo de equipamento, extra de 20%. Sem tratamento genérico de exceções na busca (não pedido).
+| 15E.4E | 24/12: lava rara, Lâmina lunar removida, tesouro cercado integrado (ver 04). CA; P: validação manual e revisão das fontes de equipamento. |
+| 15E.4E.1 | 25/12: lava ambiental reintegrada (ver 04). CA; P: validação manual; 15E.4F revisará fontes de equipamento. |
+| 15E.4E.2 | 25/12: queda nos buracos dos disparadores e dano de 10% (ver 04). CA; P: validação manual. 15E.4E.1 validada manualmente pelo usuário. |

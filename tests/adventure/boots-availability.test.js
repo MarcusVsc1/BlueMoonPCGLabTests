@@ -2,7 +2,7 @@
 // An assigned reward follows only its origin's rules, never whether Lyra has seen lava. Real maps.
 const assert=require('node:assert/strict'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'../..');
-const load=require('../core/game-loader').createLoader(root,{preparation:'current'});
+const load=require('../core/game-loader').createLoader(root,{preparation:'current',oldLavaWeight:true});
 const QUERY='bmAdventureTheme=fortaleza&bmAdventureDifficulty=3&bmAdventureBudget=tactical&bmAdventurePlanning=sync';
 const PRELUDE=`
 var z=32,s=cena1,M=BMAdventureMode,C=CollisionSystem;
@@ -27,7 +27,7 @@ const run=(seed,body)=>{const c=load(seed,12,false,QUERY);c.assert=assert;return
 
 // Seed 9: anti-lava boots on spikes, reached without ever having seen lava.
 console.log('boots',run(9,`
- const e=entry('spikes'),offers=()=>BMAdventureEquipment.available(s).map(o=>o.item.id),chests=()=>BMAdventureChest.status(s);
+ const e=entry('spikes'),offers=()=>BMAdventureEquipment.available(s).map(o=>o.item.id),chests=()=>BMAdventureChest.status(s).filter(c=>!c.id.startsWith('money:'));
  assert.deepEqual(opp(e).map(o=>o.type),['anti-lava-boots']);
  go(e.mapId);frames(2);
  assert.deepEqual(offers(),['lava-boots']);
@@ -51,9 +51,9 @@ for(const [seed,category] of [[1,'skill'],[6,'consumable']])console.log(category
  const e=entry('spikes'),planned=opp(e);assert.equal(planned[0].category,'${category}');
  go(e.mapId);frames(2);const items=BMAdventureSpikeRuntime.reward(s).items;
  assert.equal(items.length,planned.reduce((n,o)=>n+o.quantity,0),'planned vs mounted');
- const chests=BMAdventureChest.status(s);assert(chests.length&&chests.every(c=>c.color==='red'&&c.reward==='locked'),JSON.stringify(chests));
+ const chests=BMAdventureChest.status(s).filter(c=>!c.id.startsWith('money:'));assert(chests.length&&chests.every(c=>c.color==='red'&&c.reward==='locked'),JSON.stringify(chests));
  go(elsewhere(e.mapId));go(e.mapId);frames(2);
- assert.equal(BMAdventureSpikeRuntime.reward(s).items.length,items.length);assert.equal(BMAdventureChest.status(s).length,chests.length);
+ assert.equal(BMAdventureSpikeRuntime.reward(s).items.length,items.length);assert.equal(BMAdventureChest.status(s).filter(c=>!c.id.startsWith('money:')).length,chests.length);
  return JSON.stringify({seed:${seed},map:e.mapId+1,items:items.length,chests:chests.length});
 `));
 
@@ -69,8 +69,8 @@ console.log('maze',run(7,`
 console.log('free',run(4,`
  const b=pkg.environment.plan.boots;assert(!BMAdventureFunctionalDependencies.bindings(pkg).some(v=>v.kind==='boots'));
  go(b.mapId);frames(2);unseen();assert.equal(boots().length,1,'free boots hidden');
- const c=BMAdventureChest.status(s);assert.deepEqual(c.map(v=>v.color+':'+v.state),['gray:closed'],JSON.stringify(c));
- revisit(b.mapId);assert.equal(BMAdventureChest.status(s).length,1,'duplicated chest');assert.equal(boots().length,1);
+ const c=BMAdventureChest.status(s).filter(c=>!c.id.startsWith('money:'));assert.deepEqual(c.map(v=>v.color+':'+v.state),['gray:closed'],JSON.stringify(c));
+ revisit(b.mapId);assert.equal(BMAdventureChest.status(s).filter(c=>!c.id.startsWith('money:')).length,1,'duplicated chest');assert.equal(boots().length,1);
  return JSON.stringify({map:b.mapId+1});
 `));
 

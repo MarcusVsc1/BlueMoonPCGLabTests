@@ -22,7 +22,9 @@
             const key=row.join('|');
             if(row.length&&!seen.has(key)){seen.add(key);order.push(row);}
         }
-        for(const ids of obstacle.order)add(ids);
+        // Ambient lava is drawn apart (AdventureLavaPhasePlan.appendAmbient): a functional lava request has
+        // no spatial mode, and already resolved like 'optional'.
+        for(const ids of obstacle.order)add(ids.map(id=>id==='lava:spatial'?'lava:optional':id));
         // On refusal, keep a usable subset; when possible retain the progression door.
         for(const ids of order){
             for(const family of [...priority].reverse())add(ids.filter(id=>!id.startsWith(family+':')));

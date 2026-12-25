@@ -48,7 +48,8 @@
         const progress = getProgression()?.snapshot(scene);
         const u = getUltimate()?.snapshot(scene);
         const real = !preview && u ? {ultimate:u.unlocked, acquired:!!u.acquired, energy:u.energy, realUltimate:true, ultimateReady:u.ready, ultimateActive:u.active, ultimateRemaining:u.remaining, ultimateDuration:u.definition?.duration||0} : {};
-        return { ...profile, ...(progress || {}), ...real, maxHp, hp: health?health.current:Math.min(profile.hp, maxHp) };
+        const money = !preview && globalThis.BMAdventureMoney ? {gold: globalThis.BMAdventureMoney.balance(scene)} : {};
+        return { ...profile, ...(progress || {}), ...real, ...money, maxHp, hp: health?health.current:Math.min(profile.hp, maxHp) };
     }
     const clamp = n => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
     function text(c, value, x, y, size, color, align = 'left', bold = false) {
@@ -115,9 +116,11 @@
         c.font='bold 15px Arial';
         const width=Math.min(box.w-42,c.measureText?.(label)?.width??label.length*9);
         const left=box.x+(box.w-width-gap-r*2)/2,x=left+width+gap+r;
-        c.fillStyle='#cba153'; c.strokeStyle='#f0cf85'; c.lineWidth=1;
-        c.beginPath(); c.arc(x,y,r,0,Math.PI*2);c.fill();c.stroke();
-        c.strokeStyle='#98713a';c.beginPath();c.arc(x,y,6,0,Math.PI*2);c.stroke();
+        const coin=scene.assets.img('coin');
+        if(drawable(coin)){
+            // Static first frame of the gold sheet, at native size.
+            c.save();c.imageSmoothingEnabled=false;c.drawImage(coin,0,0,16,16,Math.round(x-8),y-8,16,16);c.restore();
+        }
         c.textAlign='right';c.textBaseline='middle';c.fillStyle='#dfc080';
         c.fillText(label,left+width,y,box.w-42);
         c.fillStyle='#65566b';c.fillRect(box.x+14,49,box.w-28,1);

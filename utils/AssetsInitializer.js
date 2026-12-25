@@ -12,6 +12,8 @@ var assetsMng = new AssetsManager();
         assetsMng.loadImage("treasureBoots", "assets/botas.png");
         assetsMng.loadImage("treasureBracelet", "assets/bracelete.png");
         assetsMng.loadImage("treasureGrimoire", "assets/grimorio.png");
+        assetsMng.loadImage("coin", "assets/coin.png?bmCoin=16");
+        assetsMng.loadAudio("coin", "assets/coin.ogg");
         assetsMng.loadImage("hud", "assets/hud.png");
         assetsMng.loadImage("bluemoon", "assets/bluemoon.png");
         assetsMng.loadImage("mana", "assets/mana.png");

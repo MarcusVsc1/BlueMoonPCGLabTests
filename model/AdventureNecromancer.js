@@ -8,7 +8,7 @@ function canAct(s,e){return !globalThis.BMAdventurePuzzleCombatIsolation?.inside
 function owned(s,e){return (s.spritesE||[]).filter(v=>v._bmNecromancerOwner===e&&v.vidas>0&&!s.toRemove?.includes(v));}
 function position(s,e){const m=s.map,z=m.SIZE||32,x=Math.floor(e.x/z),y=Math.floor(e.y/z),p=s.pc;
  const occupied=[p,...(s.spritesE||[]),...(s.spritesO||[]),...(s.spritesTP||[]),...(s.spritesPoder||[])].filter(v=>v&&Number.isFinite(v.x)&&Number.isFinite(v.y));
- const cells=[];for(const [dx,dy] of [[0,-1],[-1,0],[1,0],[0,1]]){const a=x+dx,b=y+dy,cx=(a+.5)*z,cy=(b+.5)*z;if(m.cells?.[a]?.[b]?.tipo!==0||globalThis.BMAdventurePuzzleCombatIsolation?.blockedCell(s,a,b))continue;if(occupied.some(v=>Math.hypot(v.x-cx,v.y-cy)<z*.8))continue;cells.push({x:a,y:b,d:Math.hypot(p.x-cx,p.y-cy)});}
+ const cells=[];for(const [dx,dy] of [[0,-1],[-1,0],[1,0],[0,1]]){const a=x+dx,b=y+dy,cx=(a+.5)*z,cy=(b+.5)*z;if(m.cells?.[a]?.[b]?.tipo!==0||globalThis.BMAdventurePuzzleCombatIsolation?.blockedCell(s,a,b)||globalThis.CollisionSystem?.solid(m,a,b,e))continue;if(occupied.some(v=>Math.hypot(v.x-cx,v.y-cy)<z*.8))continue;cells.push({x:a,y:b,d:Math.hypot(p.x-cx,p.y-cy)});}
  cells.sort((a,b)=>b.d-a.d||a.y-b.y||a.x-b.x);return cells[0]||null;
 }
 const S=()=>globalThis.BMAdventureSkeleton||(typeof module==='object'&&module.exports?require('./AdventureSkeleton'):null);

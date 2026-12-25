@@ -136,6 +136,7 @@ Scene.prototype.desenhar = function () {
     globalThis.BMAdventureSkeleton?.draw(this);
     globalThis.BMAdventureOgreImpact?.draw(this);
     globalThis.BMAdventurePursuitVariants?.draw(this);
+    globalThis.BMAdventureMoney?.draw(this,false);
     const behind = this.spritesE.filter(e => e.y <= this.pc.y);
     if (globalThis.BMAdventureChest) globalThis.BMAdventureChest.layer(this,false,behind);
     else for (const e of behind) e.desenhar(this.ctx);
@@ -177,6 +178,7 @@ Scene.prototype.desenhar = function () {
     }
 
 
+    globalThis.BMAdventureMoney?.draw(this,true);
     const ahead = this.spritesE.filter(e => e.y > this.pc.y);
     if (globalThis.BMAdventureChest) globalThis.BMAdventureChest.layer(this,true,ahead);
     else for (const e of ahead) e.desenhar(this.ctx);
@@ -669,11 +671,15 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
     globalThis.BMAdventureFunctionalRewardRuntime?.flush(this);
 
     globalThis.BMAdventureChest?.update(this,dt);
+    globalThis.BMAdventureMoney?.update(this,dt);
 
     //colisao pc com poder
     for (var i = 0; i < this.spritesPoder.length; i++) {
         const pickup=this.spritesPoder[i];
-        if (pickup.props.skillRewardId || pickup._bmChestLocked) continue;
+        // Reaching equipment records it as obtained, like any reward; equipping is a separate choice.
+        if (pickup.props.equipmentRewardId && globalThis.BMAdventureRewardRuntime?.canTakeEquipment(this,pickup) && pickup.colidiuCom(this.pc))
+            this.bmCompletePuzzlePickup(pickup);
+        if (pickup.props.skillRewardId || pickup.props.equipmentRewardId || pickup.props.moneyValue || pickup._bmChestLocked) continue;
         if (pickup.colidiuCom(this.pc)) {
             if (pickup.props.consumableId) {
                 if (globalThis.BMAdventureConsumables?.active(this) && this.pc.vidas>0 && this.inventory.collect(this,pickup)) {

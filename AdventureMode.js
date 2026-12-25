@@ -115,6 +115,7 @@
             height: MAP_HEIGHT,
             start: { ...START },
             phaseIndex: 0,
+            money: 0,
             mapIndex: preparationFlow?BMAdventurePreparation.INDEX:0,
             preparationFlow,
             roomId: preparation?.id??'experimental-room'

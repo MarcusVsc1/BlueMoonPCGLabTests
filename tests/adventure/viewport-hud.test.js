@@ -22,7 +22,7 @@ function test(root=path.resolve(__dirname,'../..'),oldRoot=null){
  // Resource panel geometry, centering, graph separation and debug label.
  const b=V.resourcePanel(scene);eq(b,{x:724,y:8,w:128,h:136});ok(b.x>716);eq(b.y+b.h,144);
  scene.ctx=recorder();HUD.draw(scene);const cs=scene.ctx.calls;ok(cs.some(a=>a[0]==='fillRect'&&a.slice(1).join(',')==='724,8,128,136'));ok(cs.some(a=>a[0]==='fillRect'&&a.slice(1).join(',')==='738,49,100,1'));
- const coin=cs.find(a=>a[0]==='arc'&&a[3]===9),gold=cs.find(a=>a[0]==='fillText'&&a[1]==='0');ok(coin&&gold);eq((gold[2]-6+coin[1]+9)/2,788);eq(gold[3],31);eq(coin[2],31);
+ const coin=cs.find(a=>a[0]==='drawImage'&&a[4]===16&&a[8]===16),gold=cs.find(a=>a[0]==='fillText'&&a[1]==='0');ok(coin&&gold);eq((gold[2]-6+coin[6]+8+9)/2,788);eq(gold[3],31);eq(coin[7]+8,31);
  scene.pc.atravessa=1;scene.ctx=recorder();HUD.draw(scene);ok(scene.ctx.calls.some(a=>a[0]==='fillText'&&a[1]==='NOCLIP ATIVO'&&a[2]===788&&a[3]===136));delete scene.pc.atravessa;
  for(const p of [{x:12,y:-113,size:22},{x:101,y:-113,size:22},{x:56,y:-66,size:48}]){const q=V.consumableIcon(l,p);ok(q.x-q.size/2>=l.clip.x&&q.x+q.size/2<=l.clip.x+l.clip.w);ok(q.y-q.size/2>=l.clip.y&&q.y+q.size/2<=l.clip.y+l.clip.h);}
   const list=scene.inventory.consumables;
