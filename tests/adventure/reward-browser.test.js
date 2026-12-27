@@ -124,7 +124,7 @@ function observe(hold) {
 async function exercise(browser,origin,query,expectedKinds,index) {
     const {evaluate,send} = browser;
     const parameters = query+'&bmAdventurePlanning=worker'+(index===0?'&bmAdventureConsumables=demo':'');
-    const url = `${origin}/index.html?${parameters}`;
+    const url = `${origin}/index.html?${parameters}&bmAdventureIntro=0`;
     browser.faults.length = 0;
     await send('Page.navigate',{url});
     await wait(()=>evaluate(`document.readyState==='complete' && typeof BMGameOver!=='undefined' &&
@@ -620,7 +620,7 @@ function checkLever(enterMap,hit) {
 async function startWorkerGame(browser,origin,query){
     const {evaluate,send}=browser;
     browser.faults.length=0;
-    await send('Page.navigate',{url:`${origin}/index.html?${query}`});
+    await send('Page.navigate',{url:`${origin}/index.html?${query}&bmAdventureIntro=0`});
     await wait(()=>evaluate(`document.readyState==='complete'&&typeof BMGameOver!=='undefined'&&
         typeof assetsMng!=='undefined'&&assetsMng.progresso()===100&&BMGameOver.titleActive()`),'título natural');
     assert(await evaluate(`(${observe})(false)`));
@@ -864,7 +864,7 @@ async function exerciseLiveSpikes(browser,origin,query,kind){
 async function exerciseMaterialPlanning(browser,origin,query,level,expected) {
     const {send,evaluate}=browser;
     browser.faults.length=0;
-    await send('Page.navigate',{url:`${origin}/index.html?${query}&bmAdventurePlanning=worker`});
+    await send('Page.navigate',{url:`${origin}/index.html?${query}&bmAdventurePlanning=worker&bmAdventureIntro=0`});
     await wait(()=>evaluate(`document.readyState==='complete' && typeof BMGameOver!=='undefined' &&
         typeof assetsMng!=='undefined' && assetsMng.progresso()===100 && BMGameOver.titleActive()`),'título');
     assert(await evaluate(`(${observe})(false)`));

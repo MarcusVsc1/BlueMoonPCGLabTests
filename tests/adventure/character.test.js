@@ -71,7 +71,7 @@ function unit(root=rootDefault){
 }
 function test(root=rootDefault){
     const result=unit(root),{createLoader}=require('../core/game-loader');
-    const c=createLoader(root)(2026,12,true,"bmAdventureRoom=empty&bmAdventurePoints=demo");
+    const c=createLoader(root)(2026,12,true,"bmAdventureRoom=empty&bmAdventurePoints=demo&bmAdventureIntro=0");
     const native=vm.runInContext(`(()=>{
         const seen=[],images=[],paint=[];const origText=ctx.fillText,origImage=ctx.drawImage;
         ctx.fillText=(s,...a)=>{seen.push(String(s));paint.push([String(s),ctx.fillStyle]);};ctx.drawImage=(im,...a)=>images.push(im?.src);

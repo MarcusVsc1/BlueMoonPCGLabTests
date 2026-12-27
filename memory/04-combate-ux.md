@@ -195,3 +195,9 @@ Observações da auditoria (não são decisões): padrão 16,7% ambiental e 4,3%
 **Medição (mesmas seeds da 15G.1; composição idêntica, só `xp` mudou):** padrão D1 limpando tudo 666→718 XP (nível 4/5: 73/27%→52/48%); com arenas 701→757; caminho mínimo 412→446 (nível 3/4: 55/45%→42/58%); arena +90→+100; XP médio por inimigo 41,4→44,7. D3 tática: 1171→1359 (nível 5/6: 28/72%→6/7: 76/24%); com arenas 1220→1414; mínimo 714→798; arena +165→+183; elite contribui +46 por fase. Um nível a mais limpando tudo: 21% (D1) e 52% (D3).
 
 **P:** validação manual. Caveira elite em D2/D4 dá 106/114 (2× o valor arredondado), 1 XP de diferença para arredondar uma única vez. Só no debug `bmAdventurePoints=demo`, repor e realocar HP cura de novo. `experimentalEnemyXp` (sala experimental antiga) não foi alterado. `consolidation.test.js` já falhava antes (trecho de teste ausente).
+
+## Prólogo e sistema de mensagens — 15H.6B (26/12/2026)
+- CA: `utils/MessageSequence.js` (tempo e comandos), `MessageWindow.js` (diagramação e desenho), `AdventurePrologue.js` (só as 10 páginas), `AdventureIntro.js` (ilustração, música, transição). `GameOver.js` chama no início pelo título e, enquanto ativo, bloqueia pausa e simulação e consome os comandos.
+- DD: toque na ação completa e depois avança; segurar acelera sem virar página; cancelar (Esc/J ou Start/botão de disparo) pula tudo; `interlude.ogg` uma vez, sem loop, fade ~1 s; toca só em Jogar → Modo Aventura.
+- CA: reiniciar a partida (derrota ou pausa) não repete o prólogo (interpretação; aguarda confirmação do usuário).
+- CA: `tests/adventure/intro.test.js` e Edge headless pelo título (plano idêntico com, sem e cancelando). P: validação manual Edge/LibreWolf, joystick físico e áudio audível.

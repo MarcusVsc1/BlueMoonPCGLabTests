@@ -13,7 +13,7 @@ const advance = (context, ticks = 14, dt = 0.1) => {
 
 function mode(root) {
     const loadGame = createLoader(root);
-    const adventure = loadGame(2026, 12, true);
+    const adventure = loadGame(2026, 12, true, 'bmAdventureIntro=0');
 
     const traditionalTransition = vm.runInContext(`(()=>{
         BMGameOver.bootTitle(cena1);

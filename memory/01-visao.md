@@ -62,5 +62,11 @@ M (usuário, 26/12/2026): largura variável validada em runtime (diferenciação
 - **M (usuário, 26/12/2026): 15H.4B e 15H.4C validadas em runtime.**
 - **15H.5 implementada (26/12/2026):** nível sorteado por vaga na F1, com o Abismo N1/N2 integrado (ver 02); validação manual pendente.
 - DD (usuário, 26/12/2026), futuro, **não implementar agora**: os Labirintos poderão usar dimensões superiores às atuais, inclusive ocupando grande parte do mapa em níveis avançados.
-- Sequência — DD (usuário, 26/12/2026; não iniciar sem pedido): após a validação da 15H.5, **15I** decoração procedural dos mapas e **15J** chefe da F1. **15H.6 definitivamente dispensada** (verificações integradas feitas na 15H.5). Gelo e política de afinidade entre puzzles e temáticas de fase continuam adiados.
+- Sequência — DD (usuário, 26/12/2026; não iniciar sem pedido): após a validação da 15H.5, **15I** decoração procedural dos mapas e **15J** chefe da F1. A auditoria **15H.6 foi definitivamente dispensada** (verificações integradas feitas na 15H.5); a numeração passou ao prólogo (**15H.6A** protótipo visual, ver abaixo). Gelo e política de afinidade entre puzzles e temáticas de fase continuam adiados.
 - P (técnica, não bloqueia): baixa certificação dos Disparadores de passagem em N2.
+
+## Prólogo da Aventura — DD (usuário, 26/12/2026, 15H.6A)
+- Lyra é originalmente uma princesa sem treinamento militar ou mágico; os poderes vêm do despertar de um antigo pingente, após o ataque das forças da Bruxa ao reino e o rapto de seu pai, o rei. Texto aprovado: 10 páginas (a 10ª é fala de Lyra).
+- DD (usuário, 26/12/2026, 15H.6B): composição aprovada (ilustração 860×484 estática, janela inferior, moldura bronze de `hud.png`, Alegreya/Cinzel, retrato na fala) e sistema de mensagens + abertura implementados (ver 04). `bmAdventureIntro=0` desativa só o prólogo. A ilustração mostra Lyra já diante do castelo: páginas 1–8 são anteriores; sem efeitos na imagem.
+- O prólogo atual é a **história original de Lyra**; narrativas variáveis seguem possíveis no futuro (o conteúdo fica separado do componente).
+- Futuro, **não implementar sem pedido**: reutilizar as mensagens em diálogos com a Bruxa, apresentação de chefes, eventos e encerramentos.

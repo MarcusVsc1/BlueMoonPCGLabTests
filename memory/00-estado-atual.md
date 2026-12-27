@@ -58,4 +58,4 @@ Revisão documental orientada à redução de retrabalho no OpenCode/Codex. Era 
 - 11: protocolo incremental de manutenção e passagem de contexto
 - 12: histórico desta revisão
 - CA (26/12/2026): 15H.4B/C dão N1/N2 efetivos a Sokoban e Labirintos da Aventura; (histórico: o natural seguiu N1 até a 15H.5). Ver 01, 02 e 07.
-- M (usuário, 26/12/2026): 15H.4B e 15H.4C validadas em runtime. CA: 15H.5 (nível de puzzle sorteado por vaga na F1, Abismo N1/N2 integrado; ver 02), sem commit; validação manual pendente. Próximas, sem iniciar: 15I decoração e 15J chefe da F1 (ver 01).
+- M (usuário, 26/12/2026): 15H.4B e 15H.4C validadas em runtime. CA: 15H.5 (nível de puzzle sorteado por vaga na F1, Abismo N1/N2 integrado; ver 02), no commit 115caee; validação manual pendente. Próximas, sem iniciar: 15I decoração e 15J chefe da F1 (ver 01). M (usuário, 26/12): protótipos da 15H.6A aprovados com ajustes. CA: 15H.6B, prólogo e mensagens reutilizáveis no Aventura (`bmAdventureIntro=0` desativa; ver 01 e 04), sem commit; validação manual pendente.
