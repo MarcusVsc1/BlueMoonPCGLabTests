@@ -9,7 +9,7 @@ function mount(s,p,I=root.BMAdventurePuzzleCombatIsolation){if(!s?._bmAdventure|
  if(!Array.isArray(doors)||doors.length!==(passage?2:1)||doors.some(d=>!d||map.cells[d.x]?.[d.y]?.tipo!==0||map.cells[d.outside?.x]?.[d.outside?.y]?.tipo!==0))throw Error('Portas do labirinto invalidas');
  for(let y=rect.y;y<rect.y+rect.h;y++)for(let x=rect.x;x<rect.x+rect.w;x++)if(map.cells[x]?.[y]?.tipo!==p.matrix[y][x])throw Error('Matriz do labirinto divergente');
   const rewards=root.BMAdventureFunctionalRewardRuntime;
-  const items=passage||rewards?.replaces(s,'maze')?[]:(root.BMAdventureRewardRuntime?.createPuzzleItems(s,'maze',p.goal.x,p.goal.y)??[s.gamer.criarPoder('heart',p.goal.x,p.goal.y)]);
+  const items=passage||rewards?.replaces(s,'maze')?[]:(root.BMAdventureRewardRuntime?.createPuzzleItems(s,'maze',p.goal.x,p.goal.y,p.level)??[s.gamer.criarPoder('heart',p.goal.x,p.goal.y)]);
   const item=items[0]??null;
   const room={cells:[{x:rect.x,y:rect.y}],roomWidth:rect.w,roomHeight:rect.h},r={scene:s,map,stage,stageIndex:s.stageIndex,plan:p,room,item,items,completed:false};
   I.register(map,passage?{rect,doors,kind:'maze'}:{rect,door:doors[0],outside:doors[0].outside,kind:'maze'});

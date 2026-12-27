@@ -24,6 +24,25 @@
         }
         return [...taken].map(i=>({x:placement.enemies[i].x,y:placement.enemies[i].y,kind:placement.enemies[i].kind}));
     }
+    // The corner reward comes in a solid chest on the far strip. Lyra needs a spot beside it (canonical
+    // room) reachable from the door and back while the shooters keep firing; sword, slide and pickup
+    // then happen on that projectile-free strip.
+    function chestStrike(native){
+        const layout=native.canonical,reward=layout.objective.reward,anchor={x:(reward.x+.5)*32,y:(reward.y+.5)*32};
+        // Same resolution and shot margins as the native certificate (its lane restriction is not a runtime
+        // rule). The chest only gets the default 2 px clearance: with a wider one the 20 px gap left in a
+        // two-tile corridor falls between grid points.
+        const options=root.BMProjectileLayoutGenerator.certifierOptions(layout);
+        const body=root.BMAdventureChest.body(anchor),spare=Math.max(0,(options.spaceMargin??2)-2),half=body.w/2-spare;
+        const obstacles=[{l:body.x-half,r:body.x+half,t:body.y-half,b:body.y+half}];
+        for(const side of [-24,24]){
+            const spot={id:'S',x:anchor.x+side,y:anchor.y};
+            try{
+                if(root.BMProjectileTraversalValidator.validate(layout,{...options,anchors:[spot,layout.anchors[1]],obstacles}).pass)return spot;
+            }catch(e){/* that side is inside a wall or a hole */}
+        }
+        return null;
+    }
     function create({graph,maps,seed,level,passage=false,optionsFor,maxChecks=8}){
         const kind=passage?'projectiles-passage':'projectiles',maze=root.BMAdventureMazePhasePlan.policy;
         const R=passage?root.BMAdventurePassageRegion:root.BMAdventureRectangularRegion,A=root.BMProjectileRoomAdapter;
@@ -61,6 +80,7 @@
             const info=nativeInfo(rect,doors);
             const native=A.prepareAny(info,{level,seed:hash(`${seed}:${map.descriptorId}:${candidate.tie}:${kind}:n${level}`)});
             if(!native.pass)return {ok:false,reason:'native-refused'};
+            if(!passage&&!chestStrike(native))return {ok:false,reason:'chest-unreachable'};
             let placement=null,reserved=null;
             if(passage&&level>1){
                 const guards=root.BMProjectileDungeonRuntime.passageGuardPlan(info,native,'A')?.guards;

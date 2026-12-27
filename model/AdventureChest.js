@@ -7,7 +7,7 @@
     const SCALE=0.7,BODY=SIZE*SCALE,ART_X=23.5,ART_Y=27.5,ART_BOTTOM=(45-ART_Y)*SCALE;
     // Column/first row of each variant on assets/chest.png (48x48, four opening frames going down).
     const SKIN=Object.freeze({red:Object.freeze([1,0]),gray:Object.freeze([4,4]),blue:Object.freeze([10,0])});
-    const RED=['barriers','spikes','projectiles'];
+    const RED=['barriers','spikes','projectiles','abyss'];
     const registry=new WeakMap(),shownMap=new WeakMap();
     const active=s=>s?._bmMode==='adventure'&&!!s._bmAdventure&&!!s.map&&s.stageIndex===s._bmAdventure.stageIndex;
     const cellOf=v=>Math.floor(v/SIZE);
@@ -26,7 +26,7 @@
         // A reward outside walkable floor keeps its previous presentation.
         if(!floor(s.map,cellOf(x),cellOf(y)))return null;
         c={id,color,x,y,cx:cellOf(x),cy:cellOf(y),rect,state:'closed',t:0,at:{x,y},to:{x,y},items:[],art:new Map(),
-            body:{x,y:y+ART_BOTTOM-BODY/2,w:BODY,h:BODY,props:{tipo:'objeto',subtipo:'bau'}}};
+            body:{...body(anchor),props:{tipo:'objeto',subtipo:'bau'}}};
         list.set(id,c);return c;
     }
     function hold(c,item){
@@ -46,8 +46,8 @@
         if(!family)return {color:'gray'};
         return RED.includes(family)?{color:'red',rect:redHosts(s).find(h=>h)?.rect}:null;
     }
-    const redHosts=s=>[root.BMAdventureBarrierRuntime,root.BMAdventureProjectileRuntime,root.BMAdventureSpikeRuntime]
-        .map(r=>r?.reward(s)).concat(root.BMAdventureRewardRuntime?.lavaReward?.(s)??null);
+    const redHosts=s=>[root.BMAdventureBarrierRuntime,root.BMAdventureProjectileRuntime,root.BMAdventureSpikeRuntime,root.BMAdventureAbyssRuntime]
+        .map(r=>r?.reward(s)).concat(root.BMAdventureRewardRuntime?.lavaReward?.(s)??null,root.BMAdventureArenaRuntime?.reward(s)??null);
     function offerChest(s,offer){
         const list=registry.get(s.map),id=offer.item.id;
         if(list?.has(id))return list.get(id);
@@ -104,27 +104,35 @@
         return !c?offer:closed(c)?null:{...moved(offer,c),still:locked(c)};
     }
 
-    function safe(s,c,px,py){
-        for(const [dx,dy] of [[-HALF,-HALF],[HALF,-HALF],[-HALF,HALF],[HALF,HALF]]){
-            const x=cellOf(px+dx),y=cellOf(py+dy);
-            if(x===c.cx&&y===c.cy)continue;
-            if(!floor(s.map,x,y))return false;
-            if(c.rect&&(x<c.rect.x||y<c.rect.y||x>=c.rect.x+c.rect.w||y>=c.rect.y+c.rect.h))return false;
-            if([...(s.spritesSpike??[]),...(s.spritesO??[]).filter(o=>!o._bmChest)]
-                .some(o=>cellOf(o.x)===x&&cellOf(o.y)===y))return false;
-        }
-        return true;
-    }
-    // Straight line toward Lyra, at most one tile, stopping before anything unsafe.
-    function destination(s,c){
-        const dx=s.pc.x-c.x,dy=s.pc.y-c.y,length=Math.hypot(dx,dy),max=Math.min(SIZE,length);
-        let best={x:c.x,y:c.y};
+    // Straight line toward Lyra, at most one tile, stopping before the first cell `ok` rejects.
+    function slide(from,toward,ok){
+        const dx=toward.x-from.x,dy=toward.y-from.y,length=Math.hypot(dx,dy),max=Math.min(SIZE,length);
+        const safe=(px,py)=>[[-HALF,-HALF],[HALF,-HALF],[-HALF,HALF],[HALF,HALF]].every(([ox,oy])=>{
+            const x=cellOf(px+ox),y=cellOf(py+oy);
+            return x===cellOf(from.x)&&y===cellOf(from.y)||ok(x,y);
+        });
+        let best={x:from.x,y:from.y};
         for(let d=2;d<=max;d+=2){
-            const x=c.x+dx/length*d,y=c.y+dy/length*d;
-            if(!safe(s,c,x,y))break;
+            const x=from.x+dx/length*d,y=from.y+dy/length*d;
+            if(!safe(x,y))break;
             best={x,y};
         }
         return best;
+    }
+    const destination=(s,c)=>slide(c,s.pc,(x,y)=>floor(s.map,x,y)&&
+        !(c.rect&&(x<c.rect.x||y<c.rect.y||x>=c.rect.x+c.rect.w||y>=c.rect.y+c.rect.h))&&
+        ![...(s.spritesSpike??[]),...(s.spritesO??[]).filter(o=>!o._bmChest)]
+            .some(o=>cellOf(o.x)===x&&cellOf(o.y)===y));
+    // Planning geometry, shared with the certificates that must strike this chest.
+    const body=anchor=>({x:anchor.x,y:anchor.y+ART_BOTTOM-BODY/2,w:BODY,h:BODY});
+    // Lyra's blade box per facing (down, left, right, up), relative to her position: the opaque
+    // pixels of assets/object.png through CollisionSystem.swordPose.
+    const BLADE=Object.freeze([[2.9,11.25,12.5,19.5],[-17.584,-6,18.281,12.5],
+        [17.895,-6,19.094,13.021],[-2.1,-22.74,12.5,18.688]].map(Object.freeze));
+    // Would a swing from `from` open a chest anchored at `anchor`? `margin` shrinks the contact.
+    function strikes(from,anchor,margin=0){
+        const b=body(anchor);
+        return BLADE.some(([dx,dy,w,h])=>Math.abs(from.x+dx-b.x)<=(w+b.w)/2-margin&&Math.abs(from.y+dy-b.y)<=(h+b.h)/2-margin);
     }
     function open(s,c){
         if(c.state!=='closed')return false;
@@ -204,6 +212,6 @@
     const status=s=>chests(s).map(c=>({id:c.id,color:c.color,x:c.x,y:c.y,at:{...c.at},
         state:c.state,reward:locked(c)?'locked':c.items.some(i=>s.spritesPoder.includes(i)||s.spritesO.includes(i))||
             root.BMAdventureEquipment?.available(s).some(o=>o.item.id===c.id)?'available':'collected'}));
-    const api=Object.freeze({SKIN,SCALE,sync,update,layer,blocks,limit,position,view,status,treasure});
+    const api=Object.freeze({SKIN,SCALE,BLADE,body,strikes,slide,OPEN,SLIDE,sync,update,layer,blocks,limit,position,view,status,treasure});
     if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureChest=api;
 })(globalThis);

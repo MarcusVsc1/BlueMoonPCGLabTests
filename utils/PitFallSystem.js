@@ -2,6 +2,10 @@
 const PitFallSystem = (() => {
     const enabledMaps=new WeakSet();
     const enabled=(scene,map)=>scene.stageIndex===0||enabledMaps.has(map);
+    // Adventure abyss only (15H.2.2): the fall is judged at the feet against a narrower surface.
+    // Maps without one keep the native rule: the centre entering a pit tile.
+    const surfaces=new WeakMap();
+    const setSurface=(map,surface)=>surfaces.set(map,surface);
     const enableMap=map=>{if(!map||typeof map!=='object')throw TypeError('Invalid pit map');enabledMaps.add(map);};
     const markPit=tile=>{if(!tile||Number(tile.tipo)!==8)throw TypeError('Pit requires tile type 8');tile.fallPit=true;return tile;};
     const states=new WeakMap(), duration=.8, damageAt=.6, immunity=2;
@@ -32,12 +36,34 @@ const PitFallSystem = (() => {
         if(s.safe?.x===x&&s.safe?.y===y)return;
         if(safeTile(pc,s.map,x,y)){s.safe={x,y};s.history.push(s.safe);if(s.history.length>16)s.history.shift();}
     }
+    const feet=(pc,surface)=>({x:pc.x+surface.reference.x,y:pc.y+surface.reference.y});
+    // The pit Lyra is falling into right now on a surface map, or null.
+    function pitUnder(pc,map,surface){
+        const f=feet(pc,surface),hit=surface.pitAt(f.x,f.y);if(hit)return hit;
+        const z=size(map),x=Math.floor(pc.x/z),y=Math.floor(pc.y/z); // pits outside the room zone stay native
+        return !surface.covers(x,y)&&isPit(tile(map,x,y))?{x,y}:null;
+    }
+    // The cell Lyra stands on: her centre can be over the pit just north of the path while her feet are on it.
+    function standingCell(pc,map){
+        const z=size(map),x=Math.floor(pc.x/z),y=Math.floor(pc.y/z),surface=surfaces.get(map);
+        if(!surface||!isPit(tile(map,x,y)))return {x,y};
+        const f=feet(pc,surface);return {x:Math.floor(f.x/z),y:Math.floor(f.y/z)};
+    }
+    // Debug only (bmAdventureAbyssDebug=1): feet point and last safe point.
+    function drawDebug(pc,ctx){
+        const map=pc.scene?.map,surface=surfaces.get(map);if(!surface?.debug||pc.props?.tipo!=='pc'||pc.scene.pc!==pc)return;
+        const dot=(p,color,r)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(p.x-pc.scene.cameraX)-r,Math.round(p.y-pc.scene.cameraY)-r,2*r+1,2*r+1);};
+        const s=current(pc);ctx.save();if(s?.point)dot(s.point,'#2aa8ff',2);dot(feet(pc,surface),'#ff2a2a',1);ctx.restore();
+    }
     function isFalling(pc){return !!current(pc)?.fall;}
-    function allowsPit(pc,map){const s=current(pc);return player(pc,map)&&!!s?.tracking&&!!s.safe&&safeTile(pc,map,s.safe.x,s.safe.y);}
+    function allowsPit(pc,map){const s=current(pc);if(!player(pc,map)||!s?.tracking)return false;return surfaces.has(map)?!!s.point:!!s.safe&&safeTile(pc,map,s.safe.x,s.safe.y);}
+    // Surface maps remember the exact feet position instead of a tile.
+    function rememberFeet(pc,s,surface){if(!pitUnder(pc,s.map,surface))s.point=feet(pc,surface);}
     function begin(pc,s,x,y){
-        if(s.fall||!s.safe||!safeTile(pc,s.map,s.safe.x,s.safe.y))return false;
+        const surface=surfaces.get(s.map);
+        if(s.fall||(surface?!s.point:!s.safe||!safeTile(pc,s.map,s.safe.x,s.safe.y)))return false;
         const scene=s.scene;
-        s.fall={age:0,safe:{...s.safe},pitX:x,pitY:y,x:pc.x,y:pc.y,damaged:false,fatal:false};
+        s.fall={age:0,safe:{...(surface?s.point:s.safe)},pitX:x,pitY:y,x:pc.x,y:pc.y,damaged:false,fatal:false};
         s.blockX=Math.sign(s.intentX||0);s.blockY=Math.sign(s.intentY||0);
         pc.vx=pc.vy=0;pc.charStop=0;pc.atingido=0;pc.imune=Math.max(immunity,pc.imune||0);
         for(const sword of scene.spritesT||[])if(sword.props?.modelo==='espada'){
@@ -51,6 +77,20 @@ const PitFallSystem = (() => {
     function afterAxis(pc,map,axis,actual){
         const s=current(pc);if(!player(pc,map)||!s?.tracking||!actual||pc.atravessa===1)return actual;
         const z=size(map),start=pc[axis]-actual,end=pc[axis],dir=Math.sign(actual);
+        const surface=surfaces.get(map);
+        if(surface){
+            // Sweep the feet along the step: fast or long frames cannot jump a gap.
+            const n=Math.max(1,Math.ceil(Math.abs(actual)*2));
+            for(let k=1;k<=n;k++){
+                pc[axis]=start+actual*k/n;
+                const hit=pitUnder(pc,map,surface);
+                if(!hit){s.point=feet(pc,surface);continue;}
+                pc[axis]=dir>0?Math.min(end,pc[axis]+2):Math.max(end,pc[axis]-2);
+                if(begin(pc,s,hit.x,hit.y))return pc[axis]-start;
+                pc[axis]=start;return 0;
+            }
+            pc[axis]=end;return actual;
+        }
         const other=Math.floor(pc[axis==='x'?'y':'x']/z);
         const first=Math.floor(start/z),last=Math.floor(end/z);
         for(let i=first;;i+=dir){
@@ -79,7 +119,13 @@ const PitFallSystem = (() => {
             f.remaining=Math.max(0,pc.vidas-damage);if(f.remaining>0)pc.vidas=f.remaining;}
         if(f.age+1e-8<duration)return;
         if(f.remaining===0){f.fatal=true;pc.vidas=0;fatal(s.scene,'Queda no abismo');return;}
-        const z=size(s.map),r=f.safe;
+        const z=size(s.map),r=f.safe,surface=surfaces.get(s.map);
+        if(surface){
+            const at=surface.restore(r);
+            pc.x=at.x-surface.reference.x;pc.y=at.y-surface.reference.y;pc.mc=Math.floor(pc.x/z);pc.ml=Math.floor(pc.y/z);
+            pc.imune=immunity;pc.atingido=0;pc.charStop=0;pc.vx=pc.vy=0;
+            s.point=at;s.fall=null;return;
+        }
         // O gerador não altera pisos da travessia; fallback para a última posição
         // validada se algum sistema externo tiver modificado o tile nesse intervalo.
         let dest=r;
@@ -104,10 +150,12 @@ const PitFallSystem = (() => {
         if(!player(pc,map)||!map||pc.vidas<=0){current(pc);return pc.mover(dt);}
         const s=state(pc);
         if(s.fall){advance(pc,s,dt,fatal);return;}
-        const z=size(map);remember(pc,s,Math.floor(pc.x/z),Math.floor(pc.y/z));
+        const z=size(map),surface=surfaces.get(map);
+        if(surface)rememberFeet(pc,s,surface);else remember(pc,s,Math.floor(pc.x/z),Math.floor(pc.y/z));
         s.intentX=pc.vx;s.intentY=pc.vy;s.tracking=true;
         try{pc.mover(dt);}finally{s.tracking=false;}
         if(s.fall){pc.vx=pc.vy=0;return;}
+        if(surface){const hit=pc.atravessa!==1&&pitUnder(pc,map,surface);if(hit)begin(pc,s,hit.x,hit.y);else rememberFeet(pc,s,surface);return;}
         const x=Math.floor(pc.x/z),y=Math.floor(pc.y/z);
         if(pc.atravessa!==1&&isPit(tile(map,x,y)))begin(pc,s,x,y);else remember(pc,s,x,y);
     }
@@ -129,7 +177,7 @@ const PitFallSystem = (() => {
         }finally{ctx.restore();}
         return true;
     }
-    return Object.freeze({enableMap,markPit,isPit,isFalling,allowsPit,afterAxis,movePlayer,filterInput,drawFalling});
+    return Object.freeze({enableMap,setSurface,standingCell,drawDebug,markPit,isPit,isFalling,allowsPit,afterAxis,movePlayer,filterInput,drawFalling});
 })();
 // Compatibility with existing collision and player hooks.
 const BMAbyss=PitFallSystem;

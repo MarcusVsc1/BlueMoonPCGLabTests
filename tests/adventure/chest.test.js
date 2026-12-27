@@ -70,7 +70,7 @@ function unit(){
 }
 
 const query='bmAdventureTheme=fortaleza&bmAdventureDifficulty=3&bmAdventureBudget=tactical&bmAdventurePlanning=sync';
-const RED=['barriers','spikes','projectiles'];
+const RED=['barriers','spikes','projectiles','abyss'];
 function play(loadGame,seed,{expect,revisit=false}){
     const context=loadGame(seed,12,false,query);
     Object.assign(context,{assert,expect,revisit,RED});
@@ -206,7 +206,7 @@ function play(loadGame,seed,{expect,revisit=false}){
         for(const e of pkg.puzzles.registry.entries.filter(e=>!RED.includes(e.family))){
             visit(e.mapId);tick();
             assert(H.status(s).every(c=>c.color==='gray'),'red chest on '+e.family);
-            for(const i of [...s.spritesPoder])if(i._bmChest)assert.fail('chested item on '+e.family);
+            for(const i of [...s.spritesPoder])if(i._bmChest&&!i._bmChest.id.startsWith('money:'))assert.fail('chested item on '+e.family); // room money chests (15E.2C) may share the map
         }
         return report;
     })()`,context,{timeout:120000});
@@ -216,11 +216,11 @@ if(require.main===module){
     unit();console.log('ok unit: slide, sound');
     const loadGame=require('../core/game-loader').createLoader(root,{preparation:'current',oldLavaWeight:true});
     const cases=[
-        [2,{revisit:true,expect:[{family:'barriers',color:'red',revisit:true},{map:5,color:'red'}]}],
+        [18,{revisit:true,expect:[{family:'barriers',color:'red',revisit:true},{map:5,color:'red'}]}],// 15H.5: was 13
         [1,{expect:[{family:'spikes',color:'red'}]}],
-        [3,{expect:[{family:'projectiles',color:'red'}]}],
-        [8,{expect:[{family:'projectiles',color:'red',id:'key:'}]}],
-        [4,{expect:[{map:4,color:'gray',id:'lava-boots'}]}],
+        [6,{expect:[{family:'projectiles',color:'red'}]}],
+        [112,{expect:[{family:'projectiles',color:'red',id:'key:'}]}],// 15H.5: was 20
+        [61,{expect:[{map:4,color:'gray',id:'lava-boots'}]}],// 15H.5: was 49
         [51,{expect:[{map:4,color:'gray',id:'key:'}]}]
     ];
     let failed=0;

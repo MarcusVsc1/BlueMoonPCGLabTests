@@ -4,7 +4,7 @@ const sessions=new WeakMap(),ID='sokoban',key=p=>`${p.x},${p.y}`;
 const enabled=()=>new URLSearchParams(root.location?.search||'').get('bmAdventurePuzzle')==='sokoban';
 function record(s){const r=s?._bmAdventure&&s.map?sessions.get(s.map):null;return r?.run===s._bmAdventure?r:null;}
 function selected(s){if(!s?._bmAdventure)return false;const p=root.BMAdventurePhases?.puzzlePlan(s);return p?.status==='committed'&&p.mapId===s._bmAdventure.mapIndex;}
-function generateBoard(m,enclosure,seed){const N=typeof module==='object'&&module.exports?require('./AdventurePuzzleNative'):root.BMAdventurePuzzleNative;return N.generateBoard(m,enclosure,seed); }
+function generateBoard(m,enclosure,seed,level){const N=typeof module==='object'&&module.exports?require('./AdventurePuzzleNative'):root.BMAdventurePuzzleNative;return N.generateBoard(m,enclosure,seed,level); }
 function install(s,d,m){if(!selected(s)||record(s))return false;const geometry=d.puzzleGeometry;
  if(geometry?.status!=='committed'){sessions.set(s.map,{run:s._bmAdventure,status:'refused',reason:geometry?.reason??'no-precomposition-region',reservation:{reservations:[],refusals:[{id:ID,reason:geometry?.reason??'no-precomposition-region'}],diagnostics:geometry?.diagnostics??null},geometry,generationStats:geometry?.generationStats??null,rejections:geometry?.rejections??[]});return false;}
  const r=geometry.reservation,reserve={reservations:[r],excludedCells:geometry.excludedCells,refusals:[],diagnostics:geometry.diagnostics},P=root.BMAdventureSokobanPlan;
@@ -16,11 +16,11 @@ function install(s,d,m){if(!selected(s)||record(s))return false;const geometry=d
  const walls=new Set(p.walls.map(key)),boxes=new Set(p.boxes.map(key));for(const q of p.cells)CollisionSystem.tile(s.map,q.x,q.y).tipo=walls.has(key(q))?11:boxes.has(key(q))?7:0;
  const make=(name,q)=>{const sprite=s.gamer[name](q.x,q.y);sprite.scene=s;return sprite;};
   const rewards=root.BMAdventureFunctionalRewardRuntime;
-  const items=rewards?.replaces(s,'sokoban')?[]:(root.BMAdventureRewardRuntime?.createPuzzleItems(s,'sokoban',p.start.x,p.start.y)??[s.gamer.criarPoder('heart',p.start.x,p.start.y)]);
+  const items=rewards?.replaces(s,'sokoban')?[]:(root.BMAdventureRewardRuntime?.createPuzzleItems(s,'sokoban',p.start.x,p.start.y,geometry.level)??[s.gamer.criarPoder('heart',p.start.x,p.start.y)]);
   const collectible=items[0]??null;
    if(collectible){
     const {x,y}=root.BMAdventurePuzzleRewardSpatial.planPosition({matrix:m},{family:'sokoban',plan:geometry});
-    for(const item of items){Object.assign(item,{scene:s,swCD:.6,x,y});rewards?.mark(s,'sokoban',item,geometry,p.analysis?.level);}
+    for(const item of items){Object.assign(item,{scene:s,swCD:.6,x,y});rewards?.mark(s,'sokoban',item,geometry,geometry.level);}
    }
   const puzzle={_bmAdventureSokoban:true,boxes:p.boxes.map(q=>make('criarCaixaSokoban',q)),goals:p.goals.map(q=>make('criarGoalSokoban',q)),room:{cells:p.cells,roomWidth:p.rect.w,roomHeight:p.rect.h},startCell:{x:p.start.y-p.rect.y,y:p.start.x-p.rect.x},countDown:.5,collectible,rewardItems:items,difficulty:p.analysis};
   if(!collectible){

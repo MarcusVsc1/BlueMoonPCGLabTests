@@ -47,7 +47,7 @@ console.log('boots',run(9,`
 `));
 
 // Other spike categories: material rewards also start inside a chest, one per planned unit.
-for(const [seed,category] of [[1,'skill'],[6,'consumable']])console.log(category,run(seed,`
+for(const [seed,category] of [[1,'skill'],[59,'consumable']])console.log(category,run(seed,`
  const e=entry('spikes'),planned=opp(e);assert.equal(planned[0].category,'${category}');
  go(e.mapId);frames(2);const items=BMAdventureSpikeRuntime.reward(s).items;
  assert.equal(items.length,planned.reduce((n,o)=>n+o.quantity,0),'planned vs mounted');
@@ -58,7 +58,8 @@ for(const [seed,category] of [[1,'skill'],[6,'consumable']])console.log(category
 `));
 
 // Maze: visible from the mount.
-console.log('maze',run(7,`
+// 15F.4: seeds 6, 7 and 4 changed composition with the natural abyss.
+console.log('maze',run(25,`
  const b=BMAdventureFunctionalDependencies.bindings(pkg).find(v=>v.kind==='boots');assert.equal(b.family,'maze');
  go(b.sourceMap);frames(2);unseen();assert.equal(boots().length,1,'maze boots hidden');
  revisit(b.sourceMap);assert.equal(boots().length,1);take();revisit(b.sourceMap);assert.equal(boots().length,0);
@@ -66,7 +67,7 @@ console.log('maze',run(7,`
 `));
 
 // Free boots (no puzzle): in their chest from the start.
-console.log('free',run(4,`
+console.log('free',run(17,`
  const b=pkg.environment.plan.boots;assert(!BMAdventureFunctionalDependencies.bindings(pkg).some(v=>v.kind==='boots'));
  go(b.mapId);frames(2);unseen();assert.equal(boots().length,1,'free boots hidden');
  const c=BMAdventureChest.status(s).filter(c=>!c.id.startsWith('money:'));assert.deepEqual(c.map(v=>v.color+':'+v.state),['gray:closed'],JSON.stringify(c));
@@ -75,7 +76,8 @@ console.log('free',run(4,`
 `));
 
 // Mimic: nothing before solving; the real replay releases the boots.
-console.log('mimic',run(2,`
+// 15H.5: seed 2 changed composition with the level draw; replaced by 15 (mimic releases the boots).
+console.log('mimic',run(15,`
  const b=BMAdventureFunctionalDependencies.bindings(pkg).find(v=>v.kind==='boots');assert.equal(b.family,'mimic');
  go(b.sourceMap);frames(2);unseen();assert.equal(boots().length,0,'released before solving');
  const rec=BMAdventureMimicRuntime.record(s),plan=BMAdventurePhases.activeMimicPlan(s),native=BMMimicDungeonRuntime.getGame(rec);
@@ -88,7 +90,8 @@ console.log('mimic',run(2,`
 `));
 
 // Sokoban: blocks placed on the goals; the native completion sequence delivers.
-console.log('sokoban',run(44,`
+// 15H.5: seed 44 changed composition with the level draw; replaced by 28 (Sokoban releases the boots).
+console.log('sokoban',run(28,`
  const b=BMAdventureFunctionalDependencies.bindings(pkg).find(v=>v.kind==='boots');assert.equal(b.family,'sokoban');
  go(b.sourceMap);frames(2);unseen();assert.equal(boots().length,0,'released before solving');
  const puzzle=s.sokobans.find(p=>p._bmAdventureSokoban);

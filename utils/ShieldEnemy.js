@@ -119,7 +119,7 @@ class ShieldEnemy extends Sprite {
         ctx.save();
         try {
             ctx.translate(this.cameraX,this.cameraY);
-            const frame = this.moving ? Math.floor(this.frame)%3 : 1;
+            const frame = this.moving && !(typeof CombatArena!=='undefined'&&CombatArena.suspended(this.scene,this)) ? Math.floor(this.frame)%3 : 1;
             // Sheet 144x192: recorte exato, sem o +1 vertical do Sprite comum.
             const bmShieldTint=globalThis.BMAdventureShieldCounter?.variant(this);
             const bmShieldFilter=ctx.filter;

@@ -61,13 +61,14 @@ function checkChest(seed,map,color,min,max,family){
 const report={};
 report.treasure=checkChest(1,3,'gray',15,25,null).value;
 {
-    const {value,g}=checkChest(43,4,'red',20,30,'barriers');// 15E.4B: seed 10 now plans equipment therereport.barriers=value;
+    const {value,g}=checkChest(10,4,'red',20,30,'barriers');// 15E.4B: seed 10 now plans equipment therereport.barriers=value;
     const row=g.history().find(o=>o.family==='barriers');assert.equal(row.sourceCompleted,true,'taking the coins completes the puzzle '+JSON.stringify(row));
 }
-report.spikes=checkChest(64,2,'red',20,30,'spikes').value;// 15E.4B: seed 31 now plans equipment there
+report.spikes=checkChest(12,2,'red',20,30,'spikes').value;// 15E.4B: seed 31 now plans equipment there
+// 15H.5: seed 2 changed composition with the level draw; replaced by 328 (sokoban money, no other reward on its map).
 // Sokoban: no chest; the coins only appear once the board is solved.
 {
-    const g=game(2);g.reach(3);const s=g.s,C=g.run('CollisionSystem');
+    const g=game(328);g.reach(2);const s=g.s,C=g.run('CollisionSystem');
     const puzzle=s.sokobans.find(p=>p._bmAdventureSokoban),item=puzzle.collectible,value=item.props.moneyValue;
     assert(value>=20&&value<=30);assert(!item._bmChest);assert.equal(g.moneyItems().length,0);
     g.frames(120);assert.equal(g.total(),0,'unsolved board gives nothing');

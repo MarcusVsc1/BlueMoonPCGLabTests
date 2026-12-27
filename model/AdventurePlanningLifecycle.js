@@ -20,7 +20,8 @@ function capture(scene,q=getQuery(),actorBody=pc=>root.BMAdventurePhaseInputs.ac
  const theme=q.get('bmAdventureTheme'),difficulty=q.get('bmAdventureDifficulty'),budget=q.get('bmAdventureBudget'),mode=q.get('bmAdventurePuzzle');
  if(!['fortaleza','ruinas','cavernas','santuario'].includes(theme)||!(/^[1-5]$/.test(difficulty||''))||!['scaled','fixed','expanded','tactical'].includes(budget)||mode!==null&&!modes.has(mode))return null;
  if(q.has('bmAdventurePreparation')||q.has('bmAdventurePlacement'))return null;
- const levelKey=({mimic:'bmAdventureMimicLevel',mirrors:'bmAdventureMirrorLevel',spikes:'bmAdventureSpikeLevel',natural:'bmAdventurePuzzleLevel'})[mode];
+ const optional=['sokoban','maze','maze-passage'].includes(mode)&&!q.has('bmAdventurePuzzleLevel');
+ const levelKey=optional?undefined:({sokoban:'bmAdventurePuzzleLevel',maze:'bmAdventurePuzzleLevel','maze-passage':'bmAdventurePuzzleLevel',mimic:'bmAdventureMimicLevel',mirrors:'bmAdventureMirrorLevel',spikes:'bmAdventureSpikeLevel',natural:'bmAdventurePuzzleLevel'})[mode];
  for(const k of ['bmAdventureMimicLevel','bmAdventureMirrorLevel','bmAdventureSpikeLevel','bmAdventurePuzzleLevel'])if(q.has(k)&&k!==levelKey)return null;
  const level=levelKey?Number(q.get(levelKey)):1;if(levelKey&&!/^[1-4]$/.test(q.get(levelKey)||''))return null;
  if(mode==='spikes'?q.get('bmAdventureSpikeModel')!=='cross':q.has('bmAdventureSpikeModel'))return null;

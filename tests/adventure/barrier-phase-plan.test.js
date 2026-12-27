@@ -187,7 +187,8 @@ function functional(seed,kind,extra=''){
     assert.equal(workerPlan(JSON.parse(context.published.cfg),pin,true),context.published.pkg,'sync/Worker');
     return {...JSON.parse(JSON.stringify(result)),syncWorker:true};
 }
-if(require.main===module)console.log(JSON.stringify([play(9,'barriers'),play(8,'barriers-passage'),functional(40,'key'),functional(109,'boots'),
-    functional(9,'lever','&bmAdventurePuzzle=distributed&bmAdventurePuzzleBudget=3&bmAdventureLever=reward-local-barriers'),
+// 15H.4A: the X left the natural draw; seed 9 now holds a potion in a chest, 27 keeps a skill choice.
+if(require.main===module)console.log(JSON.stringify([play(27,'barriers'),play(8,'barriers-passage'),functional(40,'key'),functional(109,'boots'),
+    functional(27,'lever','&bmAdventurePuzzle=distributed&bmAdventurePuzzleBudget=3&bmAdventureLever=reward-local-barriers'),
     functional(2,'lever','&bmAdventurePuzzle=distributed&bmAdventurePuzzleBudget=3&bmAdventureLava=reward-lever-barriers')],null,2));
 module.exports={play,functional,workerPlan};

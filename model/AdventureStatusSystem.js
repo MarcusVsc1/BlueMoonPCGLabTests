@@ -32,7 +32,7 @@
   function snapshot(s,target){if(!alive(s,target))return [];return Array.from(map(s,target)?.values()||[],v=>{const d=definitions[v.id],timeLeft=d.type==='periodicDamage'?v.next+Math.max(0,v.ticks-1)*v.interval:v.timeLeft;return {...v,name:d.name,category:d.category,color:d.color,timeLeft:Math.max(0,timeLeft)};});}
   function modifiers(s,target){const out={};for(const v of snapshot(s,target)){const d=definitions[v.id];if(d.type==='modifier')out[d.attribute]=(out[d.attribute]||0)+v.intensity;}return out;}
   function tick(s,dt,dispatch){if(!active(s)||s.paused||!Number.isFinite(dt)||dt<=0||typeof dispatch!=='function')return 0;let count=0;
-   for(const target of new Set([s.pc,...(s.spritesE||[])])){const m=map(s,target);if(!m)continue;if(!alive(s,target)){m.clear();continue;}
+   for(const target of new Set([s.pc,...(s.spritesE||[])])){const m=map(s,target);if(!m||(typeof CombatArena!=='undefined'&&CombatArena.suspended(s,target)))continue;if(!alive(s,target)){m.clear();continue;}
     for(const [id,v] of [...m]){const d=definitions[id];if(!alive(s,target)){m.clear();break;}if(d.type==='periodicDamage'){
      v.next-=dt;while(v.next<=EPS&&v.ticks>0&&v.remaining>0&&alive(s,target)&&m.get(id)===v){const amount=Math.ceil(v.remaining/v.ticks);v.remaining-=amount;v.ticks--;v.next+=v.interval;dispatch({id,type:d.type,target,amount,source:v.source});count++;}
      if(m.get(id)===v&&(!v.ticks||!v.remaining||!alive(s,target)))m.delete(id);

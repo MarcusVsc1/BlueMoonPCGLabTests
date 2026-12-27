@@ -119,11 +119,15 @@ function checkRestriction(layout,tracks,physics={}){
 
  return true;
 }
+// Resolution and margins a layout is certified with (before any lane restriction).
+function certifierOptions(layout,physics={}){
+ const opts={...(layout.objective&&layout.mode==='fixed'&&layout.level===4?{step:4,dtMs:50}:{}),...physics,timingMarginMs:layout.profile.margin};
+ if(layout.restriction)Object.assign(opts,{step:4,dtMs:40,spaceMargin:4,timingMarginMs:[250,220,180,150][layout.level-1],phaseTimes:true});
+ return opts;
+}
 function certify(layout,physics={}){
  if(layout.mode==='fixed'&&layout.level<=2)return {pass:false,reason:'ineligible'};
- const q=layout.restriction;
- const opts={...(layout.objective&&layout.mode==='fixed'&&layout.level===4?{step:4,dtMs:50}:{}),...physics,timingMarginMs:layout.profile.margin};
- if(q)Object.assign(opts,{step:4,dtMs:40,spaceMargin:4,timingMarginMs:[250,220,180,150][layout.level-1],phaseTimes:true});
+ const q=layout.restriction,opts=certifierOptions(layout,physics);
  // Axis lock is validator-only: no runtime input restrictions.
  if(q&&layout.mode==='open'){const x=layout.anchors[0].x,half=(opts.playerW??12)/2+opts.spaceMargin;opts.walkBounds={l:x-half,r:x+half,t:0,b:layout.footprint.h*32};}
  const a=validate(layout,opts);if(layout.objective){const obj=node?require('./ProjectileObjective'):root.BMProjectileObjective;if(!obj.check(layout,a.tracks,physics))return {pass:false,reason:'objective-unsafe'};}if(!a.pass)return {pass:false,reason:'traversal'};if(!checkRestriction(layout,a.tracks,physics))return {pass:false,reason:'restricted-composition'};
@@ -140,5 +144,5 @@ function certify(layout,physics={}){
  return {pass:true,...(quality?{quality}:{}),phaseCount:a.phaseCount,routes:a.routes.map(({from,to,reachablePhases,totalPhases,fastestMs,slowestMs})=>({from,to,reachablePhases,totalPhases,fastestMs,slowestMs}))};
 }
 function generate(options,physics={},maxAttempts=4){if(!eligibility(options))return {pass:false,reason:'ineligible',attempts:0};const rejected=[];for(let i=0;i<maxAttempts;i++)try{const layout=candidate(options,i),certificate=certify(layout,physics);if(certificate.pass)return {pass:true,layout,certificate,attempts:i+1,rejected};rejected.push(certificate.reason);}catch(e){rejected.push(e.message);}return {pass:false,reason:'no-certified-layout',attempts:maxAttempts,rejected};}
-const api={eligibility,candidate,certify,generate,checkRestriction,restrictedMode,continuousTiming};if(node)module.exports=api;else{root.BMProjectileLayoutGenerator=api;const p=new URLSearchParams(root.location.search);if(p.get('bmProjectileLab')==='1'&&p.has('bmProjectileSeed')){const options={mode:p.get('bmProjectileLayout')||'fixed',level:Number(p.get('bmProjectileLevel')||4),width:Number(p.get('bmProjectileWidth')||10),height:Number(p.get('bmProjectileHeight')||10),seed:Number(p.get('bmProjectileSeed')),divider:p.get('bmProjectileDivider')||'auto',objective:p.get('bmProjectileObjective')==='1',arrangement:p.get('bmProjectileArrangement')||undefined};const result=generate(options);root.BMProjectileGenerationResult=result;if(result.pass){lab.install(Scene,true,CollisionSystem,options.mode,options.level,result.layout);console.info('[BlueMoon] 5B.5',options,result.certificate);}else{console.warn('[BlueMoon] 5B.5 rejeitado',result);root.alert('Layout rejeitado: '+result.reason+'. Consulte o console.');}}}
+const api={eligibility,candidate,certify,certifierOptions,generate,checkRestriction,restrictedMode,continuousTiming};if(node)module.exports=api;else{root.BMProjectileLayoutGenerator=api;const p=new URLSearchParams(root.location.search);if(p.get('bmProjectileLab')==='1'&&p.has('bmProjectileSeed')){const options={mode:p.get('bmProjectileLayout')||'fixed',level:Number(p.get('bmProjectileLevel')||4),width:Number(p.get('bmProjectileWidth')||10),height:Number(p.get('bmProjectileHeight')||10),seed:Number(p.get('bmProjectileSeed')),divider:p.get('bmProjectileDivider')||'auto',objective:p.get('bmProjectileObjective')==='1',arrangement:p.get('bmProjectileArrangement')||undefined};const result=generate(options);root.BMProjectileGenerationResult=result;if(result.pass){lab.install(Scene,true,CollisionSystem,options.mode,options.level,result.layout);console.info('[BlueMoon] 5B.5',options,result.certificate);}else{console.warn('[BlueMoon] 5B.5 rejeitado',result);root.alert('Layout rejeitado: '+result.reason+'. Consulte o console.');}}}
 })(typeof globalThis!=='undefined'?globalThis:this);

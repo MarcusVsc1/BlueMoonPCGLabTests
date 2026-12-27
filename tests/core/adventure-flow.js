@@ -37,12 +37,13 @@ function claimPuzzleSkill(scene,item){
  if(!offer||!rewards.claim(scene,offer,offer.ids[0]))throw Error('Escolha de habilidade recusada');
 }
 // Directed fixture for seeds recorded before 15B.2: draw from the six earlier puzzle families.
+// Those seeds also predate the per-vacancy level draw (15H.5), so every vacancy stays N1.
 // Not evidence of the natural distribution (see tests/adventure/barrier-phase-plan.test.js).
-function pinPreBarrierFamilies(context){return without(context,['barriers','projectiles']);}
+function pinPreBarrierFamilies(context){return without(context,['barriers','projectiles','abyss']);}
 // Same for seeds recorded between 15B.2 and 15B.3.
-function pinPreProjectileFamilies(context){return without(context,['projectiles']);}
+function pinPreProjectileFamilies(context){return without(context,['projectiles','abyss']);}
 function without(context,ids){
- require('node:vm').runInContext(`{const S=BMAdventurePuzzleFamilySelector,out=${JSON.stringify(ids)};globalThis.BMAdventurePuzzleFamilySelector=Object.freeze({select:o=>S.select({...o,families:o.families.filter(f=>!out.includes(f.id))})});}`,context);
+ require('node:vm').runInContext(`{const S=BMAdventurePuzzleFamilySelector,out=${JSON.stringify(ids)};globalThis.BMAdventurePuzzleFamilySelector=Object.freeze({...S,level:()=>1,select:o=>S.select({...o,families:o.families.filter(f=>!out.includes(f.id))})});}`,context);
  return context;
 }
 module.exports={enterDungeon,claimPuzzleSkill,pinPreBarrierFamilies,pinPreProjectileFamilies};

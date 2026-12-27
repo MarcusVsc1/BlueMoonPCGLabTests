@@ -73,7 +73,7 @@ class SokobanDifficulty {
     static generate(game,state,options={}) {
         const {deadline=Infinity,totalMoves=1000,maxAttempts=20,restartEvery=10,candidateLimit=20,
             maxCandidatesPerBatch=8,maxExpanded=4000,greedyMaxExpanded=200,solverReserveMs=250,
-            targetDifficulty=null,rejectTrivial=false,minBoxes=2,calibration={}}=options
+            targetDifficulty=null,rejectTrivial=false,minBoxes=2,calibration={},accept=null}=options
         if(targetDifficulty!==null&&(!Number.isInteger(targetDifficulty)||targetDifficulty<1||targetDifficulty>5)) throw new Error('targetDifficulty deve ser null ou 1..5')
         this.calibration(calibration)
         let mcts=new MonteCarlo(game,2,{minBoxes,candidateLimit}), attempts=0, checked=0, generated=0
@@ -108,6 +108,7 @@ class SokobanDifficulty {
                 if(analysis.trivial) counts.trivial++
                 if(rejectTrivial&&analysis.trivial) continue
                 if(targetDifficulty!==null&&analysis.level!==targetDifficulty) {counts.rejectedDifficulty++;continue}
+                if(accept&&!accept(analysis)) {counts.rejectedDifficulty++;continue}
                 const choice={state:candidate,analysis}
                 if(!best||compare(choice,best)<0) best=choice
             }

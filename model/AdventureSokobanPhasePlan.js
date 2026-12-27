@@ -3,11 +3,11 @@
 'use strict';
 const freeze=x=>{if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x);}return x;};
 function reservation(q){const {x,y,w,h}=q.rect,rect={x:x-1,y:y-1,w:w+2,h:h+2},cells=[];for(let yy=rect.y;yy<rect.y+rect.h;yy++)for(let xx=rect.x;xx<rect.x+rect.w;xx++)cells.push({x:xx,y:yy});return {id:'sokoban',rect,border:1,cells,access:{inside:{x:q.door.x,y:q.door.y},outside:q.door.outside,approach:q.door.approach}};}
-function create({maps,seed,optionsFor,generateBoard,maxChecks=8}){if(typeof generateBoard!=='function'||typeof optionsFor!=='function')throw Error('Contrato de integracao Sokoban incompleto');
+function create({maps,seed,optionsFor,generateBoard,maxChecks=8,level=1}){if(typeof generateBoard!=='function'||typeof optionsFor!=='function')throw Error('Contrato de integracao Sokoban incompleto');
  const policy=Policy.sokoban,planner=S.create({maps,provider:R,policy}),validate=C.create({optionsFor:map=>[optionsFor(map)]});let boardAttempts=0;const boardFailures=[];
  const chosen=planner.select({seed,maxChecks,validate:({map,candidate,prepared})=>{
   const spatial=validate({map,prepared});if(!spatial.ok)return spatial;
-  const r=reservation(candidate),enclosure=P.enclosure(r),generated=generateBoard(prepared.matrix,enclosure,`${seed}:${map.descriptorId}:sokoban:${candidate.tie}`);boardAttempts++;
+  const r=reservation(candidate),enclosure=P.enclosure(r),generated=generateBoard(prepared.matrix,enclosure,`${seed}:${map.descriptorId}:sokoban:${candidate.tie}`,level);boardAttempts++;
   if(!generated?.plan){boardFailures.push({mapId:map.id,rect:candidate.rect,stats:generated?.stats??null,rejections:generated?.rejections??[]});return {ok:false,reason:'no-certified-board'};}
   const p=generated.plan;if(!P.certify(prepared.matrix,p,{status:'solved',pushes:p.solution}))return {ok:false,reason:'invalid-board-replay'};
   // The descriptor stays open inside the rim until the native installer writes
@@ -24,6 +24,6 @@ function create({maps,seed,optionsFor,generateBoard,maxChecks=8}){if(typeof gene
  const diagnostics={candidates:planner.candidateCount,tierCounts:planner.tierCounts,attempts:chosen.attempts,boardAttempts,boardFailures};
  if(!chosen.ok)return freeze({status:'refused',reason:chosen.reason,diagnostics});
  const q=chosen.candidate,b=chosen.validation,p=chosen.prepared;
- return freeze({status:'committed',mapId:Number(chosen.mapId),tier:chosen.tier,band:chosen.band,rect:q.rect,margin:policy.margin,candidate:q,matrix:p.matrix,edits:p.edits,excludedCells:p.excludedCells,mask:p.all,exteriorFloor:q.exteriorFloor,reservation:b.reservation,boardPlan:b.board,placement:b.placement,content:b.results,generationStats:b.generationStats,rejections:b.rejections,diagnostics});
+ return freeze({status:'committed',level,mapId:Number(chosen.mapId),tier:chosen.tier,band:chosen.band,rect:q.rect,margin:policy.margin,candidate:q,matrix:p.matrix,edits:p.edits,excludedCells:p.excludedCells,mask:p.all,exteriorFloor:q.exteriorFloor,reservation:b.reservation,boardPlan:b.board,placement:b.placement,content:b.results,generationStats:b.generationStats,rejections:b.rejections,diagnostics});
 }
 return Object.freeze({create,reservation});});

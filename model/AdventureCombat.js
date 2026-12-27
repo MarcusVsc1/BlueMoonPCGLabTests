@@ -30,6 +30,8 @@
  function roll(base,u,variation=config.variation){if(!Number.isFinite(base)||base<0||!Number.isFinite(u)||u<0||u>1||!Number.isFinite(variation)||variation<0||variation>1)throw new RangeError('Dano aleatório inválido');return base*(1+variation*(2*u-1));}
  function sync(scene){if(!active(scene)||!scene.pc)return null;const p=scene.pc,max=attributes().value(scene,'hp');p.maxVidas=max;p.vidas=Math.max(0,Math.min(max,p.vidas));return {current:p.vidas,max};}
  function initialize(scene){if(!attributes().active(scene)||!scene.pc)return false;if(active(scene))return true;scene._bmAdventure.combatEnabled=true;progression.snapshot(scene);ultimate.initialize(scene);const p=scene.pc;p.maxVidas=attributes().value(scene,'hp');p.vidas=p.maxVidas;if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('bmAdventureStatus')==='demo')status.apply(scene,p,'fortification',{intensity:10,source:{owner:'environment',id:'demo'}});return true;}
+ // One native enemy from a budget entry; also used by the arena.
+ function createEnemy(scene,p){const e=p.cost!==undefined&&p.kind==='morcego'?scene.gamer.criarInimigo(p.kind,p.x,p.y,{speed:52}):scene.gamer.criarInimigo(p.kind,p.x,p.y);if(!e)throw Error('Fábrica de inimigo indisponível: '+p.kind);e.vidas=e.maxVidas=p.hp;e._bmAdventureDefense=p.defense;e._bmAdventureContactDamage=p.damage;e._bmAdventureXP=p.xp;if(p.cost!==undefined){e._bmAdventureBudgetCost=p.cost;e._bmAdventureEnemyKind=p.kind;if(p.kind==='necromante')Object.defineProperty(e,'direcao',{get:()=>0,set(){},enumerable:true});/* visual: a summoner always faces down, whoever writes the direction */}globalThis.BMAdventureSkeleton?.mark(e,p);globalThis.BMAdventureNecromancer?.mark(e,p);globalThis.BMAdventureShieldCounter?.mark(e,p);globalThis.BMAdventureOgreImpact?.mark(e,p);globalThis.BMAdventurePursuitVariants?.mark(e,p);globalThis.BMAdventureEliteDeployment?.markReward(e,p);globalThis.BMAdventureVariantBalance?.apply(e,p);(typeof module==='object'&&module.exports?require('./AdventureVariantRewards'):globalThis.BMAdventureVariantRewards)?.apply(e,p);return e;}
  // BM_ADVENTURE_CONTENT_PLACEMENT_V2: native spawn transaction with validated budget entries.
  function spawnExperimentalEnemies(scene,positions=null){
   if(!active(scene)||scene._bmAdventure.combatSpawned)return false;
@@ -48,7 +50,7 @@
     entries=legacy.flatMap(v=>{const p=positions.find(q=>q.kind===v.kind);return p?[{...v,x:p.x,y:p.y}]:[];});
    }
   }
-  const created=entries.map(p=>{const e=p.cost!==undefined&&p.kind==='morcego'?scene.gamer.criarInimigo(p.kind,p.x,p.y,{speed:52}):scene.gamer.criarInimigo(p.kind,p.x,p.y);if(!e)throw Error('Fábrica de inimigo indisponível: '+p.kind);e.vidas=e.maxVidas=p.hp;e._bmAdventureDefense=p.defense;e._bmAdventureContactDamage=p.damage;e._bmAdventureXP=p.xp;if(p.cost!==undefined){e._bmAdventureBudgetCost=p.cost;e._bmAdventureEnemyKind=p.kind;}globalThis.BMAdventureSkeleton?.mark(e,p);globalThis.BMAdventureNecromancer?.mark(e,p);globalThis.BMAdventureShieldCounter?.mark(e,p);globalThis.BMAdventureOgreImpact?.mark(e,p);globalThis.BMAdventurePursuitVariants?.mark(e,p);globalThis.BMAdventureEliteDeployment?.markReward(e,p);globalThis.BMAdventureVariantBalance?.apply(e,p);(typeof module==='object'&&module.exports?require('./AdventureVariantRewards'):globalThis.BMAdventureVariantRewards)?.apply(e,p);return e;});
+  const created=entries.map(p=>createEnemy(scene,p));
   scene._bmAdventure.combatSpawned=true;globalThis.BMAdventureCombatTelemetry?.roster(scene,created,entries);scene.estagio.sprites.push(...created);scene.incluirInimigos();return true;
  }
  // Remove every reference to the defeated enemy. Keep the native stage-loading
@@ -98,5 +100,5 @@
    numbers.emit(scene,scene.pc,amount,'heal');
    return amount;
   }
-  return Object.freeze({config,active,roll,initialize,spawnExperimentalEnemies,removeEnemy,sync,speed,swordInterval,magicCooldown,hitEnemy,eruptionHit,tickEffects,prepareShot,projectileImpact,contact,ogreImpact,projectile,trap,fall,mimicContact,heal,restoreHealth,recoverMana,lootKind,queueLoot,settleSkeletonDeath});
+  return Object.freeze({config,active,roll,initialize,spawnExperimentalEnemies,createEnemy,removeEnemy,sync,speed,swordInterval,magicCooldown,hitEnemy,eruptionHit,tickEffects,prepareShot,projectileImpact,contact,ogreImpact,projectile,trap,fall,mimicContact,heal,restoreHealth,recoverMana,lootKind,queueLoot,settleSkeletonDeath});
 });

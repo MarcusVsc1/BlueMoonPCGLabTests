@@ -22,3 +22,45 @@ Substitui propostas anteriores incompatíveis (preservar só o ataque; percentua
 - A redução dos percentuais iniciais (velocidade 110→100, Destreza 120→100, recarga 5→0) é intencional: não compensar por outros mecanismos.
 - Validação futura obrigatória: velocidade inicial de 100% compatível com puzzles de travessia, seus agentes e certificados.
 - Revisar depois, sem corrigir agora: saturação prática da Destreza; impacto baixo da defesa; relação dano físico x mágico; puzzles não concedem XP de fato; equipamento substituído é descartado.
+
+## Decisões de 25/12/2026 (15F.1, DD do usuário)
+- Sem XP nem carga de Ultimate pela resolução de puzzles (definitivo, 15G.2): recompensas materiais e habilidades já são progressão própria.
+- 15G.2: configuração padrão é a referência de balanceamento da F1; nível 4 é referência preliminar para o primeiro chefe, não meta. Recompensas acessíveis não exigem limpar todos os inimigos convencionais.
+- Incorporar as famílias restantes do Tradicional antes do chefe.
+- Abismo: puzzle de canto e de passagem, ambos elegíveis no sorteio natural da F1.
+- Gelo: incorporar depois ao Aventura, fora do sorteio natural da F1 (razões temáticas); disponibilidade futura segue a identidade das fases.
+- Arenas e distribuição procedural de equipamentos da F1: encerradas.
+- 15F.2 (DD do usuário): abismo SEM isolamento de inimigos externos; baú vermelho no canto; velocidade efetiva de Lyra preservada (sem normalizar); alavanca segue proibida; um único peso futuro para canto e passagem; passagem futura sem recompensa material; inimigos próprios de N2+ pendentes de discussão. Política de XP/Ultimate do abismo: discutir depois (nenhuma regra nova criada).
+
+## Dificuldade dos puzzles por fase — DD (usuário, 25/12/2026, 15H.1)
+Pesos pretendidos de seleção, sujeitos a elegibilidade e certificação. Implementado só na F1 (15H.5, 26/12/2026); política central em `AdventurePuzzleFamilySelector`; demais fases futuras. Sem limite rígido inicial de puzzles do nível superior por fase. F3, F6 e F9 são os três confrontos com a bruxa.
+
+| Fase | F1 | F2 | F3 | F4 | F5 | F6 | F7 | F8 | F9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Pesos | 75% N1 / 25% N2 | 40% N1 / 60% N2 | 100% N2 | 75% N2 / 25% N3 | 40% N2 / 60% N3 | 100% N3 | 75% N3 / 25% N4 | 40% N3 / 60% N4 | 100% N4 |
+
+**Níveis do Abismo — DD (usuário, 25/12/2026, 15H.2):** complexidade geométrica e, nos níveis superiores, pressão de inimigos internos. O nível pedido pelo planejador define a faixa admissível; as sobreposições são intencionais.
+
+| Nível | Pontuação M+G | Inimigos internos | Geometria | Situação |
+|---|---|---|---|---|
+| N1 | 3–4 | nenhum | — | implementado, dirigido (15H.2) |
+| N2 | 4–7 | nenhum | — | implementado, dirigido (15H.2) |
+| N3 | 5–7 | um | padrões complexos obrigatórios | direção de design, não implementado |
+| N4 | ≥6, sem teto além de gerador/certificador | dois | combinação de padrões complexos | direção de design, não implementado |
+
+**Terceiro eixo — DD (usuário, 25/12/2026, 15H.2.2), em experimentação:** a dificuldade combina complexidade geométrica, largura da superfície segura e, nos níveis superiores, inimigos internos. Experimental: N1 32 px, N2 24 px (sobreposição intencional); larguras de ensaio 32/28/24/20; referência de queda nos pés da Lyra no Abismo da Aventura; escadinhas preservadas. Larguras finais só após validação humana; N3/N4 futuros.
+- M (26/12/2026): larguras, queda pelos pés (15H.2.2) e acabamento das bordas (15H.2.3) validados. DD para a futura integração natural na F1: N1 M+G 3–4 e 32 px; N2 M+G 4–7 e 24 px; sem inimigos próprios e sem isolamento. Integração pendente.
+
+M (usuário, 26/12/2026): largura variável validada em runtime (diferenciação satisfatória) e referência de queda pelos pés **aprovada**. Os valores finais de largura por nível não foram declarados.
+
+## Perigos e próximas etapas — DD (usuário, 26/12/2026, 15H.4A)
+- X dos Espinhos fora do sorteio natural da Aventura em todos os níveis (a geometria favorece o contorno; não restringir a entrada para preservá-lo). Permanece no Tradicional e no diagnóstico dirigido. Listras mantidas, sem o atalho.
+- Atravessar perigo recebendo dano e usando a invulnerabilidade é permitido (gestão de recursos). Deve existir solução sem dano; não se exige que toda rota seja segura, só que não haja contorno que dispense o desafio. Dano, defesa, velocidades, invulnerabilidade, inimigos, recompensas e baús inalterados.
+- **Cruz (26/12, decisão vigente):** geometria original (braços finos, qualquer dimensão, sem espinhos extras), recompensa obrigatoriamente na interseção. Só a cruz dispensa a inexistência de atalhos; a solução completa sem dano continua exigida. Alcance da espada e baús inalterados.
+- **Soluções alternativas (26/12):** um caminho descoberto pelo jogador pode ser aceitável quando não compromete significativamente a proposta do puzzle. É decisão caso a caso: **não generalizar** a exceção da cruz para outros padrões ou famílias.
+- Possibilidade futura, não implementar sem pedido: o losango (cruz + 4 diagonais) como padrão independente.
+- **M (usuário, 26/12/2026): 15H.4B e 15H.4C validadas em runtime.**
+- **15H.5 implementada (26/12/2026):** nível sorteado por vaga na F1, com o Abismo N1/N2 integrado (ver 02); validação manual pendente.
+- DD (usuário, 26/12/2026), futuro, **não implementar agora**: os Labirintos poderão usar dimensões superiores às atuais, inclusive ocupando grande parte do mapa em níveis avançados.
+- Sequência — DD (usuário, 26/12/2026; não iniciar sem pedido): após a validação da 15H.5, **15I** decoração procedural dos mapas e **15J** chefe da F1. **15H.6 definitivamente dispensada** (verificações integradas feitas na 15H.5). Gelo e política de afinidade entre puzzles e temáticas de fase continuam adiados.
+- P (técnica, não bloqueia): baixa certificação dos Disparadores de passagem em N2.

@@ -3,63 +3,11 @@ globalThis.BMAdventureRewardRuntime = (() => {
     'use strict';
     const runs = new WeakMap(), pickups = new WeakMap();
     const {budgets:skillBudgets,supports:materialFamily,eligible:eligiblePuzzles} = BMAdventureSkillOfferPolicy;
+    const Selection = BMAdventureRewardSelection;
+    const {skillPolicy,selectPuzzleSkills,applySkillMinimum,equipmentBudgets} = Selection;
+    function hash(key) { return Selection.hash(key); }
     const potionQuantity = Object.freeze({1:1, 2:2, 3:3, 4:4});
     const skillChoice = Object.freeze({type:'skill-choice',category:'skill',quantity:1});
-    function skillPolicy(phase, history, budgets = skillBudgets) {
-        const budget = budgets[phase];
-        if (!budget) return null;
-        const {target, limit, minimum = 0} = budget;
-        const previousTarget = budgets[phase-1]?.target ?? 0;
-        let offered = 0, acquired = 0;
-        for (const row of history.opportunities) {
-            if (row.phase >= phase || row.category !== skillChoice.category) continue;
-            offered += Number(row.available > 0);
-            acquired += row.acquired;
-        }
-        const missing = Math.max(0,previousTarget-offered);
-        return Object.freeze({
-            target, limit, offered, acquired, minimum,
-            probability:Math.min(70,50+10*missing)/100,
-            remainingOffers:Math.max(0,limit-acquired)
-        });
-    }
-    const firstPhaseSkillPolicy = skillPolicy(0,{opportunities:[]});
-    function hash(key) {
-        let value = 2166136261;
-        for (const c of key) {
-            value ^= c.charCodeAt(0);
-            value = Math.imul(value, 16777619);
-        }
-        return value >>> 0;
-    }
-    function skillScore(seed, phase, id) {
-        return (Math.imul(hash(`${seed}:${phase}:${id}:skill-v1`),1664525)+1013904223) >>> 0;
-    }
-    function selectPuzzleSkills(seed, phase, entries, policy = phase === 0 ? firstPhaseSkillPolicy : null) {
-        if (!policy?.remainingOffers) return new Set();
-        const eligible = eligiblePuzzles(entries);
-        const availableSlots = eligible.length >= 2 ? eligible.length-1 : eligible.length;
-        const candidates = eligible.map(({id})=>({id,score:skillScore(seed,phase,id)}))
-            .filter(({score})=>score < policy.probability*0x100000000);
-        // Use the seed's scores to resolve surplus candidates, independent of map order.
-        candidates.sort((a,b)=>a.score-b.score || (a.id===b.id?0:a.id<b.id?-1:1));
-        return new Set(candidates.slice(0,Math.min(policy.remainingOffers,availableSlots)).map(({id})=>id));
-    }
-    // Apply the configured minimum after the natural draw. Unlike the natural
-    // draw, this guarantee may use the slot reserved for common rewards.
-    function applySkillMinimum(seed, phase, entries, selected, policy) {
-        const eligible = eligiblePuzzles(entries);
-        const skills = new Set(selected);
-        const minimum = policy?.minimum ?? 0;
-        const goal = Math.min(minimum, eligible.length, Math.max(0,policy?.remainingOffers ?? 0));
-        if (skills.size < goal) {
-            const pending = eligible.filter(entry=>!skills.has(entry.id))
-                .map(entry=>({id:entry.id,score:skillScore(seed,phase,entry.id)}))
-                .sort((a,b)=>a.score-b.score || (a.id===b.id?0:a.id<b.id?-1:1));
-            for (const {id} of pending.slice(0,goal-skills.size)) skills.add(id);
-        }
-        return Object.freeze({skills, deficit:Math.max(0,minimum-skills.size)});
-    }
     // 15E.2C: money draws use their own keys, so the other rewards keep their relative odds.
     const unit = key => ((Math.imul(hash(key),1664525)+1013904223) >>> 0)/0x100000000;
     function moneyValue(key, rank, phase) {
@@ -91,26 +39,15 @@ globalThis.BMAdventureRewardRuntime = (() => {
              quantity:type === 'heart' ? 1 : quantity});
     }
     // 15E.4A plans the F1 equipment; 15E.4B delivers it as the puzzle's only material reward.
-    const equipmentBudgets = Object.freeze([Object.freeze({minimum:1, extraChance:.2, uncommonChance:.25})]);
     // sources: corner puzzles whose reward is neither a skill nor a functional binding.
     // functional: slots of the equipment the phase already offers, which shares the budget.
     function planEquipment(seed, phase, sources, functional = [], cornerPuzzles = sources.length) {
-        const budget = equipmentBudgets[phase];
-        if (!budget) return null;
-        const E = globalThis.BMAdventureEquipment;
-        // FNV alone is visibly biased over these similar keys: finish with an avalanche mix.
-        const draw = key => {
-            let n = hash(`${seed}:${phase}:${key}:equipment-v1`);
-            n = Math.imul(n^(n>>>16),0x85ebca6b);
-            n = Math.imul(n^(n>>>13),0xc2b2ae35);
-            return ((n^(n>>>16))>>>0)/0x100000000;
-        };
-        const target = budget.minimum + (draw('extra') < budget.extraChance ? 1 : 0);
+        const picked = Selection.equipmentSources(seed,phase,sources,functional.length);
+        if (!picked) return null;
+        const {draw,target} = picked, E = globalThis.BMAdventureEquipment, budget = equipmentBudgets[phase];
         const offered = Object.fromEntries(E.slots.map(slot => [slot,0]));
         for (const slot of functional) offered[slot]++;
-        const offers = sources.map(source => ({source, score:draw(source.id+':source')}))
-            .sort((a,b) => a.score-b.score || (a.source.id<b.source.id?-1:1))
-            .slice(0, Math.max(0,target-functional.length))
+        const offers = picked.chosen
             .map(({source}) => {
                 // A slot weighs 1/(1+times already offered in the phase).
                 const weights = E.slots.map(slot => 1/(1+offered[slot]));
@@ -194,13 +131,24 @@ globalThis.BMAdventureRewardRuntime = (() => {
             lavaCells.set(mapId, terrain.target.cell);
             materials.push({entry, material:selectMaterial(pkg.seed,phase,entry,quantities)});
         }
+        if (pkg.arena && !pkg.arena.directed) materials.push({material:Object.freeze({type:'none',category:'none'}),
+            entry:{id:Selection.arenaId(phase,pkg.arena.mapId), mapId:pkg.arena.mapId, family:'arena', level:1}});
         const equipment = planEquipment(pkg.seed,phase,materials.filter(m => m.material !== skillChoice)
             .map(({entry,material}) => ({id:entry.id, mapId:entry.mapId, family:entry.family,
                 replaces:Object.freeze({type:material.type, category:material.category})})),functional,eligible.length+lavaCells.size);
         for (let {entry,material} of materials) {
             const offer = equipment?.offers.find(o => o.source === entry.id);
             if (offer) material = Object.freeze({type:offer.itemId, category:'equipment', quantity:1});
+            if (entry.family === 'arena' && !offer) continue;
             const key = puzzle(entry,material.category,material.type,{level:entry.level ?? 1,quantity:material.quantity});
+            puzzleMaterials.set(mapKey(entry.mapId,entry.family),materialGroup(material,key));
+        }
+        // 15E.4F.1: the directed arena's equipment is fixed now, by the same rules, outside the shared budget.
+        if (pkg.arena?.directed) {
+            const entry = {id:Selection.arenaId(phase,pkg.arena.mapId), mapId:pkg.arena.mapId, family:'arena', level:1};
+            const [offer] = planEquipment(pkg.seed,phase,[{...entry,replaces:Object.freeze({type:'none',category:'none'})}]).offers;
+            const material = Object.freeze({type:offer.itemId, category:'equipment', quantity:1});
+            const key = puzzle(entry,material.category,material.type,{level:1,quantity:1});
             puzzleMaterials.set(mapKey(entry.mapId,entry.family),materialGroup(material,key));
         }
         const keys = pkg.keyDoor;
@@ -273,7 +221,7 @@ globalThis.BMAdventureRewardRuntime = (() => {
     }
     const lavaReward = s => { const items = lavaItems.get(s.map); return items ? {items} : null; };
     function createPuzzleItems(s, family, x, y, level) {
-        if (!materialFamily(family) && family !== lavaTreasure) return [];
+        if (!materialFamily(family) && family !== lavaTreasure && family !== 'arena') return [];
         const c = context(s);
         if (!c) return [s.gamer.criarPoder('heart',x,y)];
         let group = c.plan?.puzzleMaterials.get(mapKey(c.map,family));

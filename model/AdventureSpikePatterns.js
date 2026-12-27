@@ -17,4 +17,6 @@ case 'linear-wave':group=axis;break;
 case 'concentric-wave':group=depth;break;
 case 'full':break;default:throw Error('Modelo desconhecido');}
 const spikes=[...new Map(raw.map(p=>[key(p),{x:p.x,y:p.y,group:group(p)}])).values()].sort((a,b)=>a.y-b.y||a.x-b.x);const groups=[...new Set(spikes.map(p=>p.group))].sort((a,b)=>a-b);return {kind:model,spikes,groups,rawCount:raw.length,duplicateCells:raw.length-spikes.length,rewardPixel:{x:(r.x+r.w/2)*32,y:(r.y+r.h/2)*32}};}
-return Object.freeze({models,eligible,dimensionsEligible,make,cells});});
+// The X leaves open wedges around the reward: Adventure keeps it for directed diagnosis only.
+const natural=level=>Object.keys(models).filter(m=>m!=='x'&&eligible(m,level));
+return Object.freeze({models,natural,eligible,dimensionsEligible,make,cells});});

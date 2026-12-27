@@ -52,7 +52,9 @@
     const open=(map,x,y)=>root.BMAdventureNavigation.walkable(map,x,y,'lyra');
     // Cells Lyra can walk to from where she stands, with their cardinal distance.
     function reachable(s){
-        const start=[cellOf(s.pc.x),cellOf(s.pc.y)],seen=new Map([[start.join(),{x:start[0],y:start[1],d:0}]]);
+        // Over a narrowed abyss her centre may be above a pit while she stands on the path (15H.2.2).
+        const at=typeof BMAbyss!=='undefined'?BMAbyss.standingCell?.(s.pc,s.map):null;
+        const start=at?[at.x,at.y]:[cellOf(s.pc.x),cellOf(s.pc.y)],seen=new Map([[start.join(),{x:start[0],y:start[1],d:0}]]);
         for(const c of seen.values())for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
             const x=c.x+dx,y=c.y+dy,key=x+','+y;
             if(!seen.has(key)&&open(s.map,x,y))seen.set(key,{x,y,d:c.d+1});

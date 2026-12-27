@@ -1,7 +1,7 @@
 /* Functional dependencies on the certified phase component graph.
  * No RNG, scene mutation, reward delivery, or natural selection. */
 (function(root,factory){const c=typeof module==='object'&&module.exports;const api=factory(n=>c?require('./'+n):root['BM'+n]);if(c)module.exports=api;else root.BMAdventureFunctionalDependencies=api;})(globalThis,function(get){'use strict';
-const ck=(v,m)=>{if(!v)throw Error('Functional dependencies: '+m);},eligible=(e,k)=>e&&['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles'].includes(e.family)&&!(k==='lever'&&['maze','projectiles'].includes(e.family)),edge=(a,b)=>a<b?a+':'+b:b+':'+a;
+const ck=(v,m)=>{if(!v)throw Error('Functional dependencies: '+m);},eligible=(e,k)=>e&&['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles','abyss'].includes(e.family)&&!(k==='lever'&&['maze','projectiles','abyss'].includes(e.family)),edge=(a,b)=>a<b?a+':'+b:b+':'+a;
 const directed=p=>!!(p.keyDoor?.status==='planned'&&(p.keyDoor.doors??[p.keyDoor.door]).some(d=>d?.rewardSource)||p.environment?.status==='planned'&&/:lava:reward-(?:optional|lever(?:-sokoban|-mirrors|-mimic|-barriers)?)$/.test(p.environment.plan?.seed??'')||p.lever?.status==='planned'&&p.lever.rewardSource);
 function bindings(pkg){
  const out=[],sources=new Set(),targets=new Set(),maps=new Set();

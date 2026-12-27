@@ -106,9 +106,10 @@ function play(seed,{family,level=1,binding=null}){
     assert.equal(workerPlan(JSON.parse(out.cfg)),out.pkg,'sync/Worker');
     return {seed,family,level,binding,map:out.map,mode:out.mode,guards:out.guards,collected:out.collected,syncWorker:true};
 }
+// 15H.5: seed 75 now draws N2 shooters in the natural F1; 148 keeps the N1 boots binding.
 if(require.main===module)for(const [seed,options] of [
-    [3,{family:'projectiles'}],[1,{family:'projectiles-passage'}],
-    [8,{family:'projectiles',binding:'key'}],[75,{family:'projectiles',binding:'boots'}],
+    [6,{family:'projectiles'}],[1,{family:'projectiles-passage'}],
+    [112,{family:'projectiles',binding:'key'}],[148,{family:'projectiles',binding:'boots'}],
     [1,{family:'projectiles-passage',level:2}],[23,{family:'projectiles-passage',level:3}]
 ])console.log(JSON.stringify(play(seed,options)));
 module.exports={play};

@@ -1,11 +1,11 @@
 /* Material reward adapter. Native puzzles own presentation and terrain. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureFunctionalRewardRuntime=api;})(globalThis,function(root){'use strict';
   const records=new WeakMap(),decorated=new WeakSet();
- const kinds=new Set(['key','boots','lever']),families=new Set(['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles']);
- const mountedFamilies=new Set(['maze','spikes','barriers','projectiles']);
+ const kinds=new Set(['key','boots','lever']),families=new Set(['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles','abyss']);
+ const mountedFamilies=new Set(['maze','spikes','barriers','projectiles','abyss']);
  const usesMount=r=>mountedFamilies.has(r?.spec.family);
 function active(s){return s?._bmMode==='adventure'&&s._bmAdventure&&s.stageIndex===s._bmAdventure.stageIndex;}
-function eligible(family,kind){return families.has(family)&&kinds.has(kind)&&!(family==='maze'&&kind==='lever');}
+function eligible(family,kind){return families.has(family)&&kinds.has(kind)&&!(['maze','abyss'].includes(family)&&kind==='lever');}
 function current(s){const r=active(s)&&records.get(s.map);return r&&r.run===s._bmAdventure&&r.phase===s._bmAdventure.phaseIndex&&r.mapId===s._bmAdventure.mapIndex?r:null;}
 // Only an explicit diagnostic request is accepted here. No relocation or generation changes.
  function bindingFor(pkg,mapId,kind=new URLSearchParams(root.location?.search||'').get('bmAdventureFunctionalReward')){

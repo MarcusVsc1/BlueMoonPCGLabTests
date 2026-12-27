@@ -20,7 +20,7 @@ class CombatArena {
     static live(scene){return (scene.spritesE||[]).filter(e=>e.vidas>0&&!scene.toRemove?.includes(e));}
     static overlapsTile(s,c,z){return CollisionSystem.overlaps(this.box(s),this.center(c,z),false);}
     static active(scene){return scene.map?._bmCombatArenaActive||null;}
-    static activeFor(scene,a){return a&&scene.stageIndex===0&&scene.map===a.map&&scene.pc?.vidas>0;}
+    static activeFor(scene,a){return a&&(scene.stageIndex===0||a.adventure)&&scene.map===a.map&&scene.pc?.vidas>0;}
     static finish(a,state='cleared'){
         for(const g of a.saved){const t=this.tile(a.map,g);if(t?.tipo===this.rules.tile)t.tipo=g.before;}
         a.saved=[];a.state=state;a.markers=[];a.members.clear();
@@ -58,8 +58,47 @@ class CombatArena {
         };
         return search(0)?chosen:null;
     }
+    // Adventure only: everything outside the fight is frozen simply by not being updated.
+    static suspended(scene,e){const a=this.active(scene);return !!(a?.adventure&&e?.props?.tipo==='npc'&&!a.members.has(e));}
+    static holds(scene,p){const a=this.active(scene);return !!(a?.adventure&&!a.cells.has(this.key(this.point(p,a.map.SIZE))));}
+    // Moves whoever would be in the way of the closing door to the nearest valid spot outside.
+    // The margin around the door is half of each enemy's own hitbox. Returns the original positions,
+    // or null (nothing moved) when someone has nowhere to go, so the arena waits.
+    static clearEntrance(a,scene){
+        const map=a.map,z=map.SIZE,moved=[],live=this.live(scene);
+        const nearDoor=b=>a.gates.some(g=>CollisionSystem.overlaps({...b,w:b.w*2,h:b.h*2},this.center(g,z),false));
+        const covered=b=>{const out=[];
+            for(let x=Math.floor((b.x-b.w/2+1e-5)/z);x<=Math.floor((b.x+b.w/2-1e-5)/z);x++)
+                for(let y=Math.floor((b.y-b.h/2+1e-5)/z);y<=Math.floor((b.y+b.h/2-1e-5)/z);y++)out.push({x,y});
+            return out;};
+        const blocking=live.filter(e=>{const b=this.box(e);return nearDoor(b)||(!this.fullInside(a,e)&&covered(b).some(c=>a.cells.has(this.key(c))));});
+        if(!blocking.length)return moved;
+        const gates=new Set(a.gates.map(g=>this.key(g)));
+        const outside=c=>!a.cells.has(this.key(c))&&!gates.has(this.key(c))&&this.tile(map,c)?.tipo===0;
+        // Only ground connected to the outer side of the door: nobody jumps over a wall.
+        const queue=a.gates.flatMap(g=>this.around(g)).filter(outside),seen=new Set(queue.map(c=>this.key(c)));
+        for(const c of queue)for(const n of this.around(c))if(!seen.has(this.key(n))&&outside(n)){seen.add(this.key(n));queue.push(n);}
+        for(const e of blocking){
+            const b=this.box(e),dx=b.x-e.x,dy=b.y-e.y;
+            const others=[scene.pc,...this.objects(scene),...live.filter(o=>o!==e)].map(o=>this.box(o));
+            let best=null,bestD=Infinity;
+            for(const c of queue)for(let i=1;i<z;i+=2)for(let j=1;j<z;j+=2){
+                const p={x:c.x*z+i,y:c.y*z+j,w:b.w,h:b.h},d=Math.hypot(p.x-b.x,p.y-b.y);
+                if(d>=bestD||nearDoor(p)||!covered(p).every(q=>seen.has(this.key(q))&&!CollisionSystem.solid(map,q.x,q.y,e))||others.some(o=>CollisionSystem.overlaps(p,o,false)))continue;
+                best=p;bestD=d;
+            }
+            if(!best){this.restore(a,moved);return null;}
+            moved.push({e,x:e.x,y:e.y});e.x=best.x-dx;e.y=best.y-dy;CollisionSystem.sync(e,map);
+        }
+        return moved;
+    }
+    static restore(a,moved){for(const {e,x,y} of moved||[]){e.x=x;e.y=y;CollisionSystem.sync(e,a.map);}}
     static start(a,scene){
-        if(!this.canSeal(a,scene)||!this.safePositions(a,scene))return false;
+        let moved=null;
+        if(a.adventure&&!(moved=this.clearEntrance(a,scene)))return false;
+        if(!this.canSeal(a,scene)||!this.safePositions(a,scene)){this.restore(a,moved);return false;}
+        // Hostile shots already flying cannot follow Lyra into the fight.
+        if(a.adventure)for(const shot of scene.spritesTE||[])if(!scene.toRemove.includes(shot))scene.toRemove.push(shot);
         a.saved=a.gates.map(g=>({...g,before:this.tile(a.map,g).tipo}));
         for(const g of a.saved)this.tile(a.map,g).tipo=this.rules.tile;
         a.state='closing';a.elapsed=0;a.map._bmCombatArenaActive=a;
@@ -74,14 +113,14 @@ class CombatArena {
         try{
             for(let i=0;i<a.specs.length;i++){
                 const spec=a.specs[i],p=positions[i];
-                const e=scene.gamer.criarInimigo(spec.type,p.x,p.y);
+                const e=a.adventure?a.adventure.create(scene,spec,p):scene.gamer.criarInimigo(spec.type,p.x,p.y);
                 if(!e)throw Error('Tipo de inimigo indisponivel: '+spec.type);
                 e.direcao=spec.direction;e.provocou=true;
                 if(spec.speed!=null)e.vm=spec.speed;
                 made.push(e);
             }
             // BM_DUNGEON_MAP_V1: so entregar o drop depois que a fabrica criou todos os membros.
-            DungeonMapSystem.armArena(a, made);
+            if(!a.adventure)DungeonMapSystem.armArena(a, made);
             a.oldAttacks=new WeakSet(scene.spritesT||[]);
             a.state='active';a.markers=[];
             for(const e of made){scene.adicionar(e);a.members.add(e);e._bmCombatArena=a;}
@@ -94,7 +133,7 @@ class CombatArena {
         return true;
     }
     static update(scene,dt){
-        const map=scene.map;if(scene.stageIndex!==0||!map||!scene.pc||scene.pc.vidas<=0)return;
+        const map=scene.map;if((scene.stageIndex!==0&&!map?._bmAdventureArena)||!map||!scene.pc||scene.pc.vidas<=0)return;
         const a=this.active(scene);
         if(a){
             if(!this.fullInside(a,scene.pc)){this.finish(a,'cancelled');return;}
@@ -128,17 +167,21 @@ class CombatArena {
     }
     static canHit(scene,e,attack){
         const a=this.active(scene);
+        if(this.suspended(scene,e))return false;
         if(!a||!a.members.has(e))return true;
         return a.state==='active'&&!a.oldAttacks?.has(attack);
     }
-    static canContact(scene,e){const a=this.active(scene);return !a||!a.members.has(e)||a.state==='active';}
+    static canContact(scene,e){const a=this.active(scene);if(this.suspended(scene,e))return false;return !a||!a.members.has(e)||a.state==='active';}
     static afterCombat(scene){
         const a=this.active(scene);if(!a)return;
         if(!this.activeFor(scene,a)){this.finish(a,'cancelled');return;}
         if(a.state!=='active')return;
         const live=new Set(this.live(scene));
-        for(const e of a.members)if(!live.has(e))a.members.delete(e);
-        if(!a.members.size)this.finish(a);
+        // Anything that stands up inside the sealed room (summon, reassembly) is part of the fight.
+        if(a.adventure)for(const e of live)if(e.props?.tipo==='npc'&&this.fullInside(a,e)){a.members.add(e);e._bmCombatArena=a;}
+        // A fallen Adventure skeleton that will reassemble is not defeated yet.
+        for(const e of a.members)if(!live.has(e)&&!(a.adventure&&e._bmSkeletonPending))a.members.delete(e);
+        if(!a.members.size){this.finish(a);a.adventure?.cleared(scene);}
     }
     static draw(scene){
         const a=this.active(scene);if(!a||a.state!=='closing'||!a.markers.length)return;

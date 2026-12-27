@@ -22,7 +22,8 @@
 
  if(Math.abs(dx)+Math.abs(dy)<eps)return null;const clamp=x=>Math.max(-e.vm,Math.min(e.vm,x));return {vx:clamp(vx+dx),vy:clamp(vy+dy)};}
  function view(s){let f=frames.get(s);if(!f||f.map!==s.map){f={map:s.map,view:null};frames.set(s,f);}const domain=api.domain?.(s)??null;if(!f.view||f.domain!==domain){f.view=api.snapshot(s);f.domain=domain;metrics(s).scans++;}return f.view;}
- function eligible(s,e){return mode!=='legacy'&&api.active(s)&&!s.paused&&!(s.theEnd>0)&&s.pc?.vidas>0&&e?.scene===s&&e.vidas>0&&e.props?.tipo==='npc'&&e.props.hostile!==false&&(!e.props.summoned||e.props.bmNecromancerSummon===true)&&!e.props.bmAbyssEnemy&&!e.props.bmProjectileGuard&&!e.props.bmMimic&&!e.props.bmPuzzleMimic&&!e.props.boss&&e!==s.boss&&e!==s.bruxa&&e.atravessa!=1&&e.ortogonal==0&&e.imagem==='monster'&&['0,0','0,1','1,1','2,0'].includes(`${e.imgX},${e.imgY}`)&&e.comportar?._bmAdventurePursuitTarget===s.pc&&!s.toRemove?.includes(e)&&!api.arena?.(s)&&!!e.provocou&&Number.isFinite(e.vm)&&e.vm>0;}
+ // A sealed arena turns navigation off, but its members keep the spacing rule (inArena).
+ function eligible(s,e,inArena){return mode!=='legacy'&&api.active(s)&&!s.paused&&!(s.theEnd>0)&&s.pc?.vidas>0&&e?.scene===s&&e.vidas>0&&e.props?.tipo==='npc'&&e.props.hostile!==false&&(!e.props.summoned||e.props.bmNecromancerSummon===true)&&!e.props.bmAbyssEnemy&&!e.props.bmProjectileGuard&&!e.props.bmMimic&&!e.props.bmPuzzleMimic&&!e.props.boss&&e!==s.boss&&e!==s.bruxa&&e.atravessa!=1&&e.ortogonal==0&&e.imagem==='monster'&&['0,0','0,1','1,1','2,0'].includes(`${e.imgX},${e.imgY}`)&&e.comportar?._bmAdventurePursuitTarget===s.pc&&!s.toRemove?.includes(e)&&(inArena===true||!api.arena?.(s))&&!!e.provocou&&Number.isFinite(e.vm)&&e.vm>0;}
  function forget(e){states.delete(e);}
  function walk(v,x,y){return v?.matrix[y]?.[x]===0;}
  function field(v,x,y){const w=v.columns,h=v.lines,n=w*h,d=new Int32Array(n);d.fill(-1);if(!walk(v,x,y))return d;const q=new Int32Array(n);let a=0,b=0;const k=y*w+x;d[k]=0;q[b++]=k;while(a<b){const i=q[a++],ix=i%w,iy=Math.floor(i/w);for(const [dx,dy] of directions){const nx=ix+dx,ny=iy+dy,j=ny*w+nx;if(walk(v,nx,ny)&&d[j]===-1){d[j]=d[i]+1;q[b++]=j;}}}return d;}
@@ -35,7 +36,9 @@
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(!walk(v,x,y))return false;return true;
  }
  function directClear(v,z,b,e,p){const dx=p.x-e.x,dy=p.y-e.y,m=Math.min(Math.abs(dx),Math.abs(dy)),mx=b.x+Math.sign(dx)*m,my=b.y+Math.sign(dy)*m;return clearSegment(v,z,b,mx,my)&&clearSegment(v,z,{...b,x:mx,y:my},b.x+dx,b.y+dy);}
- function route(s,e,step,advance=false){const v=view(s),z=s.map.SIZE||32,b=api.box(e),x=Math.floor(b.x/z),y=Math.floor(b.y/z),tx=Math.floor(s.pc.x/z),ty=Math.floor(s.pc.y/z);if(!v||!walk(v,x,y)||!walk(v,tx,ty))return null;if(x===tx&&y===ty)return 'direct';
+ // Cell pursuers aim at: over a narrowed abyss Lyra's centre may be above a pit while she stands on the path (15H.2.2).
+ const lyraCell=(s,z)=>(typeof BMAbyss!=='undefined'&&BMAbyss.standingCell?.(s.pc,s.map))||{x:Math.floor(s.pc.x/z),y:Math.floor(s.pc.y/z)};
+ function route(s,e,step,advance=false){const v=view(s),z=s.map.SIZE||32,b=api.box(e),x=Math.floor(b.x/z),y=Math.floor(b.y/z),{x:tx,y:ty}=lyraCell(s,z);if(!v||!walk(v,x,y)||!walk(v,tx,ty))return null;if(x===tx&&y===ty)return 'direct';
   // A 12x12 body fits tile centres; never guess clearance for larger/custom bodies.
   if(!(b.w>0&&b.h>0&&b.w<=z*.5&&b.h<=z*.5))return null;
   let score,here;if(mode==='flow'){const d=shared(s,v,tx,ty);score=(cx,cy)=>d[cy*v.columns+cx];here=score(x,y);if(here<0)return null;if(directClear(v,z,b,e,s.pc))return 'direct';}else{score=(cx,cy)=>Math.abs(cx-tx)+Math.abs(cy-ty);here=score(x,y);}
@@ -72,7 +75,7 @@
   if(t.routing){let r;
    // Finish the same cardinal segment before choosing another one. Without this,
    // a sprite would turn back to the old tile centre on the next frame.
-   const v=view(s),z=s.map.SIZE||32,tx=Math.floor(s.pc.x/z),ty=Math.floor(s.pc.y/z),cx=Math.floor(b.x/z),cy=Math.floor(b.y/z),q=t.waypoint;
+   const v=view(s),z=s.map.SIZE||32,{x:tx,y:ty}=lyraCell(s,z),cx=Math.floor(b.x/z),cy=Math.floor(b.y/z),q=t.waypoint;
    const reached=!!(mode==='flow'&&q&&t.reached&&cx===Math.floor(q.x/z)&&cy===Math.floor(q.y/z));
    if(!walk(v,tx,ty))r=null;
    else if(cx===tx&&cy===ty)r='direct';
@@ -114,7 +117,7 @@
  function detour(s,e){if(mode==='legacy'||!api.active(s)||!s.map||!s.pc)return null;
   const v=view(s),z=s.map.SIZE||32,b=api.box(e),p=api.box(s.pc);
   if(!v||lineClear(v,z,b,p.x,p.y)){detours.delete(e);return null;}
-  const tx=Math.floor(s.pc.x/z),ty=Math.floor(s.pc.y/z),to=g=>({dx:g.x-b.x,dy:g.y-b.y}),far=g=>Math.abs(g.x-b.x)>eps||Math.abs(g.y-b.y)>eps,old=detours.get(e);
+  const {x:tx,y:ty}=lyraCell(s,z),to=g=>({dx:g.x-b.x,dy:g.y-b.y}),far=g=>Math.abs(g.x-b.x)>eps||Math.abs(g.y-b.y)>eps,old=detours.get(e);
   // Keep the chosen point until reached: a shield turn must not be restarted every frame.
   if(old&&old.view===v&&old.tx===tx&&old.ty===ty&&far(old)&&lineClear(v,z,b,old.x,old.y))return to(old);
   const d=shared(s,v,tx,ty),at=(x,y)=>walk(v,x,y)?d[y*v.columns+x]:-1;let x=Math.floor(b.x/z),y=Math.floor(b.y/z),goal=null;

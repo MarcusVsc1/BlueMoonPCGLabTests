@@ -6,7 +6,7 @@
 })(globalThis,function () {
     'use strict';
     const tileSize=32, pickups=new WeakMap(), directions=[[1,0],[0,1],[-1,0],[0,-1]];
-    const families=new Set(['sokoban','maze','mirrors','mimic','spikes','barriers','projectiles']);
+    const families=new Set(['sokoban','maze','mirrors','mimic','spikes','barriers','projectiles','abyss']);
     const supports=family=>families.has(family);
     const point=p=>Array.isArray(p)?{x:p[0],y:p[1]}:p;
     const valid=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y);
@@ -21,6 +21,8 @@
             case 'sokoban':
                 return {rect:p.boardPlan.rect,entry:p.boardPlan.start,preferred:rectCenter(p.boardPlan.rect,size)};
             case 'maze':
+                return {rect:p.rect,entry:p.entry,preferred:center(p.goal,size)};
+            case 'abyss':
                 return {rect:p.rect,entry:p.entry,preferred:center(p.goal,size)};
             case 'barriers':
                 return {rect:p.rect,entry:p.candidate.door.inside,preferred:center(p.goal,size)};

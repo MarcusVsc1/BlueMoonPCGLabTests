@@ -33,6 +33,14 @@ function game(seed){
 }
 // How each family makes its reward reachable.
 const solve={
+    arena(g){
+        const {s,c}=g,status=()=>c.BMAdventureArenaRuntime.status(s),{rect:r,door:d}=status(),CA=vm.runInContext('CombatArena',c);
+        s.spritesE.length=0;s.estagio.sprites=s.estagio.sprites.filter(e=>e.props?.tipo!=='npc');s.spriteCounter=s.estagio.sprites.length;
+        const x=Math.max(r.x+1,Math.min(r.x+r.w-2,d.x)),y=Math.max(r.y+1,Math.min(r.y+r.h-2,d.y));
+        g.put((x+.5)*32,(y+.5)*32);CA.update(s,0);assert.equal(status().state,'closing');CA.update(s,1);
+        for(let i=0;i<20&&status().state==='active';i++){for(const e of s.spritesE)if(e._bmCombatArena){e.vidas=0;s.bmResolveEnemyDeath(e);}s.removeSprites();CA.afterCombat(s);}
+        assert.equal(status().state,'cleared');g.put((x+.5)*32,(y+.5)*32);s.pc.imune=9;s.passo(1/60);
+    },
     chest(g,item){assert.equal(item._bmChest?.color,'red','red chest');assert(item._bmChestLocked);
         g.put(item.x,item.y);assert.equal(g.E.nearby(g.s),null,'locked until the chest is opened');g.open(item);},
     sokoban(g){
@@ -98,8 +106,12 @@ function deliver(g,seed,offer,how,accept=true){
     g.leaveAndReturn();assert.equal(g.rewards().length+g.stored().length,0,where+': never regenerated');done();
     if(offer.family==='barriers')assert.equal(g.c.BMAdventureBarrierRuntime.status(g.s).mask,0,where+': still down after revisit');
 }
-const cases=[[8,'spikes','chest'],[14,'spikes','chest'],[9,'barriers','chest'],[36,'projectiles','chest'],
-    [11,'sokoban','sokoban'],[17,'mirrors','mirrors'],[25,'mimic','mimic'],[26,'maze','maze']];
+// 15F.4: the natural abyss changed the draw; seeds replaced by ones with the same characteristics.
+// 15H.4A: the X left the natural draw; seed 15 replaced by 33 (spikes equipment in place of a heart).
+// 15H.4C: the N1 maze criteria changed the maze draw; seed 8 replaced by 11.
+// 15H.5: the level draw changed seeds 33 and 36; replaced by 8 (spikes) and a projectiles seed with the same offer.
+const cases=[[8,'spikes','chest'],[14,'spikes','chest'],[22,'barriers','chest'],[23,'projectiles','chest'],
+    [63,'sokoban','sokoban'],[17,'mirrors','mirrors'],[25,'mimic','mimic'],[11,'maze','maze']];
 for(const [seed,family,how] of cases){
     const g=game(seed),offer=g.plan().offers.find(o=>o.family===family);assert(offer,`seed ${seed} no longer plans ${family}`);
     const skills=g.R.snapshot(g.s,{category:'skill'}).opportunities.length;assert(skills>=1,'skill minimum');
@@ -108,9 +120,11 @@ for(const [seed,family,how] of cases){
 }
 // Two planned sources; identical items stay independent (second item forced to the first id).
 {
-    const g=game(75),[first,second]=g.plan().offers;assert(first&&second,'seed 75 plans two');
-    deliver(g,75,first,'chest');
-    g.reach(second.map);const item=g.rewards()[0];assert.equal(item.props.equipmentId,second.itemId);
+    // Since 15E.4F.2.1 the second source of this seed is the natural arena.
+    const g=game(39),[first,second]=g.plan().offers.slice().sort((a,b)=>(a.family==='arena')-(b.family==='arena'));
+    assert(first&&second&&second.family==='arena','seed 39 plans a puzzle and an arena');
+    deliver(g,39,first,'chest');
+    g.reach(second.map);solve.arena(g);const item=g.rewards()[0];assert.equal(item.props.equipmentId,second.itemId);
     item.props.equipmentId=first.itemId;solve.chest(g,item);
     g.put(item.x,item.y);const found=g.E.nearby(g.s);assert(found,'an already equipped item is still offered');
     assert.equal(g.E.compare(g.s,found).changes.every(c=>c.delta===0),true);
@@ -119,18 +133,19 @@ for(const [seed,family,how] of cases){
     // A new game on the same seed starts clean.
     g.run('BMAdventureMode.restart(s);BMTestEnterDungeon(s);');
     assert.deepEqual([...g.E.snapshot(g.s)].map(i=>i.id),['sword-iron']);
-    assert.equal(g.plan().offers[0].itemId,first.itemId);
+    assert.equal(g.plan().offers.find(o=>o.source===first.source).itemId,first.itemId);
 }
 // Equipping on the first offer also completes the challenge, exactly once.
 {
-    const g=game(9),[offer]=g.plan().offers;g.reach(offer.map);const item=g.rewards()[0];solve.chest(g,item);
+    const g=game(22),offer=g.plan().offers.find(o=>o.family==='barriers');g.reach(offer.map);const item=g.rewards()[0];solve.chest(g,item);
     g.put(item.x,item.y);assert.equal(g.rows(offer.source)[0].sourceCompleted,true,'opening the chest completes');
     const found=g.E.nearby(g.s);assert(g.E.replace(g.s,found));g.s.removeSprites();
     assert(g.c.BMAdventureBarrierRuntime.status(g.s).completed);
     assert.deepEqual([g.rows(offer.source)[0].sourceCompleted,g.rows(offer.source)[0].acquired],[true,1]);
 }
 // Barriers with any other chest content; spikes and shooters keep working after opening and revisiting.
-for(const [seed,family] of [[2,'barriers'],[22,'barriers'],[180,'barriers'],[184,'barriers'],[8,'spikes'],[75,'projectiles']]){
+// 15H.5: the level draw changed seeds 52 and 15; replaced by 29 (barriers, potion chest) and 19 (spikes).
+for(const [seed,family] of [[44,'barriers'],[65,'barriers'],[29,'barriers'],[184,'barriers'],[19,'spikes'],[3,'projectiles']]){
     const g=game(seed),r=g.R.snapshot(g.s,{phase:0}).opportunities.find(o=>o.family===family);assert(r,`seed ${seed} has ${family}`);
     const Runtime=g.c[{barriers:'BMAdventureBarrierRuntime',spikes:'BMAdventureSpikeRuntime',projectiles:'BMAdventureProjectileRuntime'}[family]];
     g.reach(r.map);const item=Runtime.reward(g.s).items[0]??g.s.spritesO.find(o=>o._bmAdventureKeyDoorKey);assert.equal(item._bmChest?.color,'red');assert.equal(g.rows(r.source)[0].sourceCompleted,false);g.open(item);
@@ -147,12 +162,12 @@ for(const [seed,family] of [[2,'barriers'],[22,'barriers'],[180,'barriers'],[184
 }
 // Barriers with a drain lever at the goal: pulling it solves the puzzle, once and for good.
 {
-    const g=game(16),r=g.R.snapshot(g.s,{phase:0}).opportunities.find(o=>o.family==='barriers');assert.equal(r.type,'lava-drain');
+    const g=game(220),r=g.R.snapshot(g.s,{phase:0}).opportunities.find(o=>o.family==='barriers');assert.equal(r.type,'lava-drain');
     g.reach(r.map);const B=g.c.BMAdventureBarrierRuntime,lever=g.s.spritesO.find(o=>o.props.subtipo==='alavanca');
     assert.equal(B.status(g.s).completed,false);
     g.put(lever.x,lever.y+40);lever.swCD=-1;g.s.spritesT.push({props:{modelo:'espada'},colidiuCom:o=>o===lever,mover(){}});g.s.checaColisao(1/60);g.s.spritesT.pop();
     const check=()=>{const b=B.status(g.s);assert(b.completed&&b.mask===0,'lever solves the barriers');assert(g.rows(r.source).every(o=>o.sourceCompleted),'recorded');};
     check();g.leaveAndReturn();check();
-    console.log('ok seed 16 barriers drain lever');
+    console.log('ok seed 220 barriers drain lever');
 }
 console.log('equipment delivery: ok');

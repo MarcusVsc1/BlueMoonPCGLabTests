@@ -293,7 +293,7 @@ Scene.prototype.bmSeparateEnemies = function(dt, moved) {
     if ((!adventureSpacing && this.stageIndex !== 0 && this.stageIndex !== 3) || this.paused || this.theEnd > 0 || !(dt > 0) || !Number.isFinite(dt) || !this.map) return;
     const map = this.map, z = map.SIZE || 32, step = Math.min(dt,.05);
     const removed = new Set(this.toRemove || []), arena = CombatArena.active(this);
-    const live = this.spritesE.filter(e => e && e.vidas > 0 && !removed.has(e) && Number.isFinite(e.x) && Number.isFinite(e.y) && CombatArena.canContact(this,e) && (!adventureSpacing || BMAdventureEnemyNavigation.eligible(this,e)));
+    const live = this.spritesE.filter(e => e && e.vidas > 0 && !removed.has(e) && Number.isFinite(e.x) && Number.isFinite(e.y) && CombatArena.canContact(this,e) && (!adventureSpacing || BMAdventureEnemyNavigation.eligible(this,e,arena?.members.has(e))));
     const radius = b => Math.max(1,Math.min(z/4, Math.min(b.w,b.h)/2));
     const cell = z, buckets = new Map(), key = (x,y) => `${x},${y}`;
     const entries = live.map((e,i)=>{
@@ -372,7 +372,11 @@ Scene.prototype.mover = function (dt) {
     const bmMovedEnemies = new Set();
     for (var i = 0; i < this.spritesE.length; i++) {
         const enemy = this.spritesE[i];
-        if (!CombatArena.canContact(this, enemy)) { bmNavigation?.forget(enemy); continue; }
+        if (!CombatArena.canContact(this, enemy)) {
+            // Outside a sealed Adventure arena only the idle clock runs; no timers or behaviour.
+            if (CombatArena.suspended(this, enemy)) enemy.frame = (enemy.frame || 0) + 8 * dt;
+            bmNavigation?.forget(enemy); continue;
+        }
         if (globalThis.BMAdventurePuzzleCombatIsolation?.inside(this)) { bmNavigation?.forget(enemy); this.bmEnemyWait(enemy,BMAdventureTemporal.delta(this,enemy,"enemy",dt),dt); globalThis.BMAdventurePuzzleCombatIsolation.retreat(this,enemy,dt,CollisionSystem); continue; }
         if (this.bmEnemyAggroExempt(enemy) || this.bmEnemyShouldAct(enemy)) {
             const enemyDt = BMAdventureTemporal.delta(this, enemy, "enemy", dt);
@@ -893,6 +897,10 @@ Scene.prototype.removeSprites = function () {
 
 Scene.prototype.bmCompletePuzzlePickup = function (pickup) {
     if (globalThis.BMAdventureProjectileRuntime?.collect(this,pickup)) globalThis.BMAdventureRewardRuntime?.complete(this,pickup);
+    if (globalThis.BMAdventureAbyssRuntime?.collect(this,pickup)) {
+        globalThis.BMAdventureRewardRuntime?.complete(this,pickup);
+        globalThis.BMAdventureLavaRuntime?.complete(this,'abyss');
+    }
     if (globalThis.BMAdventureBarrierRuntime?.collect(this,pickup)) {
         globalThis.BMAdventureRewardRuntime?.complete(this,pickup);
         globalThis.BMAdventureLavaRuntime?.complete(this,'barriers');
@@ -923,6 +931,7 @@ Scene.prototype.bmConsumeImmediatePower = function (pickup) {
 Scene.prototype.desenharMapa = function () {
     this.map.desenhar(this.ctx, this);
     globalThis.BMAdventureSpikeRuntime?.draw(this);
+    globalThis.BMAdventureArenaRuntime?.draw(this);
 }
 
 Scene.prototype.incluirInimigos = function () {

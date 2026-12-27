@@ -97,8 +97,8 @@ function test(root) {
     const has=(list,type,value)=>list.some(x=>x[0]===type&&x[1]===value);
     for(const list of [native.traditional,native.returned]){assert(has(list,'text','Lyra'));assert(!has(list,'text','LYRA'));assert(!has(list,'image','assets/lyra_adventure_portrait.png'));}
     for(const list of [native.initial,native.locked,native.ready,native.reset]){assert(has(list,'text','LYRA'));assert(has(list,'text','105 / 105'));assert(has(list,'text','50 / 50'));assert(has(list,'text','XP 0 / 100'));assert(has(list,'text','Nv. 1'));assert(has(list,'image','assets/lyra_adventure_portrait.png'));assert(!has(list,'text','Lyra'));}
-    assert(has(native.increased,'text','105 / 115'));assert(has(native.increased,'text','50 / 50'));
-    assert.deepEqual(Array.from(native.unchanged),Array.from(native.stateBefore));
+    assert(has(native.increased,'text','115 / 115'));assert(has(native.increased,'text','50 / 50'));
+    assert.deepEqual(Array.from(native.unchanged),Array.from(native.stateBefore,(v,i)=>i===0?v+10:v));
     assert(!has(native.initial,'text','Bloqueada'));assert(has(native.locked,'text','Bloqueada')&&has(native.locked,'text','70%'));assert(has(native.ready,'text','100%'));assert(!has(native.reset,'text','100%'));
     assert.deepEqual(Array.from(native.viewport),[860,640,860,640]);assert.deepEqual(Array.from(native.stateBefore),Array.from(native.stateAfter));
     return {...result,nativeTransitions:true,nativeViewport:true,nativeAsset:true,nativeHpMenuSync:true};

@@ -44,7 +44,8 @@ function fall(g,label){
     }
     assert.fail(label+': no reachable hole');
 }
-const cases=[['lever',2,''],['projectiles',6,''],['projectiles-passage',1,'']];
+// 15H.5: seed 2 no longer publishes the local lever after the level draw; replaced by 6.
+const cases=[['lever',6,''],['projectiles',6,''],['projectiles-passage',1,'']];
 for(const [level,corner,passage] of [[2,6,1],[3,32,23],[4,9,37]])for(const [family,seed] of [['projectiles',corner],['projectiles-passage',passage]])
     cases.push([family,seed,`&bmAdventureTheme=fortaleza&bmAdventureDifficulty=3&bmAdventureBudget=tactical&bmAdventurePuzzle=distributed&bmAdventurePuzzleBudget=3&bmAdventurePuzzleLevel=${level}`]);
 for(const [family,seed,extra] of cases){
@@ -62,7 +63,7 @@ for(const [family,seed,extra] of cases){
 }
 // The formula, its independence from defense, and death.
 {
-    const g=start(2),{s,Combat,c,Pit}=g;
+    const g=start(6),{s,Combat,c,Pit}=g;
     g.reach(g.pkg.lever.local.mapId);g.calm();
     const max=()=>Combat.sync(s).max,amount=()=>{s.pc.vidas=max();return Combat.fall(s);};
     assert.equal(amount(),Math.round(max()*.1));

@@ -113,7 +113,7 @@ function test(root=rootDefault){
     assert(native.returned.paint.some(([s,color])=>s==='110'&&color==='#95cba7'));
     assert(native.reopened.paint.some(([s,color])=>s==='110'&&color==='#e8e3dd'));
     assert(native.reopened.paint.some(([s,color])=>s==='2'&&color==='#dfc28b'));assert(native.attrs.text.includes('Pontos disponíveis'));assert(native.attrs.images.includes('assets/lyra_adventure_full.png'));assert(native.attrs.images.includes('assets/lyra_adventure_sword.png'));
-    assert.equal(native.spent.points,2);assert(native.equipment.text.includes('Bracelete'));assert(native.skills.text.includes('Nenhuma habilidade adquirida'));assert(native.returned.text.includes('Pontos disponíveis'));assert(native.back.text.some(s=>s.includes('Personagem')));assert.deepEqual(Array.from(native.before),Array.from(native.after));assert(native.resumed);assert.equal(native.reset,3);assert.equal(native.traditional,null);assert.deepEqual(Array.from(native.keyboard),['previous','next','confirm','back']);
+    assert.equal(native.spent.points,2);assert(native.equipment.text.includes('Bracelete'));assert(native.skills.text.includes('Nenhuma habilidade adquirida'));assert(native.returned.text.includes('Pontos disponíveis'));assert(native.back.text.some(s=>s.includes('Personagem')));assert.deepEqual(Array.from(native.before,(v,i)=>i===1?v+5:v),Array.from(native.after));assert(native.resumed);assert.equal(native.reset,3);assert.equal(native.traditional,null);assert.deepEqual(Array.from(native.keyboard),['previous','next','confirm','back']);
     return {...result,nativePause:true,nativeGamepad:true,heldInputSafe:true,gameplayFrozen:true,nativeAssets:true};
 }
 if(require.main===module)console.log(JSON.stringify(process.argv.includes('--unit')?unit():test(),null,2));

@@ -2,8 +2,8 @@
 
 ## Decisões
 - Aventura sem dash; Defesa apenas física. Atributos HP, Mana, Ataque, Destreza, Velocidade, Defesa; variância de dano ±15%. Equipamentos Tronco, Botas, Bracelete, Espada.
-- Habilidades: oferta de três, níveis 1–3, aquisição e evolução pelo seletor existente. O grafo de proximidade e o balanceamento de afinidades ficam para etapa futura. XP por inimigos e puzzles de raciocínio. Evitar escolhas simultâneas excessivas. Distribuição em puzzles: ver 03.
-- Ultimate desbloqueado após primeira partida; escolha de 1 entre 3 no início; carga por inimigos (exceto summons) e puzzles, não por tempo. Barra vertical à esquerda do portrait transparente. Não resetar entre mapas da mesma fase; encerrar e esvaziar ao finalizar fase se habilidade baseada na barra estiver ativa. Sem contador redundante.
+- Habilidades: oferta de três, níveis 1–3, aquisição e evolução pelo seletor existente. O grafo de proximidade e o balanceamento de afinidades ficam para etapa futura. XP por inimigos (**"e puzzles de raciocínio" superado**: puzzles não concedem XP, ver 15G.1). Evitar escolhas simultâneas excessivas. Distribuição em puzzles: ver 03.
+- Ultimate desbloqueado após primeira partida; escolha de 1 entre 3 no início; carga por inimigos (exceto summons), não por tempo (**"e puzzles" superado pela 15G.2**: puzzles não carregam). Barra vertical à esquerda do portrait transparente. Não resetar entre mapas da mesma fase; encerrar e esvaziar ao finalizar fase se habilidade baseada na barra estiver ativa. Sem contador redundante.
 - VM: inimigos não ocupam mesma posição de Lyra; distância mínima baseada em hitbox/hurtbox nos dois modos.
 - Elites: Caveira, Necromante, Escudeiro, Ogro, Diabinho; política 2× HP do comum. Necromante reanima caveiras do encontro; summons sem XP/drop; caveiras caem como cadáver; redução de dano com duas caveiras aumentada (VM). Caveiras cadáver usam bones.wav; ajuste de tempo de reanimação +1,5 s solicitado, confirmar valor atual. P: escudeiro imunidade mágica/reflexão futura; diabinho não parar após investida e verificar bug parado sem dano. Fogo-fátuo retirado.
 
@@ -83,7 +83,7 @@
 - Por nível: HP +5, ataque/mágico/defesa +1, e 3 pontos (HP +5 ou +1 nos outros três). Mana, velocidade, Destreza e recarga não crescem.
 - Dano = base × U[0,85;1,15] / (1+defesa/100), arredondado, mín. 1. Espada: 0,5/(Destreza/100) s; imunidade do inimigo 0,3 s satura Destreza em ~167. Magia: 2,5 s × (1−recarga), custo 5.
 - Atenção para o catálogo: `AdventureEquipment` supõe os quatro slots preenchidos (`project`/`compare` falham com slot vazio); com ataque baixo de espada, 15% some no arredondamento.
-- Lacunas: XP/energia de puzzle sem chamador (`claimPuzzleReward`); só a fase 1 é gerada; jogo pelo menu = D1 sem elites; `percentBonuses` sem uso.
+- Lacunas: (XP/energia de puzzle: fechada na 15G.2) só a fase 1 é gerada; jogo pelo menu = D1 sem elites; `percentBonuses` sem uso.
 
 ## Catálogo básico — 15E.3C (24/12/2026)
 - Implementado em `model/AdventureEquipment.js`: 24 comuns/incomuns (`catalog`, `get(id,nivel)`), valores +0..+3 escritos (100/115/130/145%; inteiros arredondados, percentuais mantêm decimais), `rarities` (cinco). Base natural nova em `AdventureAttributeMath`. Lyra começa só com `sword-iron`; `snapshot` devolve apenas slots ocupados. Os valores de nível 1 da auditoria acima estão superados.
@@ -153,3 +153,45 @@ Observações da auditoria (não são decisões): padrão 16,7% ambiental e 4,3%
 - DD (usuário): no Aventura todo buraco derruba (alavanca, disparadores de canto e de passagem); dano `max(1, round(HP máximo efetivo × 0,10))`, sem Defesa, variância ou dificuldade; pode matar. Tradicional segue com 1.
 - Implementação: `AdventureProjectileRuntime` marca os blocos 8 no `PitFallSystem`; percentual em `AdventureCombat` (`config.fallDamageRatio`, `fall()`). Geração e certificadores inalterados (já tratavam o buraco como parede no percurso).
 - CA: `pit-fall.test.js`. P: validação manual.
+
+## Arena de combate opcional — 15E.4F.1 (25/12/2026), somente dirigida
+- DD (usuário): arena opcional em canto, piso `assets/floor.png` (192,672,48×48; o pedido citava floor.webp, que não existe); orçamento próprio de **75%** do orçamento do mapa hospedeiro (arredondado para cima), mínimo 2 inimigos, espécies podem repetir; equipamento só ao concluir; baú vermelho provisório.
+- Implementação: `?bmAdventureArena=1` (só na F1 natural) → `AdventureArenaPlan.append` por último (mapa livre, região 6–8 com uma porta, reserva portais/inimigos/recompensas) e `AdventureArenaRuntime` + `CombatArena` nativo; equipamento pelo `planEquipment`, fora do orçamento compartilhado.
+- Sem elite própria: o elite da fase continua único. CA: `arena.test.js`. P: validação manual; 15E.4F.2 (sorteio natural e orçamento compartilhado, 1 arena por fase).
+- 25/12: usuário validou manualmente a arena da seed 9 tática (dificuldade apropriada; manter 75%). 15E.4F.1.1: no Aventura o necromante fica sempre voltado para baixo (só visual, sem acompanhar Lyra), fixado em `AdventureCombat.createEnemy`. CA; P: validação manual da orientação.
+- 25/12, 15E.4F.1.2 (só arenas do Aventura): na ativação, inimigos sobre a porta, meio dentro ou a menos de meia hitbox dela vão para o ponto externo válido mais próximo; quem não é participante fica sem atualização (estado preservado) e não troca dano; tiros hostis em voo são removidos; corpos de caveira fora param. Predicado `CombatArena.suspended/holds`, derivado da arena ativa (sem estado no inimigo). Sem posição válida, a arena aguarda. CA: `arena-isolation.test.js`; P: validação manual.
+
+## Arena natural — auditoria 15E.4F.2 (25/12/2026), nada consolidado
+- 300 seeds F1 padrão: hoje 0/1/2 equipamentos = 13,0/85,7/1,3%. Colocação certificada: arena por último 41%, antes do canto extra e da lava 58% (73% com limite de paredes 10% em vez de 5%). Recusas principais: geometria (limite de paredes, não a regra de canto), sobreposição e falta de mapa livre; composição nunca.
+- Proposta (PD, aguarda o usuário): seleção coordenada por sorteio entre as fontes, reservando antes do canto extra e cedendo quando tomaria a lava: arena 25,7%, equipamentos 9,3/83,7/7,0% (limite 10%: 33,7% e 8,7/81,7/9,7%), lava ambiental inalterada. Exige levar fontes/habilidades/sorteio de equipamento para módulo puro usado pelo Worker.
+
+## Arena natural — 15E.4F.2.1 (25/12/2026), implementada
+- DD (usuário): estratégia C protegendo a lava ambiental; limite 10%; queda do canto extra aceita; 1 arena por fase, dentro do orçamento compartilhado. Sorteio de habilidades/fontes em `AdventureRewardSelection` (planejador e runtime). `bmAdventureArena=1` continua dirigido e fora do orçamento.
+- O limite de 10% do localizador conta TODAS as células alteradas (erguidas + removidas), não só paredes novas como a auditoria descreveu: medido média 6,9%, máx. 9,8%; paredes erguidas máx. 5,1%.
+- 25/12, DD definitiva para a F1 (usuário): limite de 10% de células alteradas, contando paredes erguidas E removidas; manter o critério atual. Resultados quantitativos da integração natural aprovados (não equivale a validação manual). Pendência encerrada.
+- CA: 300 seeds: arena 37,7%, equipamentos 0/1/2 = 8,3/83,0/8,7%, ambiental 16,7%. `arena-natural.test.js`; suíte 156 arquivos, 23 falhas antigas. P: validação manual.
+- 25/12, 15E.4F.2.2: inimigos suspensos pela arena seguem com animação de repouso (só `frame`), sem piscar/cara de dano congelados; escudeiro aparece parado. Estado lógico continua congelado. CA; P: validação visual.
+
+## Espaçamento na arena do Aventura (25/12/2026)
+- Causa: `bmSeparateEnemies` no Aventura só separa elegíveis da navegação, e `AdventureEnemyNavigation.eligible` vetava qualquer arena ativa; participantes chegavam a 0 px (seed 3). Surgimento estava correto (≥64 px).
+- Correção: participantes da arena passam pelo mesmo critério (`eligible(s,e,true)`); a navegação BFS segue desligada na arena. Regra: distância mínima = soma dos raios, `min(8, menor lado da caixa/2)` (12 px para caixas 12×12), correção limitada por quadro (mínimo medido ~10–12 px; transitório de 5,5 px com convencional na sala).
+- CA: `tests/adventure/arena-spacing.test.js`. M: validada pelo usuário em 25/12.
+- DD (usuário, 25/12): escudeiro e necromante permanecem fora da separação convencional, por terem movimentação distinta. Possibilidade futura, não autorizada: separação assimétrica (os demais respeitam o espaço deles, sem deslocá-los).
+
+## Progressão e XP da F1 — auditoria 15G.1 (25/12/2026, somente leitura; valores de XP, HP e puzzles superados pela 15G.2)
+**DD (usuário):** puzzles não concedem XP; XP vem do combate (arenas: pelos inimigos derrotados); recompensa material independe de XP; balanceamento fase a fase, escopo F1; gelo adiado; distribuição temática e decoração procedural pendentes.
+
+**Implementado:** XP só na morte definitiva por Lyra (`awardEnemy`), valor do catálogo × (1+0,05×(D−1)); invocados/reanimados/mímico = 0. Curva `round(100+40×(n−1)^1,35)`, sem limite, excedente mantido; 3 pontos por nível; nível não cura HP nem Mana. Puzzles: `claimPuzzleReward`/`awardMilestone` sem chamador em produção; único registro real usa `{}` (XP 0, carga 0). Elite natural tem 2× HP e 1,5× dano/defesa com o **mesmo XP do comum** (o multiplicador por custo só vale com `bmAdventureVariantBudget=balanced`). Elites só no orçamento `tactical`. Ultimate nunca é desbloqueada em jogo normal (`unlockAfterVictory` sem chamador) e puzzles não a carregam (diverge de "carga por inimigos e puzzles").
+
+**Resultados (CA, seeds 1–100 padrão D1 / 1–50 D3 tática, geração sync real):** XP médio limpando tudo 666 / 1171 (nível 4–5 / 5–6); com arenas 701 / 1220; caminho mínimo 412 / 714 (nível 3–4 / 4–5). Arena (39% / 30% das fases): +90 / +165 XP, um nível a mais em 20/39 e 2/15. Portal para mapa não visitado exige mapa limpo; voltar não exige. Lava da amostra nunca bloqueia progressão; só a porta com chave obriga desvio. Conferido em runtime headless (seeds 46 e D3 3): totais batem e revisita não recria inimigos.
+
+**Recomendações (NÃO aprovadas):** decidir o XP do elite; decidir a carga de Ultimate por puzzles; validar em jogo ritmo e recompensa de ramo sem combate; não mexer na curva antes do chefe; rotina morta de XP de puzzle é remoção opcional de baixa prioridade.
+
+## Progressão e XP da F1 — 15G.2 (25/12/2026)
+**DD (usuário):** XP base morcego 40, diabinho 40, caveira 50, ogro 60, escudeiro 40, necromante 60, configurável por espécie no catálogo e não derivado do custo; multiplicador de dificuldade `1+0,05×(D−1)` mantido. Elite = 200% da versão convencional, aplicado uma vez. Ganho de HP máximo por nível natural ou ponto em HP preserva o HP já perdido; não cura mana, não revive e não vale para equipamento, habilidade, efeito temporário ou recálculo. **Resolver puzzle, coletar sua recompensa ou atravessá-lo não dá XP nem carga de Ultimate (definitivo).** Recompensas acessíveis podem ser obtidas sem eliminar todos os inimigos convencionais; arenas mantêm conclusão própria. Curva, nível inicial, 3 pontos por nível e demais custos mantidos. Configuração padrão é a referência de balanceamento da F1; nível 4 é referência preliminar (não meta) para o primeiro chefe. Desbloqueio da Ultimate após vitória não foi pedido nem implementado.
+
+**Implementado (CA):** `AdventureProgression.config.eliteXpMultiplier=2` em `rewardFor` (substitui o XP por razão de custo de `bmAdventureVariantBudget=balanced`; nunca acumula; `VariantRewards.project` informa o mesmo valor). `syncHealth(scene, hpAntes)` só recebe `hpAntes` de `grant` (subida de nível) e `allocate("hp")`. `registerPuzzle` recusa `xp≠0` e `ultimate`; `claimPuzzleReward` só marca o resgate. `awardMilestone` e `Ultimate.awardPuzzle` permanecem (genéricos/demo). Cache: `bmXpBalance=1`. Teste: `tests/adventure/xp-balance.test.js`.
+
+**Medição (mesmas seeds da 15G.1; composição idêntica, só `xp` mudou):** padrão D1 limpando tudo 666→718 XP (nível 4/5: 73/27%→52/48%); com arenas 701→757; caminho mínimo 412→446 (nível 3/4: 55/45%→42/58%); arena +90→+100; XP médio por inimigo 41,4→44,7. D3 tática: 1171→1359 (nível 5/6: 28/72%→6/7: 76/24%); com arenas 1220→1414; mínimo 714→798; arena +165→+183; elite contribui +46 por fase. Um nível a mais limpando tudo: 21% (D1) e 52% (D3).
+
+**P:** validação manual. Caveira elite em D2/D4 dá 106/114 (2× o valor arredondado), 1 XP de diferença para arredondar uma única vez. Só no debug `bmAdventurePoints=demo`, repor e realocar HP cura de novo. `experimentalEnemyXp` (sala experimental antiga) não foi alterado. `consolidation.test.js` já falhava antes (trecho de teste ausente).

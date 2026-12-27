@@ -35,8 +35,9 @@
     }
     function snapshot(scene){return project(scene);}
     function value(scene,id){return snapshot(scene)?.attributes.find(d=>d.id===id)?.value??null;}
-    function syncHealth(scene){if(!active(scene)||!scene._bmAdventure.combatEnabled||!scene.pc)return null;const max=value(scene,'hp');scene.pc.maxVidas=max;scene.pc.vidas=Math.max(0,Math.min(max,scene.pc.vidas));return {current:scene.pc.vidas,max};}
-    function allocate(scene,id){const s=state(scene);if(!s||!canAllocate(scene)||available(scene,s)<=0||!allocatable.includes(id))return false;s.spent[id]++;syncHealth(scene);return true;}
+    // healFrom: max HP before a progression gain (level up or HP point). Only those two pass it.
+    function syncHealth(scene,healFrom){if(!active(scene)||!scene._bmAdventure.combatEnabled||!scene.pc)return null;const max=value(scene,'hp');if(healFrom!==undefined&&scene.pc.vidas>0)scene.pc.vidas+=Math.max(0,max-healFrom);scene.pc.maxVidas=max;scene.pc.vidas=Math.max(0,Math.min(max,scene.pc.vidas));return {current:scene.pc.vidas,max};}
+    function allocate(scene,id){const s=state(scene);if(!s||!canAllocate(scene)||available(scene,s)<=0||!allocatable.includes(id))return false;const hpBefore=value(scene,'hp');s.spent[id]++;syncHealth(scene,hpBefore);return true;}
     function reset(scene){const s=state(scene);if(!s||!canReset(scene)||available(scene,s)===total(scene,s))return false;for(const id of allocatable)s.spent[id]=0;syncHealth(scene);return true;}
     return Object.freeze({active,snapshot,project,value,level,syncHealth,allocate,reset,canAllocate,canReset,demo,config,allocatable,definitions,POINTS});
 });

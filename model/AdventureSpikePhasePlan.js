@@ -52,11 +52,16 @@ function contract(r,L,level){const all=cells(r),near=p=>Math.abs((p.x+.5)*z-L.re
    tiers:model==='stripes'?[q=>q.boundary.preferred&&q.orientationPreferred&&q.combatLoss<=.2,q=>q.boundary.preferred&&q.orientationPreferred&&q.combatLoss<=.3,q=>q.boundary.preferred&&q.combatLoss<=.2,q=>q.boundary.preferred&&q.combatLoss<=.3,q=>q.orientationPreferred&&q.combatLoss<=.2,q=>q.orientationPreferred&&q.combatLoss<=.3,q=>q.combatLoss<=.2,q=>q.combatLoss<=.3]:[q=>q.boundary.preferred&&q.combatLoss<=.2,q=>q.boundary.preferred&&q.combatLoss<=.3,q=>q.combatLoss<=.2,q=>q.combatLoss<=.3]};
   const planner=S.create({maps,provider,policy}),bases=new WeakMap();
   const chosen=planner.select({seed:`${seed}:spikes:n${level}:${model}`,maxChecks,validate:({map,candidate,prepared})=>{
-   const r=candidate.rect,L=Patterns.make(r,level,model,nativeCross);
+   const r=candidate.rect,drawn=Patterns.make(r,level,model,nativeCross);
    let distancePx=null;
    if(model==='full'){const probe=certify(prepared.matrix,r,map.anchors,layout(r,level,nativeCross),1000);if(!probe.ok)return probe;distancePx=probe.distancePx;}
-   L.timing=Timing.schedule(L,level,distancePx);L.periodTicks=L.timing.periodTicks;L.distancePx=distancePx;L.rawDamage=rawDamage;
-   const cert=Solver.solve(prepared.matrix,r,map.anchors,L,L.timing,speed);if(!cert.ok)return cert;
+   // The X is diagnostic only and keeps its open wedges; every other pattern must cost a spike tile.
+   let L,cert={ok:false,reason:'reward-without-hazard'};
+   for(L of model==='x'?[drawn]:Solver.secure(prepared.matrix,r,map.anchors,drawn)){
+    L.timing=Timing.schedule(L,level,distancePx);L.periodTicks=L.timing.periodTicks;L.distancePx=distancePx;L.rawDamage=rawDamage;
+    cert=Solver.solve(prepared.matrix,r,map.anchors,L,L.timing,speed);if(cert.ok)break;
+   }
+   if(!cert.ok)return cert;
    let base=bases.get(map);
    if(!base){const opts=optionsFor(map),fields=I.structural(map.matrix,opts.sources);base={opts,fields,placement:Placement.plan(map.matrix,{...opts,fields})};bases.set(map,base);}
    const placementContract=contract(r,L,level),placement=Placement.plan(prepared.matrix,{...base.opts,fields:base.fields,puzzlePlacement:placementContract}),summary=C.compare(base.placement,placement);

@@ -9,7 +9,9 @@ function start(seed,query=''){
     return {c,s:c.s,pkg,run:code=>vm.runInContext(code,c)};
 }
 assert(start(263).pkg,'seed 263 plans');
-const {c,s,pkg,run}=start(28,'&bmAdventureDifficulty=3&bmAdventureBudget=tactical');
+// 15H.4B: the N1 board changed; seed 28 replaced by 44 (boots again on a permanent wall of the solved board).
+// 15H.5: the level draw changed seed 44; replaced by 822 (same kind of board, rare: 6 seeds in 1600).
+const {c,s,pkg,run}=start(822,'&bmAdventureDifficulty=3&bmAdventureBudget=tactical');
 const A=c.BMAdventureMode,E=c.BMAdventureEquipment,C=run('CollisionSystem');
 const env=pkg.environment??pkg.joint.environment,{boots,terrains}=env.plan,wet=terrains[0];
 const record=id=>pkg.maps.find(m=>m.mapId===id);
@@ -36,7 +38,9 @@ for(const move of plan.solution){
     put((stand.x+.5)*32,(stand.y+.5)*32);assert(C.pushBox(box,s.pc,to.y>from.y?0:to.x<from.x?1:to.x>from.x?2:3));C.tickRuneSlide(box,1);
 }
 for(let i=0;i<600&&!offer();i++){put(s.pc.x,s.pc.y);s.passo(1/60);}
-assert(offer(),'boots materialize');assert.deepEqual([offer().x,offer().y],[(boots.cell.x+.5)*32,boots.cell.y*32]);
+// The offer lands on the centre of the solved board, inside the certified cell.
+assert(offer(),'boots materialize');assert.deepEqual([offer().x,offer().y],[(plan.rect.x+plan.rect.w/2)*32,(plan.rect.y+plan.rect.h/2)*32]);
+assert.deepEqual([Math.floor(offer().x/32),Math.floor(offer().y/32)],[boots.cell.x,boots.cell.y]);
 assert.equal(s.map.cells[boots.cell.x][boots.cell.y].tipo,0);assert(!C.solid(s.map,boots.cell.x,boots.cell.y,s.pc));
 const chest=c.BMAdventureChest.status(s).find(v=>v.id==='lava-boots');
 if(chest){

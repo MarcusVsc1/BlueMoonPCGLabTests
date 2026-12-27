@@ -159,12 +159,15 @@ const BMAutoTile = (() => {
         key:'abyss:q:'+r.map(q=>q.join(',')).join(';'),
         parts:r.map(([sx,sy],i)=>[384+sx,288+sy,24,(i%2)*24,(i>>1)*24])
     }));
+    const abyssArt=(ctx,img,mask)=>{const r=abyssRecipes[mask];return (mask&15)===0?cachedTexture(ctx,img,'abyss:isolated',abyssIsolatedParts):cachedTexture(ctx,img,r.key,r.parts);};
     function drawAbyss(g,ctx,scene,x,y,img){
         const terrain=abyssTerrain(g,x,y);
         if(terrain!=='floor' && terrain!=='pit') return false;
         const z=g.SIZE,dx=x*z-scene.cameraX,dy=y*z-scene.cameraY;
         if(Number.isFinite(scene.w)&&Number.isFinite(scene.h)&&scene.w>0&&scene.h>0&&
             (dx+z<=0||dy+z<=0||dx>=scene.w||dy>=scene.h)) return true;
+        // 15H.2.2: rooms with a narrowed surface draw their own pre-built layer.
+        if(g.bmAbyssSurface?.draw(ctx,img,abyssArt,x,y,dx,dy,z)) return true;
         // O piso permanece sob as bordas transparentes do abismo, nao sob o vazio opaco.
         // Isolado usa o quadro completo; os demais usam os quadrantes canonicos A2.
         paintTexture(ctx,img,'abyss:floor',abyssFloorParts,dx,dy,z);

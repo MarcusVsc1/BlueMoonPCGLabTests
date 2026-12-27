@@ -27,7 +27,8 @@ function validate(layout,options={}){
  const P=periodMs/o.dtMs, dt=o.dtMs/1000, padding=(o.frameMarginMs+o.timingMarginMs)/1000;
  const emitRects=emitters.map(e=>rect((e.x+.5)*z,(e.y+.5)*z,o.emitterW,o.emitterH));
  const solids=walls.concat(emitRects);
- const walkSolids=solids.concat(layout.tiles.filter(t=>[8,9].includes(t.tipo)).map(t=>rect((t.x+.5)*z,(t.y+.5)*z,z,z)));
+ // `obstacles` ({l,r,t,b}) stop the player only, like a reward chest: shots fly over it.
+ const walkSolids=solids.concat(layout.tiles.filter(t=>[8,9].includes(t.tipo)).map(t=>rect((t.x+.5)*z,(t.y+.5)*z,z,z)),o.obstacles??[]);
  const worldW=width*z,worldH=height*z;
  // The hostile projectile is clipped at the first expanded wall/emitter face.
  const tracks=emitters.map((e,i)=>{

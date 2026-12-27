@@ -66,7 +66,9 @@ Sprite.prototype.desenhar = function (ctx) {
     } else {
         ctx.translate(this.cameraX, this.cameraY);
     }
-    if (this.imune > 0 && this.atingido <= 0) {
+    // A suspended enemy keeps its hit timers, but a frozen blink or hurt face must not last the whole fight.
+    const held = typeof CombatArena!=='undefined'&&CombatArena.suspended(this.scene,this);
+    if (!held && this.imune > 0 && this.atingido <= 0) {
         ctx.globalAlpha = 0.5 * Math.cos(60 * this.imune);
     }
     if (this.lavaImmunity) { ctx.globalAlpha = 0.5 }
@@ -81,7 +83,7 @@ Sprite.prototype.desenhar = function (ctx) {
     var picY = this.imgY;
 
     // BLUEMOON_LAVA_TERRAIN_V1: expressao de dano sem parar a movimentacao nem alterar imune.
-    if ((this.atingido > 0 && this.imune > 0) || (this.props.tipo === "pc" && this._bmLavaHit > 0)) {
+    if ((!held && this.atingido > 0 && this.imune > 0) || (this.props.tipo === "pc" && this._bmLavaHit > 0)) {
         d = 0;
         img = "expressoes";
         picX = 0;
@@ -137,6 +139,7 @@ Sprite.prototype.desenhar = function (ctx) {
 
     ctx.restore();
     ctx.globalAlpha = 1.0;
+    if(this.props?.tipo==='pc') BMAbyss.drawDebug(this,ctx); // 15H.2.2: draws only with bmAdventureAbyssDebug=1
 
 };
 

@@ -1,0 +1,1136 @@
+{
+  "version": "14C.5E",
+  "mode": "pilot",
+  "cases": 40,
+  "planned": 40,
+  "refused": 0,
+  "fallback": 0,
+  "rows": [
+    {
+      "seed": 1,
+      "theme": "fortaleza",
+      "difficulty": 1,
+      "level": 1,
+      "ms": 309.11179999999996,
+      "status": "planned",
+      "model": "rings",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "rings",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 3,
+      "rect": {
+        "x": 3,
+        "y": 1,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 2,
+      "theme": "ruinas",
+      "difficulty": 1,
+      "level": 1,
+      "ms": 211.80630000000002,
+      "status": "planned",
+      "model": "stripes",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "stripes",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 4,
+      "rect": {
+        "x": 15,
+        "y": 2,
+        "w": 5,
+        "h": 5,
+        "stripeAxis": "x"
+      }
+    },
+    {
+      "seed": 3,
+      "theme": "cavernas",
+      "difficulty": 1,
+      "level": 1,
+      "ms": 261.56680000000006,
+      "status": "planned",
+      "model": "stripes",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "stripes",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 3,
+      "rect": {
+        "x": 4,
+        "y": 3,
+        "w": 5,
+        "h": 5,
+        "stripeAxis": "x"
+      }
+    },
+    {
+      "seed": 4,
+      "theme": "santuario",
+      "difficulty": 1,
+      "level": 1,
+      "ms": 190.44899999999996,
+      "status": "planned",
+      "model": "rings",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "rings",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 5,
+      "rect": {
+        "x": 15,
+        "y": 5,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 5,
+      "theme": "fortaleza",
+      "difficulty": 2,
+      "level": 2,
+      "ms": 213.90009999999995,
+      "status": "planned",
+      "model": "rings",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "rings",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 1,
+      "rect": {
+        "x": 16,
+        "y": 5,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 6,
+      "theme": "ruinas",
+      "difficulty": 2,
+      "level": 2,
+      "ms": 127.17330000000015,
+      "status": "planned",
+      "model": "halves",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "halves",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 4,
+      "rect": {
+        "x": 11,
+        "y": 1,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 7,
+      "theme": "cavernas",
+      "difficulty": 2,
+      "level": 2,
+      "ms": 124.4668999999999,
+      "status": "planned",
+      "model": "checker",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "checker",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 3,
+      "rect": {
+        "x": 5,
+        "y": 4,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 8,
+      "theme": "santuario",
+      "difficulty": 2,
+      "level": 2,
+      "ms": 193.93290000000002,
+      "status": "planned",
+      "model": "checker",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "checker",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 1,
+      "rect": {
+        "x": 16,
+        "y": 5,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 9,
+      "theme": "fortaleza",
+      "difficulty": 3,
+      "level": 3,
+      "ms": 191.97440000000006,
+      "status": "planned",
+      "model": "rings-alternating",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "rings-alternating",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 5,
+      "rect": {
+        "x": 9,
+        "y": 3,
+        "w": 5,
+        "h": 8
+      }
+    },
+    {
+      "seed": 10,
+      "theme": "ruinas",
+      "difficulty": 3,
+      "level": 3,
+      "ms": 200.6014,
+      "status": "planned",
+      "model": "checker-alternating",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "checker-alternating",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 3,
+      "rect": {
+        "x": 16,
+        "y": 7,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 11,
+      "theme": "cavernas",
+      "difficulty": 3,
+      "level": 3,
+      "ms": 139.01829999999973,
+      "status": "planned",
+      "model": "halves",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "halves",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 1,
+      "rect": {
+        "x": 4,
+        "y": 8,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 12,
+      "theme": "santuario",
+      "difficulty": 3,
+      "level": 3,
+      "ms": 212.8344000000002,
+      "status": "planned",
+      "model": "halves",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "halves",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 5,
+      "rect": {
+        "x": 16,
+        "y": 13,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 13,
+      "theme": "fortaleza",
+      "difficulty": 4,
+      "level": 4,
+      "ms": 165.47879999999986,
+      "status": "planned",
+      "model": "full",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "full",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 5,
+      "rect": {
+        "x": 9,
+        "y": 11,
+        "w": 5,
+        "h": 10
+      }
+    },
+    {
+      "seed": 14,
+      "theme": "ruinas",
+      "difficulty": 4,
+      "level": 4,
+      "ms": 313.3717999999999,
+      "status": "planned",
+      "model": "checker-alternating",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "checker-alternating",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 4,
+      "rect": {
+        "x": 14,
+        "y": 5,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 15,
+      "theme": "cavernas",
+      "difficulty": 4,
+      "level": 4,
+      "ms": 314.72559999999976,
+      "status": "planned",
+      "model": "concentric-wave",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "concentric-wave",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 5,
+      "rect": {
+        "x": 8,
+        "y": 5,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 16,
+      "theme": "santuario",
+      "difficulty": 4,
+      "level": 4,
+      "ms": 152.9922999999999,
+      "status": "planned",
+      "model": "full",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "full",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 4,
+      "rect": {
+        "x": 4,
+        "y": 8,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 17,
+      "theme": "fortaleza",
+      "difficulty": 5,
+      "level": 1,
+      "ms": 301.6567,
+      "status": "planned",
+      "model": "stripes",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "stripes",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 6,
+      "rect": {
+        "x": 10,
+        "y": 11,
+        "w": 5,
+        "h": 9,
+        "stripeAxis": "x"
+      }
+    },
+    {
+      "seed": 18,
+      "theme": "ruinas",
+      "difficulty": 5,
+      "level": 1,
+      "ms": 281.8742000000002,
+      "status": "planned",
+      "model": "checker",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "checker",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 4,
+      "rect": {
+        "x": 15,
+        "y": 9,
+        "w": 5,
+        "h": 10
+      }
+    },
+    {
+      "seed": 19,
+      "theme": "cavernas",
+      "difficulty": 5,
+      "level": 1,
+      "ms": 321.09479999999985,
+      "status": "planned",
+      "model": "stripes",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "stripes",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 5,
+      "rect": {
+        "x": 8,
+        "y": 16,
+        "w": 5,
+        "h": 5,
+        "stripeAxis": "x"
+      }
+    },
+    {
+      "seed": 20,
+      "theme": "santuario",
+      "difficulty": 5,
+      "level": 1,
+      "ms": 180.36260000000038,
+      "status": "planned",
+      "model": "cross",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "cross",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 2,
+      "rect": {
+        "x": 17,
+        "y": 10,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 21,
+      "theme": "fortaleza",
+      "difficulty": 1,
+      "level": 2,
+      "ms": 157.79929999999968,
+      "status": "planned",
+      "model": "halves",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "halves",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 1,
+      "rect": {
+        "x": 10,
+        "y": 12,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 22,
+      "theme": "ruinas",
+      "difficulty": 1,
+      "level": 2,
+      "ms": 140.1265000000003,
+      "status": "planned",
+      "model": "linear-wave",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "linear-wave",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 5,
+      "rect": {
+        "x": 2,
+        "y": 1,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 23,
+      "theme": "cavernas",
+      "difficulty": 1,
+      "level": 2,
+      "ms": 235.67929999999978,
+      "status": "planned",
+      "model": "cross",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "cross",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 1,
+      "rect": {
+        "x": 11,
+        "y": 12,
+        "w": 9,
+        "h": 5
+      }
+    },
+    {
+      "seed": 24,
+      "theme": "santuario",
+      "difficulty": 1,
+      "level": 2,
+      "ms": 199.9989999999998,
+      "status": "planned",
+      "model": "rings",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "rings",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 3,
+      "rect": {
+        "x": 10,
+        "y": 8,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 25,
+      "theme": "fortaleza",
+      "difficulty": 2,
+      "level": 3,
+      "ms": 135.60399999999936,
+      "status": "planned",
+      "model": "linear-wave",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "linear-wave",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 2,
+      "rect": {
+        "x": 23,
+        "y": 4,
+        "w": 6,
+        "h": 6
+      }
+    },
+    {
+      "seed": 26,
+      "theme": "ruinas",
+      "difficulty": 2,
+      "level": 3,
+      "ms": 230.90819999999985,
+      "status": "planned",
+      "model": "concentric-wave",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "concentric-wave",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 1,
+      "rect": {
+        "x": 12,
+        "y": 16,
+        "w": 8,
+        "h": 5
+      }
+    },
+    {
+      "seed": 27,
+      "theme": "cavernas",
+      "difficulty": 2,
+      "level": 3,
+      "ms": 193.86160000000018,
+      "status": "planned",
+      "model": "rings-alternating",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "rings-alternating",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 1,
+      "rect": {
+        "x": 15,
+        "y": 4,
+        "w": 6,
+        "h": 6
+      }
+    },
+    {
+      "seed": 28,
+      "theme": "santuario",
+      "difficulty": 2,
+      "level": 3,
+      "ms": 226.14359999999942,
+      "status": "planned",
+      "model": "checker-alternating",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "checker-alternating",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 2,
+      "rect": {
+        "x": 9,
+        "y": 13,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 29,
+      "theme": "fortaleza",
+      "difficulty": 3,
+      "level": 4,
+      "ms": 179.91309999999976,
+      "status": "planned",
+      "model": "rings",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "rings",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 3,
+      "rect": {
+        "x": 15,
+        "y": 11,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 30,
+      "theme": "ruinas",
+      "difficulty": 3,
+      "level": 4,
+      "ms": 213.40999999999985,
+      "status": "planned",
+      "model": "rings",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "rings",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 5,
+      "rect": {
+        "x": 8,
+        "y": 4,
+        "w": 5,
+        "h": 8
+      }
+    },
+    {
+      "seed": 31,
+      "theme": "cavernas",
+      "difficulty": 3,
+      "level": 4,
+      "ms": 166.8728000000001,
+      "status": "planned",
+      "model": "halves",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "halves",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 3,
+      "rect": {
+        "x": 2,
+        "y": 11,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 32,
+      "theme": "santuario",
+      "difficulty": 3,
+      "level": 4,
+      "ms": 174.59830000000056,
+      "status": "planned",
+      "model": "quadrants",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "quadrants",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 2,
+      "rect": {
+        "x": 16,
+        "y": 12,
+        "w": 6,
+        "h": 6
+      }
+    },
+    {
+      "seed": 33,
+      "theme": "fortaleza",
+      "difficulty": 4,
+      "level": 1,
+      "ms": 214.14609999999993,
+      "status": "planned",
+      "model": "rings",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "rings",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 3,
+      "rect": {
+        "x": 9,
+        "y": 2,
+        "w": 5,
+        "h": 8
+      }
+    },
+    {
+      "seed": 34,
+      "theme": "ruinas",
+      "difficulty": 4,
+      "level": 1,
+      "ms": 191.66480000000047,
+      "status": "planned",
+      "model": "cross",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "cross",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 4,
+      "rect": {
+        "x": 9,
+        "y": 7,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 35,
+      "theme": "cavernas",
+      "difficulty": 4,
+      "level": 1,
+      "ms": 236.71960000000036,
+      "status": "planned",
+      "model": "checker",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "checker",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 1,
+      "rect": {
+        "x": 12,
+        "y": 8,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 36,
+      "theme": "santuario",
+      "difficulty": 4,
+      "level": 1,
+      "ms": 156.10769999999957,
+      "status": "planned",
+      "model": "cross",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "cross",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 5,
+      "rect": {
+        "x": 12,
+        "y": 2,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 37,
+      "theme": "fortaleza",
+      "difficulty": 5,
+      "level": 2,
+      "ms": 298.09310000000005,
+      "status": "planned",
+      "model": "stripes",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "stripes",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 3,
+      "rect": {
+        "x": 8,
+        "y": 4,
+        "w": 6,
+        "h": 5,
+        "stripeAxis": "y"
+      }
+    },
+    {
+      "seed": 38,
+      "theme": "ruinas",
+      "difficulty": 5,
+      "level": 2,
+      "ms": 235.09889999999996,
+      "status": "planned",
+      "model": "stripes",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "stripes",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 4,
+      "rect": {
+        "x": 12,
+        "y": 7,
+        "w": 6,
+        "h": 6,
+        "stripeAxis": "x"
+      }
+    },
+    {
+      "seed": 39,
+      "theme": "cavernas",
+      "difficulty": 5,
+      "level": 2,
+      "ms": 166.7504000000008,
+      "status": "planned",
+      "model": "cross",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "cross",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 4,
+      "rect": {
+        "x": 6,
+        "y": 3,
+        "w": 5,
+        "h": 5
+      }
+    },
+    {
+      "seed": 40,
+      "theme": "santuario",
+      "difficulty": 5,
+      "level": 2,
+      "ms": 170.77150000000074,
+      "status": "planned",
+      "model": "linear-wave",
+      "attempts": [
+        {
+          "family": "spikes",
+          "variants": [
+            {
+              "model": "linear-wave",
+              "status": "planned",
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "map": 2,
+      "rect": {
+        "x": 16,
+        "y": 4,
+        "w": 5,
+        "h": 5
+      }
+    }
+  ]
+}

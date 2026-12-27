@@ -43,16 +43,23 @@ function certify(matrix,p,solution){if(!p||solution?.status!=='solved'||!Array.i
  }
  return boxes.every(q=>p.goals.some(g=>same(q,g)));
 }
+// 15H.4B: N1 falls to "always push a box closer to a goal"; N2 cannot be solved that way, so at least one push must
+// first take a box away. The classifier's own 1..5 level is not used. Only N1 and N2 have rules; N3/N4 stay as before.
+const levels=Object.freeze({
+ 1:m=>m.greedyStatus==='solved'&&m.nonDecreasing===0&&m.boxLines<=5&&m.pushes<=8,
+ 2:m=>m.greedyStatus==='greedy_failed'&&m.boxLines>=4&&m.pushes>=6});
+const meets=(analysis,level)=>!levels[level]||levels[level](analysis.metrics);
 // No trivial diagnostic fallback: acceptance uses the original difficulty evaluator.
-function choose(matrix,reservation,{generate,solve}){
+function choose(matrix,reservation,{generate,solve,level}){
  if(!validSize(reservation.rect.w,reservation.rect.h))return {plan:null,rejections:[{source:'native',reason:'invalid-size'}]};
  const generated=generate(reservation),analysis=generated?.analysis;
  const reject=reason=>({plan:null,rejections:[{source:'native',reason}],stats:generated?.stats??null});
  if(!generated?.winner)return reject('no-native-candidate');
  if(analysis?.status!=='solved'||analysis.trivial!==false)return reject('trivial-or-unrated');
+ if(!meets(analysis,level))return reject('below-level');
  const p=project(matrix,reservation,generated.winner);if(!p)return reject('invalid-board');
  const solution=solve(generated.winner);if(!certify(matrix,p,solution))return reject('no-certified-solution');
  return {plan:{...p,source:'native',solution:solution.pushes,analysis},rejections:[],stats:generated.stats??null};
 }
-return Object.freeze({MIN_SIDE,MAX_SIDE,MAX_AREA,validSize,sizes,enclosure,inRect,project,reachable,certify,choose});
+return Object.freeze({MIN_SIDE,MAX_SIDE,MAX_AREA,validSize,sizes,enclosure,inRect,project,reachable,certify,meets,choose});
 });

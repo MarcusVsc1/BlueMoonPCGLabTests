@@ -1,0 +1,79 @@
+/* 15E.4F.1: optional combat arena on a corner of a free map. Pure planning; directed only (cfg.arena).
+ * Appended after everything else, so nothing already planned changes. */
+(function(root,factory){const common=typeof module==='object'&&module.exports;
+const api=factory(n=>common?require('./'+n):root['BM'+n]);if(common)module.exports=api;else root.BMAdventureArenaPlan=api;})(globalThis,function(get){
+'use strict';
+// Share of the host map's conventional encounter budget, on top of it (user decision, 2026-12-25).
+const config=Object.freeze({editCap:10,budgetRatio:.75,minEnemies:2,maxEnemies:4,sides:Object.freeze([6,7,8]),maxArea:64});
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x85ebca6b);return (h^(h>>>13))>>>0;};
+const dimensions=config.sides.flatMap(w=>config.sides.map(h=>({w,h}))).filter(d=>d.w*d.h<=config.maxArea);
+// A corner: two perpendicular sides of the rim are already wall.
+function corner(m,{x,y,w,h}){
+    const wall=(a,b)=>m[b][a]===6;
+    const row=b=>Array.from({length:w},(_,i)=>wall(x+i,b)).every(Boolean),col=a=>Array.from({length:h},(_,i)=>wall(a,y+i)).every(Boolean);
+    return (row(y-1)||row(y+h))&&(col(x-1)||col(x+w));
+}
+function region(map,seed){
+    const R=get('AdventureRectangularRegion'),m=map.matrix;
+    const anchors=[...map.descriptor.portals,...(map.descriptor.spatial?.anchors??[]),
+        ...(map.placement?.enemies??[]),...(map.placement?.rewards??[]),...(map.encounter?.enemies??[]),...(map.encounter?.rewards??[])]
+        .map(p=>({x:p.x,y:p.y}));
+    let best=null;
+    try{R.analyze(m,anchors,{dimensions,margin:1,editCap:config.editCap,onCandidate:q=>{
+        if(!corner(m,q.rect))return;
+        const rank=[-q.rect.w*q.rect.h,q.edits,hash(`${seed}:${q.rect.x},${q.rect.y},${q.rect.w},${q.rect.h},${q.door.x},${q.door.y}`)];
+        if(!best||rank.some((v,i)=>v<best.rank[i]&&rank.slice(0,i).every((u,j)=>u===best.rank[j])))best={q,rank};
+    }});}catch(e){return null;}
+    if(!best)return null;
+    const {rect,door}=best.q,walled=R.simulate(m,best.q),changes=[];
+    walled.forEach((row,y)=>row.forEach((tipo,x)=>{if(tipo!==m[y][x])changes.push({x,y,tipo});}));
+    return {rect:{...rect},door:{x:door.x,y:door.y},changes};
+}
+// Same species costs and per-map limits as the conventional encounter; species may repeat.
+function roster(target,difficulty,profile,seed){
+    const C=get('AdventureEnemyCatalog'),ids=C.ids(profile),choices=[];
+    (function visit(i,spent,list){
+        if(i===ids.length){if(list.length>=config.minEnemies)choices.push({spent,list});return;}
+        const {cost,maxPerMap}=C.entries[ids[i]];
+        for(let n=0;n<=maxPerMap&&list.length+n<=config.maxEnemies&&spent+n*cost<=target;n++)visit(i+1,spent+n*cost,[...list,...Array(n).fill(ids[i])]);
+    })(0,0,[]);
+    if(!choices.length)return null;
+    const max=Math.max(...choices.map(c=>c.spent)),pool=choices.filter(c=>c.spent>=max-1),pick=pool[hash(seed)%pool.length];
+    return {spent:pick.spent,enemies:pick.list.map(kind=>({...C.stats(kind,difficulty)}))};
+}
+function place(pkg,cfg){
+    const seed=`${pkg.seed}:${pkg.phaseId}:arena`,used=get('AdventurePhaseTopology').obstacleMaps(pkg);
+    for(const e of pkg.puzzles.registry.entries)used.add(e.mapId);
+    if(pkg.extraPuzzle?.entry)used.add(pkg.extraPuzzle.entry.mapId);
+    used.add(pkg.graph.entry);
+    const free=pkg.maps.filter(m=>!used.has(m.mapId)&&m.placement?.budget)
+        .sort((a,b)=>hash(`${seed}:${a.mapId}`)-hash(`${seed}:${b.mapId}`));
+    for(const map of free){
+        const spot=region(map,seed);if(!spot)continue;
+        const reference=map.placement.budget.target,target=Math.ceil(reference*config.budgetRatio);
+        const fight=roster(target,cfg.difficulty,cfg.budgetMode==='tactical'?'expanded':'classic',`${seed}:${map.mapId}:roster`);
+        if(!fight)continue;
+        return Object.freeze({mapId:map.mapId,...spot,budget:{reference,target,spent:fight.spent},enemies:fight.enemies});
+    }
+    return null;
+}
+// Directed diagnosis only (cfg.arena): forced after everything else, outside the equipment budget.
+function append(pkg,cfg){
+    if(!cfg.arena)return pkg;
+    const arena=place(pkg,cfg);
+    return arena?Object.freeze({...pkg,arena:Object.freeze({...arena,directed:true})}):pkg;
+}
+// core: the plan before the optional corner puzzle and the ambient lava. finish(mapId) appends
+// both, keeping them off that map.
+function compose(core,cfg,finish){
+    const natural=finish(null);
+    if(cfg.arena)return append(natural,cfg);
+    const arena=place(core,cfg);
+    if(!arena||!get('AdventureRewardSelection').arenaWins(natural,arena.mapId))return natural;
+    const reserved=finish(arena.mapId);
+    // The arena yields when it would take the place of the ambient lava.
+    if(natural.environment?.status==='planned'&&reserved.environment?.status!=='planned')return natural;
+    return Object.freeze({...reserved,arena});
+}
+return Object.freeze({config,place,append,compose});
+});

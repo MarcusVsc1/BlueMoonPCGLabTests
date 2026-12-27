@@ -701,7 +701,8 @@ function test(root = path.resolve(__dirname,'../..'), deliveryOnly=false, sokoba
     const mimic=[2002,directed.replace('&bmAdventureKeyDoor=reward-mandatory',''),'boots'];
     const traversal=original.replace('cavernas','ruinas').replace('Difficulty=3','Difficulty=4');
     const atMount=[[7,`${traversal}&bmAdventureKeyDoor=reward-mandatory`,'maze-key'],
-        [2024,directed.replace('cavernas','fortaleza').replace('&bmAdventureLava=reward-optional',''),'spikes-key'],
+        // 15H.4A: the X left the natural draw; seed 2024 now draws sokoban here, 2028 keeps spikes.
+        [2028,directed.replace('cavernas','fortaleza').replace('&bmAdventureLava=reward-optional',''),'spikes-key'],
         [7,`${traversal}&bmAdventureLava=reward-optional`,'spikes-boots']];
     const cases=mountOnly?[...levers,drain,mimic,...atMount]:leverOnly
         ? levers

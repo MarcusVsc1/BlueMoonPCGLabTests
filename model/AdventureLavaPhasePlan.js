@@ -4,7 +4,7 @@
 const modes=Object.freeze(['spatial','optional','focus','drain','drain-puzzle','drain-unlock','reward-optional','reward-lever','reward-lever-sokoban','reward-lever-mirrors','reward-lever-mimic','reward-lever-barriers']),ck=(v,m)=>{if(!v)throw Error('Lava phase: '+m);},key=p=>`${p.x},${p.y}`,rank=(s,k)=>{let h=2166136261;for(const c of s+'|'+k)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
 const sort=(a,s,f)=>a.slice().sort((x,y)=>rank(s,f(x))-rank(s,f(y))||(f(x)<f(y)?-1:f(x)>f(y)?1:0));
 const linked=mode=>mode==='drain-puzzle'||mode==='drain-unlock'||mode==='reward-lever'||!!rewardLeverFamily(mode),draining=mode=>mode.startsWith('drain')||mode==='reward-lever'||!!rewardLeverFamily(mode),optional=mode=>mode==='optional'||mode==='reward-optional'||draining(mode);
-const rewardFamily=e=>['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles'].includes(e?.family)&&[e.plan?.rect?.x,e.plan?.rect?.y,e.plan?.rect?.w,e.plan?.rect?.h].every(Number.isInteger)&&e.plan.rect.w>0&&e.plan.rect.h>0;
+const rewardFamily=e=>['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles','abyss'].includes(e?.family)&&[e.plan?.rect?.x,e.plan?.rect?.y,e.plan?.rect?.w,e.plan?.rect?.h].every(Number.isInteger)&&e.plan.rect.w>0&&e.plan.rect.h>0;
 const bootSource=(pkg,id,mode)=>mode==='reward-optional'?pkg.puzzles.registry.entries.find(e=>e.mapId===id&&rewardFamily(e)):null;
 const settings=mode=>({focus:mode==='focus',mechanismChance:draining(mode)?1:0});
  const rewardLeverFamily=mode=>({'reward-lever-sokoban':'sokoban','reward-lever-mirrors':'mirrors','reward-lever-mimic':'mimic','reward-lever-barriers':'barriers'})[mode]??null;
@@ -93,9 +93,10 @@ const wind=site('lava-wind','wind');if(wind)testOffers.push(wind);
   return true;}
 // Decided last, on a map no puzzle or obstacle uses, so it changes nothing already planned. A phase has
 // one lava map: functional lava wins.
-function appendAmbient(pkg){
+function appendAmbient(pkg,reserved=null){
  if(pkg.environment?.status==='planned'||!getPolicy().ambientLava({seed:pkg.seed,phaseId:pkg.phaseId}))return pkg;
  const excludedMaps=getTopology().obstacleMaps(pkg);if(pkg.extraPuzzle?.status==='planned')excludedMaps.add(pkg.extraPuzzle.entry.mapId);
+ if(reserved!==null)excludedMaps.add(reserved);
  const environment=create(pkg,'spatial',undefined,undefined,{ambient:true,excludedMaps});
  return environment.status==='planned'?Object.freeze({...pkg,environment}):pkg;
 }
