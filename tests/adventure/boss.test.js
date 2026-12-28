@@ -6,9 +6,9 @@ const {createLoader}=require('../core/game-loader'),load=createLoader(root,{prep
 const talos=C.get('talos'),DT=1/60,only=process.argv[2],section=(name,fn)=>{if(only&&!name.includes(only))return;fn();console.log('  ok',name);};
 
 section('sorteio',()=>{
- const f1={phase:0,theme:'fortaleza'};assert.deepEqual(C.eligible(f1).map(b=>b.id),['talos']);assert.equal(C.draw('3',{phase:0,theme:'cavernas'}),null);assert.equal(C.draw('3',{phase:1,theme:'fortaleza'}),null);
+ const f1={phase:0,theme:'fortaleza'};assert.deepEqual(C.eligible(f1).map(b=>b.id).sort(),['talos','vesper']);assert.equal(C.draw('3',{phase:0,theme:'cavernas'}),null);assert.equal(C.draw('3',{phase:1,theme:'fortaleza'}),null);
  const fake=(id,eligibility={})=>({id,arenas:{fortaleza:'x'},eligibility}),list={a:fake('a'),b:fake('b'),c:fake('c',{minimumLevel:9}),d:fake('d',{excludes:['a']})},seen=new Set();
- for(let i=0;i<60;i++){const x=C.draw(i,f1,list);assert.equal(x,C.draw(String(i),{...f1},list));seen.add(x.id);assert.equal(C.draw(i,f1).id,'talos');}
+ for(let i=0;i<60;i++){const x=C.draw(i,f1,list);assert.equal(x,C.draw(String(i),{...f1},list));seen.add(x.id);assert(['talos','vesper'].includes(C.draw(i,f1).id));}
  assert.deepEqual([...seen].sort(),['a','b','d']);assert(!C.eligible({...f1,defeated:['a']},list).some(b=>b.id==='d'));assert(C.eligible({...f1,level:9},list).some(b=>b.id==='c'));assert.throws(()=>C.eligible(f1,{z:fake('z',{typo:1})}));
  const old=Math.random;let used=0;Math.random=()=>{used++;return .5;};C.draw(1,f1);Math.random=old;assert.equal(used,0,'fluxo próprio');
 });
@@ -72,7 +72,8 @@ section('efeitos',()=>{
 });
 
 /* ---- jogo ---- */
-const boot=(query='',seed=3)=>{const c=load(seed,12,false,`bmAdventurePlanning=sync&bmAdventureIntro=0&bmAdventureTheme=fortaleza${query}`),s=c.cena1,sounds=[],play=s.assets.play;s.assets.play=function(k,...a){sounds.push([k,...a]);return play?.call(this,k,...a);};c.BMAdventureMode.start(s);
+// Estes casos são de Talos: ele é fixado, salvo quando a consulta diz outra coisa ('&bmBossId=' deixa o sorteio natural).
+const boot=(query='',seed=3)=>{if(!query.includes('bmBossId'))query+='&bmBossId=talos';const c=load(seed,12,false,`bmAdventurePlanning=sync&bmAdventureIntro=0&bmAdventureTheme=fortaleza${query}`),s=c.cena1,sounds=[],play=s.assets.play;s.assets.play=function(k,...a){sounds.push([k,...a]);return play?.call(this,k,...a);};c.BMAdventureMode.start(s);
  const b={c,s,sounds,B:c.BMAdventureBossRuntime,M:c.BMAdventureMode,P:c.BMAdventurePhases,V:vm.runInContext('CollisionSystem',c),input:vm.runInContext('input',c),run:()=>s._bmAdventure,st:()=>c.BMAdventureBossRuntime.status(s),
   step(n=1,f){for(let i=0;i<n;i++){f?.(i);if(!b.manualTalk&&b.B.talking(s))b.B.feed(s,DT,{held:new Set((b.n=!b.n)?['back']:[]),any:false,focused:true});if(c.BMAdventurePhaseResults.active()){c.BMAdventurePhaseResults.latch('confirm');if(b.B.resultsStep(s,DT,{focused:true}))b.M.stepPhase(s);continue;}if(b.M.transitionActive(s))b.M.tickTransition(s,DT);else s.passo(DT);}},
   until(f,max=1200,each){let i=0;while(!f()&&i++<max)b.step(1,each);assert(f(),'tempo esgotado: '+f);return i;},
@@ -86,7 +87,7 @@ const hurtBy=(b,raw)=>Math.round(raw*100/(100+b.c.BMAdventureAttributePreview.va
 
 section('plano-preservado',()=>{
  // O chefe não consome nem altera o plano: mapas, puzzles, inimigos e recompensas iguais com a sala visitada ou não.
- const a=boot(),b=boot('&bmBossId=talos'),view=x=>{x.until(()=>x.c.BMAdventureAntechamberRuntime.status(x.s)?.phase==='open');const p=x.P.decorationSource(x.s,0).published;return plain({identity:p.identity,maps:p.mapIds.map(i=>[p.matrix(i),p.record(i).encounter,p.record(i).placement]),puzzles:p.puzzleIndex.all.map(e=>[e.id,e.family,e.level])});};
+ const a=boot('&bmBossId='),b=boot('&bmBossId=vesper'),view=x=>{x.until(()=>x.c.BMAdventureAntechamberRuntime.status(x.s)?.phase==='open');const p=x.P.decorationSource(x.s,0).published;return plain({identity:p.identity,maps:p.mapIds.map(i=>[p.matrix(i),p.record(i).encounter,p.record(i).placement]),puzzles:p.puzzleIndex.all.map(e=>[e.id,e.family,e.level])});};
  const before=a.B.bossOf(a.s);assert.equal(before.id,'talos');assert.deepEqual(view(a),view(b));assert.equal(a.B.bossOf(a.s),before);
  // Fluxo antigo, sem antessala: nenhuma sala de chefe.
  const l=boot('&bmAdventurePreparation=legacy');assert.equal(l.B.first(l.s),null);

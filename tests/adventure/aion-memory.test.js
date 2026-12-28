@@ -135,7 +135,7 @@ section('H isolamento',()=>{const real=M.write([{type:'encounter',run:'A',index:
 
 
 section('diagnóstico',()=>{const D=require('../../utils/AdventureAionDiagnostics');for(const name of Object.keys(D.scenarios)){const d=disk(),b=boot(d,{extra:'&bmBoss=interlude&bmAionMemory='+name});b.refuge();const c=b.context(),t=b.totals(),lines=b.c.BMAdventureAionDiagnostics.lines(b.A,b.s).join('\n');assert(/Elegível para a memória real: não/.test(lines));assert.equal(saved(d),null);
-  const want={vazio:[1,1,0,0],segundo:[1,2,0,0],reencontro:[2,2,0,0],derrota:[2,2,1,0],vitoria:[2,2,0,1],vitorias:[4,4,0,3],repetidas:[4,4,3,0],ambiente:[2,2,1,0],desconhecida:[2,2,1,0],abandonada:[3,3,1,0],antes:[2,2,1,0]}[name];assert.deepEqual(t,want,name);
+  const want={vazio:[1,1,0,0],segundo:[1,2,0,0],reencontro:[2,2,0,0],derrota:[2,2,1,0],vitoria:[2,2,0,1],vitorias:[4,4,0,3],repetidas:[4,4,3,0],ambiente:[2,2,1,0],desconhecida:[2,2,1,0],abandonada:[3,3,1,0],antes:[2,2,1,0],terceiro:[3,3,0,0],lembrado:[3,3,0,0],ineditos:[3,3,0,0],repetidos:[3,3,0,0]}[name];assert.deepEqual(t,want,name);
   assert.equal(c.firstEver,name==='vazio');assert.equal(c.firstReturn,['derrota','vitoria','vitorias','repetidas','ambiente','desconhecida','antes'].includes(name),name);}});
 
 // Seis Partidas no mesmo perfil, com a página recarregada entre elas.

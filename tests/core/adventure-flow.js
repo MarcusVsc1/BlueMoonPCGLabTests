@@ -16,7 +16,7 @@ function crossBoss(s,atInterlude){
  for(const role of ['approach','arena','interlude']){
   ck(B.status(s)?.role===role,'esperava '+role);
   if(role==='arena'){
-   const wait=(f,m)=>{for(let i=0;i<900&&!f();i++){if(B.talking(s))B.feed(s,1/60,{held:new Set(i%2?['back']:[]),any:false,focused:true});B.step(s,1/60);s.removeSprites();}ck(f(),m);};
+   const wait=(f,m)=>{for(let i=0;i<1800&&!f();i++){if(B.talking(s))B.feed(s,1/60,{held:new Set(i%2?['back']:[]),any:false,focused:true});B.step(s,1/60);s.removeSprites();}ck(f(),m);};
    s.pc.y-=64;CollisionSystem.sync(s.pc,s.map);wait(()=>B.status(s).stage==='combat','combate');ck(!M.phaseStatus(s).portals[0].open,'saida fechada');
    ck(B.tools.kill(s),'derrota');wait(()=>M.phaseStatus(s).portals[0].open,'saida livre');ck(!s.spritesE.length&&!s.spritesTE.length,'residuo hostil');
   }

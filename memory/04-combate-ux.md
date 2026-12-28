@@ -237,6 +237,17 @@ Observações da auditoria (não são decisões): padrão 16,7% ambiental e 4,3%
 - CA: o tempo usa a duração real do quadro (até 0,25 s), então não depende do FPS. Ficam fora pausa, menus, mapa aberto, diálogos do chefe, foco perdido e os fades entre mapas (simulação parada).
 - CA: no interlúdio, Lyra só age depois de soltar o botão que fechou a tela. Sem foco, a apresentação espera e a música cai a 35%, como na pausa.
 - M (usuário, 28/12): tela de resultados da fase aprovada.
+## Vesper, o Senhor das Farsas — 15L (28/12/2026)
+- DD (usuário): 900 HP e Defesa 20 (iniciais, configuráveis); voa sem perseguir Lyra, a 80% e depois 105% da velocidade-base dela; ilusões a 85% de opacidade e sem sombra, indestrutíveis, fora de vida, dano, XP e estatísticas; acertar o verdadeiro dissolve todas e dá cerca de 2 s de janela. Sem falas no combate. Recompensa igual à de Talos.
+- DD (usuário): a Grande Farsa só ocorre com o HP em zero, uma vez, por qualquer fonte fatal. Nela ele é invulnerável, a barra fica vazia, a música e o tempo seguem; recompensa e diálogo só depois. Lyra morrendo nela é Game Over comum, sem recompensa. É opcional por chefe: Talos não tem.
+- CA: os números estão em `AdventureBossCatalog.js`. Farsa de cerca de 9,9 s, pico de 106 projéteis, projétil a 80% de Lyra e dano 9. Contato 22; cópia fere metade, com 0,8 s de carência ao surgir.
+- CA: fuga verificada só com a velocidade-base, de nove posições, inclusive cantos: Rasante, Cárcere, Profecia (mesmo fugindo das seis marcas), Travessia e Farsa. É limite geométrico, não prova de dificuldade justa.
+- CA (bot simples, nível 4, sem Ultimate): Vesper 26–39 s e Talos 28–35 s; o bot não substitui o jogador.
+- M (usuário, 28/12): batalha aprovada, mais difícil que Talos, porém justa e criativa. Grande Farsa aprovada: difícil de esquivar, aceitável pelo dano individual reduzido. Sem rebalanceamento geral.
+- DD (usuário, 15L.1): Presas do Engano tem 500 ms de concentração de energia crescente, em voo e presa ao emissor; depois pulsa até o último disparo e se dissipa. Só avisa quem vai atirar, cópias inclusive. Sem linhas de trajetória: indica a conjuração, não a direção. Cadência, velocidade, dano e mira inalterados.
+- CA (15L.1): `charge` em `AdventureBossPhantoms.js` lê o estado do ataque a cada quadro, sem efeito solto que possa sobrar; quem atira é escolhido no início da preparação (antes, no primeiro disparo). M (usuário, 28/12): 15L.1 aprovada.
+- P: confirmar o retrato (`bossportrait.png`, segundo quadro) e a recoloração (`fury` magenta, adotada; `ember` por `bmBossTint=ember`); `boss 2.ogg` é provisória.
+
 ## Causa da morte e nomes dos ataques de Talos (28/12/2026)
 - DD (usuário), nomes definitivos: `smash` Martelo do Guardião; `charge` Investida Inexorável; `arcane` Decreto de Ruína; `volley` Flechas da Sentinela; `bombard` Julgamento dos Céus; `radial` Círculo da Condenação. Dano passivo: "Contato". Só apresentação; identificadores e parâmetros iguais. Fonte única: `AdventureBossCatalog.js`.
 - DD (usuário): a causa é a fonte do golpe que zera o HP, nunca o último inimigo ou ataque. Inimigo pelo nome oficial, com "Elite" quando for elite; caveira invocada é "Caveira", não o necromante; chefe mostra nome completo e ataque, em linhas próprias. Sem histórico de mortes nem estatísticas no Game Over.
@@ -246,6 +257,16 @@ Observações da auditoria (não são decisões): padrão 16,7% ambiental e 4,3%
 ## Refúgio Astral (15K.1B, 28/12/2026)
 - DD (usuário): área segura. Espada, magia e Ultimate não executam nada; na exploração, o botão da espada só conversa com Aion, por novo acionamento e de perto (frente ou lados). Portais são por travessia física. Sem recuperação automática; consumíveis e menus funcionam; sem mapa.
 - CA: bloqueio na origem (condições da espada e da magia em `index.html` e `AdventureUltimateRuntime.activate`). Ao entrar, efeitos de estado em Lyra e Ultimate ativa terminam; a carga guardada permanece, pela regra já existente do fim de fase. Chegada de 0,95 s sem controle.
-- CA: conversa por `BMAdventureRefugeRuntime.converse(cena => páginas)`, na janela de mensagens, com `portrait:'aion'` à direita. Sem conteúdo no jogo: o botão perto de Aion ainda não mostra nada.
+- CA (15K.3): o botão perto de Aion abre o menu Conversar / Sair (teclado e controle; Esc ou magia cancela), e a conversa volta a ele. O botão que abre não confirma, e nada age até todos subirem. No diálogo automático Lyra anda até Aion na própria velocidade e o menu não abre sozinho. Comprar e Aprimorar serão novas entradas de `OPTIONS` em `AdventureAionTalk`.
+- CA (15K.3): sem Aion, a sala fica igual, mas sem sprite, sombra, colisão, interação ou encontro, e com o selo apagado e parado.
 - CA: `magical.ogg` em loop toca uma vez por visita e some em 1,2 s ao atravessar; `interlude.ogg` só no prólogo. O consumível aparece por 1,6 s ao trocar ou usar.
 - DD (usuário, 15K.1B.1): a HUD do Refúgio reduz só a informação, nunca o tamanho: retrato, barras, fontes e ouro iguais aos da HUD convencional, em dois painéis, sem a faixa. CA: usa `BMAdventureHUD.vitals` e `purse`; o conjunto fica 6 px acima e à esquerda para livrar o arco esquerdo; o painel do ouro cresce com o valor.
+
+## Economia da F1 — auditoria 15K.4A (28/12/2026, somente leitura)
+- Escopo: 400 seeds padrão e 60 pareadas em seis configurações de URL. Relatório, dados e scripts em `BlueMoon-comparacoes\15K.4A`.
+- CA, regras vigentes: comum 18% coração, 40% ouro (1–3); elite 80% ouro (5–10), 10%/10% poções; coração opcional 30% vira baú de 15–25; puzzle material 30% ouro (20–30 N1–N2, 30–50 N3–N4), mas habilidade e equipamento têm prioridade; arena paga por inimigo e equipamento; Talos e Vesper 40–60 e um incomum. Dificuldade muda a quantidade de inimigos, não o valor. O jogo normal só usa a configuração padrão, logo **sem elites**.
+- CA (medido): fase com 0/1/2 equipamentos 6,8/83,3/10,0%; arena 40,7%; puzzle em ouro em 8% das fases; ao menos uma poção em 19%. Cinco partidas em Node iguais à coleta; Edge headless com HUD, resultados e Refúgio.
+- **Estimativa por modelo, não telemetria** (perfis mínimo / intermediário / completo): saldo mediano 59 / 67 / 80 (P10–P90: 49–68, 54–88, 59–105); antes do chefe 8 / 15 / 30; chefe 86 / 72 / 62% da renda média; categorias de equipamento vazias depois do chefe 2,3 / 1,9 / 1,6. A variação entre seeds vem dos baús opcionais em ouro.
+- CA (achados, não corrigidos): moedas do chefe não recolhidas são perdidas ao sair da arena; o ouro do chefe não segue o crescimento de 25% por fase; a faixa `free` (10–20) não é usada.
+- PROPOSTA, não aprovada: preços como proporção da mediana intermediária: poção 10–15%, melhoria +1 35–45%, comum 45–55%, incomum 80–90%.
+- P (15K.4B): preços, estoque, número de ofertas, ofertas em categorias ocupadas, moedas do chefe não recolhidas, ouro do chefe nas fases seguintes.

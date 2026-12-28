@@ -208,7 +208,8 @@ Amostra: só o planejador nativo de cada família sobre a topologia real da F1 (
 ## Salas do chefe — 15J (27/12/2026)
 - DD (usuário): última escada → corredor de aproximação → arena → tela de resultados → interlúdio → transição de fase (o corredor de saída foi removido em 28/12/2026 por ser redundante). Corredor largo, vertical, 6–10 s, sem inimigos, puzzles, música ou aviso. A arena combina a identidade do chefe com o tema da fase, simétrica, centro livre, inteira na tela.
 - CA: `model/AdventureBossRooms.js`; índices fixos fora do grafo (aproximação -2, arena -3, interlúdio -4), com os mesmos desenho e portão da antessala (`BMAdventureAntechamberRuntime.fixture`). Travessia medida: 8,5 s. Fora do plano da fase: mapas, puzzles, inimigos e recompensas não mudam.
-- CA: `model/AdventureBossCatalog.js` sorteia entre os elegíveis (fase, tema, nível, exclusões) com fluxo próprio de RNG; hoje só Talos, F1 Fortaleza. Sem chefe elegível, a escada leva direto à fase seguinte, como antes.
+- CA: `model/AdventureBossCatalog.js` sorteia entre os elegíveis (fase, tema, nível, exclusões) com fluxo próprio de RNG; hoje Talos e Vesper (15L), F1 Fortaleza, pesos iguais (`weight`, padrão 1). Sem chefe elegível, a escada leva direto à fase seguinte, como antes.
+- CA (15L): arena `vesper-fortaleza`, 17×11 de piso livre, 14 linhas; as 11 linhas do piso ficam sempre na tela (a câmera só esconde alvenaria). A segunda entrada no sorteio muda o chefe de parte das seeds, não os mapas: na Fortaleza, 1, 6, 7 e 8 dão Vesper; 2, 3, 4 e 5 dão Talos.
 
 ## Refúgio Astral — 15K.1A e 15K.1B (28/12/2026)
 - DD (usuário): o interlúdio será um espaço extradimensional fixo (nome provisório Refúgio Astral), sem seed nem HSWFC, seguro (sem inimigos, dano, quedas ou recuperação automática) e com identidade própria. Fundo `interlude_parallax.jpeg` estático, com a lua visível; música `magical.ogg`; `interlude.ogg` continua no prólogo.
@@ -224,3 +225,12 @@ Amostra: só o planejador nativo de cada família sobre a topologia real da F1 (
 - CA: o contexto da visita é fixado com o que Aion sabia antes dela. `firstReturn` vale uma vez por desfecho; o marco não contado continua disponível até ser consumido ou superado por outro desfecho.
 - CA: hoje só o primeiro Refúgio e o abandono acontecem naturalmente depois do encontro: a fase 2 ainda não é jogável, então derrota conhecida, segunda visita e vitória só existem em teste ou diagnóstico.
 - P: quem conclui a campanha deve chamar `BMAdventureAionRuntime.victory(cena)` uma vez, no mesmo ponto de `BMAdventureUltimate.unlockAfterVictory`.
+
+## Diálogos de Aion — 15K.3 (28/12/2026)
+- DD (usuário): 15 diálogos aprovados (D01–D15) e três frases de encerramento; falas intocáveis, em `model/AdventureAionDialogues.js`. D01 (primeiro encontro de todos) e D02 (primeiro reencontro) são automáticos; os demais são sorteados, sem o jogador escolher nem ver o assunto. Conversar não dá nem custa nada.
+- DD (usuário): até três conversas voluntárias por visita; automáticas e frases de encerramento não contam. Inéditos primeiro, sorteio uniforme; nunca repetir na mesma visita.
+- DD (usuário): Aion lembra entre Partidas; Lyra só sabe o que ouviu na Partida atual (D10 exige D08 nela; D03 exige que ela ainda não saiba o nome, ensinado por D01 e D03).
+- DD (usuário, 15K.3.1): D02 vale no primeiro reencontro em que ainda não tenha sido concluído, seja qual for o número de Partidas conhecidas; concluído, nunca mais. D01 só no primeiro encontro. D03 a partir do primeiro reencontro, se Lyra ainda não souber o nome.
+- CA: D04 a partir de três Partidas conhecidas, contando a atual; D13 com dois portais (hoje só em diagnóstico); D14 a partir do primeiro reencontro.
+- CA: conta como apresentado só o diálogo cuja última fala apareceu inteira. Cancelar antes é interrupção: nada é gravado nem contado, e o marco fica.
+- DD (usuário, 15K.3.1): os automáticos não podem ser cancelados; os voluntários e as frases de encerramento podem, sem contar. Prólogo e chefes seguem canceláveis.

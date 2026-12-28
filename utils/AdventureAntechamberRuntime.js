@@ -13,15 +13,15 @@ if(root.assetsMng)for(const id of new Set(C.phaseThemes)){const g=C.get(id).ante
  * {phase,t,error} of its gate; closed: cells that read as wall once the room shuts them. */
 const canvas=(w,h)=>{const o=root.document.createElement('canvas');o.width=w;o.height=h;return o;};
 const usable=i=>i&&i.complete!==false&&i.naturalWidth>0;
-let halo=null;
+const halos=new Map(); // one per colour
 function fixture({matrix,layout,index,gateOf,shut=null}){
-const {gate,stairs,carpet,tall,pieces,ornaments}=layout,columns=matrix[0].length,lines=matrix.length;
+const {gate,stairs,carpet,tall,pieces,ornaments,light:own}=layout,columns=matrix[0].length,lines=matrix.length;
 const occupancy=extra=>{const w=new Uint8Array(columns*lines);for(let x=0,i=0;x<columns;x++)for(let y=0;y<lines;y++,i++)w[i]=matrix[y][x]===WALL||extra?.some(c=>c.x===x&&c.y===y)?1:0;return w;};
 const walls=occupancy(),masonry=Object.freeze({walls,tall,endless:true}),sealed=shut&&Object.freeze({walls:occupancy(shut),tall,endless:true});
 const area=({x,y,w,h})=>Array.from({length:w*h},(_,i)=>(y+(i/w|0))*columns+x+i%w);
 const sources=new Map();
 function source(s){const theme=themeOf(s);let o=sources.get(theme);if(o)return o;
- const {roles,carpet:style,stone}=theme.antechamber,place=({role,...p})=>Object.freeze({...p,element:roles[role]??role}),items=pieces.map(place),floor=[...Array(columns*lines).keys()].filter(i=>!walls[i]);
+ const {roles,stone}=theme.antechamber,style=own?.carpet??theme.antechamber.carpet,place=({role,...p})=>Object.freeze({...p,element:roles[role]??role}),items=pieces.map(place),floor=[...Array(columns*lines).keys()].filter(i=>!walls[i]);
  const plan=Object.freeze({theme:theme.id,width:columns,height:lines,regions:[{kind:'entrance',id:0,cells:floor,hall:null,volumes:items.length,floor:{type:'runner',style,cells:area(carpet)}}],region:matrix.flat().map(v=>v===WALL?-1:0),blocked:new Uint8Array(columns*lines),items,hidden:[],
   walls:ornaments.map(place),flights:stairs?[{...stairs,stone,carpet:{style,x:carpet.x,w:carpet.w},runner:null,kinds:['entrance'],cells:area(stairs)}]:[]});
  sources.set(theme,o=Object.freeze({published:plan,mapId:index,matrix,theme,plan,volumes:Object.freeze({items}),effects}));return o;}
@@ -42,12 +42,12 @@ function drawGate(s,c,x,y){const G=themeOf(s).antechamber.gate,img=s.assets.img(
  const p=g.phase==='open'?last:g.phase==='opening'?g.t/OPENING*last:0,i=Math.min(last,Math.floor(p)),q=Math.max(0,(p-i-.5)/.5);
  stage(i,1);if(i<last&&q>0)stage(i+1,q*q*(3-2*q));c.globalAlpha=1;
  c.fillStyle='rgba(8,10,18,.45)';c.fillRect(left,top,w,3);} // shadow of the lintel
-function glow(s,c,x,y){const {glow:l}=themeOf(s).antechamber,now=(root.performance?.now?.()??0)/1000;if(!l)return;
- if(!halo){halo=canvas(192,192);const h=halo.getContext('2d'),r=h.createRadialGradient(96,96,4,96,96,96),rgb=l.color.join();r.addColorStop(0,`rgba(${rgb},.42)`);r.addColorStop(.35,`rgba(${rgb},.16)`);r.addColorStop(1,`rgba(${rgb},0)`);h.fillStyle=r;h.fillRect(0,0,192,192);}
+function glow(s,c,x,y){const l=own??themeOf(s).antechamber.glow,now=(root.performance?.now?.()??0)/1000;if(!l)return;
+ let halo=halos.get(String(l.color));if(!halo){halos.set(String(l.color),halo=canvas(192,192));const h=halo.getContext('2d'),r=h.createRadialGradient(96,96,4,96,96,96),rgb=l.color.join();r.addColorStop(0,`rgba(${rgb},.42)`);r.addColorStop(.35,`rgba(${rgb},.16)`);r.addColorStop(1,`rgba(${rgb},0)`);h.fillStyle=r;h.fillRect(0,0,192,192);}
  c.globalCompositeOperation='lighter';ornaments.forEach((o,i)=>{if(o.role!==l.role)return;c.globalAlpha=.8+.12*Math.sin(now*5.1+i*2)+.08*Math.sin(now*11.7+i);c.drawImage(halo,(o.x+.5)*Z-96-x,(o.y+1)*Z-(o.half*Z/2-Z)*.6-Z*.6-96-y);});
  c.globalCompositeOperation='source-over';c.globalAlpha=1;}
 function effects(s){const c=s.ctx,x=s.cameraX||0,y=s.cameraY||0;c.save();try{c.beginPath();c.rect(-x,-2*Z-y,columns*Z,(lines+2)*Z);c.clip();drawGate(s,c,x,y);
-  if(light){const {ambient}=themeOf(s).antechamber;if(ambient){c.globalCompositeOperation='multiply';c.fillStyle=ambient;c.fillRect(-x,-2*Z-y,columns*Z,(lines+2)*Z);c.globalCompositeOperation='source-over';}glow(s,c,x,y);}
+  if(light){const {ambient}=own??themeOf(s).antechamber;if(ambient){c.globalCompositeOperation='multiply';c.fillStyle=ambient;c.fillRect(-x,-2*Z-y,columns*Z,(lines+2)*Z);c.globalCompositeOperation='source-over';}glow(s,c,x,y);}
   if(gateOf(s).error){c.font='bold 12px Arial';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#18121d';c.fillStyle='#ffdf87';const text='A fase não pôde ser preparada. Toque no portão para tentar de novo.',at=[(gate.x+gate.w/2)*Z-x,(gate.y+2)*Z-y];c.strokeText(text,...at);c.fillText(text,...at);}
  }finally{c.restore();}}
 return Object.freeze({masonry,sealed,source});}

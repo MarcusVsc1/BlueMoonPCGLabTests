@@ -42,7 +42,7 @@
     <script src="utils/InventoryHUD.js?bmHUDTheme=5&bmControls=2&bmAdventureConsolidation=1&bmViewport=2"></script>
     <!-- BM_DUNGEON_MAP_V1 -->
     <script src="utils/DungeonMap.js?bmMapGamepad=2&bmControls=2&bmTutorial=1&bmKnownHoles=1&bmAbyssAgent=4&bmMapCarrier=3&bmMirror4B=1&bmMirror4D1=1"></script>
-    <script src="Scene.js?bmEruption=1&bmArcane=1&bmHUDTheme=3&bmScarceMana=1&bmAdventureStatus=1&bmAdventureSkillEffects=1&bmAdventureEnemyLifecycle=1&bmDamageFinalPass=1&bmAdventureCombat=1&bmSkillChoice=1&bmAdventureHUD=1&bmEquipment=1&bmAdventureConsolidation=1&refactor=3&bmEnemyAggro=2&bmGameOver=1&bmCameraPixel=1&bmDeathCause=6&bmVictory=1&bmSettings=1&bmWitchImpact=1&bmWitchAI=2&bmEnemySpacing=2&bmNecromancerRoom=1&bmWitchGhostSpacing=1&bmRuneComplete=4&bmAbyssFall=2&bmAbyssCombat=5.1&bmHostileImpact=1B&bmMagic1A=1&bmTemporal=1&bmTemporalCombat=1&bmAdventurePhases=1&bmMapFade=1&bmViewport=1&bmGraphHUD=1&bmEnemyNav=8&bmCombatTelemetry=2&bmNecromancerAdventure=1&bmSkeletonReassembly=1&bmNecroReanimation=1&bmOgreImpact=1&bmPursuitVariants=1&bmPuzzleIsolation=1&bmMimicAdventureRuntime=2&bmAdventureMazeRuntime=2&bmSpikeRuntime=1&bmPlayerApproach=1&bmLavaRuntime=1&bmLavaDrain=1&bmKeyDoor=2&bmLever=2&bmFunctionalDelivery=4&bmRewardSpatial=1&bmSpikeRewardStrike=1&bmMaterialRewards=1&bmPuzzleSkills=1&bmDarkRoom=2&bmBarriers=1&bmProjectiles=1&bmChest=3&bmDamageAggro=1&bmSafeArrival=1&bmShieldPath=1&bmMoney=4&bmMoneyReward=1&bmEquipmentReward=2&bmArena=1&bmArenaIdle=1&bmAdvAbyss=1&bmArenaSpacing=1&bmDeco=1&bmVolumes=1&bmBoss=1&bmResults=1&bmDeath=1&bmRefuge=1"></script>
+    <script src="Scene.js?bmVesper=1&bmAion=2&bmEruption=1&bmArcane=1&bmHUDTheme=3&bmScarceMana=1&bmAdventureStatus=1&bmAdventureSkillEffects=1&bmAdventureEnemyLifecycle=1&bmDamageFinalPass=1&bmAdventureCombat=1&bmSkillChoice=1&bmAdventureHUD=1&bmEquipment=1&bmAdventureConsolidation=1&refactor=3&bmEnemyAggro=2&bmGameOver=1&bmCameraPixel=1&bmDeathCause=6&bmVictory=1&bmSettings=1&bmWitchImpact=1&bmWitchAI=2&bmEnemySpacing=2&bmNecromancerRoom=1&bmWitchGhostSpacing=1&bmRuneComplete=4&bmAbyssFall=2&bmAbyssCombat=5.1&bmHostileImpact=1B&bmMagic1A=1&bmTemporal=1&bmTemporalCombat=1&bmAdventurePhases=1&bmMapFade=1&bmViewport=1&bmGraphHUD=1&bmEnemyNav=8&bmCombatTelemetry=2&bmNecromancerAdventure=1&bmSkeletonReassembly=1&bmNecroReanimation=1&bmOgreImpact=1&bmPursuitVariants=1&bmPuzzleIsolation=1&bmMimicAdventureRuntime=2&bmAdventureMazeRuntime=2&bmSpikeRuntime=1&bmPlayerApproach=1&bmLavaRuntime=1&bmLavaDrain=1&bmKeyDoor=2&bmLever=2&bmFunctionalDelivery=4&bmRewardSpatial=1&bmSpikeRewardStrike=1&bmMaterialRewards=1&bmPuzzleSkills=1&bmDarkRoom=2&bmBarriers=1&bmProjectiles=1&bmChest=3&bmDamageAggro=1&bmSafeArrival=1&bmShieldPath=1&bmMoney=4&bmMoneyReward=1&bmEquipmentReward=2&bmArena=1&bmArenaIdle=1&bmAdvAbyss=1&bmArenaSpacing=1&bmDeco=1&bmVolumes=1&bmBoss=1&bmResults=1&bmDeath=1&bmRefuge=1"></script>
     <script src="Settings.js?bmSettings=1"></script>
     <script src="AssetsManager.js?bmGameOver=3&bmMenuAudio=2&bmSettings=1&bmBoss=1"></script>
     <script src="GameManager.js?bmArena=13&bmGameOver=3&bmFireWave=1&bmVictory=1&bmRun=1&bmTutorial=1&bmLoading=1&bmIntegrity=1"></script>
@@ -225,34 +225,38 @@
     <script src="utils/UIRewardTransition.js?bmRewardTransition=2"></script>
     <script src="utils/AdventureUltimateMenu.js?bmEruption=1&bmArcane=1&bmUltimateUI=1&bmTemporal=1"></script>
     <script src="model/AdventureCombatTelemetry.js?bmCombatTelemetry=2&bmEliteDeployment=1&bmVariantBalance=1&bmVariantBudget=1&bmVariantRewards=1"></script>
-    <script src="model/AdventureCombat.js?bmEruption=1&bmArcane=1&bmAdventureCombat=1&bmDamageFeedback=1&bmDamageTrace=1&bmAdventureEnemyLifecycle=1&bmAdventureSkillEffects=1&bmStatus=1&bmScarceMana=1&bmCombatDefault=1&bmXP=1&bmUltimate=1&bmPlacement=1&bmEnemyBudget=1&bmIntegrity=1&bmAdvancedNav=1&bmCombatTelemetry=2&bmSkeletonReassembly=1&bmNecroReanimation=1&bmNecroticBond=1&bmShieldCounter=1&bmOgreImpact=1&bmPursuitVariants=1&bmEliteDeployment=1&bmVariantBalance=1&bmVariantRewards=1&bmPuzzleIsolation=1&bmMimicAdventureRuntime=2&bmSpikeRuntime=1&bmProjectiles=1&bmDamageAggro=1&bmLoot=1&bmPitFall=1&bmArena=1&bmNecroFacing=1&bmResults=1&bmDeath=1"></script>
+    <script src="model/AdventureCombat.js?bmVesper=1&bmEruption=1&bmArcane=1&bmAdventureCombat=1&bmDamageFeedback=1&bmDamageTrace=1&bmAdventureEnemyLifecycle=1&bmAdventureSkillEffects=1&bmStatus=1&bmScarceMana=1&bmCombatDefault=1&bmXP=1&bmUltimate=1&bmPlacement=1&bmEnemyBudget=1&bmIntegrity=1&bmAdvancedNav=1&bmCombatTelemetry=2&bmSkeletonReassembly=1&bmNecroReanimation=1&bmNecroticBond=1&bmShieldCounter=1&bmOgreImpact=1&bmPursuitVariants=1&bmEliteDeployment=1&bmVariantBalance=1&bmVariantRewards=1&bmPuzzleIsolation=1&bmMimicAdventureRuntime=2&bmSpikeRuntime=1&bmProjectiles=1&bmDamageAggro=1&bmLoot=1&bmPitFall=1&bmArena=1&bmNecroFacing=1&bmResults=1&bmDeath=1"></script>
     <script src="utils/AdventureHUD.js?bmRefuge=2&bmEruption=1&bmArcane=1&bmUltimateUI=1&bmPointsHUD=2&bmAttributePoints=1&bmXP=1&bmHUDTheme=1&bmAdventureHUD=1&bmMana=1&bmAdventureConsolidation=1&bmUltimateVertical=1&bmAdventureCombat=1&bmStatus=1&bmViewport=3&bmMoney=4"></script>
 <script src="utils/AdventureArchitectureRuntime.js?bmArch=1&bmVolumes=1&bmAntechamber=1&bmBoss=1"></script>
 <script src="utils/AdventureDecorationRuntime.js?bmDeco=4&bmAntechamber=1&bmBoss=1&bmFurniture=1"></script>
-<script src="utils/AdventureAntechamberRuntime.js?bmAntechamber=1&bmBoss=1"></script>
+<script src="utils/AdventureAntechamberRuntime.js?bmVesper=1&bmAntechamber=1&bmBoss=1"></script>
 <script src="utils/MessageSequence.js?bmIntro=1"></script>
 <script src="utils/MessageWindow.js?bmIntro=1&bmBoss=1&bmFrame=1"></script>
 <script src="utils/AdventurePrologue.js?bmIntro=1"></script>
 <script src="utils/AdventureIntro.js?bmIntro=1&bmBoss=1"></script>
-<script src="model/AdventureBossCatalog.js?bmBoss=2&bmResults=1&bmDeath=1"></script>
-<script src="model/AdventureBossRooms.js?bmBoss=1&bmResults=1&bmRefuge=1"></script>
+<script src="model/AdventureBossCatalog.js?bmVesper=2&bmBoss=2&bmResults=1&bmDeath=1"></script>
+<script src="model/AdventureBossRooms.js?bmVesper=1&bmBoss=1&bmResults=1&bmRefuge=1"></script>
 <script src="model/AdventureBossAttacks.js?bmBoss=1"></script>
-<script src="model/AdventureBossAI.js?bmBoss=1"></script>
-<script src="model/AdventureBossDialogues.js?bmBoss=2"></script>
+<script src="model/AdventureBossPatterns.js?bmVesper=1"></script>
+<script src="model/AdventureBossAI.js?bmVesper=1&bmBoss=1"></script>
+<script src="model/AdventureBossDialogues.js?bmVesper=1&bmBoss=2"></script>
 <script src="utils/AdventureEffects.js?bmBoss=1"></script>
-<script src="utils/AdventureBossFighter.js?bmBoss=2&bmDeath=1"></script>
+<script src="utils/AdventureBossFighter.js?bmVesper=1&bmBoss=2&bmDeath=1"></script>
+<script src="utils/AdventureBossPhantoms.js?bmVesper=2"></script>
 <script src="utils/AdventureBossHUD.js?bmBoss=1"></script>
 <script src="utils/AdventureMusic.js?bmPhaseMusic=1&bmResults=1"></script>
 <script src="utils/AdventurePhaseResults.js?bmResults=1"></script>
-<script src="model/AdventureRefuge.js?bmRefuge=1"></script>
-<script src="utils/AdventureRefugeArt.js?bmRefuge=1"></script>
+<script src="model/AdventureRefuge.js?bmRefuge=2"></script>
+<script src="utils/AdventureRefugeArt.js?bmRefuge=2"></script>
 <script src="utils/AdventureRefugeHUD.js?bmRefuge=2"></script>
 <script src="model/AdventureAionMemory.js?bmAion=1"></script>
+<script src="model/AdventureAionDialogues.js?bmAion=3"></script>
+<script src="utils/AdventureAionTalk.js?bmAion=3"></script>
 <script src="utils/AdventureAionStorage.js?bmAion=1"></script>
-<script src="utils/AdventureAionRuntime.js?bmAion=1"></script>
-<script src="utils/AdventureAionDiagnostics.js?bmAion=1"></script>
-<script src="utils/AdventureRefugeRuntime.js?bmAion=1&bmRefuge=1"></script>
-<script src="utils/AdventureBossRuntime.js?bmAion=1&bmBoss=2&bmPhaseMusic=1&bmResults=1&bmRefuge=1"></script>
+<script src="utils/AdventureAionRuntime.js?bmAion=2"></script>
+<script src="utils/AdventureAionDiagnostics.js?bmAion=2"></script>
+<script src="utils/AdventureRefugeRuntime.js?bmAion=3&bmRefuge=1"></script>
+<script src="utils/AdventureBossRuntime.js?bmVesper=1&bmAion=3&bmBoss=2&bmPhaseMusic=1&bmResults=1&bmRefuge=1"></script>
 <script src="GameOver.js?bmAion=1&bmEruption=1&bmArcane=1&bmRewardTransition=2&bmUltimateUI=1&bmUI=5A&bmSkillChoice=1&bmCharacterMenu=1&bmCharacterPolish=1&bmEquipment=1&bmAdventureConsolidation=1&bmGameOver=7&bmVictory=1&bmPause=2.1&bmRun=1&bmTitle=2&bmSettings=1&bmControls=2&bmSeed=1&bmTutorial=1&bmLoading=1&bmWitchImpact=1&bmLeverDistance=1&bmRuneSeals=1&bmPassageMaze=2.1&bmAbyssAgent=4&bmAbyssCombat=5.1&bmPathAgent=2&bmMapFade=1&bmViewport=1&bmCombatTelemetry=2&bmIntro=1&bmBoss=1&bmResults=1&bmDeath=1"></script>
 
     <script src="utils/PitFallSystem.js?refactor=3&bmAbyssFall=2&bmPitFall=1&bmAbyssSurface=1&bmDeath=1"></script>

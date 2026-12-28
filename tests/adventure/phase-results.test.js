@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),vm=require('node:vm'),root=path.resolve(__dirname,'../..');
 const {createLoader}=require('../core/game-loader'),load=createLoader(root,{preparation:'current'}),DT=1/60,near=(a,b,e=1e-6)=>assert(Math.abs(a-b)<=e,`${a} != ${b}`);
 const only=process.argv[2],section=(name,fn)=>{if(only&&!name.includes(only))return;fn();console.log('  ok',name);};
-const boot=(extra='')=>{const c=load(3,12,false,`bmAdventurePlanning=sync&bmAdventureIntro=0&bmAdventureTheme=ruinas${extra}`),s=c.cena1,t=s.gamer.tema,log=[];
+const boot=(extra='')=>{const c=load(3,12,false,`bmAdventurePlanning=sync&bmAdventureIntro=0&bmAdventureTheme=ruinas&bmAionMemory=terceiro${extra}`),s=c.cena1,t=s.gamer.tema,log=[];
  t.play=function(){this.paused=false;this.ended=false;log.push(this.src);return Promise.resolve();};t.pause=function(){this.paused=true;};t.removeAttribute=function(){this.src='';};
  const M=c.BMAdventureMode,S=c.BMAdventurePhaseStats,C=c.BMAdventureCombat;M.start(s);
  const b={c,s,t,log,M,S,C,P:c.BMAdventurePhases,B:c.BMAdventureBossRuntime,R:c.BMAdventurePhaseResults,G:vm.runInContext('BMGameOver',c),input:vm.runInContext('input',c),stats:()=>S.snapshot(s),run:()=>s._bmAdventure,

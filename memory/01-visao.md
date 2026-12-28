@@ -70,3 +70,10 @@ M (usuário, 26/12/2026): largura variável validada em runtime (diferenciação
 - DD (usuário, 26/12/2026, 15H.6B): composição aprovada (ilustração 860×484 estática, janela inferior, moldura bronze de `hud.png`, Alegreya/Cinzel, retrato na fala) e sistema de mensagens + abertura implementados (ver 04). `bmAdventureIntro=0` desativa só o prólogo. A ilustração mostra Lyra já diante do castelo: páginas 1–8 são anteriores; sem efeitos na imagem.
 - O prólogo atual é a **história original de Lyra**; narrativas variáveis seguem possíveis no futuro (o conteúdo fica separado do componente).
 - Futuro, **não implementar sem pedido**: reutilizar as mensagens em diálogos com a Bruxa, apresentação de chefes, eventos e encerramentos.
+
+## Refúgio, Aion e a estrutura da campanha — DD (usuário, 28/12/2026, 15K.3)
+- Refúgio e Aion são independentes: o Refúgio pode existir em qualquer transição, para escolher a rota, mesmo sem Aion e sem seus serviços. Aion não é um comerciante presente ao fim de toda fase.
+- Aparições fixas, sem sorteio: após F1; após um confronto com a Bruxa que não encerre a Partida; antes da última batalha. Um ato: após F1 e antes da batalha final de F3. Dois atos: após F1, após F3, antes da final de F6. Três atos: após F1, após F3, após F6, antes da final de F9.
+- Temáticas fixas em F1, F3, F6 e F9; variáveis em F2, F4, F5, F7 e F8. As três temáticas da Bruxa são exclusivas e ficam fora do sorteio convencional. No sorteio, priorizar temáticas ainda não visitadas na mesma Partida.
+- **Não implementado, não iniciar sem pedido**: progressão, temáticas, sorteio de destinos e confrontos futuros. Hoje só existe o Refúgio após F1, com Aion.
+- Aion: sereno, observador, econômico, educado, às vezes irônico. Origem desconhecida: suas falas ambíguas **não são explicação canônica** (não afirmar que é imortal, controla o tempo, conhece o futuro, é onisciente, criou o Refúgio ou Lyra, liga-se à Bruxa ou sabe do pai de Lyra).

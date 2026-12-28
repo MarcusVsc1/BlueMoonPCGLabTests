@@ -1,9 +1,17 @@
-/* BM_BOSS_V1 — the encounter with the boss of a phase: approach corridor, arena, conversation, fight, defeat, rewards, results of
- * the phase and interlude. Everything about the boss comes from its catalog entry; the fight itself is AdventureBossFighter. */
+/* BM_BOSS_V2 — the encounter with the boss of a phase: approach corridor, arena, conversation, fight, last stand if the boss
+ * has one, defeat, rewards, results of the phase and interlude. Everything about the boss comes from its catalog entry; the fight itself is AdventureBossFighter. */
 (function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(root,common?require('../model/AdventureBossCatalog'):root.BMAdventureBossCatalog,common?require('../model/AdventureBossRooms'):root.BMAdventureBossRooms,common?require('./AdventureEffects'):root.BMAdventureEffects,common?require('./AdventureBossFighter'):root.BMAdventureBossFighter,common?require('../model/AdventureBossDialogues'):root.BMAdventureBossDialogues);if(common)module.exports=api;else root.BMAdventureBossRuntime=api;})(globalThis,function(root,C,R,Fx,F,Texts){'use strict';
 const SIZE=R.SIZE,TIMES=Object.freeze({close:.6,present:.9,rewards:.35,bar:.6,themeFade:1.2,victoryFade:.2}),VICTORY='assets/victory.ogg';
 const query=()=>new URLSearchParams(root.location?.search||'');
 const runs=new WeakMap(),rooms=new WeakMap();
+/* Looks of a boss made from its own sheet: hue, saturation and brightness of the purples (body) and of the pinks (wings); gold, white
+ * and black stay. The file is never touched. Without pixels to read, the original look is used. */
+function recolor(img,{body,wings,all}){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,o=root.document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0);const data=c.getImageData(0,0,w,h),d=data.data;
+ for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),k=mx-mn,sat=mx?k/mx:0;let hue=k?mx===r?((g-b)/k+6)%6:mx===g?(b-r)/k+2:(r-g)/k+4:0;hue*=60;
+  const to=sat<.1&&!all?null:hue>=215&&hue<318?body:hue>=318||hue<18&&g<.75?wings:all?body:null;if(!to)continue;const S=Math.min(1,sat*to[1]),V=Math.min(1,mx*to[2]),f=n=>{const q=(n+to[0]/60)%6;return Math.round(255*V*(1-S*Math.max(0,Math.min(q,4-q,1))));};d[i]=f(5);d[i+1]=f(3);d[i+2]=f(1);}
+ c.putImageData(data,0,0);return o;}
+// image(id): a sheet of the boss, or one of its looks, made once.
+function images(s,boss){const made=new Map(),plain=id=>s.assets.img(key(boss,'img',id)),tint=query().get('bmBossTint');return id=>{let r=boss.recolors?.[id];if(!r)return plain(id);if(id==='fury'&&boss.recolors[tint])r=boss.recolors[tint];const base=plain(r.of);if(!F.ready(base))return base;if(!made.has(id)){let o=base;try{o=recolor(base,r);}catch(error){root.console?.warn?.('[Blue Moon] recolor do chefe',id,error);}made.set(id,o);}return made.get(id);};}
 const active=s=>s?._bmMode==='adventure'&&!!s._bmAdventure&&s.stageIndex===s._bmAdventure.stageIndex;
 const themeId=run=>root.BMAdventureDecorationCatalog?.forPhase(run.phaseIndex)?.id??null;
 
@@ -19,7 +27,10 @@ const SAMPLE=Object.freeze({seconds:1122,kills:27,damageDealt:4386,damageReceive
 function direct(s){const i={corridor:R.INDEX.approach,arena:R.INDEX.arena,results:R.INDEX.arena,interlude:R.INDEX.interlude}[query().get('bmBoss')];return i!==undefined&&first(s)!==null?i:null;}
 const Refuge=()=>root.BMAdventureRefugeRuntime;
 const roleOf=s=>active(s)&&R.isRoom(s._bmAdventure,s._bmAdventure.mapIndex)?R.byIndex(s._bmAdventure.mapIndex):null;
-function roomAt(s,index){if(index===R.INDEX.interlude)return Refuge().room();const boss=bossOf(s);return R.room(R.byIndex(index),boss?.arenas[themeId(s._bmAdventure)]);}
+/* Whether Aion waits in the Refuge that follows the phase: a decision of the progression, never of the room. After F1 he always does, and
+ * no other phase leads there yet; the encounters with the Witch and the last battle will add theirs here. ?bmRefugeAion=0: diagnostics. */
+const aionAfter=s=>s._bmAdventure.phaseIndex===0&&query().get('bmRefugeAion')!=='0';
+function roomAt(s,index){if(index===R.INDEX.interlude)return Refuge().room(aionAfter(s));const boss=bossOf(s);return R.room(R.byIndex(index),boss?.arenas[themeId(s._bmAdventure)]);}
 const descriptors=new Map();
 function descriptor(s,index){const r=roomAt(s,index);if(!r)throw Error('Sala de chefe inexistente: '+index);if(!descriptors.has(r))descriptors.set(r,Object.freeze({id:r.id,role:'boss-'+r.role,columns:r.columns,lines:r.lines,...(r.size?{size:r.size}:{}),start:r.start,walls:Object.freeze([]),exit:null,portals:Object.freeze([]),generated:false,room:r}));return descriptors.get(r);}
 const next={approach:R.INDEX.arena,arena:R.INDEX.interlude};
@@ -46,15 +57,15 @@ const Music=root.BMAdventureMusic,start=(s,src,loop)=>Music.start(s,src,loop),fa
 const ready=(s,index)=>index!==R.INDEX.interlude||Refuge().ready(s);
 function enter(s,role){const boss=bossOf(s),r=roomAt(s,R.INDEX[role]),sample=role==='arena'&&query().get('bmBoss')==='results',open=role!=='arena'||sample;load(s,boss);
  const st={role,boss,room:r,clock:0,t:0,gate:{phase:open?'open':'closed',t:0,error:null},stage:open?'free':'enter',results:null,sample,talk:null,shut:false,brain:null,fx:null,bar:null,remains:null,reward:null};rooms.set(s.map,st);
- if(role==='interlude')return Refuge().enter(s);
+ if(role==='interlude')return Refuge().enter(s,r);
  if(open)for(const c of r.gate.cells)s.map.cells[c.x][c.y].tipo=0;
  if(sample)Object.assign(s.pc,{x:(r.gate.x+r.gate.w/2)*SIZE,y:(r.gate.y+3)*SIZE});
  if(role!=='arena'||sample)return;
- const image=id=>s.assets.img(key(boss,'img',id)),fx=Fx.create(image),q=query(),h=r.hall,run=s._bmAdventure;st.fx=fx;
- st.brain=F.create(s,boss,{x:(h.x+h.w/2)*SIZE,y:(h.y+2)*SIZE},{hall:{x:h.x*SIZE,y:h.y*SIZE,w:h.w*SIZE,h:h.h*SIZE},random:C.stream(`${run.seed}:${run.phaseIndex}:${boss.id}:combat-v1`),fx,image,play:player(s,boss)});
+ const image=images(s,boss),fx=Fx.create(image),q=query(),h=r.hall,run=s._bmAdventure;st.fx=fx;
+ st.brain=F.create(s,boss,{x:(h.x+h.w/2)*SIZE,y:(h.y+(boss.movement?3:2))*SIZE},{hall:{x:h.x*SIZE,y:h.y*SIZE,w:h.w*SIZE,h:h.h*SIZE},random:C.stream(`${run.seed}:${run.phaseIndex}:${boss.id}:combat-v1`),fx,image,play:player(s,boss)});
  s.estagio.sprites.push(st.brain.e);s.incluirInimigos();
  // Diagnostics: starting life, a single attack and the level of Lyra. Off without the parameter.
- const hp=Number(q.get('bmBossHP')),force=q.get('bmBossAttack'),level=Number(q.get('bmBossLevel'));if(hp>0)setHp(s,hp);if(boss.attacks[force])st.brain.force=force;
+ const hp=Number(q.get('bmBossHP')),force=q.get('bmBossAttack'),level=Number(q.get('bmBossLevel'));if(hp>0)setHp(s,hp);if(boss.attacks[force]&&force!==boss.finale)st.brain.force=force;
  if(Number.isInteger(level)&&level>1&&level<=20){let xp=0;for(let i=run.level??1;i<level;i++)xp+=root.BMAdventureProgression.required(i);root.BMAdventureProgression.awardMilestone(s,'debug:boss-level',xp);}}
 const state=s=>active(s)&&s.map?rooms.get(s.map)??null:null;
 const to=(st,stage)=>{st.stage=stage;st.t=0;};
@@ -64,18 +75,22 @@ const sound=(s,k)=>{try{if(k)s.assets.play(k);}catch(_){}};
 /* Runs with the simulation, after the collisions of the step. */
 function step(s,dt){if(!(dt>0))return;dt=Math.min(dt,.1);musicStep(s,dt);const st=state(s);if(!st)return;st.clock+=dt;st.t+=dt;st.fx?.step(dt);
  if(st.gate.phase==='opening'&&(st.gate.t+=dt)>=root.BMAdventureAntechamberRuntime.OPENING-1e-9){st.gate.phase='open';for(const c of st.room.gate.cells)s.map.cells[c.x][c.y].tipo=0;}
- if(st.bar){const b=st.bar,q=st.brain.e.vidas/st.brain.e.maxVidas;if(q<b.ratio){b.flash=1;b.hold=.35;b.ratio=q;}else b.ratio=q;b.flash=Math.max(0,b.flash-dt*6);b.hold-=dt;if(b.hold<=0)b.trail=Math.max(b.ratio,b.trail-dt*.45);b.alpha=st.stage==='combat'?Math.min(1,b.alpha+dt/TIMES.bar):b.alpha-dt/TIMES.bar;if(b.alpha<=0&&st.stage!=='combat')st.bar=null;}
- if(st.role==='interlude'){const pages=Refuge().step(s,dt,!!st.talk||st.stage==='settle');if(pages?.length)converse(s,st,pages,{aion:Refuge().portrait(s)});
-  if(st.stage==='settle'&&!st.talk&&!heldInput())to(st,'free');} // the button that closed the conversation cannot start another
+ if(st.bar){const b=st.bar,q=st.brain.e.vidas/st.brain.e.maxVidas;if(q<b.ratio){b.flash=1;b.hold=.35;b.ratio=q;}else b.ratio=q;b.flash=Math.max(0,b.flash-dt*6);b.hold-=dt;if(b.hold<=0)b.trail=Math.max(b.ratio,b.trail-dt*.45);b.alpha=['combat','terminal'].includes(st.stage)?Math.min(1,b.alpha+dt/TIMES.bar):b.alpha-dt/TIMES.bar;if(b.alpha<=0&&!['combat','terminal'].includes(st.stage))st.bar=null;}
+ if(st.role==='interlude'){const pages=Refuge().step(s,dt,st.stage==='settle');if(pages){converse(s,st,pages,{aion:Refuge().portrait(s)},Refuge().skippable(s));if(!st.talk)Refuge().said(s,false);}
+  if(Refuge().modal(s))to(st,'settle');else if(st.stage==='settle'&&!heldInput())to(st,'free');} // the button that ended it all cannot start another
  if(st.role!=='arena')return;
  if(st.stage==='enter'){if(R.inHall(st.room,s.pc,s.pc.h)){freeze(s);closeDoor(s,st);to(st,'closing');}}
  else if(st.stage==='closing'){if(st.t>=TIMES.close){to(st,'present');talk(s,st,'intro');}}
  else if(st.stage==='present'){if(!talking(s)&&(st.talked||st.t>=TIMES.present))to(st,'release');}
  else if(st.stage==='release'){if(!heldInput())fight(s,st);}
+ else if(st.stage==='combat'){if(st.ending){st.ending=false;tools.kill(s);}}
+ // Only a living Lyra gets here: her death ends the step of the scene before it.
+ else if(st.stage==='terminal'){if(s.pc.vidas>0&&F.finaleStep(st.brain,root.BMAdventureTemporal?root.BMAdventureTemporal.delta(s,st.brain.e,'enemy',dt):dt))conclude(s,st);}
  else if(st.stage==='defeat'){if(!talking(s)&&!(st.talked&&heldInput())){to(st,'vanish');st.brain.play('defeat');const d=st.boss.defeat,b=st.brain;st.fx.add(st.boss.clips[d.flash],{x:b.e.x,y:b.e.y-20});for(let i=0;i<9;i++){const a=i*2.4,k=10+i%4*9;st.fx.add(st.boss.clips[d.clip],{x:b.e.x+Math.cos(a)*k,y:b.e.y-20+Math.sin(a)*k*.9,delay:i*d.duration/11,layer:'top'});}}}
  else if(st.stage==='vanish'){const p=Math.min(1,st.t/st.boss.defeat.duration);st.remains={dark:Math.min(1,p*1.6),alpha:p<.45?1:1-(p-.45)/.55};if(p>=1){st.remains=null;reward(s,st);to(st,'rewards');}}
  else if(st.stage==='rewards'){if(st.t>=TIMES.rewards){st.gate.phase='opening';st.gate.t=0;sound(s,themeGate(s)?.sound);to(st,'free');}}}
-function fight(s,st){to(st,'combat');st.bar={ratio:1,trail:1,flash:0,hold:0,alpha:0};st.bar.ratio=st.bar.trail=st.brain.e.vidas/st.brain.e.maxVidas;F.start(st.brain);start(s,st.boss.music.src,st.boss.music.loop);}
+function fight(s,st){to(st,'combat');st.ending=!!st.boss.finale&&query().get('bmBossAttack')===st.boss.finale; // diagnostics: straight to the last stand
+ st.bar={ratio:1,trail:1,flash:0,hold:0,alpha:0};st.bar.ratio=st.bar.trail=st.brain.e.vidas/st.brain.e.maxVidas;F.start(st.brain);start(s,st.boss.music.src,st.boss.music.loop);}
 const heldInput=()=>{if(typeof input==='undefined')return false;return ['espada','fireball','ultimate','resetSokoban'].some(k=>!!input.comandos?.[k]?.valor)||talkHeld;};
 function freeze(s){s.pc.vx=s.pc.vy=0;}
 /* Lyra stands still and cannot act from the closing of the passage until every button of the conversation is up. */
@@ -85,17 +100,25 @@ const locked=s=>{const st=state(s);return !!st&&(['closing','present','release',
 let talkInput={held:new Set(),any:false,focused:true},talkHeld=false;const latched=new Set();
 const face={lyra:{side:'left'}}; // everyone else speaks from the right
 function talk(s,st,which){const pages=Texts.get(st.boss.dialogue)?.[which],p=st.boss.portrait;st.talked=!!pages?.length;if(st.talked)converse(s,st,pages,{boss:{image:s.assets.img(key(st.boss,'img',p.asset)),sx:p.sx,sy:p.sy,sw:p.sw,sh:p.sh}});}
-function converse(s,st,pages,faces){const images={hud:s.assets.img('hud'),lyra:s.assets.img('lyraAdventurePortrait'),...faces};latched.clear();freeze(s);
- try{const laid=root.BMMessageWindow.layout(s.ctx,pages.map(x=>x.portrait?{...x,side:face[x.portrait]?.side??'right'}:x),images);st.talk={images,pages:laid,time:0,sequence:root.BMMessageSequence.create({pages:laid,skippable:true})};}catch(error){root.console?.error?.('[Blue Moon] diálogo',error);st.talk=null;}}
+function converse(s,st,pages,faces,skippable=true){const images={hud:s.assets.img('hud'),lyra:s.assets.img('lyraAdventurePortrait'),...faces};latched.clear();freeze(s);
+ try{const laid=root.BMMessageWindow.layout(s.ctx,pages.map(x=>x.portrait?{...x,side:face[x.portrait]?.side??'right'}:x),images);st.talk={images,pages:laid,time:0,read:false,sequence:root.BMMessageSequence.create({pages:laid,skippable})};}catch(error){root.console?.error?.('[Blue Moon] diálogo',error);st.talk=null;}}
 const talking=s=>!!state(s)?.talk;
-function talkStep(s,dt){const st=state(s);if(!st?.talk)return;const {held,focused,any}=talkInput;talkHeld=any;if(!focused){latched.clear();return;}
- const action=held.has('confirm')||latched.has('confirm'),cancel=['back','start'].some(k=>held.has(k)||latched.has(k));latched.clear();st.talk.time+=dt;if(st.talk.sequence.step(dt,{action,cancel})==='closed'){st.talk=null;if(st.role==='interlude')to(st,'settle');}}
+function talkStep(s,dt){const st=state(s);if(!st)return;const {held,focused,any}=talkInput;talkHeld=any;if(!st.talk){if(Refuge()?.modal(s))Refuge().feed(s,talkInput,latched);latched.clear();return;}if(!focused){latched.clear();return;}
+ const action=held.has('confirm')||latched.has('confirm'),cancel=['back','start'].some(k=>held.has(k)||latched.has(k));latched.clear();st.talk.time+=dt;const now=st.talk.sequence.step(dt,{action,cancel});if(now==='complete'&&st.talk.sequence.snapshot().page===st.talk.pages.length-1)st.talk.read=true;
+ if(now==='closed'){const {read}=st.talk;st.talk=null;if(st.role==='interlude')Refuge().said(s,read);}}
 // Called by the main loop with the real buttons while a conversation or its release is on screen.
 function feed(s,dt,data){talkInput=data;talkHeld=data.any;talkStep(s,dt);}
-const modal=s=>{const st=state(s);return !!st&&(!!st.talk||st.stage==='release'||st.stage==='settle'||st.stage==='defeat'&&!!st.talked);};
+const modal=s=>{const st=state(s);return !!st&&(!!st.talk||!!Refuge()?.modal(s)||st.stage==='release'||st.stage==='settle'||st.stage==='defeat'&&!!st.talked);};
 
-/* ---- defeat ---- */
-function defeated(s,e){const st=state(s);if(!st||st.brain?.e!==e||!['combat'].includes(st.stage))return false;F.stop(st.brain);s.boss=null;e.imune=0;root.BMAdventurePhaseStats?.add(s,'kills',1);fade(s,st.boss.music.fadeOut);to(st,'defeat');st.remains={dark:0,alpha:1};runs.get(s._bmAdventure)?.defeated.push(st.boss.id);talk(s,st,'final');return true;}
+/* ---- defeat ---- Three separate moments: the life ends (a boss with a finale still has its last stand), the defeat, the rewards. */
+const standing=(s,e)=>{const st=state(s);return st?.brain?.e===e&&st.stage==='combat'&&!!st.boss.finale&&query().get('bmBossFinale')!=='0'?st:null;};
+// The blow that empties the life: true when its awards must wait for the defeat.
+function defers(s,e,source){const st=standing(s,e);if(st)st.due=source;return !!st;}
+// Instead of the common death. The boss leaves the lists of the scene: nothing can hit it any more, whatever the source.
+function lastStand(s,e){const st=standing(s,e);if(!st||st.skip)return false;if(!(s.pc?.vidas>0))return true; // both fell at once: no victory
+ if(!F.lastStand(st.brain))return false;to(st,'terminal');return true;}
+function conclude(s,st){const e=st.brain.e;BMGameOver.kill(s);if(st.due)root.BMAdventureCombat.settleBoss(s,e,st.due);defeated(s,e);}
+function defeated(s,e){const st=state(s);if(!st||st.brain?.e!==e||!['combat','terminal'].includes(st.stage))return false;F.stop(st.brain);s.boss=null;e.imune=0;root.BMAdventurePhaseStats?.add(s,'kills',1);fade(s,st.boss.music.fadeOut);to(st,'defeat');st.remains={dark:0,alpha:1};runs.get(s._bmAdventure)?.defeated.push(st.boss.id);talk(s,st,'final');return true;}
 /* XP once, coins and a blue chest, from where the boss fell. Heals nothing. */
 function reward(s,st){const {boss,brain:{e}}=st,run=s._bmAdventure,rnd=C.stream(`${run.seed}:${run.phaseIndex}:${boss.id}:rewards-v1`),w=boss.rewards,id=`boss:${run.phaseIndex}:${boss.id}`;
  root.BMAdventureProgression.awardMilestone(s,id,w.xp);
@@ -120,9 +143,10 @@ function room(s){const st=state(s);if(!st||st.role==='interlude')return null;con
 const source=s=>{const st=state(s);return st&&st.role!=='interlude'?fixture(st.room).source(s):null;};
 function floor(s){const st=state(s);if(!st?.fx||!s.ctx)return;F.drawFloor(st.brain,s.ctx);st.fx.draw(s.ctx,s.cameraX,s.cameraY,'floor');}
 // Around Lyra: what stands behind her (front=false) and before her.
-function layer(s,front){Refuge()?.layer(s,front);const st=state(s);if(!st?.fx||!s.ctx)return;const line=s.pc.y;if(st.remains&&(st.brain.e.y>line)===front)F.drawRemains(st.brain,s.ctx,st.remains.dark,st.remains.alpha);st.fx.draw(s.ctx,s.cameraX,s.cameraY,'world',{line,front});if(front)st.fx.draw(s.ctx,s.cameraX,s.cameraY,'top');}
+function layer(s,front){Refuge()?.layer(s,front);const st=state(s);if(!st?.fx||!s.ctx)return;const line=s.pc.y;if(!st.remains&&['enter','closing','present','release','combat','terminal'].includes(st.stage))F.layer(st.brain,s.ctx,line,front);if(st.remains&&(st.brain.e.y>line)===front)F.drawRemains(st.brain,s.ctx,st.remains.dark,st.remains.alpha);st.fx.draw(s.ctx,s.cameraX,s.cameraY,'world',{line,front});if(front)st.fx.draw(s.ctx,s.cameraX,s.cameraY,'top');}
 function overlay(s){const st=state(s);if(!st||!s.ctx)return;if(st.results==='closed')root.BMAdventurePhaseResults.dim(s); // the room stays dark until it fades out
  if(st.bar)root.BMAdventureBossHUD.draw(s,{...st.bar,name:C.fullName(st.boss)});
+ if(st.role==='interlude')Refuge().menu(s);
  if(st.talk){const c=s.ctx,v=st.talk.sequence.snapshot();c.save();try{c.setTransform(1,0,0,1,0,0);c.scale(s.w/860,s.h/640);root.BMMessageWindow.draw(c,st.talk.images,st.talk.pages[v.page],{open:v.open,revealed:v.revealed,complete:v.state==='complete',closing:v.state==='closing',time:st.talk.time});}finally{c.restore();}}}
 const debugging=()=>query().get('bmBossDebug')==='1';
 function debug(s){Refuge()?.debug(s);const st=state(s);if(st?.brain&&s.ctx&&debugging()&&st.stage!=='free')F.drawDebug(st.brain,s.ctx);}
@@ -133,14 +157,16 @@ function leaving(s,role){const st=state(s);if(st){st.fx?.clear();Fx.calm(s);}if(
 // Restart, title or a new partida: our track, stop and shake end here.
 function reset(s){Fx.calm(s);latched.clear();talkHeld=false;root.BMAdventurePhaseResults?.close();Music.reset(s);}
 /* ---- diagnostics ---- used from the console, with the fight on screen. */
-function setHp(s,hp){const b=state(s)?.brain;if(!b||!(b.e.vidas>0)||!(hp>0))return false;b.e.vidas=b.seen=Math.max(1,Math.min(b.e.maxVidas,Math.round(hp<=1?b.e.maxVidas*hp:hp)));return true;}
+function setHp(s,hp){const b=state(s)?.brain;if(b?.state==='finale')return false;if(!b||!(b.e.vidas>0)||!(hp>0))return false;b.e.vidas=b.seen=Math.max(1,Math.min(b.e.maxVidas,Math.round(hp<=1?b.e.maxVidas*hp:hp)));return true;}
 // The partida of whoever uses them no longer reaches the real memory of Aion.
 const tools=Object.freeze(Object.fromEntries(Object.entries({setHp,
  force(s,id){const b=state(s)?.brain;if(!b)return false;b.force=b.boss.attacks[id]?id:null;return b.force;},
  half(s){const b=state(s)?.brain;return !!b&&setHp(s,b.e.maxVidas/2);},
  kill(s){const st=state(s),e=st?.brain?.e;if(st?.stage!=='combat')return false;e.vidas=0;s.bmResolveEnemyDeath(e);return true;},
+ // Straight to the defeat, without the last stand of who has one.
+ finish(s){const st=state(s);if(!st?.brain)return false;if(st.stage==='terminal'){conclude(s,st);return true;}if(st.stage!=='combat')return false;st.skip=true;st.brain.e.vidas=0;s.bmResolveEnemyDeath(st.brain.e);return true;},
  // Beside the western wall, charging at it.
- wall(s){const b=state(s)?.brain;if(!b||b.state==='idle'||b.state==='defeat')return false;const h=b.hall;b.e.x=h.x+90;b.e.y=h.y+h.h/2;s.pc.x=h.x+20;s.pc.y=b.e.y+40;F.begin(b,Object.keys(b.boss.attacks).find(k=>b.boss.attacks[k].type==='charge'));b.angle=Math.PI;b.e.direcao=1;return true;}}).map(([k,f])=>[k,(s,...a)=>{root.BMAdventureAionRuntime?.disqualify(s,'ferramenta: '+k);return f(s,...a);}])));
-function status(s){const st=state(s);if(!st)return null;const b=st.brain;return {role:st.role,boss:st.boss.id,stage:st.stage,time:st.t,gate:st.gate.phase,shut:st.shut,talking:!!st.talk,locked:locked(s),bar:st.bar?{...st.bar}:null,results:st.results,gold:st.gold??null,reward:st.reward?.items[0]?.props.equipmentId??null,fight:b&&{state:b.state,t:b.t,attack:b.attack,stage:b.stage,tone:b.tone,hp:b.e.vidas,maxHp:b.e.maxVidas,defense:b.e._bmAdventureDefense,cooldowns:{...b.cooldowns},history:[...b.history],shapes:b.shapes.length,effects:b.fx.size,x:b.e.x,y:b.e.y,hitWall:b.hitWall}};}
-return Object.freeze({TIMES,bossOf,first,direct,isRoom:(s,i)=>R.isRoom(s?._bmAdventure,i),descriptor,portals,atGate,ready,enter,step,musicStep,ownsTheme:t=>Music.owns(t),locked,modal,talking,feed,latch:n=>{if(n)latched.add(n);},blur:()=>latched.clear(),
- defeated,chest,results,resultsStep,room,source,floor,layer,overlay,debug,leaving,reset,status,tools,brain:s=>state(s)?.brain??null,fallen:s=>runs.get(s?._bmAdventure)?.defeated.at(-1)??null,limit:F.limit,impactShot:p=>F.dissipate(p),hold:Fx.hold,offset:Fx.offset});});
+ wall(s){const b=state(s)?.brain;if(!b||!Object.values(b.boss.attacks).some(a=>a.type==='charge')||b.state==='idle'||b.state==='defeat')return false;const h=b.hall;b.e.x=h.x+90;b.e.y=h.y+h.h/2;s.pc.x=h.x+20;s.pc.y=b.e.y+40;F.begin(b,Object.keys(b.boss.attacks).find(k=>b.boss.attacks[k].type==='charge'));b.angle=Math.PI;b.e.direcao=1;return true;}}).map(([k,f])=>[k,(s,...a)=>{root.BMAdventureAionRuntime?.disqualify(s,'ferramenta: '+k);return f(s,...a);}])));
+function status(s){const st=state(s);if(!st)return null;const b=st.brain;return {role:st.role,boss:st.boss.id,stage:st.stage,time:st.t,gate:st.gate.phase,shut:st.shut,talking:!!st.talk,read:!!st.talk?.read,locked:locked(s),bar:st.bar?{...st.bar}:null,results:st.results,gold:st.gold??null,reward:st.reward?.items[0]?.props.equipmentId??null,fight:b&&{state:b.state,t:b.t,attack:b.attack,stage:b.stage,tone:b.tone,hp:b.e.vidas,maxHp:b.e.maxVidas,defense:b.e._bmAdventureDefense,cooldowns:{...b.cooldowns},history:[...b.history],shapes:b.shapes.length,effects:b.fx.size,x:b.e.x,y:b.e.y,hitWall:b.hitWall,echoes:b.echoes.length,court:b.court?.pattern??null,immune:b.immune,harmless:b.harmless,show:b.show?.kind??null,finale:b.last?{phase:b.last.phase,t:b.last.t,end:b.last.times.end}:null,shots:s.spritesTE.length}};}
+return Object.freeze({TIMES,bossOf,first,direct,isRoom:(s,i)=>R.isRoom(s?._bmAdventure,i),descriptor,portals,atGate,ready,enter,step,musicStep,ownsTheme:t=>Music.owns(t),locked,modal,talking,feed,latch:n=>{if(n)latched.add(n);},blur:()=>{latched.clear();Refuge()?.blur();},
+ defers,lastStand,defeated,chest,results,resultsStep,room,source,floor,layer,overlay,debug,leaving,reset,status,tools,brain:s=>state(s)?.brain??null,fallen:s=>runs.get(s?._bmAdventure)?.defeated.at(-1)??null,limit:F.limit,impactShot:p=>F.dissipate(p),hold:Fx.hold,offset:Fx.offset});});

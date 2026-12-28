@@ -498,7 +498,7 @@ Scene.prototype.comportar = function () {
         }
     }
 
-    if (globalThis.BMAdventureBossRuntime?.locked(this)) { this.pc.vx = 0; this.pc.vy = 0; } // 15J: apresentacao do chefe
+    if (globalThis.BMAdventureBossRuntime?.locked(this)) { this.pc.vx = 0; this.pc.vy = 0; globalThis.BMAdventureRefugeRuntime?.guide(this); } // 15J: apresentacao do chefe; 15K.3: Lyra vai ate Aion
     else if (this.pc != null && this.pc.comportar && !this.pc.onTP && !BMAbyss.isFalling(this.pc)) {
         this.pc.comportar();
     }
@@ -518,6 +518,7 @@ Scene.prototype.limpar = function () {
 Scene.prototype.bmResolveEnemyDeath = function (enemy) {
     if (BMAdventureCombat.active(this) && (enemy.vidas > 0 || this.toRemove.includes(enemy))) return false;
     if (BMAdventureCombat.active(this) && enemy._bmSkeletonPending) { this.toRemove.push(enemy); return true; }
+    if (enemy._bmBoss && globalThis.BMAdventureBossRuntime?.lastStand(this,enemy)) { this.toRemove.push(enemy); return true; } // 15L: sem HP, mas ainda nao derrotado
     globalThis.BMAdventureSkeleton?.corpse(this,enemy);
     BMGameOver.kill(this);
     this.toRemove.push(enemy);

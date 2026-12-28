@@ -3,6 +3,9 @@
 ## Próximo ciclo
 14F.4B está implementada localmente para recompensas funcionais (ver 03 e 07). A distribuição natural de poções, corações e habilidades, com pesos, metas e tetos, segue fora deste escopo. Preservar âncoras, contratos por família, determinismo, histórico, revisitas, ausência de bypass e equivalência Worker/sync. Não antecipar balanceamento proporcional dos tesouros/mímico.
 
+## Ordem do comércio e fechamento da F1 — DD (usuário, 28/12/2026)
+15K.4A auditoria econômica (feita, ver 04); 15K.4B preços e política comercial; 15K.5 Loja de Aion; 15K.6 aprimoramento de equipamentos; 15K.7 balanceamento integrado; 15K.8 validação integral da F1; 15K.9 destinos e transição entre fases. Cada etapa depende de autorização.
+
 ## Frentes posteriores registradas
 - Identidade das fases (16), tilesets/ambientação (16B), puzzles temáticos. Aumentar gradualmente número de mapas entre fases. Chefes intermediários, NPCs e economia; sprites caminhantes estilo MV, gratuitos e não derivados de jogos existentes, verificar licença. Candidatos etanara: Lamia, Abominação, Kraken e outros; não são seleção final.
 - EXP: mapa toroidal com câmera centrada e continuidade visual, possível chefe; não implementar no ciclo de puzzles.

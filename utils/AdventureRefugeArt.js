@@ -60,7 +60,7 @@ function still(img,l,clouds,m=style){const slab=!m.path;
 function aion(img,k=36){const c=canvas(k,k),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img('npc'),336,0,48,48,0,0,k,k);return c;}
 // hole: opening of the structure, in its own px; the base line is the bottom of the picture.
 const arch=img=>({image:paint(cut(img('castle'),288,0,48,96),'#c9d2ee',.55),k:1.2,cx:23,hole:[8,20,30,76]});
-const sigil=img=>paint(cut(img('dungeonC'),0,480,144,144),'#d9a944');
+const sigil=(img,color='#d9a944')=>paint(cut(img('dungeonC'),0,480,144,144),color);
 const swirl=(img,color)=>[144,0].map(x=>paint(cut(img('object2'),x,144,48,48),color));
 const halos=new Map();
 function halo(color,r){const key=color+r;if(!halos.has(key)){const o=canvas(r*2,r*2),c=o.getContext('2d'),s=c.createRadialGradient(r,r,0,r,r,r);s.addColorStop(0,color+'cc');s.addColorStop(.4,color+'55');s.addColorStop(1,color+'00');c.fillStyle=s;c.fillRect(0,0,r*2,r*2);halos.set(key,o);}return halos.get(key);}

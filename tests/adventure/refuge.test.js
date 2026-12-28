@@ -4,7 +4,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
 const {createLoader}=require('../core/game-loader'),load=createLoader(root,{preparation:'current'}),R=require('../../model/AdventureRefuge'),DT=1/60;
 const only=process.argv[2],section=(name,fn)=>{if(only&&!name.includes(only))return;fn();console.log('  ok',name);};
 const plain=v=>JSON.parse(JSON.stringify(v));
-const boot=(extra='')=>{const c=load(3,12,false,`bmAdventurePlanning=sync&bmAdventureIntro=0&bmAdventureTheme=ruinas${extra}`),s=c.cena1,t=s.gamer.tema,music=[],sounds=[];
+// bmAionMemory=terceiro: uma visita sem diálogo automático; os diálogos têm teste próprio (aion-dialogues).
+const boot=(extra='')=>{const c=load(3,12,false,`bmAdventurePlanning=sync&bmAdventureIntro=0&bmAdventureTheme=ruinas&bmAionMemory=terceiro${extra}`),s=c.cena1,t=s.gamer.tema,music=[],sounds=[];
  t.play=function(){this.paused=false;this.ended=false;music.push(this.src);return Promise.resolve();};t.pause=function(){this.paused=true;};t.removeAttribute=function(){this.src='';};
  const play=s.assets.play;s.assets.play=function(k,...a){sounds.push(k);return play?.call(this,k,...a);};c.BMAdventureMode.start(s);
  const b={c,s,t,music,sounds,M:c.BMAdventureMode,V:c.BMAdventureRefugeRuntime,B:c.BMAdventureBossRuntime,P:c.BMAdventurePhases,Res:c.BMAdventurePhaseResults,G:vm.runInContext('BMGameOver',c),input:vm.runInContext('input',c),CS:vm.runInContext('CollisionSystem',c),run:()=>s._bmAdventure,
@@ -69,18 +70,15 @@ section('ultimate carregada',()=>{const b=direct('&bmAdventureUltimate=demo'),{s
  // Uma Ultimate ainda ativa não entra no Refúgio.
  const d=boot('&bmBoss=interlude&bmAdventureUltimate=demo'),q=d.s,W=d.c.BMAdventureUltimate;d.c.BMTestOpenGate(q);W.offer(q);W.acquire(q,W.offer(q)?.[0].id);for(let i=0;i<40;i++)W.awardPuzzle(q,'t:'+i);assert(d.c.BMAdventureUltimateRuntime.activate(q));d.gate();assert.equal(W.snapshot(q).active,false);});
 
-section('botão de ação',()=>{const b=direct('&bmRefugeTalk=1'),{s,V,B}=b,talks=()=>V.status(s).talks,press=(n=3)=>{b.key('espada',1);b.step(n);b.key('espada',0);b.step(2);};
+section('botão de ação',()=>{const b=direct(),{s,V,B}=b,talks=()=>V.status(s).talks,press=(n=3)=>{b.key('espada',1);b.step(n);b.key('espada',0);b.step(2);};
  b.key('espada',1);b.put(432,450);b.step(90);assert.equal(talks(),0,'comando herdado da entrada');b.key('espada',0);b.step(2);
  b.put(300,450);press();assert.equal(talks(),0,'longe');b.put(432,400);press();assert.equal(talks(),0,'atrás');b.put(470,430);
- b.key('espada',1);b.step(1);assert.equal(talks(),1,'ao lado, sem alinhar');assert(B.talking(s)&&B.locked(s)&&B.modal(s));
- // Quem abriu a conversa não avança a primeira mensagem, por mais que segure.
- const hold={held:new Set(['confirm']),any:true,focused:true},none={held:new Set(),any:false,focused:true},page=()=>B.talking(s);for(let i=0;i<240;i++){B.feed(s,DT,hold);s.passo(DT);}assert(page(),'segurar não fecha');
- for(let i=0;i<60;i++){B.feed(s,DT,none);s.passo(DT);}const start=b.music.length;for(let i=0;i<3000&&page();i++){B.feed(s,DT,i%8<4?hold:none);s.passo(DT);}assert(!page(),'fecha com novos acionamentos');
+ b.key('espada',1);b.step(1);assert.equal(talks(),1,'ao lado, sem alinhar');assert(!B.talking(s)&&B.locked(s)&&B.modal(s));assert.equal(V.status(s).talk.phase,'menu');
+ // Quem abriu o menu não confirma nada, por mais que segure.
+ const hold={held:new Set(['confirm']),any:true,focused:true},none={held:new Set(),any:false,focused:true},page=()=>B.modal(s)&&V.status(s).talk.phase!=='idle';for(let i=0;i<240;i++){B.feed(s,DT,hold);s.passo(DT);}assert.equal(V.status(s).talk.phase,'menu','segurar não confirma');
+ for(let i=0;i<60;i++){B.feed(s,DT,none);s.passo(DT);}const start=b.music.length;const back={held:new Set(['back']),any:true,focused:true};for(let i=0;i<5&&page();i++){B.feed(s,DT,i?back:none);s.passo(DT);}assert(!page(),'cancelar fecha');
  // O botão que fechou não reabre enquanto não sobe.
- for(let i=0;i<60;i++){B.feed(s,DT,hold);s.passo(DT);}assert.equal(B.status(s).stage,'settle');assert.equal(talks(),1);B.feed(s,DT,none);b.key('espada',0);b.step(3);assert.equal(B.status(s).stage,'free');assert(!B.locked(s));press();assert.equal(talks(),2);assert.equal(b.music.length,start,'a música não recomeça');
- // Partida normal: o ponto de integração existe, sem conteúdo.
- const n=direct();n.free();n.put(432,450);n.key('espada',1);n.step(2);n.key('espada',0);assert.equal(n.V.status(n.s).talks,1);assert.equal(n.B.talking(n.s),false);assert(!n.B.locked(n.s));
- n.V.converse(()=>[{speaker:'Aion',portrait:'aion',text:'x'}]);n.step(2);n.key('espada',1);n.step(1);assert(n.B.talking(n.s),'conteúdo futuro entra por aqui');});
+ for(let i=0;i<60;i++){B.feed(s,DT,hold);s.passo(DT);}assert.equal(B.status(s).stage,'settle');assert.equal(talks(),1);B.feed(s,DT,none);b.key('espada',0);b.step(3);assert.equal(B.status(s).stage,'free');assert(!B.locked(s));press();assert.equal(talks(),2);assert.equal(b.music.length,start,'a música não recomeça');});
 
 section('portais',()=>{for(const i of [0,1]){const b=direct('&bmRefugePortals=2'),{s,M,V}=b,p=R.rooms[2].layout.portals[i];b.free();assert.deepEqual(plain(V.status(s).portals),['sample','sample']);
   b.put(p.x,p.y+60);b.step(60);const far=V.status(s).glow[i];b.put(p.x,p.y+7);b.step(120);assert(V.status(s).glow[i]>far&&V.status(s).glow[1-i]<.05,'só o brilho');assert(!M.transitionActive(s),'aproximar-se não atravessa');

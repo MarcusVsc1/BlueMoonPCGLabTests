@@ -12,19 +12,20 @@ const plans={
  2:{plates:[plate(12,13,20,17,1),mirror(plate(12,13,20,17,1)),plate(12,22,41,32,3)],bridges:[plate(15,18,17,21),mirror(plate(15,18,17,21))],aion:26,portals:[[264,13],[600,13]]},
  1:{plates:[plate(21,13,32,17,1),plate(12,22,41,32,3)],bridges:[plate(25,18,28,21)],aion:26,portals:[[432,13]]}
 };
-/* grid: 0 void, 1 platform, 2 bridge. solid: bases standing on the floor. half: half width in cells of the base of a portal, whose
+/* aion: whether Aion is here; without him only his place remains.
+ * grid: 0 void, 1 platform, 2 bridge. solid: bases standing on the floor. half: half width in cells of the base of a portal, whose
  * middle stays open. Points in world px; y of a portal is its base line. */
-function layout(plan,half=2){const grid=Array.from({length:ROWS},()=>Array(COLS).fill(0)),solid=new Set();
+function layout(plan,half=2,aion=true){const grid=Array.from({length:ROWS},()=>Array(COLS).fill(0)),solid=new Set();
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)grid[y][x]=plan.plates.some(q=>inside(q,x,y))?1:plan.bridges.some(q=>inside(q,x,y))?2:0;
  const portals=plan.portals.map(([x,row])=>{const col=x/CELL;for(let k=Math.floor(col-half);k<Math.ceil(col+half);k++)if(Math.abs((k+.5)*CELL-x)>CELL)solid.add(row*COLS+k);return {x,y:(row+1)*CELL};});
- for(const x of [26,27])solid.add(plan.aion*COLS+x);
+ if(aion)for(const x of [26,27])solid.add(plan.aion*COLS+x);
  return {plates:plan.plates,bridges:plan.bridges,grid,solid,portals,aion:{x:W/2,y:(plan.aion+1)*CELL-2},start:{x:W/2,y:31*CELL+8}};}
 const walkable=(l,x,y)=>!!l.grid[y]?.[x]&&!l.solid.has(y*COLS+x);
 const matrix=l=>l.grid.map((r,y)=>r.map((_,x)=>walkable(l,x,y)?0:VOID));
 const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
 /* The room as the phases mount it: same fields of the other fixed rooms, with its own cell size. */
-const room=n=>{const l=layout(plans[n]);return {id:'astral-refuge-'+n,role:'interlude',size:CELL,columns:COLS,lines:ROWS,matrix:matrix(l),start:l.start,layout:l};};
-const rooms=freeze({1:room(1),2:room(2)});
+const room=(n,aion)=>{const l=layout(plans[n],2,aion);return {id:'astral-refuge-'+n+(aion?'':'-alone'),role:'interlude',aion,size:CELL,columns:COLS,lines:ROWS,matrix:matrix(l),start:l.start,layout:l};};
+const rooms=freeze({1:room(1,true),2:room(2,true)}),alone=freeze({1:room(1,false),2:room(2,false)});
 
 /* ---- areas ---- measured at the feet of Lyra. */
 // Aion: in front and beside, a step away from the base; never from behind.
@@ -61,4 +62,4 @@ const seal=t=>({angle:t*Math.PI*2/40,alpha:.55+.07*Math.sin(t*1.1)}); // one tur
 const star=(i,t)=>{let x=hash(i*7.3)*860,y=hash(i*3.7+2)*270;if(Math.hypot(x-430,y-183)<150){x=x<430?x-190:x+190;}return {x:Math.round(x),y:Math.round(y),alpha:.25+.55*(.5+.5*Math.sin(t*(.5+hash(i)*.7)+i*2.4))};};
 const mote=(i,t)=>{const life=9+hash(i*5.1)*8,p=(t/life+hash(i*2.9))%1;return {x:90+hash(i*9.7)*680+Math.sin(t*.35+i)*10,y:300+hash(i*4.3)*300-p*70,alpha:Math.sin(p*Math.PI)*.6};};
 const drift=(i,t,span,w)=>((hash(i*6.1)*span+t*(2.5+hash(i*1.7)*3))%span)-w;
-return Object.freeze({CELL,COLS,ROWS,W,H,CAMERA,VOID,TALK,DEPTH,plate,mirror,plans,layout,walkable,matrix,rooms,near,crossing,approach,quadrant,hash,blob,puffs,rock,levitation,seal,star,mote,drift});});
+return Object.freeze({CELL,COLS,ROWS,W,H,CAMERA,VOID,TALK,DEPTH,plate,mirror,plans,layout,walkable,matrix,rooms,alone,near,crossing,approach,quadrant,hash,blob,puffs,rock,levitation,seal,star,mote,drift});});
