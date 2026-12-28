@@ -2,8 +2,14 @@
 globalThis.BMAdventureConsumableScenario = (() => {
     function mount(scene, search) {
         const variant = new URLSearchParams(search).get('bmAdventureConsumables');
-        if (!['demo', 'limit'].includes(variant) || !scene._bmAdventure.preparationFlow) return;
+        if (!['demo', 'limit', 'keys'].includes(variant) || !scene._bmAdventure.preparationFlow) return;
         const items = BMAdventureConsumables;
+        // Duas chaves que sobram e uma poção de cada: o que fica e o que sai ao concluir a fase.
+        if (variant === 'keys') {
+            for (const item of [scene.gamer.criarChave(0, 0, 0), items.createPickup('hp-potion', 0, 0), scene.gamer.criarChave(0, 0, 4), items.createPickup('mana-potion', 0, 0)]) scene.inventory.add(item);
+            scene.inventoryHUD.inventoryChanged();
+            return;
+        }
         if (variant === 'limit') {
             for (let i = 1; i < items.stackLimit; i++) {
                 scene.inventory.add(items.createPickup('hp-potion', 0, 0));

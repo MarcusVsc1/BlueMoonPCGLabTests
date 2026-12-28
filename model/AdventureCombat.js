@@ -8,22 +8,24 @@
  function lootState(scene){const run=scene._bmAdventure;let state=lootSessions.get(run);if(!state){let n=2166136261;for(const c of 'loot:'+String(run.seed??2026)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}state={n,claimed:new WeakSet()};lootSessions.set(run,state);}return state;}
  const money=()=>typeof module==='object'&&module.exports?require('./AdventureMoney'):globalThis.BMAdventureMoney;
  const lootRank=e=>!e?.props?.summoned&&(e?._bmAdventureVariantClassification??e?._bmAdventureVariantReward?.classification)==='elite'?'elite':'common';
- // One exclusive roll per definitive death; common enemies never yield mana hearts.
+ // One exclusive roll per definitive death; common enemies never yield mana hearts. Elites always yield money.
  function lootKind(u,enemy=null){if(!Number.isFinite(u)||u<0||u>=1)throw new RangeError('Sorteio de loot inválido');const E=money().economy;
-  if(lootRank(enemy)==='elite')return u<E.eliteChance.money?'money':u<E.eliteChance.money+E.eliteChance['hp-potion']?'hp-potion':'mana-potion';
+  if(lootRank(enemy)==='elite')return 'money';
   const heart=(enemy?.props?.summoned?null:enemy?._bmAdventureVariantReward?.heartChance)??config.heartChance;return u<heart?'heart':u<heart+E.commonMoneyChance?'money':null;}
+ // Elite only, on top of the money: at most one potion.
+ function elitePotion(u){if(!Number.isFinite(u)||u<0||u>=1)throw new RangeError('Sorteio de loot inválido');const C=money().economy.elitePotionChance;return u<C['hp-potion']?'hp-potion':u<C['hp-potion']+C['mana-potion']?'mana-potion':null;}
  function queueLoot(scene,enemy){if(!active(scene)||!enemy||enemy.vidas!==0||enemy.drop!=null||enemy.props?.summoned||enemy.props?.bmAbyssEnemy||enemy.props?.bmProjectileGuard)return null;
   const state=lootState(scene);if(state.claimed.has(enemy))return null;state.claimed.add(enemy);
   const next=()=>(state.n=(Math.imul(state.n,1664525)+1013904223)>>>0)/4294967296;
-  const kind=lootKind(next(),enemy);if(!kind)return null;
+  const elite=lootRank(enemy)==='elite',kind=elite?'money':lootKind(next(),enemy);if(!kind)return null;
   const stage=scene.estagio,run=scene._bmAdventure,x=enemy.x,y=enemy.y;let ticks=60,done=false;
-  const value=kind==='money'?money().rollValue(lootRank(enemy),(run.phaseIndex??0)+1,next()):0;
+  const value=kind==='money'?money().rollValue(lootRank(enemy),(run.phaseIndex??0)+1,next()):0,extra=elite?elitePotion(next()):kind==='money'?null:kind;
   const event=()=>{if(done)return;if(--ticks>0)return;done=true;const i=stage.eventos.indexOf(event);if(i>=0)stage.eventos.splice(i,1);
    if(!active(scene)||scene._bmAdventure!==run||scene.estagio!==stage)return;
     // Money is only scattered here; the balance changes when Lyra collects the coins.
-    if(kind==='money'){money().drop(scene,value,{x,y});return;}
-    const item=kind==='heart'?scene.gamer.criarPoder(kind,x/32,y/32):globalThis.BMAdventureConsumables.createPickup(kind,0,0);
-    item.x=x;item.y=y;item._bmAdventureLoot=true;globalThis.BMAdventureRewardRuntime?.tagDrop(scene,item,kind);stage.sprites.push(item);scene.incluirInimigos();
+    if(kind==='money'){money().drop(scene,value,{x,y});if(!extra)return;}
+    const item=extra==='heart'?scene.gamer.criarPoder(extra,x/32,y/32):globalThis.BMAdventureConsumables.createPickup(extra,0,0);
+    item.x=x;item.y=y;item._bmAdventureLoot=true;globalThis.BMAdventureRewardRuntime?.tagDrop(scene,item,extra);stage.sprites.push(item);scene.incluirInimigos();
   };stage.eventos.push(event);return kind;
  }
  function rng(scene){const run=scene._bmAdventure;let n=sessions.get(run);if(n===undefined){n=2166136261;for(const c of String(run.seed??2026)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}}n=(Math.imul(n,1664525)+1013904223)>>>0;sessions.set(run,n);return n/4294967296;}
@@ -108,5 +110,5 @@
    numbers.emit(scene,scene.pc,amount,'heal');
    return amount;
   }
-  return Object.freeze({config,active,roll,initialize,spawnExperimentalEnemies,createEnemy,removeEnemy,sync,speed,swordInterval,magicCooldown,hitEnemy,eruptionHit,tickEffects,prepareShot,projectileImpact,contact,ogreImpact,projectile,trap,fall,mimicContact,heal,restoreHealth,recoverMana,lootKind,queueLoot,settleSkeletonDeath,settleBoss});
+  return Object.freeze({config,active,roll,initialize,spawnExperimentalEnemies,createEnemy,removeEnemy,sync,speed,swordInterval,magicCooldown,hitEnemy,eruptionHit,tickEffects,prepareShot,projectileImpact,contact,ogreImpact,projectile,trap,fall,mimicContact,heal,restoreHealth,recoverMana,lootKind,elitePotion,queueLoot,settleSkeletonDeath,settleBoss});
 });

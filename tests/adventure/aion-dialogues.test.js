@@ -21,7 +21,7 @@ function boot(d=disk(),{extra='',via=''}={}){const c=load(3,12,false,'bmAdventur
   // Confirma até a conversa sair da tela.
   read(){b.tick();const talk=()=>b.B.talking(s);assert(talk());for(let i=0;i<400&&talk();i++)b.tap('confirm');assert(!talk());b.tick(3);},skip(){b.tick(20);b.tap('back');for(let i=0;i<30&&b.B.talking(s);i++)b.tick();b.tick(3);},
   walk(){for(let i=0;i<300&&!b.B.talking(s);i++)b.tick();},refuge(){b.arrive();b.appear();if(b.phase()==='approach'){b.walk();b.read();}b.tick(2);},
-  act(n=1){b.input.comandos.espada.valor=1;b.tick(n);b.input.comandos.espada.valor=0;b.tick(2);},menu(){b.put(432,455);b.act();assert.equal(b.phase(),'menu');},
+  act(n=1){b.input.comandos.espada.valor=1;b.tick(n);b.input.comandos.espada.valor=0;b.tick(2);},menu(){b.put(432,455);b.act();assert.equal(b.phase(),'menu');b.tap('down');b.tap('down');assert.equal(b.T.status(s).choice,2,'Conversar');},
   // Uma conversa inteira, a partir do menu: o id contado, ou null na frase de encerramento.
   talk(){assert.equal(b.phase(),'menu');b.tap('confirm');const id=b.on();b.read();assert.equal(b.phase(),'menu');return id;},
   again(){const r=s._bmAdventure;r.phaseIndex++;s.map=Object.create(s.map);b.V.enter(s);for(let i=0;i<90;i++)b.V.step(s,DT,false);},facts:()=>b.T.facts(s),partida:()=>plain(b.A.partida(s))};
@@ -82,10 +82,10 @@ section('E interrupção',()=>{const b=boot(),{s,A,d}=b;b.arrive();b.appear();b.
  // Reinício no meio da conversa.
  const q=boot();q.arrive();q.appear();q.walk();q.P.restart(q.s);q.tick(5);assert(!q.B.modal(q.s));assert.equal(saved(q.d).dialogues.D01,undefined);});
 
-section('F menu e limite',()=>{const b=boot(disk({[KEY]:known(4,'D02')})),{s,A,B,T}=b;b.refuge();assert.equal(b.phase(),'idle');assert.deepEqual(plain(T.status(s).options),['Conversar','Sair']);
+section('F menu e limite',()=>{const b=boot(disk({[KEY]:known(4,'D02')})),{s,A,B,T}=b;b.refuge();assert.equal(b.phase(),'idle');assert.deepEqual(plain(T.status(s).options),['Comprar','Aprimorar equipamento','Conversar','Sair']);
  b.put(300,450);b.act();assert.equal(b.phase(),'idle','longe');b.put(432,455);b.input.comandos.espada.valor=1;b.hold('confirm');b.tick(120);assert.equal(b.phase(),'menu','o botão que abriu não confirma');b.hold('confirm',false);b.input.comandos.espada.valor=0;b.tick(2);
  const at=[s.pc.x,s.pc.y],life=[s.pc.vidas,s.pc.mana,b.c.BMAdventureMoney.balance(s),plain(b.c.BMAdventureProgression.snapshot(s))];b.input.comandos.cima.valor=1;b.tick(20);b.input.comandos.cima.valor=0;assert.deepEqual([s.pc.x,s.pc.y],at,'parada no menu');
- b.tap('down');assert.equal(T.status(s).choice,1);b.tap('down');assert.equal(T.status(s).choice,0);b.tap('up');b.tap('confirm');assert.equal(b.phase(),'idle','Sair');b.tick(3);assert(!B.locked(s));assert.equal(s.spritesT.length,0);
+ b.tap('down');assert.equal(T.status(s).choice,1);for(let i=0;i<3;i++)b.tap('down');assert.equal(T.status(s).choice,0);b.tap('up');assert.equal(T.status(s).choice,3);b.tap('confirm');assert.equal(b.phase(),'idle','Sair');b.tick(3);assert(!B.locked(s));assert.equal(s.spritesT.length,0);
  b.menu();b.tap('back');assert.equal(b.phase(),'idle','cancelar');b.tick(3);assert(b.sounds.includes('bmMenuCursor')&&b.sounds.includes('bmMenuDecision'));
  b.menu();const told=[b.talk()];b.tap('back');b.put(700,470);b.tick(60);b.menu();told.push(b.talk());assert.equal(b.partida().visit.talks,2,'fechar, afastar-se e voltar não reinicia');
  s.paused=true;s.paused=false;told.push(b.talk());assert.equal(new Set(told).size,3);assert(told.every(id=>TALKS.includes(id)));const text=b.d.m.get(KEY);
@@ -93,6 +93,12 @@ section('F menu e limite',()=>{const b=boot(disk({[KEY]:known(4,'D02')})),{s,A,B
  for(const id of told)assert.equal(A.presented(s,id),1);
  // Nova visita: limite próprio, e o que já foi ouvido só volta depois dos inéditos.
  b.tap('back');b.again();b.tick(2);assert.deepEqual(b.partida().visit,{told:[],talks:0});assert.deepEqual(b.partida().told,told);b.menu();const more=[b.talk(),b.talk(),b.talk()];assert.equal(b.talk(),null);assert(more.every(id=>!told.includes(id)));});
+
+section('F2 direção',()=>{const b=boot(disk({[KEY]:known(4,'D02')})),{s,V}=b,a={x:432,y:426};b.refuge();
+ // Abre só voltada para Aion: 0 baixo, 1 esquerda, 2 direita, 3 cima. O botão não a gira.
+ const opens=(x,y)=>[0,1,2,3].filter(d=>{b.put(x,y);s.pc.direcao=d;b.act();const on=b.phase()==='menu';assert.equal(s.pc.direcao,d,'sem giro');assert.equal(V.status(s).talk.phase,on?'menu':'idle');if(on){b.tap('back');b.tick(3);}return on;}),at=V.status(s);assert(at.aion);
+ for(const x of [424,432,440])assert.deepEqual(opens(x,455),[3],'à frente '+x);for(const y of [416,422,430]){assert.deepEqual(opens(a.x-32,y),[2],'à esquerda');assert.deepEqual(opens(a.x+32,y),[1],'à direita');}
+ assert.deepEqual(opens(a.x-28,446),[2,3],'na diagonal, as duas');assert.deepEqual(opens(a.x,390),[],'atrás');assert.deepEqual(opens(300,450),[],'longe');});
 
 section('G esgotamento e repetição',()=>{const b=boot(disk(),{extra:'&bmBoss=interlude&bmAionMemory=repetidos'}),{s,A}=b;b.refuge();b.A.diagnostics.exhaust(s,ids(D.voluntary(b.facts())).slice(1));b.menu();const id=b.talk();assert(TALKS.includes(id));assert.equal(A.presented(s,id),2,'repetido em outra visita');assert.equal(b.talk(),null,'menos de três');assert.equal(b.partida().visit.talks,1);
  // D08 e depois D10, na mesma Partida; D13 com dois portais.

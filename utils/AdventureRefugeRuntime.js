@@ -42,7 +42,7 @@ function step(s,dt,busy){const st=state(s);if(!st)return null;st.clock+=dt;st.t+
  // Only a new press counts: what was already down on arrival, or during a conversation, does nothing until it is up.
  const held=typeof input!=='undefined'&&!!input.comandos?.espada?.valor,edge=held&&!st.held;st.held=held||busy;
  if(st.stage==='arrive'){if(st.t>=ARRIVE){st.stage='free';if(st.aion){root.BMAdventureAionRuntime?.encounter(s);Talk.arrived(s);}}return null;}
- if(!st.aion)return null;if(edge&&!busy&&!Talk.busy(s)&&R.near(st.layout,s.pc)){st.talks++;Talk.menu(s);}return Talk.step(s,dt);}
+ if(!st.aion)return null;if(edge&&!busy&&!Talk.busy(s)&&R.near(st.layout,s.pc)&&R.facing(st.layout,s.pc)){st.talks++;Talk.menu(s);}return Talk.step(s,dt);}
 
 /* ---- drawing ---- around the characters that the scene draws. */
 const now=()=>root.performance?.now?.()??0;

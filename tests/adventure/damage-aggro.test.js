@@ -47,7 +47,7 @@ const report=vm.runInContext(`(()=>{
     }
 
     // A real roster enemy, hit from across the room, walks toward Lyra.
-    {reset();place(1,row);const e=roster.find(v=>v.props.modelo!=='escudeiro')??roster[0];Object.assign(e,{x:(width-2+.5)*z,y:(row+.5)*z,vidas:500,maxVidas:500,provocou:false});C.sync(e,s.map);
+    {reset();place(1,row);const e=roster.find(v=>v.props.modelo!=='escudeiro'&&v._bmAdventureEnemyKind!=='necromante')??roster[0];Object.assign(e,{x:(width-2+.5)*z,y:(row+.5)*z,vidas:500,maxVidas:500,provocou:false});C.sync(e,s.map);
     s.estagio.sprites.push(e);s.incluirInimigos();const d0=distance(e);shoot(RIGHT);for(let i=0;i<200&&e.vidas===500;i++)frame();for(let i=0;i<120;i++)frame();
     assert(e.vidas<500&&e.provocou&&d0-distance(e)>5,'real enemy did not approach '+Math.round(d0-distance(e)));out.roster={approached:Math.round(d0-distance(e)),tiles:Math.round(d0/z)};}
 

@@ -18,7 +18,7 @@
     function createBase(cfg){
         if(cfg.seed==null)throw Error('Seed explicita obrigatoria');
         const seed=String(cfg.seed),explicit=cfg.explicit||null,graphMode=cfg.graphMode,linear=graphMode==='linear',profile=Themes.get(cfg.requested)||Themes.get(Themes.first);
-        const t={descriptors:new Map(),seed,algorithm:explicit||'multiregion-refined',profile,difficulty:Themes.difficulty(cfg.difficulty),themed:!linear&&!explicit,budgetMode:cfg.budgetMode||'scaled',graph:linear?null:Graph.generate(seed,graphMode==='legacy'?'legacy':'diverse')};
+        const t={descriptors:new Map(),seed,algorithm:explicit||'multiregion-refined',profile,difficulty:Themes.difficulty(cfg.difficulty),themed:!linear&&!explicit,budgetMode:cfg.budgetMode||'tactical',graph:linear?null:Graph.generate(seed,graphMode==='legacy'?'legacy':'diverse')};
         if(t.themed&&t.graph&&cfg.identityMode!=='legacy')t.identityPlan=Identities.phase(profile.identities,`${seed}:${profile.id}`,0,t.graph.nodes.filter(n=>n.id!==0).map(n=>n.id));
         if(t.identityPlan&&useProceduralEntry(cfg))t.identityPlan=Object.freeze({...t.identityPlan,assignment:Object.freeze({...t.identityPlan.assignment,0:t.identityPlan.dominant})});
         if(t.graph&&useProceduralEntry(cfg)&&graphMode!=='legacy')t.spatialLayout=Layout.build(t.graph,{seed:t.seed,phase:0});

@@ -14,11 +14,14 @@ const approved={'sword-iron':['common',{physicalAttack:8}],'sword-sabre':['commo
 assert.deepEqual(Object.keys(E.catalog).sort(),Object.keys(approved).sort());
 assert.deepEqual(Object.keys(E.rarities),['common','uncommon','rare','epic','legendary']);
 for(const [id,[rarity,base]] of Object.entries(approved))for(let level=0;level<4;level++){
-    const item=E.get(id,level),pct=[100,115,130,145][level];
+    const item=E.get(id,level),pct=[100,125,150,175][level];
     assert.equal(item.rarity,rarity,id);assert.equal(item.level,level);assert.deepEqual(Object.keys(item.bonuses),Object.keys(base),id+' adds no attribute');
     for(const [k,v] of Object.entries(base))assert.equal(item.bonuses[k],['attackSpeed','movementSpeed','cooldownReduction'].includes(k)?v*pct/100:Math.floor((v*pct+50)/100),`${id}+${level} ${k}`);
+    if(level)for(const k of Object.keys(base))assert(item.bonuses[k]>E.get(id,level-1).bonuses[k],`${id}+${level} ${k} ganha`);
 }
-assert.deepEqual([0,1,2,3].map(l=>E.get('sword-iron',l).bonuses.physicalAttack),[8,9,10,12]);
+assert.deepEqual([0,1,2,3].map(l=>E.get('sword-iron',l).bonuses.physicalAttack),[8,10,12,14]);
+// 15K.6, os exemplos aprovados.
+for(const [id,k,v] of [['sword-steel','physicalAttack',[11,14,17,19]],['body-chainmail','physicalDefense',[8,10,12,14]],['body-steel','physicalDefense',[11,14,17,19]],['bracelet-copper','physicalAttack',[5,6,8,9]],['bracelet-strength','physicalAttack',[7,9,11,12]],['boots-leather','movementSpeed',[8,10,12,14]],['boots-wind','movementSpeed',[15,18.75,22.5,26.25]]])assert.deepEqual(E.catalog[id].map(i=>i.bonuses[k]),v,id);
 assert.equal(E.get('sword-iron',4),null);assert.equal(E.get('toString'),null);
 
 const scene=()=>({_bmMode:'adventure',stageIndex:4,_bmAdventure:{stageIndex:4,seed:'7',combatEnabled:true},pc:{vidas:105,maxVidas:105,mana:50,maxMana:50}});
@@ -35,16 +38,16 @@ const offers=E.available(s);assert.deepEqual(offers.map(o=>o.item.id+'+'+o.item.
 assert(offers.every(E.isTestOffer));assert.equal(E.available(s)[0],offers[0],'stable identity');
 const texts=[],noop=()=>{};s.ctx=new Proxy({fillText:t=>texts.push(String(t))},{get:(o,k)=>k in o?o[k]:noop});s.assets={img:()=>null};s.w=860;s.h=640;
 const empty=E.compare(s,offers[1]);assert.equal(empty.current,null);
-assert.deepEqual(empty.changes.map(c=>[c.id,c.before,c.after]),[['hp',105,120],['maxMana',50,67]]);
+assert.deepEqual(empty.changes.map(c=>[c.id,c.before,c.after]),[['hp',105,123],['maxMana',50,71]]);
 assert(UI.draw(s,{offer:offers[1],choice:1}));for(const t of ['Slot vazio','Manto do feiticeiro +3','Incomum • +3','Equipar'])assert(texts.some(x=>x.includes(t)),t);
-assert.deepEqual(E.compare(s,offers[4]).changes.map(c=>c.delta),[4],'same item, other level');
+assert.deepEqual(E.compare(s,offers[4]).changes.map(c=>c.delta),[6],'same item, other level');
 texts.length=0;UI.rows(s.ctx,s,{row:1});assert(texts.filter(t=>t==='Slot vazio').length===3,'three empty rows');
 
 // Capacity grows without healing; replacing never stacks.
-s.pc.vidas=60;s.pc.mana=20;assert(E.replace(s,offers[1]));assert.deepEqual([s.pc.maxVidas,s.pc.vidas,s.pc.maxMana,s.pc.mana],[120,60,67,20]);
+s.pc.vidas=60;s.pc.mana=20;assert(E.replace(s,offers[1]));assert.deepEqual([s.pc.maxVidas,s.pc.vidas,s.pc.maxMana,s.pc.mana],[123,60,71,20]);
 for(const o of offers.slice(0,4))if(o!==offers[1])assert(E.replace(s,o));
-assert.deepEqual(values(s),{hp:120,physicalAttack:29,magicAttack:23,physicalDefense:15,maxMana:77,movementSpeed:105,attackSpeed:117,cooldownReduction:5});
-assert(E.replace(s,offers[4]));assert.deepEqual([values(s).physicalAttack,values(s).attackSpeed],[33,105],'rapier bonuses gone');
+assert.deepEqual(values(s),{hp:123,physicalAttack:29,magicAttack:23,physicalDefense:15,maxMana:81,movementSpeed:105,attackSpeed:117,cooldownReduction:5});
+assert(E.replace(s,offers[4]));assert.deepEqual([values(s).physicalAttack,values(s).attackSpeed],[35,105],'rapier bonuses gone');
 assert.equal(E.snapshot(s).length,4);assert.equal(E.available(s).length,0);
 // Percentages reach the existing formulas.
 assert.equal(M.movement(135,values(s).movementSpeed),141.75);assert.equal(M.attackInterval(.5,values(s).attackSpeed),.5/1.05);assert.equal(M.cooldown(2.5,values(s).cooldownReduction),2.375);

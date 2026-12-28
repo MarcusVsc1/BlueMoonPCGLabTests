@@ -59,7 +59,7 @@
     function shieldDeployment(s){if(!api.active(s))return null;if(pending(s))return null;return Puzzles.forcedDeployment(state(s).planning,index(s),puzzleConfig(s),puzzleDeps,2,i=>placement(s,i));}
     function ogreDeployment(s){if(!api.active(s))return null;if(pending(s))return null;return Puzzles.forcedDeployment(state(s).planning,index(s),puzzleConfig(s),puzzleDeps,3,i=>placement(s,i));}
     function pursuitDeployment(s){if(!api.active(s))return null;if(pending(s))return null;return Puzzles.forcedDeployment(state(s).planning,index(s),puzzleConfig(s),puzzleDeps,4,i=>placement(s,i));}
-    // 13C.3: natural deployment is only active in the tactical profile. Named variants and 'on' remain diagnostic modes.
+    // 15K.4A.2: natural deployment is active in every budgeted profile. Named variants and 'on' remain diagnostic modes.
     function variantDeployment(s){if(!api.active(s))return null;const t=state(s);if(pending(s))return null;if(t.published&&phaseOf(s,index(s))===0)return t.published.variantDeployment;return Puzzles.variantDeployment(t.planning,index(s),puzzleConfig(s),puzzleDeps,i=>placement(s,i));}
     function variantBudget(s,i=index(s)){if(!api.active(s)||api.variantBudgetMode?.()!=='balanced')return null;const record=certified(s,i);if(record)return record.variantBudget;if(pending(s))return null;return Puzzles.variantBudget(state(s).planning,i,puzzleConfig(s),puzzleDeps,variantDeployment(s),id=>placement(s,id));}
     function phaseProfile(s,i){const t=state(s);return phaseOf(s,i)===0&&t.themed?{id:t.profile.id,name:t.profile.name,difficulty:t.difficulty}:null;}
@@ -248,7 +248,7 @@
         // Only the current phase retains visited maps. Projectiles and transient visual effects never travel.
         globalThis.BMAdventureSokoban?.leave(s);
         globalThis.BMAdventureCombatTelemetry?.leave(s);
-        if(phaseChange){globalThis.BMAdventurePhaseStats?.freeze(s);globalThis.BMAdventureRewardRuntime?.closePhase(s);t.published=null;t.workerState='phase-ended';t.spatialLayout=null;t.planning.spatialLayout=null;api.endUltimate(s);api.clearStatus(s,p);Contracts.clearPhase(run);
+        if(phaseChange){globalThis.BMAdventurePhaseStats?.freeze(s);s.inventory?.dropKeys?.(s);/* a phase without a boss has no results to do it */globalThis.BMAdventureRewardRuntime?.closePhase(s);t.published=null;t.workerState='phase-ended';t.spatialLayout=null;t.planning.spatialLayout=null;api.endUltimate(s);api.clearStatus(s,p);Contracts.clearPhase(run);
             // Clear phase-owned obstacle and entitlement state before dropping cached maps.
             const expired=[s.map,...[...t.maps.values()].map(v=>v.stage.mapa)];
             for(const map of expired){globalThis.BMAdventureFunctionalRewardRuntime?.clearMap(map);globalThis.BMAdventureLeverRuntime?.clearMap(map);globalThis.BMAdventureLavaRuntime?.clearMap(map);globalThis.BMAdventureProjectileRuntime?.clearMap(map);}

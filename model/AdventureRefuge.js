@@ -31,6 +31,8 @@ const rooms=freeze({1:room(1,true),2:room(2,true)}),alone=freeze({1:room(1,false
 // Aion: in front and beside, a step away from the base; never from behind.
 const TALK=Object.freeze({x:44,up:12,down:44});
 const near=(l,p)=>Math.abs(p.x-l.aion.x)<=TALK.x&&p.y>=l.aion.y-6-TALK.up&&p.y<=l.aion.y-6+TALK.down;
+/* Lyra looks at Aion: direcao is 0 down, 1 left, 2 right, 3 up. Between two directions, both do: no exact alignment is asked. */
+const facing=(l,p)=>{const dx=l.aion.x-p.x,dy=l.aion.y-6-p.y,ahead=[dy,-dx,dx,-dy][p.direcao],aside=p.direcao===1||p.direcao===2?dy:dx;return ahead>0&&ahead>=Math.abs(aside)/2;};
 // The passage begins inside the arch, past its base line: standing before a portal never crosses it.
 const DEPTH=2;
 const crossing=(g,p)=>Math.abs(p.x-g.x)<=CELL*1.5&&p.y<g.y-DEPTH&&p.y>g.y-CELL;
@@ -62,4 +64,4 @@ const seal=t=>({angle:t*Math.PI*2/40,alpha:.55+.07*Math.sin(t*1.1)}); // one tur
 const star=(i,t)=>{let x=hash(i*7.3)*860,y=hash(i*3.7+2)*270;if(Math.hypot(x-430,y-183)<150){x=x<430?x-190:x+190;}return {x:Math.round(x),y:Math.round(y),alpha:.25+.55*(.5+.5*Math.sin(t*(.5+hash(i)*.7)+i*2.4))};};
 const mote=(i,t)=>{const life=9+hash(i*5.1)*8,p=(t/life+hash(i*2.9))%1;return {x:90+hash(i*9.7)*680+Math.sin(t*.35+i)*10,y:300+hash(i*4.3)*300-p*70,alpha:Math.sin(p*Math.PI)*.6};};
 const drift=(i,t,span,w)=>((hash(i*6.1)*span+t*(2.5+hash(i*1.7)*3))%span)-w;
-return Object.freeze({CELL,COLS,ROWS,W,H,CAMERA,VOID,TALK,DEPTH,plate,mirror,plans,layout,walkable,matrix,rooms,alone,near,crossing,approach,quadrant,hash,blob,puffs,rock,levitation,seal,star,mote,drift});});
+return Object.freeze({CELL,COLS,ROWS,W,H,CAMERA,VOID,TALK,DEPTH,plate,mirror,plans,layout,walkable,matrix,rooms,alone,near,facing,crossing,approach,quadrant,hash,blob,puffs,rock,levitation,seal,star,mote,drift});});

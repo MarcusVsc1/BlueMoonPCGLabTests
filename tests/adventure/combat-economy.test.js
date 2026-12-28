@@ -9,8 +9,13 @@ const elite={props:{tipo:'npc'},_bmAdventureVariantClassification:'elite',_bmAdv
 const count=enemy=>{const n={};for(let i=0;i<10000;i++){const k=C.lootKind((i+.5)/10000,enemy)??'none';n[k]=(n[k]??0)+1;}return n;};
 assert.deepEqual(count(common),{heart:1800,money:4000,none:4200});
 assert.deepEqual(count(variant),{heart:2800,money:4000,none:3200});
-assert.deepEqual(count(elite),{money:8000,'hp-potion':1000,'mana-potion':1000});
-for(const [phase,c,e] of [[1,[1,3],[5,10]],[3,[2,5],[8,16]],[6,[3,9],[15,31]],[9,[6,18],[30,60]]])
+assert.deepEqual(count(elite),{money:10000});
+// 15K.4A.2: one extra roll, 20% / 20% / 60%, exact at the limits.
+{const n={};for(let i=0;i<10000;i++){const k=C.elitePotion((i+.5)/10000)??'none';n[k]=(n[k]??0)+1;}assert.deepEqual(n,{'hp-potion':2000,'mana-potion':2000,none:6000});}
+assert.deepEqual([0,.1999,.2,.3999,.4,.9999].map(C.elitePotion),['hp-potion','hp-potion','mana-potion','mana-potion',null,null]);
+for(const u of [-.1,1,NaN])assert.throws(()=>C.elitePotion(u),RangeError);
+assert.deepEqual([M.rollValue('elite',1,0),M.rollValue('elite',1,1-2**-32)],[15,30]);
+for(const [phase,c,e] of [[1,[1,3],[15,30]],[3,[2,5],[23,47]],[6,[3,9],[46,92]],[9,[6,18],[89,179]]])
     for(const [rank,[min,max]] of [['common',c],['elite',e]]){
         assert.deepEqual(M.valueRange(rank,phase),[min,max],`F${phase} ${rank}`);
         const seen=new Set();for(let i=0;i<1000;i++)seen.add(M.rollValue(rank,phase,(i+.5)/1000));
@@ -31,21 +36,23 @@ const flush=()=>{for(const event of [...s.estagio.eventos])for(let i=0;i<60;i++)
 const pickups=()=>s.estagio.sprites.filter(e=>e._bmAdventureLoot);
 // Kill until every outcome of each rank happened; coins and potions must match the roll.
 for(const [rank,extra,wanted] of [['common',{},['heart','money','none']],['elite',{_bmAdventureVariantClassification:'elite'},['money','hp-potion','mana-potion']]]){
-    const missing=new Set(wanted);
+    const missing=new Set(wanted),isElite=rank==='elite';
     for(let i=0;i<500&&missing.size;i++){
         const e=victim(extra),coins=Money.coins(s).length,items=pickups().length,money=Money.balance(s);
         assert(s.bmResolveEnemyDeath(e));assert.equal(s.bmResolveEnemyDeath(e),false,'one resolution');
         const kind=s.estagio.eventos.length;flush();
         const fresh=Money.coins(s).slice(coins),added=pickups().slice(items);
-        assert(!(fresh.length&&added.length),'exclusive');assert.equal(Money.balance(s),money,'no direct credit');
+        if(isElite){assert(fresh.length,'elite always pays');assert(added.length<=1,'one potion at most');if(added.length)assert(['hp-potion','mana-potion'].includes(added[0].props.consumableId));}
+        else assert(!(fresh.length&&added.length),'exclusive');assert.equal(Money.balance(s),money,'no direct credit');
         if(fresh.length){
             const value=fresh.reduce((n,k)=>n+k.value,0),[min,max]=Money.valueRange(rank,1);
             assert(value>=min&&value<=max,`${rank} value ${value}`);assert.equal(fresh.length,[...Money.decompose(value)].length);
-            missing.delete('money');
-        }else if(added.length){
+            if(!added.length)missing.delete('money');
+        }
+        if(added.length){
             assert.equal(added.length,1);const got=added[0].props.consumableId??added[0].props.modelo;
             assert(wanted.includes(got),got);assert.notEqual(got,'manaHeart');missing.delete(got);
-        }else{assert.equal(kind,0);missing.delete('none');}
+        }else if(!fresh.length){assert.equal(kind,0);missing.delete('none');}
     }
     assert.equal(missing.size,0,rank+' outcomes '+[...missing]);
 }

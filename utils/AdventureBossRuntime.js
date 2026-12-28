@@ -131,7 +131,7 @@ const chest=s=>state(s)?.reward??null;
 
 /* ---- results ---- of the phase, at the gate of the arena. True while they hold Lyra there. */
 function results(s){const st=state(s);if(st?.role!=='arena'||st.results==='closed')return false;if(st.results)return true;st.results='open';
- const S=root.BMAdventurePhaseStats,run=s._bmAdventure;S.freeze(s);freeze(s);root.BMAdventureUltimateRuntime?.suspend(s);
+ const S=root.BMAdventurePhaseStats,run=s._bmAdventure;S.freeze(s);freeze(s);root.BMAdventureUltimateRuntime?.suspend(s);s.inventory.dropKeys(s); // the phase ends here, and its keys with it
  root.BMAdventurePhaseResults.open({phaseIndex:run.phaseIndex,theme:root.BMAdventureDecorationCatalog.forPhase(run.phaseIndex).title,boss:`${C.fullName(st.boss)}, ${st.boss.fallen}`,stats:st.sample?SAMPLE:S.snapshot(s)});start(s,VICTORY,false);return true;}
 // By the main loop instead of the simulation. True when the player goes on; the crossing then follows by itself.
 function resultsStep(s,dt,data){const P=root.BMAdventurePhaseResults;Music.level(s,data.focused?1:.35);if(!P.step(dt,data))return false;state(s).results='closed';return true;}

@@ -72,8 +72,8 @@ section('ultimate carregada',()=>{const b=direct('&bmAdventureUltimate=demo'),{s
 
 section('botão de ação',()=>{const b=direct(),{s,V,B}=b,talks=()=>V.status(s).talks,press=(n=3)=>{b.key('espada',1);b.step(n);b.key('espada',0);b.step(2);};
  b.key('espada',1);b.put(432,450);b.step(90);assert.equal(talks(),0,'comando herdado da entrada');b.key('espada',0);b.step(2);
- b.put(300,450);press();assert.equal(talks(),0,'longe');b.put(432,400);press();assert.equal(talks(),0,'atrás');b.put(470,430);
- b.key('espada',1);b.step(1);assert.equal(talks(),1,'ao lado, sem alinhar');assert(!B.talking(s)&&B.locked(s)&&B.modal(s));assert.equal(V.status(s).talk.phase,'menu');
+ b.put(300,450);press();assert.equal(talks(),0,'longe');b.put(432,400);press();assert.equal(talks(),0,'atrás');b.put(470,430);press();assert.equal(talks(),0,'ao lado, olhando para cima');s.pc.direcao=1;
+ b.key('espada',1);b.step(1);assert.equal(talks(),1,'ao lado, voltada para ele, sem alinhar');assert(!B.talking(s)&&B.locked(s)&&B.modal(s));assert.equal(V.status(s).talk.phase,'menu');
  // Quem abriu o menu não confirma nada, por mais que segure.
  const hold={held:new Set(['confirm']),any:true,focused:true},none={held:new Set(),any:false,focused:true},page=()=>B.modal(s)&&V.status(s).talk.phase!=='idle';for(let i=0;i<240;i++){B.feed(s,DT,hold);s.passo(DT);}assert.equal(V.status(s).talk.phase,'menu','segurar não confirma');
  for(let i=0;i<60;i++){B.feed(s,DT,none);s.passo(DT);}const start=b.music.length;const back={held:new Set(['back']),any:true,focused:true};for(let i=0;i<5&&page();i++){B.feed(s,DT,i?back:none);s.passo(DT);}assert(!page(),'cancelar fecha');

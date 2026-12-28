@@ -17,10 +17,11 @@
     // 15E.2B combat economy. Heart chance stays with the native loot config; chances never scale.
     const economy=Object.freeze({
         commonMoneyChance:.4,
-        eliteChance:Object.freeze({money:.8,'hp-potion':.1,'mana-potion':.1}),
+        // 15K.4A.2: an elite always pays money; this single extra roll may add one potion.
+        elitePotionChance:Object.freeze({'hp-potion':.2,'mana-potion':.2}),
         // 15E.2C: share of optional (non-mandatory) material rewards that become money.
         materialMoneyChance:.3,
-        baseValue:Object.freeze(Object.fromEntries(Object.entries({common:[1,3],elite:[5,10],
+        baseValue:Object.freeze(Object.fromEntries(Object.entries({common:[1,3],elite:[15,30],
             free:[10,20],guarded:[15,25],puzzleSimple:[20,30],puzzleComplex:[30,50]}).map(([k,v])=>[k,Object.freeze(v)]))),
         phaseGrowth:1.25
     });

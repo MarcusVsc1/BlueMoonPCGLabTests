@@ -66,7 +66,7 @@
 
 ## Economia dos combates — 15E.2B (24/12/2026)
 - M (usuário): 15E.2A e refinamentos visuais/sonoros validados manualmente.
-- DD: drop exclusivo por morte definitiva. Comum: coração de HP (18%; variante comum 28%), dinheiro 40%, resto nada; sem coração de Mana. Elite: dinheiro 80%, Poção de HP 10%, Poção de Mana 10%. Valores F1 comum 1–3, elite 5–10; limites × 1,25^(F−1) arredondados; chances não escalam.
+- DD: drop exclusivo por morte definitiva. Comum: coração de HP (18%; variante comum 28%), dinheiro 40%, resto nada; sem coração de Mana. Elite (**substituído na 15K.4A.2**): dinheiro 80%, Poção de HP 10%, Poção de Mana 10%. Valores F1 comum 1–3, elite 5–10; limites × 1,25^(F−1) arredondados; chances não escalam.
 - Implementação: `AdventureMoney.economy` + `lootKind/queueLoot` em `AdventureCombat` (mesmo fluxo de loot, semente própria). Summons e guardas de puzzle continuam sem drop. Substitui a chance de coração azul de inimigo (a recompensa de mapa/puzzle não mudou).
 - CA: `combat-economy.test.js`; Edge headless seed 3 (Worker). P: validação manual.
 
@@ -86,7 +86,7 @@
 - Lacunas: (XP/energia de puzzle: fechada na 15G.2) só a fase 1 é gerada; jogo pelo menu = D1 sem elites; `percentBonuses` sem uso.
 
 ## Catálogo básico — 15E.3C (24/12/2026)
-- Implementado em `model/AdventureEquipment.js`: 24 comuns/incomuns (`catalog`, `get(id,nivel)`), valores +0..+3 escritos (100/115/130/145%; inteiros arredondados, percentuais mantêm decimais), `rarities` (cinco). Base natural nova em `AdventureAttributeMath`. Lyra começa só com `sword-iron`; `snapshot` devolve apenas slots ocupados. Os valores de nível 1 da auditoria acima estão superados.
+- Implementado em `model/AdventureEquipment.js`: 24 comuns/incomuns (`catalog`, `get(id,nivel)`), valores +0..+3 escritos (desde a 15K.6, 100/125/150/175%, antes 100/115/130/145%; inteiros arredondados, percentuais mantêm decimais), `rarities` (cinco). Base natural nova em `AdventureAttributeMath`. Lyra começa só com `sword-iron`; `snapshot` devolve apenas slots ocupados. Os valores de nível 1 da auditoria acima estão superados.
 - Teste: `bmAdventureEquipment=id[.nivel],…` (até 6) ou `=demo` (ofertas antigas + `boots-wind`). Sem distribuição, aquisição de nível ou efeitos.
 - Referência de velocidade: 100% = 135 px/s, o `standardSpd` usado pelos planos/certificados. CA: `equipment-catalog.test.js`. P: validação manual.
 
@@ -257,16 +257,70 @@ Observações da auditoria (não são decisões): padrão 16,7% ambiental e 4,3%
 ## Refúgio Astral (15K.1B, 28/12/2026)
 - DD (usuário): área segura. Espada, magia e Ultimate não executam nada; na exploração, o botão da espada só conversa com Aion, por novo acionamento e de perto (frente ou lados). Portais são por travessia física. Sem recuperação automática; consumíveis e menus funcionam; sem mapa.
 - CA: bloqueio na origem (condições da espada e da magia em `index.html` e `AdventureUltimateRuntime.activate`). Ao entrar, efeitos de estado em Lyra e Ultimate ativa terminam; a carga guardada permanece, pela regra já existente do fim de fase. Chegada de 0,95 s sem controle.
-- CA (15K.3): o botão perto de Aion abre o menu Conversar / Sair (teclado e controle; Esc ou magia cancela), e a conversa volta a ele. O botão que abre não confirma, e nada age até todos subirem. No diálogo automático Lyra anda até Aion na própria velocidade e o menu não abre sozinho. Comprar e Aprimorar serão novas entradas de `OPTIONS` em `AdventureAionTalk`.
+- CA (15K.3): o botão perto de Aion abre o menu Comprar / Aprimorar equipamento / Conversar / Sair (serviços desde a 15K.5 e a 15K.6; teclado e controle; Esc ou magia cancela), e a conversa volta a ele. O botão que abre não confirma, e nada age até todos subirem. No diálogo automático Lyra anda até Aion na própria velocidade e o menu não abre sozinho.
 - CA (15K.3): sem Aion, a sala fica igual, mas sem sprite, sombra, colisão, interação ou encontro, e com o selo apagado e parado.
 - CA: `magical.ogg` em loop toca uma vez por visita e some em 1,2 s ao atravessar; `interlude.ogg` só no prólogo. O consumível aparece por 1,6 s ao trocar ou usar.
 - DD (usuário, 15K.1B.1): a HUD do Refúgio reduz só a informação, nunca o tamanho: retrato, barras, fontes e ouro iguais aos da HUD convencional, em dois painéis, sem a faixa. CA: usa `BMAdventureHUD.vitals` e `purse`; o conjunto fica 6 px acima e à esquerda para livrar o arco esquerdo; o painel do ouro cresce com o valor.
 
-## Economia da F1 — auditoria 15K.4A (28/12/2026, somente leitura)
+## Economia da F1 — auditoria 15K.4A (28/12/2026, somente leitura; **números superados pela 15K.4A.3**)
 - Escopo: 400 seeds padrão e 60 pareadas em seis configurações de URL. Relatório, dados e scripts em `BlueMoon-comparacoes\15K.4A`.
 - CA, regras vigentes: comum 18% coração, 40% ouro (1–3); elite 80% ouro (5–10), 10%/10% poções; coração opcional 30% vira baú de 15–25; puzzle material 30% ouro (20–30 N1–N2, 30–50 N3–N4), mas habilidade e equipamento têm prioridade; arena paga por inimigo e equipamento; Talos e Vesper 40–60 e um incomum. Dificuldade muda a quantidade de inimigos, não o valor. O jogo normal só usa a configuração padrão, logo **sem elites**.
 - CA (medido): fase com 0/1/2 equipamentos 6,8/83,3/10,0%; arena 40,7%; puzzle em ouro em 8% das fases; ao menos uma poção em 19%. Cinco partidas em Node iguais à coleta; Edge headless com HUD, resultados e Refúgio.
 - **Estimativa por modelo, não telemetria** (perfis mínimo / intermediário / completo): saldo mediano 59 / 67 / 80 (P10–P90: 49–68, 54–88, 59–105); antes do chefe 8 / 15 / 30; chefe 86 / 72 / 62% da renda média; categorias de equipamento vazias depois do chefe 2,3 / 1,9 / 1,6. A variação entre seeds vem dos baús opcionais em ouro.
 - CA (achados, não corrigidos): moedas do chefe não recolhidas são perdidas ao sair da arena; o ouro do chefe não segue o crescimento de 25% por fase; a faixa `free` (10–20) não é usada.
 - PROPOSTA, não aprovada: preços como proporção da mediana intermediária: poção 10–15%, melhoria +1 35–45%, comum 45–55%, incomum 80–90%.
-- P (15K.4B): preços, estoque, número de ofertas, ofertas em categorias ocupadas, moedas do chefe não recolhidas, ouro do chefe nas fases seguintes.
+- Tratado na 15K.4B: preços, estoque, número de ofertas, ofertas em categorias ocupadas, moedas do chefe não recolhidas, ouro do chefe nas fases seguintes.
+
+## Elites — auditoria 15K.4A.1 (28/12/2026, somente leitura)
+- CA: sorteio natural (`AdventureElitePlan` + `AdventureEliteDeployment`): 1 elite por fase, em mapa opcional que não bloqueia a saída nem outros mapas; **substitui** um inimigo já colocado (mesmo elenco e custo). Condição em `AdventurePhasePuzzles.variantDeployment`: `budgetMode==='tactical'`. Padrão sem parâmetro: `scaled`. Dificuldade não interfere.
+- CA: política por fase (`eliteFrom`): caveira, morcego e diabinho F1; ogro e escudeiro F2; necromante F3. Só a F1 é gerada, logo os três últimos só aparecem com `bmAdventureBudget=tactical&bmAdventureElite=<espécie>`. `bmAdventureElite` sem `tactical` não faz nada.
+- CA: `tactical` também troca o elenco para as seis espécies com sorteio por sinergia; no padrão, escudeiro e necromante não aparecem nem como comuns. Grafo, puzzles e orçamento-alvo ficam iguais (8 seeds pareadas).
+- CA: a condição é a mesma desde `2be9a1c` (10/12), que criou os elites; nenhum commit posterior os desligou. Não foi encontrada decisão registrada de mantê-los fora do jogo normal nem de ativá-los.
+- CA (medido): elite em 0/20 fases padrão, 19/20 táticas D1, 20/20 táticas D3. HP 2×, dano e defesa 1,5×, XP 2×, ouro 80% e poções 10%/10% funcionam; 19 suítes passam.
+- Decisões tomadas na 15K.4A.2; os itens acima sobre ativação e recompensa descrevem o estado anterior a ela.
+
+## Elites no jogo normal e recompensa — 15K.4A.2 (28/12/2026)
+- DD (usuário): elites naturais na partida do menu; no máximo um por fase, só em mapa opcional que não bloqueia progressão, nunca na arena; `eliteFrom` mantido; substituição direta, sem `balanced`; atributos inalterados.
+- DD: recompensa do elite = **ouro garantido (F1 15–30, ×1,25 por fase) + um único sorteio extra: 20% poção de HP, 20% poção de Mana, 60% nada**. É exceção deliberada à exclusividade das recompensas materiais, só para elites; puzzles e demais fontes seguem exclusivos.
+- DD: o ouro do chefe não recolhido ao sair da arena é perdido (sem coleta automática); o chefe continua sendo a principal fonte de renda.
+- CA: `AdventurePhasePuzzles.variantDeployment` exclui apenas `budgetMode==='fixed'` (antes exigia `tactical`); `bmAdventureElite=off` desliga; forçar espécie continua exigindo `tactical`. `AdventureMoney.economy.elitePotionChance`, `AdventureCombat.elitePotion`. Cache `bmElites=1`.
+- CA (medido): 120 seeds padrão e 30 em D3, todas com exatamente um elite (padrão: morcego 49, diabinho 43, caveira 28); plano idêntico ao anterior fora das marcas de elite; assinatura sync=Worker no Edge (seeds 1, 5, 9).
+- Risco conhecido: o puzzle de canto extra é recusado se remover o elite já escolhido (`enemy-deployment`, regra anterior); não ocorreu nas 150 seeds.
+- M (usuário, 28/12): aprovada. Caveira elite recolorida na seed 1, 18 de ouro. DD: a recoloração original identifica os elites; não acrescentar aura, ícone ou outra marca. P: LibreWolf; auditoria econômica (15K.4A.3).
+- Seis espécies comuns na F1: decidido na 15K.4A.2.1. Medição anterior: `bmAdventureBudget=expanded` já faz isso sem as sinergias do `tactical`: mesmo orçamento e grafo, mas em 40 seeds mudou lava em 7, arena em 2 e puzzle extra em 2; a arena continua com quatro espécies.
+
+## Elenco definitivo da F1 — 15K.4A.2.1 (28/12/2026)
+- DD (usuário): caveira, morcego, diabinho, ogro, escudeiro e necromante comuns desde a F1, com composição tática, também nas arenas opcionais; orçamento, atributos, recompensas e política de elites inalterados; sem elites na arena; variar entre seeds, sem exigir as seis por fase.
+- CA: perfil padrão passou de `scaled` a `tactical` em `AdventurePhasePlanner` (só muda elenco, sorteio ponderado e posicionamento dos pares). `AdventureArenaPlan.roster` usa a mesma ponderação (`AdventureEncounterTactics.choose`, contexto compacto/opcional) sobre os mesmos candidatos. `bmAdventureBudget=scaled` reproduz exatamente o elenco antigo (20/20 seeds). Cache `bmRoster=1`, `bmElites=2`.
+- CA (165 seeds pareadas, D1): inimigos por fase 15,98→15,97; gasto 67,0→66,9; morcego 35%, diabinho 20%, escudeiro 18%, caveira 11%, ogro 9%, necromante 9%; encontros com par tático 18,5→52,9%; arena 40,0→41,8% (escudeiro em 31 e necromante em 8 de 69). Puzzles, lava, abismo, equipamentos e habilidades sem mudança sistemática. Todos certificados; assinatura sync=Worker no Edge (seeds 39 e 59).
+- CA: elite em 163/165 (seeds 6 e 89 sem espécie elegível em mapa opcional válido); nenhuma recusa de puzzle extra por elite.
+- Limite conhecido, não corrigido: dois morcegos + escudeiro + necromante na arena (só D3; seeds 27 e 33 com arena forçada) chegam a 3,8 px em 0,4% das amostras. Separação de inimigos não foi alterada.
+- M (usuário, 28/12): aprovada em runtime. Observação: escudeiro e necromante comuns juntos não mudam de forma expressiva a dinâmica do combate; o resultado é adequado, pois as espécies não foram concebidas para sinergias. DD: não criar sinergias nem alterar o combate por isso. P: LibreWolf.
+
+## Economia da F1 — auditoria atualizada 15K.4A.3 (28/12/2026, somente leitura)
+- DD (usuário): o chefe deve seguir como principal fonte de renda (40–60 na F1), e sua participação alta não é anomalia; perder o ouro do chefe por sair sem coletar é intencional, sem coleta automática; exploração opcional deve compensar, não só em ouro; recompensa material de puzzle continua exclusiva, com o elite como exceção; sem garantia artificial de renda mínima.
+- CA: mesmas 400 seeds da 15K.4A, configuração do menu. Coleta conferida: 400/400 iguais no código antigo e 8/8 partidas completas em Node. Relatório, dados e scripts em `BlueMoon-comparacoes\15K.4A.3`. Perfis são modelos, não telemetria.
+- Saldo P10/P25/mediana/P75/P90: mínimo 49/54/59/64/68; intermediário 58/68/81/93/105; completo 79/88/99/113/127. Mínimo observado 41. O aumento vem dos elites; o elenco é neutro em ouro.
+- Renda média no completo: chefe 50,3 (49%), elite 21,9 (22%), baús 14,7, comuns 12,0, puzzles 1,9. Chefe: 85% no mínimo e 62% no intermediário.
+- Explorar tudo rende até 5 de ouro em 2,2% das seeds (antes 21,5%); ganho mediano 41 (antes 22). Nenhuma seed tem retorno global fraco do mínimo ao completo: sempre ao menos uma habilidade a mais; em média +1 equipamento, +347 XP antes do chefe.
+- Sem nenhuma poção: 99% / 67% / 49% das seeds (antes 100/88/81%). Elites dão 0,39 das 0,67 poções médias do completo. Slots vazios depois do chefe: 2,3 / 1,9 / 1,6.
+- EXP (substituído pelos preços da 15K.4B): poção 8–10, aprimoramento 28–34, comum 34–40, incomum 60–70. Todos pagam até 40; de 55 em diante os perfis se separam.
+- Decidido na 15K.4B, menos o ouro do chefe: preços; se o perfil mínimo deve poder comprar um incomum; número de ofertas e se consideram slot ou construção; estoque de poções; ouro do chefe fora do crescimento de 25% por fase (só importa a partir da F2).
+
+## Loja de Aion — 15K.4B (política) e 15K.5 (implementação), 28/12/2026
+- DD (usuário, 15K.4B): Poção de HP 10, Poção de Mana 10, equipamento comum 35, incomum 60. Por encontro: 3 poções de cada, 2 comuns e 1 incomum, todos +0. Sem renovação, venda, desmontagem, desconto, crédito ou inflação por fase; o preço depende só da raridade; sem raro, épico ou lendário.
+- **Revogado na 15K.6** (preços de aprimoramento da 15K.4B): comum 15 / 30 / 45; incomum 25 / 50 / 75.
+- DD: comprar equipamento é equipar; o anterior é descartado sem compensação; não há inventário de equipamentos. Confirmação "Cancelar" (inicial) / "Comprar e equipar". Oferta esgotada continua visível. Comprar não é conversa. A loja só existe com Aion presente; ao fechar, volta ao menu dele.
+- DD (usuário, 15K.5.1): toda compra de consumível pede confirmação, uma por unidade, com "Cancelar" selecionado; sem compra em lote. CA: janela pequena com item, 1 unidade, preço, saldo e saldo após a compra; volta à lista na mesma oferta.
+- Sorteio, DD (usuário, 28/12): três slots diferentes, peso 1,5 para vazio e 1,0 para ocupado, e as duas exclusões abaixo. CA: o incomum cai em qualquer um dos três. Fora do sorteio: a Espada de ferro (nunca é oferecida no jogo) e o próprio item vestido na chegada (como no baú do chefe). Com dois ou mais slots vazios, três slots diferentes sempre incluem algum vazio.
+- CA, estoque: sorteado uma vez, na chegada ao Refúgio, com fluxo próprio (`seed:fase:aion-shop-v1`), e guardado por Partida e fase.
+- P: validação manual; efeito dos preços no jogo real (15K.7).
+
+## Aprimoramento com Aion — 15K.6 (28/12/2026)
+- DD (usuário): bônus de 100/125/150/175% do valor +0, aditivo; inteiros arredondados, 0,5 para cima; percentuais com decimais. Comum 10 / 20 / 30 (total 60); incomum 20 / 40 / 60 (total 120). **Substitui** os 15% por nível e os preços da 15K.4B. Motivo: comprar um incomum valia mais que aprimorar um comum, e alguns níveis não davam ganho.
+- DD: garantido, sem falha, material, limite por encontro, transferência ou lote; +3 é o máximo. O preço depende só da raridade e do nível. Confirmação por aprimoramento, com "Cancelar" selecionado. O nível fica com o item na Partida e se perde ao substituí-lo, sem compensação. Não é conversa e não mexe no estoque.
+- CA: os 24 itens ganham em todos os atributos em todas as transições; +0 inalterado. Sem cura: os máximos sobem, HP e Mana atuais ficam.
+- CA: só aprimora item do catálogo com níveis. Botas antilava e Lâmina lunar (sem níveis) aparecem como "Não pode ser aprimorado".
+- CA: percentuais fracionários usam vírgula nos menus de personagem, comparação e Aion.
+- M (usuário, 28/12): validada em runtime. P: efeito na economia e no combate (15K.7).
+- DD (usuário, 15K.6.1): falar com Aion pelo botão exige alcance, posição válida (nunca por trás) **e Lyra voltada para ele**; Aion não precisa estar voltado para ela, e nada a gira. Não vale para os diálogos automáticos. CA: `AdventureRefuge.facing`, pela `direcao` de Lyra; na diagonal, servem as duas direções que apontam para ele. P: validação manual.

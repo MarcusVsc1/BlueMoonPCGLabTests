@@ -187,7 +187,7 @@
 
     function ensureAll(t,i,cfg,deps){ensureSokobanPlan(t,i,cfg,deps);ensureMirrorPlan(t,i,cfg,deps);ensureMimicPlan(t,i,cfg,deps);ensureMazePlan(t,i,cfg,deps);ensureSpikePlan(t,i,cfg,deps);}
     function elitePlan(t,i){if(!t.graph||phaseOf(t,i)!==0)return null;if(!t.elitePlan)t.elitePlan=ElitePlan.plan(t.graph,{seed:t.seed,phase:phaseOf(t,i)+1});return t.elitePlan;}
-    function variantDeployment(t,i,cfg,deps,placementFor){const mode=cfg.skeletonMode;if(t.budgetMode!=='tactical'||(mode!=null&&mode!=='natural')||!t.graph||phaseOf(t,i)!==0||cfg.placementMode==='fixed')return null;
+    function variantDeployment(t,i,cfg,deps,placementFor){const mode=cfg.skeletonMode;if(t.budgetMode==='fixed'||(mode!=null&&mode!=='natural')||!t.graph||phaseOf(t,i)!==0||cfg.placementMode==='fixed')return null;
         if(!t.variantDeployment)t.variantDeployment=EliteDeployment.plan(t.graph,{seed:t.seed,phase:phaseOf(t,i)+1,roster:id=>placementFor(id)?.enemies||[],canDeploy:(id,v)=>cfg.variantBudgetMode!=='balanced'||deps.BMAdventureVariantBudget.eligible(placementFor(id),v)});return t.variantDeployment;}
     const variantBudgetCache=new WeakMap();
     function variantBudget(t,i,cfg,deps,deployment,placementFor){if(cfg.variantBudgetMode!=='balanced')return null;const d=deployment?.deployments.find(v=>v.mapId===i);if(!d)return null;const base=placementFor(i);if(!base)return null;let cache=variantBudgetCache.get(t);if(!cache){cache=new WeakMap();variantBudgetCache.set(t,cache);}if(!cache.has(base))cache.set(base,deps.BMAdventureVariantBudget.reconcile(base,EliteDeployment.decorate(base.enemies,deployment,i),d));return cache.get(base);}

@@ -14,7 +14,7 @@ function start(seed){
     vm.runInContext('globalThis.s=cena1;BMAdventureMode.start(s);BMTestEnterDungeon(s);',c);
     return {c,s:c.s,pkg,cfg};
 }
-let arenas=0,alone=0,shared=0,checked=0;
+const kinds=new Set();let arenas=0,alone=0,shared=0,checked=0;
 for(let seed=1;seed<=40;seed++){
     const g=start(seed),{c,s,pkg}=g,R=c.BMAdventureRewardRuntime,plan=R.equipmentPlan(s),rows=R.snapshot(s,{phase:0}).opportunities;
     const own=plan.offers.filter(o=>o.family==='arena');
@@ -22,6 +22,7 @@ for(let seed=1;seed<=40;seed++){
     assert(rows.some(r=>r.category==='skill'),`seed ${seed}: skill minimum`);
     if(!pkg.arena){assert.equal(own.length,0,`seed ${seed}: offer without arena`);continue;}
     arenas++;const a=pkg.arena;
+    for(const e of a.enemies){kinds.add(e.kind);assert(!e.variantId,`seed ${seed}: no elite in the arena`);}
     assert(!a.directed);assert.equal(own.length,1,`seed ${seed}: one equipment per arena`);
     assert.equal(rows.filter(r=>r.family==='arena').length,1);assert.equal(rows.filter(r=>r.map===a.mapId&&r.family==='arena')[0].category,'equipment');
     plan.offers.length>1?shared++:alone++;
@@ -33,5 +34,7 @@ for(let seed=1;seed<=40;seed++){
             assert.throws(()=>c.BMAdventurePlanningProtocol.validatePackage(bad,g.cfg,0),`seed ${seed}: tampered arena`);
     }
 }
+// 15K.4A.2.1: the six common species are eligible for the arena of a normal partida.
+assert.deepEqual([...kinds].sort(),['caveira','diabinho','escudeiro','morcego','necromante','ogro']);
 assert(arenas>=10&&alone>0&&shared>0,`coverage ${arenas}/${alone}/${shared}`);
 console.log(`arena natural: ok (${arenas}/40, alone ${alone}, with puzzle ${shared})`);

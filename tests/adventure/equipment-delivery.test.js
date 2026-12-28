@@ -3,7 +3,8 @@
 const assert=require('node:assert/strict'),path=require('node:path'),vm=require('node:vm');
 const loader=require('../core/game-loader').createLoader(path.resolve(__dirname,'../..'),{preparation:'current',oldLavaWeight:true});
 function game(seed){
-    const c=loader(seed,12,false,'bmAdventurePlanning=sync'),run=code=>vm.runInContext(code,c);
+    // The seeds below were picked with the four-species roster; delivery does not depend on it.
+    const c=loader(seed,12,false,'bmAdventurePlanning=sync&bmAdventureBudget=scaled'),run=code=>vm.runInContext(code,c);
     run('globalThis.s=cena1;BMAdventureMode.start(s);BMTestEnterDungeon(s);');
     const s=c.s,A=c.BMAdventureMode,E=c.BMAdventureEquipment,Menu=c.BMAdventureEquipmentMenu,R=c.BMAdventureRewardRuntime;
     const put=(x,y)=>{s.pc.x=x;s.pc.y=y;s.pc.vidas=s.pc.maxVidas;s.pc.imune=9;};

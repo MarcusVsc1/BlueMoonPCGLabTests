@@ -30,15 +30,17 @@ function region(map,seed){
     return {rect:{...rect},door:{x:door.x,y:door.y},changes};
 }
 // Same species costs and per-map limits as the conventional encounter; species may repeat.
-function roster(target,difficulty,profile,seed){
-    const C=get('AdventureEnemyCatalog'),ids=C.ids(profile),choices=[];
+function roster(target,difficulty,tactical,seed){
+    const C=get('AdventureEnemyCatalog'),ids=C.ids(tactical?'expanded':'classic'),choices=[];
     (function visit(i,spent,list){
         if(i===ids.length){if(list.length>=config.minEnemies)choices.push({spent,list});return;}
         const {cost,maxPerMap}=C.entries[ids[i]];
         for(let n=0;n<=maxPerMap&&list.length+n<=config.maxEnemies&&spent+n*cost<=target;n++)visit(i+1,spent+n*cost,[...list,...Array(n).fill(ids[i])]);
     })(0,0,[]);
     if(!choices.length)return null;
-    const max=Math.max(...choices.map(c=>c.spent)),pool=choices.filter(c=>c.spent>=max-1),pick=pool[hash(seed)%pool.length];
+    const max=Math.max(...choices.map(c=>c.spent)),pool=choices.filter(c=>c.spent>=max-1),draw=hash(seed);
+    // Same tactical preference as an optional compact map, over the same candidates.
+    const pick=tactical?get('AdventureEncounterTactics').choose(pool.map(c=>({...c,roster:c.list})),{size:'compact',role:'optional'},draw).p:pool[draw%pool.length];
     return {spent:pick.spent,enemies:pick.list.map(kind=>({...C.stats(kind,difficulty)}))};
 }
 function place(pkg,cfg){
@@ -51,7 +53,7 @@ function place(pkg,cfg){
     for(const map of free){
         const spot=region(map,seed);if(!spot)continue;
         const reference=map.placement.budget.target,target=Math.ceil(reference*config.budgetRatio);
-        const fight=roster(target,cfg.difficulty,cfg.budgetMode==='tactical'?'expanded':'classic',`${seed}:${map.mapId}:roster`);
+        const fight=roster(target,cfg.difficulty,cfg.budgetMode==='tactical',`${seed}:${map.mapId}:roster`);
         if(!fight)continue;
         return Object.freeze({mapId:map.mapId,...spot,budget:{reference,target,spent:fight.spent},enemies:fight.enemies});
     }

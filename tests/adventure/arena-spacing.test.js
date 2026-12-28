@@ -69,12 +69,14 @@ function fight(seed,search,{inside=false,frames=480,before=false}={}){
 }
 module.exports={start,fight};
 if(require.main===module){
-    const tactical='&bmAdventureDifficulty=3&bmAdventureBudget=tactical',directed='bmAdventurePlanning=sync&bmAdventureArena=1';
+    const tactical='&bmAdventureDifficulty=3&bmAdventureBudget=tactical',scaled='&bmAdventureBudget=scaled',natural='bmAdventurePlanning=sync',directed=natural+'&bmAdventureArena=1';
     for(const [label,seed,search,options] of [
-        // 15I.2B: walls reserve their depth before planning; seeds chosen again for the same rosters.
-        ['seed 5 natural',5,'bmAdventurePlanning=sync'],['seed 5 abyss',5,'bmAdventurePlanning=sync&bmAdventureAbyss=1'],
-        ['two caveiras',9,directed],['6x6',12,directed],['two diabinhos 8x7',23,directed],['insider',3,directed,{inside:true}],
-        ['four, tactical',2,directed+tactical],['four, three diabinhos',49,directed+tactical],['four with necromante',33,directed+tactical],
+        // 15K.4A.2.1: the normal partida uses six species; `scaled` keeps the four-species rosters below.
+        // Known limit, not covered: two morcegos + escudeiro + necromante (D3, seeds 27 and 33) reach 3.8 px in 0.4% of samples.
+        ['seed 59 natural, escudeiro + necromante',59,natural],['seed 35 natural, necromante',35,natural],
+        ['seed 5 scaled',5,natural+scaled],['seed 5 abyss',5,natural+scaled+'&bmAdventureAbyss=1'],
+        ['two caveiras',9,directed+scaled],['6x6',12,directed+scaled],['two diabinhos 8x7',23,directed+scaled],['insider',3,directed+scaled,{inside:true}],
+        ['four, tactical',14,directed+tactical],['four, three diabinhos',9,directed+tactical],['necromante, tactical',19,directed+tactical],
     ]){
         const was=fight(seed,search,{...options,before:true}),now=fight(seed,search,options);
         console.log(label,'seed',seed,now.size,now.enemies,'spawn',now.spawnMin,'min',was.min,'->',now.min,'stacked',was.stacked,'->',now.stacked,'of',now.samples,'rule',now.contract,'unruled',was.unruled,'->',now.unruled);

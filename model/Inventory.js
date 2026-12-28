@@ -132,6 +132,13 @@ class Inventory {
         if (item.onGet) item.onGet();
         return true;
     }
+    // Aventura: as chaves pertencem à fase e ficam nela.
+    dropKeys(scene) {
+        const keys=[...this.consumables.nodes()].filter(node=>node.item.keyId!=null);
+        for (const node of keys) this.consumables.consume(node);
+        if (keys.length) scene.inventoryHUD.inventoryChanged();
+        return keys.length;
+    }
     tryDoor(scene,door,sword) {
         if (this.hidden(door)||scene.toRemove.includes(door)) return false;
         // Uma tentativa por porta por golpe, inclusive enquanto a espada permanece ativa.

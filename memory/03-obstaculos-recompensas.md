@@ -4,6 +4,7 @@
 - DD: lava irregular pode restringir caminho sem impedir passagem ou bloquear rota opcional. Sem bota: dano e lentidão. Bota anti-lava como equipamento; o planejamento prefere apresentar a lava antes da bota e, quando aplicável, deixá-la próxima no grafo; pode vir de puzzle. Ver diretriz de 24/12 abaixo. Fases focadas em lava podem não oferecer bota. VM: overlay de borda transparente sobre lava.png.
 - DD: alavanca e todos os elementos associados no mesmo mapa; evitar backtracking obrigatório. Acionamento por espada, veto de ocupação, persistência na revisita.
 - DD: chave/porta obrigatória ou opcional conforme plano; verificar dependências, alternativas e ausência de bypass. Não exigir habilidade aleatória incontornável.
+- DD (usuário, 15K.5.1): chaves são exclusivas da fase em que foram obtidas; valem entre mapas, revisitas, arena do chefe e pós-vitória, e somem ao concluir a fase, sem compensação nem mensagem. CA: `Inventory.dropKeys`, chamado uma vez em `AdventureBossRuntime.results` (portão de saída da arena, antes da tela) e na troca de fase de `AdventurePhases.swap`, para fases sem chefe.
 
 ## Contrato 14F.3D (CA local)
 - Família define momento da entrega; tipo define adaptador. Espinhos/maze de canto: montagem imediata. Sokoban/espelhos/mímico: resolução nativa. Não criar evento artificial de conclusão por contato com centro.
