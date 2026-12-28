@@ -12,6 +12,10 @@ const BMGameOver = (() => {
     function pad(){return BMControls.menuPad(BMControls.preferred());}
     // BM_INTRO_V1: enquanto o prólogo está na tela, comandos são dele e não há pausa nem simulação.
     function introActive(){return !!globalThis.BMAdventureIntro?.active();}
+    // 15J: the conversation of a boss takes the same buttons, over a scene that keeps running.
+    function talkActive(){return !!globalThis.BMAdventureBossRuntime?.modal(lastScene);}
+    // BM_PHASE_RESULTS_V1: the results of a phase take the buttons and stop the simulation.
+    function resultsActive(){return !!globalThis.BMAdventurePhaseResults?.active();}
     function anyPadHeld(){return connectedPads().some(BMControls.held);}
     // BM_PAUSE_AUDIO_V2: todos os menus usam o pool do AssetsManager.
     const CURSOR_KEY='bmMenuCursor', DECISION_KEY='bmMenuDecision', CURSOR_VOLUME=.65, DECISION_VOLUME=.65, PAUSE_BGM_FACTOR=.35; // BM_MENU_DECISION_V1
@@ -56,13 +60,14 @@ const BMGameOver = (() => {
         if(m.musicStarted)return;
         m.musicStarted=true;
         const a=m.theme;if(!a)return;
-        a.pause();a.src=m.victory?'assets/final.ogg':'assets/gameover.ogg';a.loop=!!m.victory;a.volume=m.volume;
+        a.pause();a.src=m.victory?'assets/final.ogg':m.adventure?'assets/redsnow.ogg':'assets/gameover.ogg';a.loop=!!m.victory;a.volume=m.volume;
         playAudio(a,m.victory?'vitória':'game over');
     }
     // BM_GAMEOVER_V5: interrompe a musica imediatamente, mas conserva o quadro
     // de dano durante a pausa dramatica. Nenhum passo de gameplay e executado.
     function beginDeath(scene){
         if(dying||menu)return;
+        globalThis.BMAdventureAionRuntime?.defeat(scene); // BM_AION_V1: uma vez por morte real, com a causa já registrada
         BMAdventureUltimateRuntime.endPhase(scene);
         const player=scene.pc;
         dying={elapsed:0,hold:Math.max(DEATH_HOLD,Number(player.atingido)||0),themeWasPlaying:!!scene.gamer?.tema&&!scene.gamer.tema.paused&&!scene.gamer.tema.ended};
@@ -111,7 +116,9 @@ const BMGameOver = (() => {
         dying.elapsed=Math.min(duration,dying.elapsed+delta);
     }
     function stopAudio(scene,theme=true,preserveDecision=false){if(theme)scene.gamer?.tema?.pause();const decision=scene.assets?.audios?.[DECISION_KEY];for(const channel of scene.assets?.channels||[]){if(preserveDecision&&decision&&channel.audio.src===decision.src&&channel.fim>=0&&!channel.audio.ended)continue;channel.audio.pause();channel.fim=-1;}for(const a of Object.values(scene.assets?.audios||{}))a.pause?.();}
-    function begin(scene,victory=false,themeWasPlaying=false){if(menu)return;const r=BMRun.snapshot(scene);const adventure=scene._bmMode==='adventure'&&!!scene._bmAdventure;const theme=scene.gamer?.tema;menu={adventure,previousTheme:adventure&&theme?{src:theme.getAttribute?.('src')??theme.src??'',loop:theme.loop,wasPlaying:themeWasPlaying}:null,victory,health:scene.pc.vidas,elapsed:0,choice:0,armed:false,error:null,stats:{option:r?.option,seed:r?.seed,seconds:r?.seconds||0,kills:r?.kills||0,visited:r?.visited||0,total:r?.total||0,cause:r?.cause||'Desconhecida'}};
+    function begin(scene,victory=false,themeWasPlaying=false){if(menu)return;const r=BMRun.snapshot(scene);const adventure=scene._bmMode==='adventure'&&!!scene._bmAdventure;const theme=scene.gamer?.tema;menu={adventure,previousTheme:adventure&&theme&&!globalThis.BMAdventureBossRuntime?.ownsTheme(theme)?{src:theme.getAttribute?.('src')??theme.src??'',loop:theme.loop,wasPlaying:themeWasPlaying}:null,victory,health:scene.pc.vidas,elapsed:0,choice:0,armed:false,error:null,stats:{option:r?.option,seed:r?.seed,seconds:r?.seconds||0,kills:r?.kills||0,visited:r?.visited||0,total:r?.total||0,cause:r?.cause||'Desconhecida',detail:null}};
+        // BM_DEATH_CAUSE_V1: o Aventura não tem _bmRun; sua causa vem do golpe fatal registrado pelo combate.
+        const blow=adventure&&!victory?globalThis.BMAdventureDeathCause?.snapshot(scene):null;if(blow){menu.stats.cause=blow.name;menu.stats.detail=blow.detail??null;}
         globalThis.BMAdventureRewardRuntime?.finish(scene,victory?'victory':'defeat');
         BMRun.finish(scene,victory?'victory':'defeat');DungeonMapSystem.close(scene,scene.map?._bmDungeonMap);scene.pc.vx=scene.pc.vy=0;if(!victory)scene.pc.vidas=0;menu.theme=scene.gamer?.tema;menu.volume=menu.theme?.volume??1;menu.musicStarted=false;stopAudio(scene,false);scene.stageIndex=2;scene.paused=true;lastPad=pad();}
     function restart(scene,retry){
@@ -144,7 +151,7 @@ const BMGameOver = (() => {
             menu.armed=false;
         }
     }
-    addEventListener('keydown',e=>{if(introActive()){if(BMControls.validEvent(e)&&keyboard.has(e.code)){keys.add(e.code);e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)BMAdventureIntro.latch(BMControls.menuKey(e.code));}return;}if(loading){if(BMControls.validEvent(e)&&keyboard.has(e.code)){keys.add(e.code);e.preventDefault();e.stopImmediatePropagation();}return;}if(bindingKey(e)||seedKey(e))return;if(!BMControls.validEvent(e))return;if(keyboard.has(e.code)){keys.add(e.code);if(titleKey(e)||pauseKey(e))return;if(menu||dying){e.preventDefault();e.stopImmediatePropagation();if(menu&&!e.repeat)action(cena1,BMControls.menuKey(e.code));}}},true);
+    addEventListener('keydown',e=>{if(introActive()||resultsActive()||talkActive()){if(BMControls.validEvent(e)&&keyboard.has(e.code)){keys.add(e.code);e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)(introActive()?BMAdventureIntro:resultsActive()?BMAdventurePhaseResults:BMAdventureBossRuntime).latch(BMControls.menuKey(e.code));}return;}if(loading){if(BMControls.validEvent(e)&&keyboard.has(e.code)){keys.add(e.code);e.preventDefault();e.stopImmediatePropagation();}return;}if(bindingKey(e)||seedKey(e))return;if(!BMControls.validEvent(e))return;if(keyboard.has(e.code)){keys.add(e.code);if(titleKey(e)||pauseKey(e))return;if(menu||dying){e.preventDefault();e.stopImmediatePropagation();if(menu&&!e.repeat)action(cena1,BMControls.menuKey(e.code));}}},true);
     addEventListener('keyup',e=>keys.delete(e.code),true);addEventListener('blur',()=>{pauseBlur();if(menu)menu.armed=false;});
     // BM_PAUSE_V1: pausa modal, sem executar Scene.passo ou observe.
     let pausedMenu=null, pauseRelease=null, pauseLast=new Set(), activePad=null, focusLost=false, lastScene=null;
@@ -294,7 +301,7 @@ const BMGameOver = (() => {
         return true;
     }
     function openPause(scene,reason='manual'){
-        if(pausedMenu||pauseRelease||introActive()||!pauseEligible(scene))return false;
+        if(pausedMenu||pauseRelease||introActive()||resultsActive()||talkActive()||!pauseEligible(scene))return false;
         BMAdventureUltimateRuntime.suspend(scene);
         const theme=scene.gamer?.tema;
         pausedMenu={scene,reason,screen:'main',choice:0,armed:false,previousPaused:scene.paused,frame:captureFrame(scene),theme,volume:theme?.volume??1,wasPlaying:!!theme&&!theme.paused&&!theme.ended,exit:null,adventure:BMAdventureMode.active(scene)};
@@ -461,7 +468,7 @@ const BMGameOver = (() => {
         if(pausedMenu||pauseRelease){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!pauseRelease)pauseAction(BMControls.menuKey(e.code));return true;}
         if(BMControls.keyAction(e.code)==='pause'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(lastScene&&DungeonMapSystem.state(lastScene)?.open)&&openPause(lastScene)){e.preventDefault();e.stopImmediatePropagation();return true;}return false;
     }
-    function pauseBlur(){focusLost=true;globalThis.BMAdventureIntro?.blur();keys.clear();neutralize();if(title)title.armed=false;if(pausedMenu)pausedMenu.armed=false;else if(!pauseRelease)openPause(lastScene,'blur');}
+    function pauseBlur(){focusLost=true;globalThis.BMAdventureIntro?.blur();globalThis.BMAdventureBossRuntime?.blur();globalThis.BMAdventurePhaseResults?.blur();keys.clear();neutralize();if(title)title.armed=false;if(pausedMenu)pausedMenu.armed=false;else if(!pauseRelease)openPause(lastScene,'blur');}
     addEventListener('focus',()=>{focusLost=false;});
     if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseBlur();else if(document.hasFocus?.())focusLost=false;});
     function drawVictory(scene){
@@ -506,7 +513,10 @@ const BMGameOver = (() => {
         function text(t,y,size,color=ui.text,font='Georgia'){c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.font=`${size*scale}px ${font}`;c.fillText(t,cx,y*h/640,w*.72);}
         text('G A M E  O V E R',340,38,ui.title);text('A pequena Lyra caiu antes de salvar seu pai...',380,19,ui.muted);
         c.strokeStyle=BMUIMenuRenderer.palette.rowBorder;c.beginPath();c.moveTo(w*.23,h*402/640);c.lineTo(w*.77,h*402/640);c.stroke();
-        if(m.adventure){text('Modo Aventura • Sala experimental',435,17);text('Causa da morte: '+r.cause,474,15,'#b6bfd5','Arial');}else{text(menu.seedMessage||`Seed: ${r.seed??'—'}    •    Fase: ${r.total||'—'} salas    •    →: copiar`,423,17);text(`Tempo: ${time(r.seconds)}    •    Inimigos derrotados: ${r.kills}    •    Salas: ${r.visited}/${r.total}`,450,15,'#b6bfd5','Arial');text(`Causa da morte: ${r.cause}`,474,15,'#b6bfd5','Arial');}
+        if(m.adventure){const label='Causa da morte:',line=label+' '+r.cause;c.font=`${15*scale}px Arial`;
+            // Um chefe traz também o ataque; um nome que não cabe ao lado do rótulo desce para a linha de baixo.
+            const lines=r.detail?[label,r.cause,r.detail]:c.measureText(line).width>w*.72?[label,r.cause]:[line];
+            text('Modo Aventura • Sala experimental',lines.length>1?421:435,17);lines.forEach((t,i)=>text(t,lines.length>1?445+i*18:474,15,'#b6bfd5','Arial'));}else{text(menu.seedMessage||`Seed: ${r.seed??'—'}    •    Fase: ${r.total||'—'} salas    •    →: copiar`,423,17);text(`Tempo: ${time(r.seconds)}    •    Inimigos derrotados: ${r.kills}    •    Salas: ${r.visited}/${r.total}`,450,15,'#b6bfd5','Arial');text(`Causa da morte: ${r.cause}`,474,15,'#b6bfd5','Arial');}
         if(m.elapsed>=1.1){for(let i=0;i<2;i++){const y=h*(493+i*44)/640,hh=37*h/640,bw=w*.53;BMUIMenuRenderer.row(c,{x:cx-bw/2,y,w:bw,h:hh},m.choice===i);text((m.choice===i?'›  ':'')+(m.adventure?['Reiniciar sala experimental','Voltar à seleção de modos'][i]:labels[i]),512+i*44,18,m.choice===i?ui.selected:ui.text);}
         text(m.error||menuHint(),603,14,ui.muted,'Arial');}
     }finally{c.restore();}}
@@ -793,6 +803,16 @@ const BMGameOver = (() => {
             if(menu.armed){for(const k of ['up','down','right','back','confirm'])if(now.has(k)&&!lastPad.has(k)){action(scene,k);break;}}lastPad=now;
             if(menu)draw(scene);return;
         }
+        if(resultsActive()){
+            const g=preferredPad();neutralize();pauseLast=pausePad(g);
+            if(BMAdventureBossRuntime.resultsStep(scene,delta,{pad:BMControls.menuPad(g),focused:!focusLost})){BMAdventureMode.stepPhase(scene);return;}
+            scene.bmRenderFrame();BMAdventureDamageNumbers.beginFrame(scene);BMAdventurePhaseResults.draw(scene);return;
+        }
+        if(!pausedMenu&&!pauseRelease&&talkActive()){
+            const g=preferredPad(),held=new Set([...[...keys].map(code=>BMControls.menuKey(code)),...BMControls.menuPad(g)]);
+            BMAdventureBossRuntime.feed(scene,delta,{held,any:!!keys.size||anyPadHeld(),focused:!focusLost});
+            pauseLast=pausePad(g);scene.passo(delta);return;
+        }
         if(pauseTick(scene,delta))return;
         if(resumeBlocked){if(keys.size||anyPadHeld()){black(scene,1);return;}resumeBlocked=false;}
         if (BMAdventureMode.active(scene) && BMAdventureMode.transitionActive(scene)) { BMAdventureMode.tickTransition(scene,delta); return; }
@@ -804,5 +824,5 @@ const BMGameOver = (() => {
         if(!entryFade&&scene.stageIndex===tutorialStage)BMTutorial.draw(scene,delta);
         if(entryFade){black(scene,1-ease(entryFade.elapsed/FADE_IN));entryFade.elapsed+=delta;if(entryFade.elapsed>FADE_IN)entryFade=null;}
     }
-    return {bootTitle,selectTitleMode,titleActive:()=>!!title,start,prepare,sokoban,kill,fatal,enemyName,projectileName,win,victoryPending:()=>!!dying?.victory||!!menu?.victory,tick,playAudio,setConfirmButton,pauseActive:()=>!!pausedMenu||!!pauseRelease||introActive(),active:()=>introActive()||!!loading||!!title||!!dying||!!menu||!!entryFade||!!pausedMenu||!!pauseRelease};
+    return {bootTitle,selectTitleMode,titleActive:()=>!!title,start,prepare,sokoban,kill,fatal,enemyName,projectileName,win,victoryPending:()=>!!dying?.victory||!!menu?.victory,tick,playAudio,setConfirmButton,pauseActive:()=>!!pausedMenu||!!pauseRelease||introActive()||resultsActive(),active:()=>introActive()||resultsActive()||!!loading||!!title||!!dying||!!menu||!!entryFade||!!pausedMenu||!!pauseRelease};
 })();

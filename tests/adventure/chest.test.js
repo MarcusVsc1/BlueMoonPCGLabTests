@@ -216,12 +216,13 @@ if(require.main===module){
     unit();console.log('ok unit: slide, sound');
     const loadGame=require('../core/game-loader').createLoader(root,{preparation:'current',oldLavaWeight:true});
     const cases=[
-        [18,{revisit:true,expect:[{family:'barriers',color:'red',revisit:true},{map:5,color:'red'}]}],// 15H.5: was 13
-        [1,{expect:[{family:'spikes',color:'red'}]}],
-        [6,{expect:[{family:'projectiles',color:'red'}]}],
+        // 15I.2B: walls reserve their depth before planning; 18, 1, 6 and 51 replaced by 26, 67, 7 and 38 (same contents).
+        [26,{revisit:true,expect:[{family:'barriers',color:'red',revisit:true},{map:4,color:'red'}]}],
+        [67,{expect:[{family:'spikes',color:'red'}]}],
+        [7,{expect:[{family:'projectiles',color:'red'}]}],
         [112,{expect:[{family:'projectiles',color:'red',id:'key:'}]}],// 15H.5: was 20
         [61,{expect:[{map:4,color:'gray',id:'lava-boots'}]}],// 15H.5: was 49
-        [51,{expect:[{map:4,color:'gray',id:'key:'}]}]
+        [38,{expect:[{map:5,color:'gray',id:'key:'}]}]
     ];
     let failed=0;
     for(const [seed,options] of cases){

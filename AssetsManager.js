@@ -164,6 +164,7 @@ const BMAudio = (() => {
             this._paused = true; this._ended = false; this._duration = NaN; this._offset = 0;
             this._started = 0; this._node = null; this._gain = null; this._record = null;
             this._pending = null; this._native = null;
+            this.playbackRate = 1; // effects only: small pitch variations
         }
         get backend() { return this._native ? 'html-audio' : 'web-audio'; }
         get src() { return this._url; }
@@ -248,6 +249,7 @@ const BMAudio = (() => {
         _start(record) {
             const ctx = this._ctx, node = ctx.createBufferSource(), gain = ctx.createGain();
             node.buffer = record.buffer; this._applyLoop(node, record);
+            if (this.playbackRate !== 1) node.playbackRate.value = this.playbackRate;
             this._duration = record.buffer.duration;
             let offset = Math.min(this._offset, this._duration);
             const [start, end] = record.bounds;
@@ -375,7 +377,7 @@ AssetsManager.prototype.loadAudio = function (key, url) {
     */
 }
 
-AssetsManager.prototype.play = function (key, volume = 1) { /* BM_PAUSE_AUDIO_V2 */
+AssetsManager.prototype.play = function (key, volume = 1, rate = 1) { /* BM_PAUSE_AUDIO_V2 */
     const source = this.audios[key];
     if (!source) throw new Error('Chave de audio inválida: '+key+'!');
     const now = Date.now();
@@ -384,6 +386,7 @@ AssetsManager.prototype.play = function (key, volume = 1) { /* BM_PAUSE_AUDIO_V2
         // Nunca reutiliza um canal que ainda esta tocando. A reserva protege play pendente.
         if (channel.fim < 0 || channel.audio.ended || (channel.audio.paused && channel.fim < now)) {
             channel.audio.src = source.src;
+            channel.audio.playbackRate = rate;
             BMSettings.effect(channel.audio,volume);
             channel.fim = now + duration;
             BMGameOver.playAudio(channel.audio, key);

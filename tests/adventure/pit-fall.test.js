@@ -45,8 +45,9 @@ function fall(g,label){
     assert.fail(label+': no reachable hole');
 }
 // 15H.5: seed 2 no longer publishes the local lever after the level draw; replaced by 6.
-const cases=[['lever',6,''],['projectiles',6,''],['projectiles-passage',1,'']];
-for(const [level,corner,passage] of [[2,6,1],[3,32,23],[4,9,37]])for(const [family,seed] of [['projectiles',corner],['projectiles-passage',passage]])
+// 15I.2B: walls reserve their depth before planning; shooter seeds chosen again (rooms with holes, same levels).
+const cases=[['lever',6,''],['projectiles',21,''],['projectiles-passage',13,'']];
+for(const [level,corner,passage] of [[2,3,1],[3,7,23],[4,9,1]])for(const [family,seed] of [['projectiles',corner],['projectiles-passage',passage]])
     cases.push([family,seed,`&bmAdventureTheme=fortaleza&bmAdventureDifficulty=3&bmAdventureBudget=tactical&bmAdventurePuzzle=distributed&bmAdventurePuzzleBudget=3&bmAdventurePuzzleLevel=${level}`]);
 for(const [family,seed,extra] of cases){
     const g=start(seed,extra),{pkg,s}=g,entry=[...pkg.puzzles.registry.entries,...(pkg.extraPuzzle?.entry?[pkg.extraPuzzle.entry]:[])].find(e=>e.family===family);

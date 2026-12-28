@@ -11,7 +11,8 @@ function start(seed,query=''){
 assert(start(263).pkg,'seed 263 plans');
 // 15H.4B: the N1 board changed; seed 28 replaced by 44 (boots again on a permanent wall of the solved board).
 // 15H.5: the level draw changed seed 44; replaced by 822 (same kind of board, rare: 6 seeds in 1600).
-const {c,s,pkg,run}=start(822,'&bmAdventureDifficulty=3&bmAdventureBudget=tactical');
+// 15I.2B: walls reserve their depth before planning; same kind of board now taken from the directed optional lava, where it is common.
+const {c,s,pkg,run}=start(2,'&bmAdventureDifficulty=3&bmAdventureBudget=tactical&bmAdventurePuzzle=distributed&bmAdventurePuzzleBudget=3&bmAdventureLava=reward-optional');
 const A=c.BMAdventureMode,E=c.BMAdventureEquipment,C=run('CollisionSystem');
 const env=pkg.environment??pkg.joint.environment,{boots,terrains}=env.plan,wet=terrains[0];
 const record=id=>pkg.maps.find(m=>m.mapId===id);

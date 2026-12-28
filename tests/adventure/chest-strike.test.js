@@ -160,7 +160,8 @@ for(const [level,model,seed] of [[1,'cross',7],[1,'cross',3],[1,'cross',6],[1,'s
         const r=spikeCase(level,model,seed,fps,speed),name=`spikes N${level} ${model} seed ${seed} ${fps}fps x${speed}`;
         report.push([name,r]);
     }
-for(const [level,seed] of [[1,3],[2,3],[1,23],[2,6]])for(const fps of [60,30])report.push([`projectiles N${level} seed ${seed} ${fps}fps`,projectileCase(level,seed,fps)]);
+// 15I.2B: walls reserve their depth before planning; N1 seed 3 replaced by 7.
+for(const [level,seed] of [[1,7],[2,3],[1,23],[2,6]])for(const fps of [60,30])report.push([`projectiles N${level} seed ${seed} ${fps}fps`,projectileCase(level,seed,fps)]);
 if(process.env.BM_REPORT)for(const [name,r] of report)console.log(name,JSON.stringify(r));
 for(const [name,r] of report){
     assert.equal(r.status,'planned',name);assert.equal(r.struck,true,name+' strike');assert.equal(r.hurt,0,name+' damage');

@@ -47,7 +47,8 @@ console.log('boots',run(9,`
 `));
 
 // Other spike categories: material rewards also start inside a chest, one per planned unit.
-for(const [seed,category] of [[1,'skill'],[59,'consumable']])console.log(category,run(seed,`
+// 15I.2B: the wall reserve changed what seeds 1, 59 and 15 plan; replaced by 67, 122 and 44 (same categories and links).
+for(const [seed,category] of [[67,'skill'],[122,'consumable']])console.log(category,run(seed,`
  const e=entry('spikes'),planned=opp(e);assert.equal(planned[0].category,'${category}');
  go(e.mapId);frames(2);const items=BMAdventureSpikeRuntime.reward(s).items;
  assert.equal(items.length,planned.reduce((n,o)=>n+o.quantity,0),'planned vs mounted');
@@ -77,7 +78,7 @@ console.log('free',run(17,`
 
 // Mimic: nothing before solving; the real replay releases the boots.
 // 15H.5: seed 2 changed composition with the level draw; replaced by 15 (mimic releases the boots).
-console.log('mimic',run(15,`
+console.log('mimic',run(44,`
  const b=BMAdventureFunctionalDependencies.bindings(pkg).find(v=>v.kind==='boots');assert.equal(b.family,'mimic');
  go(b.sourceMap);frames(2);unseen();assert.equal(boots().length,0,'released before solving');
  const rec=BMAdventureMimicRuntime.record(s),plan=BMAdventurePhases.activeMimicPlan(s),native=BMMimicDungeonRuntime.getGame(rec);

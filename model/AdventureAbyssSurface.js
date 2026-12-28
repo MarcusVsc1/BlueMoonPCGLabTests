@@ -69,12 +69,12 @@
             return d;
         }
         const CORNERS=[[-1,-1],[1,-1],[1,1],[-1,1]]; // diagonal directions
-        function paint(ctx,img,art){
+        function paint(ctx,img,art,ground){
             const doc=ctx.canvas?.ownerDocument||root.document,w=rect.w*Z,h=rect.h*Z,out=canvas(doc,w,h),c=out.getContext('2d');
             try{
                 const {solid,W,H}=mask(inset+BITE),tiles=new Map(),scratch=canvas(doc,Z,Z).getContext('2d',{willReadFrequently:true});
                 const read=(source,sx,sy,size)=>{scratch.clearRect(0,0,Z,Z);scratch.drawImage(source,sx,sy,size,size,0,0,Z,Z);return scratch.getImageData(0,0,Z,Z).data;};
-                const floorPixels=read(img,96,288,48),image=c.createImageData(w,h),data=image.data;
+                const floorPixels=read(img,96,288,48),roomFloor=ground&&read(ground.img,ground.x,ground.y,ground.size),image=c.createImageData(w,h),data=image.data;
                 for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,j=((y%Z)*Z+x%Z)*4;for(let k=0;k<4;k++)data[i+k]=floorPixels[j+k];}
                 // Pit tile whose listed neighbours (bits, dirs index: N E S W) are ground.
                 const tile=ground=>{
@@ -98,10 +98,11 @@
                     const wallV=nearV&&!path(x,vn?y-dv-1:y+dv+1),wallH=nearH&&!path(hw?x-dh-1:x+dh+1,y);
                     if((nearV||nearH)&&(wallV||!nearV)&&(wallH||!nearH)){ // only room walls around
                         const deep=d=>Math.min(Z-1,d+WALL_SKIP);
-                        let ground=0,u=wx%Z,v=wy%Z;
-                        if(nearV){ground|=vn?1:4;v=vn?deep(dv):Z-1-deep(dv);}
-                        if(nearH){ground|=hw?8:2;u=hw?deep(dh):Z-1-deep(dh);}
-                        blend(i,tile(ground),(v*Z+u)*4,.4);continue;
+                        let sides=0,u=wx%Z,v=wy%Z;
+                        if(nearV){sides|=vn?1:4;v=vn?deep(dv):Z-1-deep(dv);}
+                        if(nearH){sides|=hw?8:2;u=hw?deep(dh):Z-1-deep(dh);}
+                        if(roomFloor)for(let k=0;k<3;k++)data[i+k]=roomFloor[(wy%Z*Z+wx%Z)*4+k]; // the walls stand on the floor of the phase
+                        blend(i,tile(sides),(v*Z+u)*4,.4);continue;
                     }
                     // Walls did not move in by BITE as the path did: measure them from where they would have.
                     if(wallV)dv+=BITE;if(wallH)dh+=BITE;
@@ -148,9 +149,9 @@
             return out;
         }
         // Draws one room cell at (dx,dy). art(ctx,img,mask) is the autotile's pit tile.
-        function draw(ctx,img,art,x,y,dx,dy,size){
+        function draw(ctx,img,art,x,y,dx,dy,size,ground){
             if(!covers(x,y))return false;
-            layer??=paint(ctx,img,art);
+            layer??=paint(ctx,img,art,ground);
             const sx=(x-rect.x)*Z,sy=(y-rect.y)*Z;
             ctx.drawImage(layer,sx,sy,Z,Z,dx,dy,size,size);
             if(debug){overlay??=paintOverlay(ctx);ctx.drawImage(overlay,sx,sy,Z,Z,dx,dy,size,size);}

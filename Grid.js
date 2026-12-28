@@ -167,7 +167,7 @@ const BMAutoTile = (() => {
         if(Number.isFinite(scene.w)&&Number.isFinite(scene.h)&&scene.w>0&&scene.h>0&&
             (dx+z<=0||dy+z<=0||dx>=scene.w||dy>=scene.h)) return true;
         // 15H.2.2: rooms with a narrowed surface draw their own pre-built layer.
-        if(g.bmAbyssSurface?.draw(ctx,img,abyssArt,x,y,dx,dy,z)) return true;
+        if(g.bmAbyssSurface?.draw(ctx,img,abyssArt,x,y,dx,dy,z,globalThis.BMAdventureArchitectureRuntime?.floor(scene))) return true;
         // O piso permanece sob as bordas transparentes do abismo, nao sob o vazio opaco.
         // Isolado usa o quadro completo; os demais usam os quadrantes canonicos A2.
         paintTexture(ctx,img,'abyss:floor',abyssFloorParts,dx,dy,z);
@@ -238,7 +238,7 @@ const BMAutoTile = (() => {
         const z=g.SIZE,dx=x*z-scene.cameraX,dy=y*z-scene.cameraY;
         if(Number.isFinite(scene.w)&&Number.isFinite(scene.h)&&scene.w>0&&scene.h>0&&
             (dx+z<=0||dy+z<=0||dx>=scene.w||dy>=scene.h))return true;
-        if(!globalThis.BMAdventureSokobanFloor?.drawBase(g,ctx,scene,x,y))ctx.drawImage(floor,96,144,48,48,dx,dy,z,z);
+        if(!globalThis.BMAdventureSokobanFloor?.drawBase(g,ctx,scene,x,y)&&floor)ctx.drawImage(floor,96,144,48,48,dx,dy,z,z);
         let mask=0;for(let i=0;i<dirs.length;i++){const [ox,oy]=dirs[i];if(wet?type(g,x+ox,y+oy)===5:drained(x+ox,y+oy))mask|=1<<i;}
         const now=typeof performance!=='undefined'?performance.now():Date.now();
         const frame=wet?Math.floor(now/200)%3:0;
@@ -255,6 +255,8 @@ const BMAutoTile = (() => {
 
 Grid.prototype.desenhar = function (ctx, scene) {
     const bmRuneWallFades=BMRuneComplete.wallFades(scene); // BM_RUNE_COMPLETE_V4
+    // BM_ARCHITECTURE_V1: camada arquitetonica do Aventura; as celulas que ela cobre nao sao redesenhadas.
+    const architecture=globalThis.BMAdventureArchitectureRuntime?.begin(this,ctx,scene,bmRuneWallFades);
     //x e y na imagem
     var y = 0;
     var x = 0;
@@ -275,14 +277,16 @@ Grid.prototype.desenhar = function (ctx, scene) {
                 ctx.save();
                 try {
                     const alpha=ctx.globalAlpha;
-                    if(!globalThis.BMAdventureSokobanFloor?.drawBase(this,ctx,scene,c,l))ctx.drawImage(standardTileset,96,144,48,48,dx,dy,z,z);
+                    if(!globalThis.BMAdventureSokobanFloor?.drawBase(this,ctx,scene,c,l)&&!architecture)ctx.drawImage(standardTileset,96,144,48,48,dx,dy,z,z);
                     ctx.globalAlpha=alpha*wallFade;
-                    if(this.cells[c][l].tipo===12) ctx.drawImage(standardTileset,408,48,48,48,dx,dy,z,z);
+                    if(architecture)architecture.wall(c,l);
+                    else if(this.cells[c][l].tipo===12) ctx.drawImage(standardTileset,408,48,48,48,dx,dy,z,z);
                     else BMAutoTile.draw(this,ctx,scene,c,l,standardTileset);
                 } finally {ctx.restore();}
                 continue;
             }
-            if (BMAutoTile.drawLava(this,ctx,scene,c,l,standardTileset)) continue;
+            if (architecture?.covers(c,l)) continue;
+            if (BMAutoTile.drawLava(this,ctx,scene,c,l,architecture?null:standardTileset)) continue;
             if (globalThis.BMAdventureSokobanFloor?.draw(this,ctx,scene,c,l)) continue;
             if (BMAutoTile.draw(this, ctx, scene, c, l, standardTileset)) continue;
             switch (this.cells[c][l].tipo) {

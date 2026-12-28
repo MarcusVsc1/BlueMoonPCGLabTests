@@ -11,7 +11,7 @@ globalThis.BMAdventureConsumableScenario = (() => {
         }
         scene.pc.vidas = scene.pc.maxVidas * .2;
         scene.pc.mana = scene.pc.maxMana * .2;
-        for (const [id, row] of [['hp-potion', 4], ['mana-potion', 7]]) {
+        for (const [id, row] of [['hp-potion', 9], ['mana-potion', 7]]) {
             for (const column of [7, 8, 9]) {
                 const item=items.createPickup(id, column, row);
                 globalThis.BMAdventureRewardRuntime?.runtimePickup(scene,item,`consumable-demo:${column},${row}`,'consumable',id);

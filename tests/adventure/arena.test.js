@@ -16,7 +16,8 @@ function start(seed,extra=''){
     return {c,s:c.s,run,get pkg(){return pkg;},get cfg(){return cfg;}};
 }
 const plain=v=>JSON.parse(JSON.stringify(v));
-for(const [seed,extra] of [[2,''],[20,''],[9,TACTICAL]]){
+// 15I.2B: walls reserve their depth before planning; seeds 2 and 20 replaced by 3 and 11 (directed arena placed, none in the natural plan).
+for(const [seed,extra] of [[3,''],[11,''],[9,TACTICAL]]){
     const g=start(seed,'&bmAdventureArena=1'+extra),{c,s,run}=g,pkg=g.pkg,arena=pkg.arena,label=`seed ${seed}${extra?' tactical':''}`;
     // Planning: additive, on a free map, within its own budget.
     assert(arena,label+': placed');

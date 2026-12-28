@@ -6,7 +6,8 @@ const Surface=globalThis.BMAdventureAbyssSurface;
 const corner=require('./abyss-corner.test.js'),passage=require('./abyss-passage.test.js');
 const WIDTHS=[32,28,24,20];
 const url=(mode,band,width,extra='')=>`bmAdventurePlanning=sync&bmAdventureAbyss=${mode}`+(band?`&bmAdventureAbyssLevel=${band}`:'')+(width?`&bmAdventureAbyssWidth=${width}`:'')+extra;
-const SEEDS=[['1',5,1],['1',33,1],['1',39,2],['1',57,2],['1',7,2],['passage',25,1],['passage',45,1],['passage',36,2],['passage',26,2],['passage',117,2],['passage',277,2]];
+// 15I.2B redraw: follower seeds keep the band; none ends climbing to the chest, where contact stops her at 24 px, short of the 22 px aimed.
+const SEEDS=[['1',5,1],['1',33,1],['1',3,2],['1',8,2],['1',7,2],['passage',25,1],['passage',45,1],['passage',36,2],['passage',9,2],['passage',117,2],['passage',277,2]];
 const family=mode=>mode==='passage'?'abyss-passage':'abyss';
 const open=(seed,search)=>{const g=corner.start(seed,search);return {...g,entry:g.pkg.puzzles.registry.entries.find(e=>e.family.startsWith('abyss'))};};
 
@@ -67,7 +68,7 @@ for(const [mode,seed,band] of [['1',7,2],['passage',45,1],['1',33,0]]){
     }else{const legacy=open(seed,url(mode,0));assert(!('abyssWidth' in legacy.cfg)&&!('surfaceWidth' in legacy.entry.plan));
         assert.equal(JSON.stringify(legacy.pkg),strip(packs[0].pkg),'legacy directed package keeps its shape');}
 }
-const natural=open(2,'bmAdventurePlanning=sync'),ignored=open(2,'bmAdventurePlanning=sync&bmAdventureAbyssWidth=20&bmAdventureAbyssDebug=1');
+const natural=open(3,'bmAdventurePlanning=sync'),ignored=open(3,'bmAdventurePlanning=sync&bmAdventureAbyssWidth=20&bmAdventureAbyssDebug=1');
 assert.equal(JSON.stringify(ignored.pkg),JSON.stringify(natural.pkg),'no effect without a directed abyss');
 assert.equal(natural.entry.plan.surfaceWidth,{1:32,2:24}[natural.entry.level],'natural width follows the level (15H.5)');
 assert.throws(()=>open(3,url('1',0,30)),/32, 28, 24 ou 20/);
@@ -109,7 +110,8 @@ function enter(seed,search){
 
 // Crossing each limit, on a controlled shape mounted over the room: threshold, fixed foot point, safe return.
 {
-    const g=enter(7,url('1',2,24)),c=g.c,run=code=>vm.runInContext(code,c),r=g.entry.plan.rect;
+    // 15I.2B: seed 7 now has its own chest beside this mounted shape; seed 3 keeps it away.
+    const g=enter(3,url('1',2,24)),c=g.c,run=code=>vm.runInContext(code,c),r=g.entry.plan.rect;
     const mount=(cells,width)=>{
         const set=new Set(cells.map(q=>(r.x+q[0])+','+(r.y+q[1]))),matrix=g.entry.plan.matrix.map(row=>[...row]);
         for(let x=r.x;x<r.x+r.w;x++)for(let y=r.y;y<r.y+r.h;y++){const pit=!set.has(x+','+y);matrix[y][x]=pit?6:0;
@@ -187,11 +189,11 @@ for(const [mode,seed,band] of SEEDS){
 console.log('follower misses outside 135px/s at 60 FPS:',failures.length?failures.join('; '):'none');
 
 // ---- the existing play flows at each width: falls, speed, sword on the chest, rewards, refusal, revisit, sync/Worker ----
-// Seeds by reward: 2 equipment, 6 potion, 57 money, 5 key, 24 lava boots, 3 skill.
+// Seeds by reward: 6 equipment, 14 potion, 57 money, 5 key, 24 lava boots, 3 skill (15I.2B redraw).
 for(const width of WIDTHS){
     const rewards=[];
-    for(const seed of [2,6,57,5,24,3]){const out=corner.play(seed,url('1',0,width));assert(out&&out.chest,`seed ${seed} ${width}px: chest`);rewards.push(out.reward+(out.functional?'/'+out.functional:''));}
-    for(const seed of [2,9])assert(passage.play(seed,url('passage',0,width)),`seed ${seed} ${width}px: passage`);
+    for(const seed of [6,14,57,5,24,3]){const out=corner.play(seed,url('1',0,width));assert(out&&out.chest,`seed ${seed} ${width}px: chest`);rewards.push(out.reward+(out.functional?'/'+out.functional:''));}
+    for(const seed of [1,9])assert(passage.play(seed,url('passage',0,width)),`seed ${seed} ${width}px: passage`);
     console.log(width+'px',rewards.join(' '));
 }
 console.log('abyss surface: ok');

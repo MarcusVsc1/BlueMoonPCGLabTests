@@ -70,11 +70,11 @@
         if(!active(s))return;
         const last=shownMap.get(s);
         if(last!==s.map){if(last)leave(last);shownMap.set(s,s.map);}
-        for(const host of redHosts(s)){
+        for(const host of [...redHosts(s),root.BMAdventureBossRuntime?.chest(s)]){
             if(!host)continue;
             for(const item of host.items){
                 if(!item||item._bmChest||!(item.props?.consumableId||item.props?.skillRewardId||item.props?.equipmentRewardId||item.props?.moneyValue))continue;
-                const c=add(s,`cell:${cellOf(item.x)},${cellOf(item.y)}`,'red',item,host.rect);
+                const c=add(s,`cell:${cellOf(item.x)},${cellOf(item.y)}`,host.color??'red',item,host.rect);
                 if(c)hold(c,item);
             }
         }

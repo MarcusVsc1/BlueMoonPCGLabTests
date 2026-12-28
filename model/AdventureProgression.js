@@ -20,7 +20,7 @@
  function rewardFor(enemy){if(enemy?.props?.tipo!=='npc'||enemy.props.summoned)return 0;const base=enemy._bmAdventureXP??config.defaultEnemyXp;
   // Elites: a flat multiple of the conventional XP. It replaces the cost-ratio reward, never stacks with it.
   const xp=enemy._bmAdventureVariantClassification==='elite'?base*config.eliteXpMultiplier:enemy._bmAdventureVariantReward?.xp??base;return Number.isSafeInteger(xp)&&xp>0?xp:0;}
- function awardEnemy(scene,enemy,source){const s=state(scene);if(!s||source?.owner!=='player'||enemy?.vidas!==0||!(scene.pc?.vidas>0)||s.claimed.has(enemy))return null;const xp=rewardFor(enemy);if(!xp)return null;const result=grant(scene,xp);if(result)s.claimed.add(enemy);return result;}
+ function awardEnemy(scene,enemy,source){const s=state(scene);if(!s||source?.owner!=='player'||enemy?.vidas!==0||!(scene.pc?.vidas>0)||s.claimed.has(enemy))return null;const xp=rewardFor(enemy);if(!xp)return null;const result=grant(scene,xp);if(result){s.claimed.add(enemy);globalThis.BMAdventurePhaseStats?.add(scene,'kills',1);}return result;}
  // Para a futura conclusão de fase, com identificador único dentro da run.
  // Não há fase real concluível na sala experimental; nenhum chamador automático ainda.
  function awardMilestone(scene,id,amount){const s=state(scene);if(!s||typeof id!=='string'||!id.trim()||s.milestones.has(id))return null;const result=grant(scene,amount);if(result)s.milestones.add(id);return result;}

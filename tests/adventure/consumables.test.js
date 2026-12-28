@@ -78,6 +78,7 @@ function scenario(limit) {
             ports.every(p => Math.hypot(p.x-(x+.5)*32,p.y-(row+.5)*32)>32));
         position({x:(col+.5)*32,y:(row+.5)*32});
         mode.stepPhase(s);
+        BMTestOpenGate(s);
         const portal = mode.phaseStatus(s).portals.find(p => p.target === target);
         assert.ok(portal?.open, `portal ${target}: ${JSON.stringify(portal)}`);
         position(portal);
@@ -224,6 +225,7 @@ function scenario(limit) {
         selected() === mana, 'ida e volta entre mapas mantém pilhas e preferência');
     for (const j of graph.spine.slice(1)) travel(j);
     travel(graph.count);
+    BMTestCrossBoss(s); // 15J
     check(mode.phaseStatus(s).phaseIndex === 2 && mode.phaseStatus(s).preparation &&
         s.inventory === owned && stock(hp) === 1 && stock(mana) === 1 && list().excluded.has(hp),
         'avanço real à antessala da fase 2 preserva estoque');

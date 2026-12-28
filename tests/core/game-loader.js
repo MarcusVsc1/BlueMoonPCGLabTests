@@ -15,8 +15,8 @@ let code=source(name);if(oldLavaWeight&&name==='model/AdventureObstacleSelection
 vm.runInContext(code,c,{filename:name});}
  const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1].replace('inicializarComParametroDeSala()','/* disabled automatic startup in headless generation */').replace('BMGameOver.bootTitle(cena1);','/* no title rendering */');
  vm.runInContext(inline,c,{filename:'index.inline.js'});
- const {enterDungeon,claimPuzzleSkill}=require('./adventure-flow');
- vm.runInContext(`globalThis.BMTestEnterDungeon = (${enterDungeon}); globalThis.BMTestClaimPuzzleSkill = (${claimPuzzleSkill});`,
+ const {crossBoss,openGate,enterDungeon,claimPuzzleSkill}=require('./adventure-flow');
+ vm.runInContext(`${openGate} globalThis.BMTestOpenGate = openGate; globalThis.BMTestCrossBoss = (${crossBoss}); globalThis.BMTestEnterDungeon = (${enterDungeon}); globalThis.BMTestClaimPuzzleSkill = (${claimPuzzleSkill});`,
      c,{filename:'tests/core/adventure-flow.js'});
  return c;
 };}

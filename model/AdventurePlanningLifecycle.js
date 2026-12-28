@@ -6,7 +6,7 @@
 })(globalThis,function(root,P,T){'use strict';
 // The explicit shadow diagnostic retains its original restricted input subset.
 const modes=new Set(['mimic','mirrors','maze','maze-passage','sokoban','spikes','natural']);
-const allowed=new Set(['bmAdventurePlanning','bmAdventureTheme','bmAdventureDifficulty','bmAdventureBudget','bmAdventurePuzzle','bmAdventureMimicLevel','bmAdventureMirrorLevel','bmAdventureSpikeLevel','bmAdventureSpikeModel','bmAdventurePuzzleLevel','bmAdventureElite','bmAdventureVariantBudget','bmAdventurePlacement','bmAdventurePreparation','bmAdventureIntro']);
+const allowed=new Set(['bmAdventurePlanning','bmAdventureTheme','bmAdventureDifficulty','bmAdventureBudget','bmAdventurePuzzle','bmAdventureMimicLevel','bmAdventureMirrorLevel','bmAdventureSpikeLevel','bmAdventureSpikeModel','bmAdventurePuzzleLevel','bmAdventureElite','bmAdventureVariantBudget','bmAdventurePlacement','bmAdventurePreparation','bmAdventureIntro','bmAdventureDecoration','bmAdventureDecorationDensity','bmAdventureDecorationDebug','bmAdventureDecorationVolumes','bmAdventureDecorationStairs','bmAdventureAntechamberLight']);
 const getQuery=()=>new URLSearchParams(root.location?.search||'');
 function supported(env=root){return ['http:','https:'].includes(env.location?.protocol)&&env.isSecureContext===true&&typeof env.Worker==='function'&&!!env.crypto?.subtle;}
 // Explicit worker with a protocol-less environment is retained for controlled VM fixtures.

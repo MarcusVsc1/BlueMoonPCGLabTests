@@ -120,7 +120,7 @@ function stop(){if(current?.playing)music(current.scene,'end');current=null;latc
 
 if(enabled())preload();
 return Object.freeze({
-    TIMES,enabled,begin,tick,blur,stop,
+    TIMES,enabled,preload,begin,tick,blur,stop,
     active:()=>!!current,
     latch:name=>{if(current&&name)latched.add(name);},
     status:()=>current?{phase:current.phase,...(current.sequence?current.sequence.snapshot():{})}:null,

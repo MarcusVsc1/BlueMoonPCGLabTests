@@ -6,7 +6,8 @@ const natural='bmAdventurePlanning=sync',tactical=natural+'&bmAdventureDifficult
 // Draw contract: one ticket per slot with both variants, budget kept, certificates accepted.
 const orders=new Set();
 // 15H.5: seeds chosen again after the level draw; both abyss levels (and surface widths) are exercised.
-for(const [seed,search] of [[8,natural],[2,natural],[38,natural],[198,natural],[85,natural],[4,natural],[17,natural],[26,tactical],[37,tactical]]){
+// 15I.2B: walls reserve their depth before planning; seeds chosen again with the same criterion.
+for(const [seed,search] of [[8,natural],[26,natural],[38,natural],[64,natural],[85,natural],[4,natural],[17,natural],[6,tactical],[2,tactical]]){
     const {c,pkg,cfg}=corner.start(seed,search),r=pkg.puzzles.registry;
     assert(!('abyss' in cfg));assert(r.entries.length<=r.budget,`seed ${seed}: budget`);
     const all=[...r.entries,...(pkg.extraPuzzle?.entry?[pkg.extraPuzzle.entry]:[])];
@@ -23,7 +24,7 @@ for(const [seed,search] of [[4,natural],[26,natural],[38,natural],[57,natural]])
     rewards.push(out.reward);console.log(JSON.stringify(out));
 }
 // Passage: both directions, falls, revisit, no reward, sync/Worker.
-for(const [seed,search] of [[8,natural],[198,natural],[85,natural],[26,tactical]]){
+for(const [seed,search] of [[8,natural],[64,natural],[85,natural],[2,tactical]]){
     const out=passage.play(seed,search);assert(out,`seed ${seed}: passage`);console.log(JSON.stringify(out));
 }
 console.log('abyss natural: ok');

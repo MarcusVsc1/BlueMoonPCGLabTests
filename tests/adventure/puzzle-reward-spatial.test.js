@@ -146,10 +146,12 @@ function anchorMatrix(load) {
     // Test only native geometries already observed to support the links. This
     // exercises planner contracts; these are not natural-distribution results.
     const cases=[
-        [113,'santuario',5,{sokoban:['key','boots','lever','drain'],mirrors:['key','boots','drain'],maze:['key','boots']}],
-        [2002,'cavernas',3,{mirrors:['lever'],mimic:['boots','drain']}],
+        // 15I.2B: walls reserve their depth before planning; seeds chosen again, the first case now split over 14 and 60.
+        [14,'santuario',5,{sokoban:['key','boots','lever','drain']}],
+        [60,'santuario',5,{mirrors:['key','boots','drain'],maze:['key','boots']}],
+        [30,'cavernas',3,{mirrors:['lever'],mimic:['boots','drain']}],
         [4,'santuario',4,{mimic:['key']}],
-        [52,'ruinas',4,{mimic:['lever']}],
+        [9,'ruinas',4,{mimic:['lever']}],
         [2019,'santuario',4,{spikes:['key','boots','lever','drain']}]
     ];
     return cases.flatMap(([seed,theme,difficulty,expected])=>{

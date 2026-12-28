@@ -10,8 +10,12 @@ const STYLE=Object.freeze({
     lineHeight:31,nameHeight:30,padX:52,indicatorSpace:24,portraitHeight:113,portraitGap:18,
 });
 
+// A portrait is an image, or {image,sx,sy,sw,sh} for one face of a sheet.
+const crop=p=>{const image=p?.image||p;return image?.naturalWidth?{image,sx:p.sx||0,sy:p.sy||0,sw:p.sw||image.naturalWidth,sh:p.sh||image.naturalHeight}:null;};
+// page.side: 'left' (default) or 'right'.
 function columns(style,page,portrait){
-    const r=style.rect,face=portrait&&portrait.naturalWidth?{x:18,y:r.h-6-style.portraitHeight,w:style.portraitHeight*portrait.naturalWidth/portrait.naturalHeight,h:style.portraitHeight}:null;
+    const r=style.rect,p=crop(portrait),w=p?style.portraitHeight*p.sw/p.sh:0,right=page.side==='right',face=p?{x:right?r.w-18-w:18,y:r.h-6-style.portraitHeight,w,h:style.portraitHeight}:null;
+    if(face&&right){const end=Math.floor(face.x)-style.portraitGap;return {face,x:style.padX,width:end-style.padX-style.indicatorSpace,indicator:end-14};}
     const x=face?Math.ceil(face.x+face.w)+style.portraitGap:style.padX;
     return {face,x,width:r.w-x-style.padX-style.indicatorSpace};
 }
@@ -67,34 +71,53 @@ function layout(ctx,content,images={},style=STYLE){
         for(let i=0;i<lines.length;i+=max){
             const slice=lines.slice(i,i+max);
             result.push({speaker:page.speaker||null,portrait:page.portrait||null,lines:slice,text:slice.map(l=>l.text).join('\n'),
-                face:col.face,x:col.x,width:col.width});
+                face:col.face,x:col.x,width:col.width,indicator:col.indicator??null});
         }
     }
     ctx.restore();
     return result;
 }
 
-// Nine-slice com bordas repetidas (nunca esticadas), composto uma vez por janela.
-const layers=new WeakMap();
-function paintWindow(g,hud,style){
-    const {w,h}=style.rect;
-    g.fillStyle=style.fill;g.fillRect(3,3,w-6,h-6);
-    const f=T.frames[style.frame],n=Math.round(f.w*style.ornament),s=Math.round(f.slice*style.ornament),m=n-2*s,cell=document.createElement('canvas');
-    cell.width=cell.height=n;const cg=cell.getContext('2d');cg.imageSmoothingEnabled=true;cg.imageSmoothingQuality='high';cg.drawImage(hud,f.x,f.y,f.w,f.h,0,0,n,n);
-    const d=(sx,sy,sw,sh,dx,dy)=>g.drawImage(cell,sx,sy,sw,sh,dx,dy,sw,sh);
-    for(let a=s;a<w-s;a+=m){const k=Math.min(m,w-s-a);d(s,0,k,s,a,0);d(s,n-s,k,s,a,h-s);}
-    for(let a=s;a<h-s;a+=m){const k=Math.min(m,h-s-a);d(0,s,s,k,0,a);d(n-s,s,s,k,w-s,a);}
-    d(0,0,s,s,0,0);d(n-s,0,s,s,w-s,0);d(0,n-s,s,s,0,h-s);d(n-s,n-s,s,s,w-s,h-s);
+// A arte vine não é simétrica: os ornamentos passam do meio da célula, e o trecho reto de cada lado fica em outro lugar.
+// Em px da célula: at = onde termina o primeiro canto; from/to = madeira lisa que se repete, sem ornamento nem emenda.
+const EDGE=16,SIDES=Object.freeze({top:{at:48,from:48,to:80},bottom:{at:48,from:24,to:48},left:{at:48,from:48,to:64},right:{at:40,from:16,to:40}});
+// Cada peça é copiada 1:1 antes de ampliar: a interpolação nunca alcança os pixels da peça vizinha.
+function piece(hud,f,x,y,w,h,k){
+    const make=(cw,ch)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;return c;},raw=make(w,h),out=make(Math.round(w*k),Math.round(h*k));
+    raw.getContext('2d').drawImage(hud,f.x+x,f.y+y,w,h,0,0,w,h);
+    const g=out.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(raw,0,0,w,h,0,0,out.width,out.height);
+    return out;
 }
+// Moldura com bordas repetidas (nunca esticadas), composta uma vez por janela. Trechos alternados são espelhados para a madeira não mostrar emenda.
+function paintWindow(g,hud,style){
+    const {w,h}=style.rect,f=T.frames[style.frame],k=Math.round(f.w*style.ornament)/f.w,px=v=>Math.round(v*k),{top,bottom,left,right}=SIDES;
+    g.fillStyle=style.fill;g.fillRect(3,3,w-6,h-6);
+    const run=(strip,start,end,across,vertical)=>{
+        const size=vertical?strip.height:strip.width;
+        for(let a=start,i=0;a<end;a+=size,i++){
+            const n=Math.min(size,end-a),sw=vertical?strip.width:n,sh=vertical?n:strip.height;
+            g.save();g.translate(vertical?across:a,vertical?a:across);
+            if(i%2){if(vertical){g.translate(0,n);g.scale(1,-1);}else{g.translate(n,0);g.scale(-1,1);}}
+            const o=i%2?size-n:0;g.drawImage(strip,vertical?0:o,vertical?o:0,sw,sh,0,0,sw,sh);g.restore();
+        }
+    };
+    run(piece(hud,f,top.from,0,top.to-top.from,EDGE,k),px(top.at),w-px(f.w-top.at),0,false);
+    run(piece(hud,f,bottom.from,f.h-EDGE,bottom.to-bottom.from,EDGE,k),px(bottom.at),w-px(f.w-bottom.at),h-px(EDGE),false);
+    run(piece(hud,f,0,left.from,EDGE,left.to-left.from,k),px(left.at),h-px(f.h-left.at),0,true);
+    run(piece(hud,f,f.w-EDGE,right.from,EDGE,right.to-right.from,k),px(right.at),h-px(f.h-right.at),w-px(EDGE),true);
+    const corner=(x,y,cw,ch)=>{const c=piece(hud,f,x,y,cw,ch,k);g.drawImage(c,x?w-c.width:0,y?h-c.height:0);};
+    corner(0,0,top.at,left.at);corner(top.at,0,f.w-top.at,right.at);corner(0,left.at,bottom.at,f.h-left.at);corner(bottom.at,right.at,f.w-bottom.at,f.h-right.at);
+}
+const layers=new WeakMap();
 // O retrato fica sob a moldura, por isso cada retrato tem sua própria camada.
 function layer(hud,face,portrait,style){
     let cache=layers.get(hud);if(!cache){cache=new Map();layers.set(hud,cache);}
-    const key=style.frame+':'+style.rect.w+'x'+style.rect.h+':'+(face?portrait.src:'');
+    const key=style.frame+':'+style.rect.w+'x'+style.rect.h+':'+(face?[crop(portrait).image.src,crop(portrait).sx,crop(portrait).sy,face.x].join():'');
     if(!cache.has(key)){
         const make=()=>{const c=document.createElement('canvas');c.width=style.rect.w;c.height=style.rect.h;return c;},back=make(),frame=make(),out=make(),g=out.getContext('2d');
         paintWindow(frame.getContext('2d'),hud,{...style,fill:'rgba(0,0,0,0)'});
         g.fillStyle=style.fill;g.fillRect(3,3,style.rect.w-6,style.rect.h-6);
-        if(face){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(portrait,face.x,face.y,face.w,face.h);}
+        if(face){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';const p=crop(portrait);g.drawImage(p.image,p.sx,p.sy,p.sw,p.sh,face.x,face.y,face.w,face.h);}
         g.drawImage(frame,0,0);cache.set(key,out);
     }
     return cache.get(key);
@@ -127,10 +150,10 @@ function draw(ctx,images,page,view,style=STYLE){
             }
         });
         if(view.complete){
-            const tx=r.x+r.w-style.padX-14,ty=r.y+r.h-30+Math.round(2*Math.sin((view.time||0)*4));
+            const tx=r.x+(page.indicator??r.w-style.padX-14),ty=r.y+r.h-30+Math.round(2*Math.sin((view.time||0)*4));
             ctx.fillStyle=style.colors.gold;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx+12,ty);ctx.lineTo(tx+6,ty+9);ctx.closePath();ctx.fill();
         }
     }finally{ctx.restore();}
 }
-return Object.freeze({STYLE,layout,draw,balance});
+return Object.freeze({STYLE,EDGE,SIDES,layout,draw,balance});
 });

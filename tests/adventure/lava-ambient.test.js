@@ -48,7 +48,7 @@ for(const seed of [7,8,11]){
 }
 // Its draw is F1 only and never replaces functional lava.
 {
-    const {c,pkg}=start(308);assert.equal(pkg.environment.plan.terrains[0].mode,'optional');
+    const {c,pkg}=start(21);// 15I.2B: was 308, before the wall reserveassert.equal(pkg.environment.plan.terrains[0].mode,'optional');
     const P=c.BMAdventureObstacleSelectionPolicy;for(let i=0;i<50;i++)assert(!P.ambientLava({seed:String(i),phaseId:1}));
     assert.equal(c.BMAdventureLavaPhasePlan.appendAmbient(pkg),pkg,'functional lava wins');
 }

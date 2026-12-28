@@ -82,6 +82,7 @@ class CollisionSystem {
             }
         }
         actual=globalThis.BMAdventureChest?.limit(map,s,b,actual,axis)??actual;
+        actual=globalThis.BMAdventureBossRuntime?.limit(s,b,actual,axis)??actual;
         actual=this.playerApproachDelta(s,actual,axis);
         s[axis]+=actual;
         return BMAbyss.afterAxis(s,map,axis,actual);

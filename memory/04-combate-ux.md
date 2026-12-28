@@ -199,5 +199,53 @@ Observações da auditoria (não são decisões): padrão 16,7% ambiental e 4,3%
 ## Prólogo e sistema de mensagens — 15H.6B (26/12/2026)
 - CA: `utils/MessageSequence.js` (tempo e comandos), `MessageWindow.js` (diagramação e desenho), `AdventurePrologue.js` (só as 10 páginas), `AdventureIntro.js` (ilustração, música, transição). `GameOver.js` chama no início pelo título e, enquanto ativo, bloqueia pausa e simulação e consome os comandos.
 - DD: toque na ação completa e depois avança; segurar acelera sem virar página; cancelar (Esc/J ou Start/botão de disparo) pula tudo; `interlude.ogg` uma vez, sem loop, fade ~1 s; toca só em Jogar → Modo Aventura.
-- CA: reiniciar a partida (derrota ou pausa) não repete o prólogo (interpretação; aguarda confirmação do usuário).
-- CA: `tests/adventure/intro.test.js` e Edge headless pelo título (plano idêntico com, sem e cancelando). P: validação manual Edge/LibreWolf, joystick físico e áudio audível.
+- CA: reiniciar a partida (derrota ou pausa) não repete o prólogo (interpretação).
+- CA: `tests/adventure/intro.test.js` e Edge headless pelo título (plano idêntico com, sem e cancelando). M (usuário, 27/12/2026): validados em runtime; prólogo e sistema de mensagens aprovados.
+
+## Portão da antessala — 15I.4 (27/12/2026)
+- DD (usuário): estados fechado, aguardando, abrindo (0,8–1,2 s), aberto e transição; só abre com a fase realmente disponível; cerca de 600 ms de portão fechado à vista, em paralelo ao planejamento; entrada só ao atravessar o portão aberto.
+- CA: o tempo à vista conta depois do prólogo e do fade de entrada; abertura de 1 s em tempo simulado (pausa e perda de foco a suspendem). Em sync ou fallback o planejamento roda antes de abrir; falha mantém o portão fechado, mostra um aviso e tocá-lo tenta de novo. Som `door`, uma vez por entrada.
+- P: validação manual em Edge e LibreWolf, inclusive do som.
+
+## Música de Game Over do Aventura (27/12/2026)
+- DD (usuário): a derrota no Aventura toca `assets/redsnow.ogg`; o Tradicional mantém `gameover.ogg`. Escolha em `updateDefeatMusic` (`GameOver.js`, tag `bmGameOver=7`).
+- CA: o arquivo não tem LOOPSTART/LOOPLENGTH, então toca uma vez (12,7 s), como `gameover.ogg`. Edge headless: derrota, reinício e volta ao título nos dois modos, inclusive com `boss.ogg` tocando antes, sem faixas sobrepostas.
+- P: validação manual. CA (15J): a música do chefe não volta a tocar ao reiniciar.
+## Chefes e Talos — 15J (27/12/2026)
+- DD (usuário): Talos anda a 65% de Lyra; contato 24; Defesa 35 (10 na recuperação); segunda etapa a 50% do HP, com transição de 1,5 s vulnerável; imune à paralisia; nunca divide o lugar com Lyra; seis ataques (parâmetros em `AdventureBossCatalog.js`, conferidos no teste). Investida contra a parede: parada de 150 ms e tremor de 200 ms/3 px, sem mexer na HUD. Recompensa: 1.000 XP uma vez, 40–60 de ouro, equipamento em baú azul, sem cura.
+- M (usuário, 27/12): mecânicas e duração do combate com HP 1200 aprovadas; recompensas e política da IA mantidas.
+- CA: a mesma forma geométrica serve à marcação, ao dano e à rota de fuga (`AdventureBossAttacks.js`). `boss 2.ogg` começa após o diálogo, com loop pelos metadados, e some na derrota; Lyra derrotada toca `redsnow.ogg`; `interlude.ogg` toca em loop no interlúdio.
+- P: sons e ganhos sem aprovação auditiva específica. O "Causa da morte: Desconhecida" do Aventura foi corrigido em 28/12 (ver o fim deste arquivo).
+## Moldura das mensagens (27/12/2026)
+- CA: traços verticais e emendas na caixa vinham de `MessageWindow.paintWindow`: a célula `vine-brown` era ampliada inteira (96→108 px) e só depois recortada, e o trecho repetido (px 44–52) ficava entre dois ornamentos. `hud.png` está íntegro.
+- CA: cada lado repete um trecho de madeira lisa próprio (`SIDES`) e cada peça é copiada 1:1 antes de ampliar. Vale para prólogo, chefes e futuros NPCs; outra moldura que não seja `vine-*` exige medir novos trechos. Teste `tests/adventure/message-frame.test.js`; tag `bmFrame=1`; comparações em `BlueMoon-comparacoes\15J-moldura`.
+- P: validação visual do usuário em Edge e LibreWolf.
+## Talos — 15J.1 (27/12/2026)
+- DD (usuário): recuperação da Investida Inexorável 1,2 s (era 1,8), com ou sem parede, contada após a parada de 150 ms; dano das Flechas da Sentinela 24 (era 20) e do Círculo da Condenação 26 (era 22); demais valores mantidos. Diálogos definitivos fornecidos pelo usuário, em `AdventureBossDialogues.js`: não reescrever.
+- DD (usuário): segunda etapa com armadura mais escura, azuis em carmesim e círculo alaranjado, dourado preservado; muda ao longo da transição de 1,5 s e fica até o fim. Partida nova começa com a aparência original.
+- CA: `assets/boss1-overload.png` gerado offline por remapeamento de matiz (script em `BlueMoon-comparacoes\15J.1`), mesma transparência; o jogo só mistura as duas folhas (`skin` da etapa no catálogo, `tone` no Fighter). Derrota no meio da transição conserva a mistura daquele instante.
+- CA: diálogo final → animação de derrota → recompensas → saída. O diagnóstico `bmBossDialogue=demo` foi removido.
+- P: validação manual da 15J.1; o retrato de Talos continua azul (retratos existentes).
+## Música das fases do Aventura (28/12/2026)
+- DD (usuário): `dungeon 1.ogg` toca nas fases de temática Fortaleza, qualquer que seja a geometria dos mapas; começa no primeiro mapa após o portão, segue contínua entre mapas e revisitas, some no fade do corredor do chefe. Demais temáticas ainda sem trilha.
+- CA: `utils/AdventureMusic.js`, tabela `tracks` (temática → faixa); nova temática só acrescenta uma entrada. O módulo também é o dono do tocador para chefe e interlúdio (extraído do BossRuntime). Pausa, volume e foco seguem o menu de pausa comum (35% na pausa).
+- CA: reinício e título silenciam a faixa; no Game Over toca só `redsnow.ogg`, sem retomada. P: validação auditiva do usuário.
+## Resultados da fase (28/12/2026)
+- DD (usuário): atravessar o portão da arena abre os resultados; nunca abrem sozinhos após a vitória. Só quatro indicadores: tempo ativo, inimigos derrotados, dano infligido e dano recebido. Sem notas, ranking, bônus, penalidade ou cura. Contam da entrada no primeiro mapa até o portão, por fase; Partida nova zera. Consolidação da Partida e placar não autorizados.
+- DD (usuário): inimigos = mortes definitivas com a elegibilidade do XP (invocações e quedas temporárias fora) mais o chefe, uma vez. Dano = HP realmente removido, sem excedente; o causado a invocações conta; cura não reduz o recebido.
+- DD (usuário): apresentação em 1,5 s; um novo acionamento da confirmação sai a qualquer momento; botão já pressionado não conta. `victory.ogg` toca uma vez, sem loop, e some em 200 ms na saída.
+- CA: o tempo usa a duração real do quadro (até 0,25 s), então não depende do FPS. Ficam fora pausa, menus, mapa aberto, diálogos do chefe, foco perdido e os fades entre mapas (simulação parada).
+- CA: no interlúdio, Lyra só age depois de soltar o botão que fechou a tela. Sem foco, a apresentação espera e a música cai a 35%, como na pausa.
+- M (usuário, 28/12): tela de resultados da fase aprovada.
+## Causa da morte e nomes dos ataques de Talos (28/12/2026)
+- DD (usuário), nomes definitivos: `smash` Martelo do Guardião; `charge` Investida Inexorável; `arcane` Decreto de Ruína; `volley` Flechas da Sentinela; `bombard` Julgamento dos Céus; `radial` Círculo da Condenação. Dano passivo: "Contato". Só apresentação; identificadores e parâmetros iguais. Fonte única: `AdventureBossCatalog.js`.
+- DD (usuário): a causa é a fonte do golpe que zera o HP, nunca o último inimigo ou ataque. Inimigo pelo nome oficial, com "Elite" quando for elite; caveira invocada é "Caveira", não o necromante; chefe mostra nome completo e ataque, em linhas próprias. Sem histórico de mortes nem estatísticas no Game Over.
+- CA, nomes dos perigos: Espinhos, Lava, Abismo (puzzle do abismo), Buraco (alavanca e disparadores), Mímico, Disparador hostil, Energia mágica (espelhos). Variante comum de fases futuras usa só o nome da espécie. HP zerado sem golpe continua "Desconhecida".
+- P: validação manual em Edge e LibreWolf.
+
+## Refúgio Astral (15K.1B, 28/12/2026)
+- DD (usuário): área segura. Espada, magia e Ultimate não executam nada; na exploração, o botão da espada só conversa com Aion, por novo acionamento e de perto (frente ou lados). Portais são por travessia física. Sem recuperação automática; consumíveis e menus funcionam; sem mapa.
+- CA: bloqueio na origem (condições da espada e da magia em `index.html` e `AdventureUltimateRuntime.activate`). Ao entrar, efeitos de estado em Lyra e Ultimate ativa terminam; a carga guardada permanece, pela regra já existente do fim de fase. Chegada de 0,95 s sem controle.
+- CA: conversa por `BMAdventureRefugeRuntime.converse(cena => páginas)`, na janela de mensagens, com `portrait:'aion'` à direita. Sem conteúdo no jogo: o botão perto de Aion ainda não mostra nada.
+- CA: `magical.ogg` em loop toca uma vez por visita e some em 1,2 s ao atravessar; `interlude.ogg` só no prólogo. O consumível aparece por 1,6 s ao trocar ou usar.
+- DD (usuário, 15K.1B.1): a HUD do Refúgio reduz só a informação, nunca o tamanho: retrato, barras, fontes e ouro iguais aos da HUD convencional, em dois painéis, sem a faixa. CA: usa `BMAdventureHUD.vitals` e `purse`; o conjunto fica 6 px acima e à esquerda para livrar o arco esquerdo; o painel do ouro cresce com o valor.

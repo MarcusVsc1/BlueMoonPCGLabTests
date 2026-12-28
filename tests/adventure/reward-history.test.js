@@ -672,6 +672,7 @@ function runtime(kind, families) {
         go(j);
     }
     go(g.count);
+    BMTestCrossBoss(s); // 15J
     const closed=snapshot({phase:0});
     check(s._bmAdventure.phaseIndex===1&&closed.closedPhases.includes(0)&&keyEntry().state==='acquired',
         'J: a fase seguinte mantém as oportunidades encerradas');
@@ -682,7 +683,7 @@ function runtime(kind, families) {
     examples.missed=bootsEntry();
     examples.missedOffer=left;
     M.restart(s);
-    check(s._bmAdventure.seed==='2002'&&snapshot().opportunities.length===0,'K: mesmo seed, novo histórico');
+    check(s._bmAdventure.seed==='2468'&&snapshot().opportunities.length===0,'K: mesmo seed, novo histórico');
     BMTestEnterDungeon(s);
     check(keyEntry().id===examples.acquired.id&&keyEntry().acquired===0,'IDs determinísticos sem reaproveitar registros');
     return {checks,examples};
@@ -697,16 +698,18 @@ function test(root = path.resolve(__dirname,'../..'), deliveryOnly=false, sokoba
     const potion=original.replace('cavernas','ruinas').replace('Difficulty=3','Difficulty=1')
         .replace('bmAdventurePuzzle=distributed&bmAdventurePuzzleBudget=3','bmAdventurePuzzle=sokoban');
     const levers=[[2019,lever.replace('reward-local-spikes','local'),'local-lever'],[2019,lever,'lever']];
-    const drain=[2024,directed.replace('cavernas','fortaleza').replace('reward-optional','reward-lever'),'drain'];
+    const drain=[2290,directed.replace('cavernas','fortaleza').replace('reward-optional','reward-lever'),'drain'];
     const mimic=[2002,directed.replace('&bmAdventureKeyDoor=reward-mandatory',''),'boots'];
     const traversal=original.replace('cavernas','ruinas').replace('Difficulty=3','Difficulty=4');
     const atMount=[[7,`${traversal}&bmAdventureKeyDoor=reward-mandatory`,'maze-key'],
-        // 15H.4A: the X left the natural draw; seed 2024 now draws sokoban here, 2028 keeps spikes.
-        [2028,directed.replace('cavernas','fortaleza').replace('&bmAdventureLava=reward-optional',''),'spikes-key'],
+        // 15H.4A: the X left the natural draw; seed 2024 now draws sokoban here.
+        // 15I.2B: walls reserve their depth before planning; 2028 replaced by 2031 (key on spikes).
+        [2031,directed.replace('cavernas','fortaleza').replace('&bmAdventureLava=reward-optional',''),'spikes-key'],
         [7,`${traversal}&bmAdventureLava=reward-optional`,'spikes-boots']];
     const cases=mountOnly?[...levers,drain,mimic,...atMount]:leverOnly
         ? levers
-        : [[2002,directed,deliveryOnly?'key':'directed'],[2015,original,'original']];
+        // 15I.2B: seed 2002 no longer binds the key to the Sokoban; replaced by 2468.
+        : [[2468,directed,deliveryOnly?'key':'directed'],[2015,original,'original']];
     if(!mountOnly&&!leverOnly&&!sokobanOnly)cases.push(mimic,...levers);
     if(!mountOnly&&!leverOnly&&!deliveryOnly)cases.push([1,'bmAdventureConsumables=limit','limit'],
         drain,...atMount,
@@ -718,9 +721,9 @@ function test(root = path.resolve(__dirname,'../..'), deliveryOnly=false, sokoba
     }
     if(deliveryOnly||leverOnly||mountOnly)return result;
     const refusedQuery='bmAdventureTheme=fortaleza&bmAdventureDifficulty=3&bmAdventureBudget=tactical&bmAdventurePuzzle=distributed&bmAdventurePuzzleBudget=3&bmAdventurePlanning=sync';
-    const refused=load(1,12,true,refusedQuery);
+    const refused=load(59,12,true,refusedQuery);
     refused.assert=assert;
-    result.refused={seed:1,query:refusedQuery,...vm.runInContext(`(()=>{
+    result.refused={seed:59,query:refusedQuery,...vm.runInContext(`(()=>{
         BMAdventureMode.start(cena1);
         BMTestEnterDungeon(cena1);
         const registry=BMAdventurePhases.puzzleRegistry(cena1);

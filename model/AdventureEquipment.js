@@ -41,10 +41,10 @@
  // Debug-only test data, never distributed by the game.
  const offers=Object.freeze([
  spot(112,112,item('sword-lunar','sword','Lâmina lunar','Uma lâmina poderosa, porém menos ágil.',{physicalAttack:12,attackSpeed:5})),
- spot(464,112,item('body-guardian','body','Manto guardião','Maior proteção, menor vitalidade.',{physicalDefense:8,hp:2})),
+ spot(464,208,item('body-guardian','body','Manto guardião','Maior proteção, menor vitalidade.',{physicalDefense:8,hp:2})),
  spot(112,272,get('boots-wind')),
  spot(464,272,item('bracelet-astral','bracelet','Bracelete astral','Canaliza magia e reduz a recarga.',{magicAttack:9,cooldownReduction:5}))]);
- const spots=[[112,112],[464,112],[112,272],[464,272],[288,112],[288,272]];
+ const spots=[[112,112],[464,208],[112,272],[464,272],[176,240],[288,272]];
  // bmAdventureEquipment=demo, or up to six catalog entries: id or id.level (sword-sabre.2).
  let listed={query:null,list:Object.freeze([])};
  function testOffers(){

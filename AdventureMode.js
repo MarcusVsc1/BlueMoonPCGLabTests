@@ -55,10 +55,12 @@
         }
     }
     function resetScene(scene, stage, player) {
+        globalThis.BMAdventureAionRuntime?.end(scene);
         planningHook('stop',scene,'scene-reset');
         globalThis.BMAdventureRewardRuntime?.finish(scene,stage.index===STAGE_INDEX?'restart':'abandoned');
         globalThis.BMAdventureCombatTelemetry?.finish(scene,stage.index===STAGE_INDEX?'restart':'selection');
         BMAdventureUltimateRuntime.endPhase(scene);
+        globalThis.BMAdventureBossRuntime?.reset(scene);
         scene.limparCena();
         scene.toRemove = [];
         scene.extras = [];
@@ -103,6 +105,8 @@
         };
         manager.estagios[STAGE_INDEX] = stage;
         const player = dependencies.createPlayer();
+        // Before the first frame: on the axis of the gate and looking at it.
+        if (preparation) Object.assign(player, { ...preparation.start, direcao: BMAdventurePreparation.layout.facing });
         dependencies.installPlayer(player, manager);
         resetScene(scene, { index: STAGE_INDEX, stage }, player);
         BMAdventureMana.initialize(player);
@@ -111,15 +115,16 @@
         scene._bmAdventure = {
             seed: String(seed),
             stageIndex: STAGE_INDEX,
-            width: MAP_WIDTH,
-            height: MAP_HEIGHT,
-            start: { ...START },
+            width: preparation?preparation.columns*TILE_SIZE:MAP_WIDTH,
+            height: preparation?preparation.lines*TILE_SIZE:MAP_HEIGHT,
+            start: { ...(preparation?.start??START) },
             phaseIndex: 0,
             money: 0,
             mapIndex: preparationFlow?BMAdventurePreparation.INDEX:0,
             preparationFlow,
             roomId: preparation?.id??'experimental-room'
         };
+        globalThis.BMAdventureAionRuntime?.begin(scene); // BM_AION_V1
         BMAdventureSkills.initialize(scene);
         BMAdventureMana.syncCapacity(scene);
         player.mana = player.maxMana;
@@ -130,6 +135,7 @@
         globalThis.BMAdventureConsumableScenario?.mount(scene, globalThis.location?.search ?? '');
         updateCamera(scene);
         scene.paused = false;
+        globalThis.BMAdventureMusic?.prepare(scene);
         planningHook('start',scene);
         return status(scene);
     }
@@ -195,7 +201,10 @@
         transitionActive: scene => BMAdventurePhases.transitioning(scene),
         tickTransition: (scene,dt) => BMAdventurePhases.tickTransition(scene,dt),
         phaseStatus: scene => BMAdventurePhases.status(scene),
-        spawnEnemy: (scene, ...args) => BMAdventurePhases.spawnEnemy(scene, ...args),
+        spawnEnemy: (scene, ...args) => {
+            globalThis.BMAdventureAionRuntime?.disqualify(scene,'ferramenta: spawnEnemy');
+            return BMAdventurePhases.spawnEnemy(scene, ...args);
+        },
         active,
         status
     });

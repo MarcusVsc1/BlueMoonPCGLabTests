@@ -71,9 +71,10 @@ module.exports={start,fight};
 if(require.main===module){
     const tactical='&bmAdventureDifficulty=3&bmAdventureBudget=tactical',directed='bmAdventurePlanning=sync&bmAdventureArena=1';
     for(const [label,seed,search,options] of [
-        ['seed 3 natural',3,'bmAdventurePlanning=sync'],['seed 3 abyss',3,'bmAdventurePlanning=sync&bmAdventureAbyss=1'],
-        ['two caveiras',2,directed],['6x6',41,directed],['two diabinhos 7x7',23,directed],['insider',3,directed,{inside:true}],
-        ['four, tactical',2,directed+tactical],['four, three diabinhos',15,directed+tactical],['four with necromante',11,directed+tactical],
+        // 15I.2B: walls reserve their depth before planning; seeds chosen again for the same rosters.
+        ['seed 5 natural',5,'bmAdventurePlanning=sync'],['seed 5 abyss',5,'bmAdventurePlanning=sync&bmAdventureAbyss=1'],
+        ['two caveiras',9,directed],['6x6',12,directed],['two diabinhos 8x7',23,directed],['insider',3,directed,{inside:true}],
+        ['four, tactical',2,directed+tactical],['four, three diabinhos',49,directed+tactical],['four with necromante',33,directed+tactical],
     ]){
         const was=fight(seed,search,{...options,before:true}),now=fight(seed,search,options);
         console.log(label,'seed',seed,now.size,now.enemies,'spawn',now.spawnMin,'min',was.min,'->',now.min,'stacked',was.stacked,'->',now.stacked,'of',now.samples,'rule',now.contract,'unruled',was.unruled,'->',now.unruled);

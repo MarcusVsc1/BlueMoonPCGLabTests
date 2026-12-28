@@ -106,10 +106,10 @@ function play(seed,{family,level=1,binding=null}){
     assert.equal(workerPlan(JSON.parse(out.cfg)),out.pkg,'sync/Worker');
     return {seed,family,level,binding,map:out.map,mode:out.mode,guards:out.guards,collected:out.collected,syncWorker:true};
 }
-// 15H.5: seed 75 now draws N2 shooters in the natural F1; 148 keeps the N1 boots binding.
+// 15I.2B: walls reserve their depth before planning; seeds 6, 1 and 148 replaced by 22, 13 and 157 (N1, same bindings).
 if(require.main===module)for(const [seed,options] of [
-    [6,{family:'projectiles'}],[1,{family:'projectiles-passage'}],
-    [112,{family:'projectiles',binding:'key'}],[148,{family:'projectiles',binding:'boots'}],
+    [22,{family:'projectiles'}],[13,{family:'projectiles-passage'}],
+    [112,{family:'projectiles',binding:'key'}],[157,{family:'projectiles',binding:'boots'}],
     [1,{family:'projectiles-passage',level:2}],[23,{family:'projectiles-passage',level:3}]
 ])console.log(JSON.stringify(play(seed,options)));
 module.exports={play};

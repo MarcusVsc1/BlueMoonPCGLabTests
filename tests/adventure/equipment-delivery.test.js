@@ -110,7 +110,8 @@ function deliver(g,seed,offer,how,accept=true){
 // 15H.4A: the X left the natural draw; seed 15 replaced by 33 (spikes equipment in place of a heart).
 // 15H.4C: the N1 maze criteria changed the maze draw; seed 8 replaced by 11.
 // 15H.5: the level draw changed seeds 33 and 36; replaced by 8 (spikes) and a projectiles seed with the same offer.
-const cases=[[8,'spikes','chest'],[14,'spikes','chest'],[22,'barriers','chest'],[23,'projectiles','chest'],
+// 15I.2B: walls reserve their depth before planning; seed 8 replaced by 41 (spikes equipment, no key door before it).
+const cases=[[14,'spikes','chest'],[41,'spikes','chest'],[22,'barriers','chest'],[23,'projectiles','chest'],
     [63,'sokoban','sokoban'],[17,'mirrors','mirrors'],[25,'mimic','mimic'],[11,'maze','maze']];
 for(const [seed,family,how] of cases){
     const g=game(seed),offer=g.plan().offers.find(o=>o.family===family);assert(offer,`seed ${seed} no longer plans ${family}`);
@@ -145,7 +146,7 @@ for(const [seed,family,how] of cases){
 }
 // Barriers with any other chest content; spikes and shooters keep working after opening and revisiting.
 // 15H.5: the level draw changed seeds 52 and 15; replaced by 29 (barriers, potion chest) and 19 (spikes).
-for(const [seed,family] of [[44,'barriers'],[65,'barriers'],[29,'barriers'],[184,'barriers'],[19,'spikes'],[3,'projectiles']]){
+for(const [seed,family] of [[44,'barriers'],[13,'barriers'],[29,'barriers'],[184,'barriers'],[19,'spikes'],[3,'projectiles']]){
     const g=game(seed),r=g.R.snapshot(g.s,{phase:0}).opportunities.find(o=>o.family===family);assert(r,`seed ${seed} has ${family}`);
     const Runtime=g.c[{barriers:'BMAdventureBarrierRuntime',spikes:'BMAdventureSpikeRuntime',projectiles:'BMAdventureProjectileRuntime'}[family]];
     g.reach(r.map);const item=Runtime.reward(g.s).items[0]??g.s.spritesO.find(o=>o._bmAdventureKeyDoorKey);assert.equal(item._bmChest?.color,'red');assert.equal(g.rows(r.source)[0].sourceCompleted,false);g.open(item);
@@ -162,12 +163,12 @@ for(const [seed,family] of [[44,'barriers'],[65,'barriers'],[29,'barriers'],[184
 }
 // Barriers with a drain lever at the goal: pulling it solves the puzzle, once and for good.
 {
-    const g=game(220),r=g.R.snapshot(g.s,{phase:0}).opportunities.find(o=>o.family==='barriers');assert.equal(r.type,'lava-drain');
+    const g=game(7),r=g.R.snapshot(g.s,{phase:0}).opportunities.find(o=>o.family==='barriers');assert.equal(r.type,'lava-drain');
     g.reach(r.map);const B=g.c.BMAdventureBarrierRuntime,lever=g.s.spritesO.find(o=>o.props.subtipo==='alavanca');
     assert.equal(B.status(g.s).completed,false);
     g.put(lever.x,lever.y+40);lever.swCD=-1;g.s.spritesT.push({props:{modelo:'espada'},colidiuCom:o=>o===lever,mover(){}});g.s.checaColisao(1/60);g.s.spritesT.pop();
     const check=()=>{const b=B.status(g.s);assert(b.completed&&b.mask===0,'lever solves the barriers');assert(g.rows(r.source).every(o=>o.sourceCompleted),'recorded');};
     check();g.leaveAndReturn();check();
-    console.log('ok seed 220 barriers drain lever');
+    console.log('ok seed 7 barriers drain lever');
 }
 console.log('equipment delivery: ok');

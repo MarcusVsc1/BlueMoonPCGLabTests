@@ -24,7 +24,7 @@
    if(periodic?!(Number.isSafeInteger(d.ticks)&&d.ticks>0&&Number.isFinite(d.interval)&&d.interval>0):!(Number.isFinite(duration)&&duration>0))return false;
    const m=map(s,target,true),old=m.get(id),strength=periodic?old?.remaining:old?.intensity;
    if(old&&(d.policy==='ignore'||(d.policy==='strongerRefresh'&&strength>intensity)))return false;
-   const source=Object.freeze({owner:options.source?.owner??'environment',id:options.source?.id??id});
+   const source=Object.freeze({owner:options.source?.owner??'environment',id:options.source?.id??id,...(options.source?.cause?{cause:options.source.cause}:{})});
    if(periodic){const interval=d.interval*durationScale,next=old?Math.min(old.next,interval):interval;m.set(id,{id,intensity,remaining:intensity,ticks:d.ticks,next,interval,duration:interval*d.ticks,source});}
    else m.set(id,{id,intensity,timeLeft:duration,duration,source});
    return true;

@@ -30,6 +30,7 @@ var assetsMng = new AssetsManager();
         assetsMng.loadImage("object", "assets/object.png");
         assetsMng.loadImage("adventureSpikeFloor", "assets/floor.png");
         assetsMng.loadImage("cenario", "assets/cenario.png");
+        assetsMng.loadImage("adventureArchitectureFortress", "assets/Inside_A4.png");
         assetsMng.loadImage("lava", "assets/lava.png");
         assetsMng.loadImage("adventureLavaOverlay", "assets/adventure-lava-overlay.png");
         assetsMng.loadImage("monster", "assets/monster.png");

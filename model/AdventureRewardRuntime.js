@@ -220,6 +220,24 @@ globalThis.BMAdventureRewardRuntime = (() => {
         return true;
     }
     const lavaReward = s => { const items = lavaItems.get(s.map); return items ? {items} : null; };
+    function equipmentItem(id, rewardId, x, y) {
+        const slot = BMAdventureEquipment.get(id).slot;
+        return new Sprite({x:x*32+16,y:y*32+16,w:24,h:24,vm:0,
+            props:{tipo:'poder',equipmentId:id,equipmentRewardId:rewardId},
+            desenhar(ctx=this.scene.ctx){
+                BMAdventureEquipmentMenu.drawOffer(this.scene,ctx,{x:this.x,y:this.y,still:this._bmChestLocked},slot);
+            }});
+    }
+    // 15J: the equipment of a boss belongs to the phase, not to a map (-1), and to no puzzle budget.
+    function createBossItem(s, source, id, x, y) {
+        const c = context(s);
+        if (!c) return null;
+        const spec = {phase:c.phase,map:-1,source,category:'equipment',type:id,quantity:1};
+        if (c.h.ledger.has(identity(spec))) return null;
+        const key = c.h.ledger.record(spec), item = equipmentItem(id,`boss-equipment:${key}`,x,y);
+        pickups.set(item,{run:s._bmAdventure,map:s.map,phase:c.phase,key,material:materialGroup({type:id,category:'equipment',quantity:1},key)});
+        return item;
+    }
     function createPuzzleItems(s, family, x, y, level) {
         if (!materialFamily(family) && family !== lavaTreasure && family !== 'arena') return [];
         const c = context(s);
@@ -246,12 +264,7 @@ globalThis.BMAdventureRewardRuntime = (() => {
                         BMAdventureSkillChoiceMenu.drawMarker(ctx,this.scene,this.x-this.scene.cameraX,this.y-this.scene.cameraY,this._bmChestLocked);
                     }});
             } else if (group.category === 'equipment') {
-                const slot = BMAdventureEquipment.get(group.type).slot;
-                item = new Sprite({x:x*32+16,y:y*32+16,w:24,h:24,vm:0,
-                    props:{tipo:'poder',equipmentId:group.type,equipmentRewardId:`puzzle-equipment:${group.key}`},
-                    desenhar(ctx=this.scene.ctx){
-                        BMAdventureEquipmentMenu.drawOffer(this.scene,ctx,{x:this.x,y:this.y,still:this._bmChestLocked},slot);
-                    }});
+                item = equipmentItem(group.type,`puzzle-equipment:${group.key}`,x,y);
             } else {
                 item = group.type === 'heart' ? s.gamer.criarPoder('heart',x,y)
                     : group.type === 'money' ? BMAdventureMoney.pickup(group.value,x,y)
@@ -368,7 +381,7 @@ globalThis.BMAdventureRewardRuntime = (() => {
         return Object.freeze({...base,skillDeficits:noSkillDeficits});
     }
     const equipmentPlan = s => context(s)?.plan?.equipment ?? null;
-    return Object.freeze({planEquipment, equipmentPlan, equipmentBudgets, prepare, snapshot, selectMaterial, selectPuzzleSkills, applySkillMinimum, skillPolicy, skillBudgets, potionQuantity, createPuzzleItems, mountLavaTreasure, lavaReward, treasure, treasureValue, canChooseSkill, canTakeEquipment, runtimePickup, tagPuzzle, tagEncounter, tagDrop, tagTarget,
+    return Object.freeze({planEquipment, equipmentPlan, equipmentBudgets, prepare, snapshot, selectMaterial, selectPuzzleSkills, applySkillMinimum, skillPolicy, skillBudgets, potionQuantity, createPuzzleItems, createBossItem, mountLavaTreasure, lavaReward, treasure, treasureValue, canChooseSkill, canTakeEquipment, runtimePickup, tagPuzzle, tagEncounter, tagDrop, tagTarget,
         completeTarget, release, acquireOffer, closePhase, finish,
         mounted: (s,item) => itemEvent(s,item,'available'),
         acquired: (s,item) => itemEvent(s,item,'acquired'),

@@ -1,0 +1,9 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Blue Moon — laboratório do Refúgio Astral (15K.1A)</title></head><body>
+<script>
+// 15K.1A: runs the real game from index.html, in a temporary partida, inside the experimental interlude. Nothing here is loaded by index.html.
+(async()=>{const q=new URLSearchParams(location.search);if(q.get('bmAdventureIntro')!=='0'||q.has('bmBoss')||q.has('rooms')){q.set('bmAdventureIntro','0');q.delete('bmBoss');q.delete('rooms');location.replace(location.pathname+'?'+q);return;}
+const html=await (await fetch('index.html',{cache:'no-store'})).text(),swap=(text,from,to)=>{if(text.split(from).length!==2)throw Error('Trecho ausente ou repetido em index.html: '+from);return text.replace(from,()=>to);};
+let page=swap(html,'BMGameOver.bootTitle(cena1);','BMInterludeLab.boot(cena1);');
+page=swap(page,'    <canvas></canvas>','    <canvas></canvas><script src="interlude-lab.js"><\/script>');
+document.open();document.write(page);document.close();})().catch(e=>{document.body.textContent=e.stack||e.message;});
+</script></body></html>

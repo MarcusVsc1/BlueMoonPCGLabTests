@@ -108,21 +108,35 @@
         c.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
         skin.frame(c,assets,{x,y,w,h},'portrait');
     }
-    function resources(c, scene, gold) {
-        const box=V.resourcePanel(scene);
-        if (box.h<44) return;
-        panel(c,box.x,box.y,box.w,box.h,'#211d29','#65566b');
+    // Portrait, name, level, HP, Mana and XP. The HUD of the Astral Refuge uses it too.
+    function vitals(c, assets, l, state, mana) {
+        portrait(c, assets, l);
+        text(c, 'LYRA', l.barX, 26, 15, '#e4ddce', 'left', true);
+        text(c, 'Nv. ' + state.level, l.barX + l.barW, 26, 14, '#d5bd80', 'right');
+        bar(c, assets, l, l.lifeY, l.lifeH, state.hp / state.maxHp, '#38232b', '#ae3949', '#9e796c', `${state.hp} / ${state.maxHp}`, 'stripe-red');
+        bar(c, assets, l, l.manaY, l.manaH, mana.current / mana.max, '#1b2d47', '#427ec9', '#476b9a', `${mana.current} / ${mana.max}`, 'stripe-blue');
+        bar(c, assets, l, l.xpY, l.xpH, state.xp / state.nextXp, '#25332e', '#79ac95', '#6d806d', null, 'flat-leaf');
+        text(c, `XP ${state.xp} / ${state.nextXp}`, l.barX, l.xpY + 17, 11, '#a1bfae');
+    }
+    // Amount and coin, centred in box. The HUD of the Astral Refuge uses it too.
+    function purse(c, assets, box, gold) {
         const label=String(gold),y=31,r=9,gap=6;
         c.font='bold 15px Arial';
         const width=Math.min(box.w-42,c.measureText?.(label)?.width??label.length*9);
         const left=box.x+(box.w-width-gap-r*2)/2,x=left+width+gap+r;
-        const coin=scene.assets.img('coin');
+        const coin=assets.img('coin');
         if(drawable(coin)){
             // Static first frame of the gold sheet, at native size.
             c.save();c.imageSmoothingEnabled=false;c.drawImage(coin,0,0,16,16,Math.round(x-8),y-8,16,16);c.restore();
         }
         c.textAlign='right';c.textBaseline='middle';c.fillStyle='#dfc080';
         c.fillText(label,left+width,y,box.w-42);
+    }
+    function resources(c, scene, gold) {
+        const box=V.resourcePanel(scene);
+        if (box.h<44) return;
+        panel(c,box.x,box.y,box.w,box.h,'#211d29','#65566b');
+        purse(c,scene.assets,box,gold);
         c.fillStyle='#65566b';c.fillRect(box.x+14,49,box.w-28,1);
     }
     function consumable(c, scene, state) {
@@ -151,17 +165,9 @@
             c.setTransform(1, 0, 0, 1, 0, 0);
             c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
             c.shadowBlur = 0; c.imageSmoothingEnabled = true;
-            portrait(c, scene.assets,l);
-            text(c, 'LYRA', l.barX, 26, 15, '#e4ddce', 'left', true);
-            text(c, 'Nv. ' + state.level, l.barX + l.barW, 26, 14, '#d5bd80', 'right');
-            bar(c, scene.assets, l, layout.lifeY, layout.lifeH, state.hp / state.maxHp, '#38232b', '#ae3949', '#9e796c', `${state.hp} / ${state.maxHp}`, 'stripe-red');
-            const mana = BMAdventureMana.snapshot(scene);
-            bar(c, scene.assets, l, layout.manaY, layout.manaH, mana.current / mana.max, '#1b2d47', '#427ec9', '#476b9a', `${mana.current} / ${mana.max}`, 'stripe-blue');
+            vitals(c, scene.assets, l, state, BMAdventureMana.snapshot(scene));
             if (state.ultimate) ultimate(c, scene, state);
-            const xpY = layout.xpY;
-            bar(c, scene.assets, l, xpY, layout.xpH, state.xp / state.nextXp, '#25332e', '#79ac95', '#6d806d', null, 'flat-leaf');
-            text(c, `XP ${state.xp} / ${state.nextXp}`, l.barX, xpY + 17, 11, '#a1bfae');
-            statusHUD?.drawPlayer(c,scene,l.barX,xpY+25);
+            statusHUD?.drawPlayer(c,scene,l.barX,layout.xpY+25);
             resources(c, scene, state.gold);
             consumable(c, scene, state);
             if (scene.pc?.atravessa === 1 && scene.pc.vidas > 0) {
@@ -172,5 +178,5 @@
         } finally { c.restore(); }
         return true;
     }
-    return Object.freeze({ draw, snapshot, setPreview, layout, profiles, PORTRAIT });
+    return Object.freeze({ draw, vitals, purse, snapshot, setPreview, layout, profiles, PORTRAIT });
 });

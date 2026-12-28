@@ -6,8 +6,11 @@ Checklist derivado de 01–07; não substitui os detalhes desses documentos. Sta
 |---|---|---|
 | Modos | Tradicional preservado | Testar fluxo afetado em ambos; não aplicar regras exclusivas de Aventura globalmente |
 | Geração | Sem âncoras fixas artificiais; aproveitar regiões naturais | Diversidade, conectividade e dependências; não introduzir MCTS para avaliar espaço |
+| Arquitetura | Espessura reservada antes do planejamento; máximo de 6 linhas por mapa; material pertence à fase, não à identidade | Nunca expandir depois do planejamento (corta lava); desenho cobre só células de parede |
+| Decoração volumétrica | Última etapa do pacote, fora de áreas funcionais; só a base é sólida (1×1; trono e estante larga, 2×1); nada funcional começa escondido; transparência só por Lyra | Desligada ou com `Volumes=0`, plano funcional idêntico; nunca tratar a altura visual como parede; peça ao lado de Lyra visível fica a 100% |
+| Escadarias de cenário | Só desenho: sem célula, colisão, velocidade, altura, texto ou destino próprios; nunca em área protegida | `Stairs=0` muda apenas degraus e extensão de tapetes; nunca reutilizar a lógica das escadas de portal |
 | Grafos | Ciclos não podem permitir bypass obrigatório | Verificar caminhos alternativos e dependências, não apenas rota principal |
-| Antessala | Segura e fora do grafo | Primeiro mapa verdadeiro tem combate; não contabilizar antessala como nó |
+| Antessala | Segura e fora do grafo; planta única para todas as fases, sem seed; portão só abre com a fase publicada | Nunca liberar a passagem antes do fim da abertura; por fase mudam só recursos visuais. Primeiro mapa verdadeiro tem combate; não contabilizar antessala como nó |
 | Espinhos / maze canto | Recompensa original ou substituta disponível na montagem | 2019 e 2024; contato com objetivo não é evento artificial de conclusão |
 | Sokoban / espelhos / mímico | Entrega pelo ciclo nativo | Antes/depois de resolver, saída e revisita; não generalizar montagem imediata |
 | Labirinto de passagem | Sem recompensa material na 14F.3D | Não confundir com labirinto de canto |
@@ -25,3 +28,8 @@ Checklist derivado de 01–07; não substitui os detalhes desses documentos. Sta
 
 ## Antes de 14F.4
 Separar distribuição natural de política de obstáculos e de fixtures. Não alterar pesos sem aprovação. Conferir coexistência de obstáculos, revisitas, aquisição nativa, cobertura de seeds e equivalência sync/Worker. Balanceamento proporcional de tesouros/mímico continua adiado. Ver 03, 05 e 06 para comandos e cenários.
+| Resultados da fase | Contagem só onde o HP sai ou o XP é dado, uma vez; congela no portão da arena; diagnóstico não altera a ficha; sem recompensa ou cura | `tests/adventure/phase-results.test.js` |
+| Causa da morte | Registrada só no golpe que zera o HP, na ordem nativa; a primeira vale; Partida nova começa sem causa; Tradicional segue em `BMRun` | `tests/adventure/death-cause.test.js` |
+| Refúgio Astral (15K.1B) | Células de 16 px só nele; nenhuma ação ofensiva começa; um botão, uma função; travessia só dentro do arco; estado da Partida igual na entrada e na saída; sem tempo na fase; uma música por visita | `tests/adventure/refuge.test.js`; `boss`, `phase-results`, `phase-music` |
+| Memória de Aion (15K.2) | Só Partidas com encontro; um encontro por interlúdio e um desfecho por Partida; consultar não consome; diagnóstico, laboratórios e Tradicional nunca tocam a chave real; falha de armazenamento não chega ao jogo; mesmo planejamento com qualquer histórico | `tests/adventure/aion-memory.test.js`; `death-cause`, `refuge` |
+| Chefes (15J) | Salas fora do grafo e do plano; RNG próprio; marcação = dano; recompensa uma vez; música do chefe não sobrevive à derrota nem ao reinício | `tests/adventure/boss.test.js`; mudança de fase só do interlúdio para a antessala |

@@ -41,6 +41,7 @@ assert.deepEqual([2,3,4,5,6,7,8].map(s=>fits(1,s)),[false,true,true,false,false,
 assert.deepEqual([2,3,4,5,6,7,8].map(s=>fits(2,s)),[false,false,true,true,true,true,false]);
 
 // ---- real generation: bands, falls, revisit, chest, sync/Worker (inside the reused play flows) ----
+// 15I.2B: walls reserve their depth before planning; seeds chosen again for the same scores.
 const directed=(mode,band)=>`bmAdventurePlanning=sync&bmAdventureAbyss=${mode}&bmAdventureAbyssLevel=${band}`;
 const family=mode=>mode==='passage'?'abyss-passage':'abyss';
 function planned(seed,mode,band){
@@ -48,7 +49,7 @@ function planned(seed,mode,band){
     const entry=g.pkg.puzzles.registry.entries.find(e=>e.family===family(mode));
     return {...g,entry};
 }
-for(const [mode,band,seed,score] of [['1',1,33,3],['1',1,3,4],['1',2,3,4],['1',2,7,7],['passage',1,25,3],['passage',1,9,4],['passage',2,45,4],['passage',2,117,7]]){
+for(const [mode,band,seed,score] of [['1',1,33,3],['1',1,4,4],['1',2,2,4],['1',2,26,7],['passage',1,1,3],['passage',1,9,4],['passage',2,1,4],['passage',2,9,7]]){
     const {entry,cfg,pkg}=planned(seed,mode,band),p=entry.plan,label=`${family(mode)} N${band} seed ${seed}`;
     assert.equal(cfg.abyssBand,band,label);assert.equal(entry.level,band,label+': the published level is the geometric band (15H.5)');
     pkg.puzzles.registry.slots.forEach((slot,k)=>{const e=pkg.puzzles.registry.entries[k];if(e&&e!==entry)assert.equal(e.level,slot.fallback?1:Families.level(cfg.seed,0,slot.slot),label+': other slots keep their draw');});
