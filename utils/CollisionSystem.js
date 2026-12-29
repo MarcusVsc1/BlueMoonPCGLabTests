@@ -103,7 +103,8 @@ class CollisionSystem {
         // BLUEMOON_LAVA_TERRAIN_V1: reduz apenas o deslocamento do jogador sobre lava.
         if (s === s.scene.pc && Number(this.tile(map, Math.floor(s.x / z), Math.floor(s.y / z))?.tipo) === 5 &&
             !s.scene.hasLavaTerrainProtection()) {
-            const factor = s.scene.lavaTerrainRules.speedFactor;
+            const slow = s.scene.lavaTerrainRules.speedFactor;
+            const factor = typeof BMAdventureCombat!=='undefined' ? BMAdventureCombat.terrain?.(s.scene, slow) ?? slow : slow;
             dx *= factor;
             dy *= factor;
         }

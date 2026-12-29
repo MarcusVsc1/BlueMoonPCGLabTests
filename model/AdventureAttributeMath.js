@@ -5,13 +5,14 @@
  {id:'hp',label:'Vida máxima',base:105,step:5,growth:5,min:1,description:'Quantidade máxima de vida da Lyra.'},
  {id:'physicalAttack',label:'Ataque físico',base:21,step:1,growth:1,min:0,description:'Dano dos ataques físicos, como a espada.'},
  {id:'magicAttack',label:'Ataque mágico',base:23,step:1,growth:1,min:0,description:'Dano dos ataques mágicos.'},
- {id:'physicalDefense',label:'Defesa',base:15,step:1,growth:1,min:0,description:'Redução do dano recebido.'},
+ {id:'physicalDefense',label:'Defesa',base:5,step:1,growth:1,min:0,description:'Redução do dano recebido.'},
  {id:'maxMana',label:'Mana máxima',base:50,growth:0,min:1,description:'Quantidade máxima de mana da Lyra.'},
  {id:'movementSpeed',label:'Velocidade',base:100,growth:0,min:25,percent:true,description:'Velocidade relativa de deslocamento.'},
  {id:'attackSpeed',label:'Destreza',base:100,growth:0,min:25,percent:true,description:'Velocidade relativa dos ataques.'},
  {id:'cooldownReduction',label:'Redução de recarga',base:0,growth:0,min:0,max:75,percent:true,description:'Redução do tempo de recarga de habilidades.'}
  ].map(Object.freeze));
- const config=Object.freeze({defenseConstant:100,minimumDamage:1,maxCooldownReduction:75});
+ // Mesma fórmula, duas escalas: defenseConstant é a dos inimigos (padrão de damage); playerDefenseConstant, a do dano recebido por Lyra.
+ const config=Object.freeze({defenseConstant:100,playerDefenseConstant:100/3,minimumDamage:1,maxCooldownReduction:75});
  const finite=(n,name)=>{if(!Number.isFinite(n))throw new TypeError(name+' deve ser finito.');return n;};
  const nonnegative=(n,name)=>{finite(n,name);if(n<0)throw new RangeError(name+' deve ser não negativo.');return n;};
  const integer=(n,name,min=0)=>{if(!Number.isSafeInteger(n)||n<min)throw new RangeError(name+' inválido.');return n;};

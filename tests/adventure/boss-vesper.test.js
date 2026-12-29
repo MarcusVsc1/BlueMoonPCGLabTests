@@ -86,7 +86,7 @@ const boot=(query='',seed=3)=>{const c=load(seed,12,false,`bmAdventurePlanning=s
 const combat=(query='',seed=3)=>{const b=boot('&bmBoss=arena'+query,seed),{s}=b;b.until(()=>b.c.BMAdventureAntechamberRuntime.status(s)?.phase==='open');b.step(2);const g=b.c.BMAdventurePreparation.layout.gate;Object.assign(s.pc,{x:(g.x+g.w/2)*32,y:(g.y+.6)*32});b.until(()=>b.run().mapIndex===-3&&!b.M.transitionActive(s));s.pc.y=380;b.until(()=>b.st().stage==='combat');b.brain=b.B.brain(s);return b;};
 const safe=b=>()=>{b.s.pc.vidas=100;b.s.pc.imune=9;};
 const begin=(b,id,pc,boss)=>{const {s,brain}=b;if(boss){Object.assign(brain.e,boss);brain.flyer=null;}Object.assign(s.pc,pc,{vx:0,vy:0,imune:0,atingido:0});s.pc.vidas=100;brain.cooldowns={};b.F.begin(brain,id);};
-const hurtBy=(b,raw)=>Math.round(raw*100/(100+b.c.BMAdventureAttributePreview.value(b.s,'physicalDefense')));
+const hurtBy=(b,raw)=>Math.round(raw*100/(100+3*b.c.BMAdventureAttributePreview.value(b.s,'physicalDefense')));
 const court=(b,n)=>{const q=safe(b);begin(b,'cortege',{x:400,y:380});b.until(()=>b.brain.echoes.length===n,120,q);b.brain.wait=99;};
 const hit=(b,o='espada')=>b.K.hitEnemy(b.s,b.brain.e,{props:{modelo:o}});
 

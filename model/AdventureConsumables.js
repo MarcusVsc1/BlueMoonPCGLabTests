@@ -4,11 +4,11 @@ globalThis.BMAdventureConsumables = (() => {
     const definitions = new Map([
         ['hp-potion', {
             name: 'Poção de HP', description: 'Recupera 30% do HP máximo.', frame: 0,
-            apply: scene => BMAdventureCombat.restoreHealth(scene, BMAdventureAttributePreview.value(scene, 'hp') * .3)
+            apply: scene => BMAdventureCombat.restoreHealth(scene, Math.ceil(BMAdventureAttributePreview.value(scene, 'hp') * .3))
         }],
         ['mana-potion', {
             name: 'Poção de Mana', description: 'Recupera 30% da Mana máxima.', frame: 1,
-            apply: scene => BMAdventureCombat.recoverMana(scene, BMAdventureMana.snapshot(scene).max * .3)
+            apply: scene => BMAdventureCombat.recoverMana(scene, Math.ceil(BMAdventureMana.snapshot(scene).max * .3))
         }]
     ]);
     const active = scene => BMAdventureCombat.active(scene);

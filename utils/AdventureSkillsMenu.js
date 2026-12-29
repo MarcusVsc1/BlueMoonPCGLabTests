@@ -32,8 +32,8 @@
         ui.row(c,{x:379,y:452,w:411,h:111},false);text(c,d.name,389,467,16,colors.gold,'left',true,280);text(c,`Nível ${d.level}/${d.maxLevel}`,780,467,12,colors.muted,'right');
         text(c,d.description,389,491,13,colors.text,'left',false,391);
         const lines=Object.entries(d.current.bonuses).map(([k,v])=>`${attributes.stats[k]||k}: ${v>=0?'+':''}${v}${attributes.percent.includes(k)?'%':''}`);
-        if(d.current.detail)lines.push(d.current.detail);
-        lines.slice(0,2).forEach((line,i)=>text(c,line,389,514+i*19,13,colors.green,'left',false,391));
+        if(d.current.detail)lines.push(d.current.detail);lines.push(...d.current.details);
+        lines.slice(0,3).forEach((line,i)=>text(c,line,389,512+i*18,13,colors.green,'left',false,391));
         if(d.current.effect)text(c,'Efeito de combate demonstrativo.',389,550,11,colors.muted,'left');
     }
     return Object.freeze({VISIBLE,action,rows});

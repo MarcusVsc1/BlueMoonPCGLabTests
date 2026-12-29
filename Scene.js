@@ -148,6 +148,7 @@ Scene.prototype.desenhar = function () {
     for (var i = 0; i < this.spritesXP.length; i++) {
         this.spritesXP[i].desenhar(this.ctx);
     }
+    globalThis.BMAdventureFlames?.under(this.ctx, this);
     for (var i = 0; i < this.spritesT.length; i++) {
         this.spritesT[i].desenhar(this.ctx);
     }
@@ -184,6 +185,7 @@ Scene.prototype.desenhar = function () {
     if (globalThis.BMAdventureChest) globalThis.BMAdventureChest.layer(this,true,ahead);
     else for (const e of ahead) e.desenhar(this.ctx);
     globalThis.BMAdventureBossRuntime?.layer(this,true);
+    globalThis.BMAdventureFlames?.loose(this.ctx, this);
     globalThis.BMAdventureDecorationRuntime?.front(this); // BM_VOLUMES_V1: colunas com alguem atras
     desenharCelulas(this.extras, 'rgba(0, 0, 255, 0.2)')
     desenharCelulas(this.paintCorridor, 'rgba(125, 0, 125, 0.2)')
@@ -1353,6 +1355,7 @@ Scene.prototype.passo = function (dt) {
         // Em uma troca de fase, gameDefiner carregara o novo mapa no proximo frame.
         if (this.stageIndex === currentStage) {
             this.updateCameraPosition();
+            globalThis.BMAdventureFlames?.step(this, dt);
             DungeonMapSystem.observe(this, dt);
             this.bmRenderFrame();
         }

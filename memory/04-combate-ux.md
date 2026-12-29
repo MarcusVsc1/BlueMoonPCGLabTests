@@ -80,7 +80,7 @@
 ## Auditoria de atributos — 15E.3A (24/12/2026, somente leitura)
 - M (usuário): 15E.2C validada manualmente.
 - Nível 1 efetivo (base + itens iniciais): HP 105, ataque 29 (24+5), mágico 23 (18+5), defesa 15 (12+3), mana 50, velocidade 110 (105+5), Destreza 120 (110+10), recarga 5.
-- Por nível: HP +5, ataque/mágico/defesa +1, e 3 pontos (HP +5 ou +1 nos outros três). Mana, velocidade, Destreza e recarga não crescem.
+- Por nível: HP +5, ataque/mágico/defesa +1, e 3 pontos (HP +5, ataques +1, Defesa +1; foi +3 só na 15K.7.1). Defesa inicial 5 e K = 100/3 para Lyra desde a 15K.7.1C (ver a seção própria). Mana, velocidade, Destreza e recarga não crescem.
 - Dano = base × U[0,85;1,15] / (1+defesa/100), arredondado, mín. 1. Espada: 0,5/(Destreza/100) s; imunidade do inimigo 0,3 s satura Destreza em ~167. Magia: 2,5 s × (1−recarga), custo 5.
 - Atenção para o catálogo: `AdventureEquipment` supõe os quatro slots preenchidos (`project`/`compare` falham com slot vazio); com ataque baixo de espada, 15% some no arredondamento.
 - Lacunas: (XP/energia de puzzle: fechada na 15G.2) só a fase 1 é gerada; jogo pelo menu = D1 sem elites; `percentBonuses` sem uso.
@@ -317,10 +317,102 @@ Observações da auditoria (não são decisões): padrão 16,7% ambiental e 4,3%
 - P: validação manual; efeito dos preços no jogo real (15K.7).
 
 ## Aprimoramento com Aion — 15K.6 (28/12/2026)
-- DD (usuário): bônus de 100/125/150/175% do valor +0, aditivo; inteiros arredondados, 0,5 para cima; percentuais com decimais. Comum 10 / 20 / 30 (total 60); incomum 20 / 40 / 60 (total 120). **Substitui** os 15% por nível e os preços da 15K.4B. Motivo: comprar um incomum valia mais que aprimorar um comum, e alguns níveis não davam ganho.
+- DD (usuário): bônus de 100/125/150/175% do valor +0, aditivo; inteiros arredondados, 0,5 para cima; percentuais com decimais. Comum 10 / 20 / 30 (total 60); incomum 20 / 40 / 60 (total 120). **Substitui** os 15% por nível e os preços da 15K.4B. Motivo: comprar um incomum valia mais que aprimorar um comum, e alguns níveis não davam ganho. **15K.7.1C:** Cota de malha, Armadura de aço, Botas reforçadas e Grevas de aço têm tabela própria de Defesa; a regra passou a ser nenhum atributo cair e ao menos um subir.
 - DD: garantido, sem falha, material, limite por encontro, transferência ou lote; +3 é o máximo. O preço depende só da raridade e do nível. Confirmação por aprimoramento, com "Cancelar" selecionado. O nível fica com o item na Partida e se perde ao substituí-lo, sem compensação. Não é conversa e não mexe no estoque.
 - CA: os 24 itens ganham em todos os atributos em todas as transições; +0 inalterado. Sem cura: os máximos sobem, HP e Mana atuais ficam.
 - CA: só aprimora item do catálogo com níveis. Botas antilava e Lâmina lunar (sem níveis) aparecem como "Não pode ser aprimorado".
 - CA: percentuais fracionários usam vírgula nos menus de personagem, comparação e Aion.
 - M (usuário, 28/12): validada em runtime. P: efeito na economia e no combate (15K.7).
 - DD (usuário, 15K.6.1): falar com Aion pelo botão exige alcance, posição válida (nunca por trás) **e Lyra voltada para ele**; Aion não precisa estar voltado para ela, e nada a gira. Não vale para os diálogos automáticos. CA: `AdventureRefuge.facing`, pela `direcao` de Lyra; na diagonal, servem as duas direções que apontam para ele. P: validação manual.
+
+## Auditoria do balanceamento integrado da F1 — 15K.7 (28/12/2026)
+Relatório em `BlueMoon-comparacoes\15K.7`. 200 seeds × 3 perfis × 4 construções com rotinas reais; economia e XP da 15K.4A.3 reaproveitados (32/32 seeds idênticas). Escolhas do jogador são modelo e o bot dos chefes não representa um jogador.
+- CA: nenhum erro de cálculo. Nível antes do chefe 3–5, depois 6–7; o chefe dá 56–69% do XP da fase e reduz a vantagem de explorar de 1,3 para 0,9 nível.
+- CA: Mana não se regenera; a fase permite 10 a 15 magias, no máximo 18–24% do dano necessário (estimativa).
+- CA: antes do chefe, um ponto em HP vale 5,95 de HP efetivo; em Defesa, 1,45 (2,15 contando curas).
+- CA (até a 15K.7.3B; substituído na 15K.7.3C): Lâmina flamejante dava +2/4/6% em golpes contínuos, contra +10/19/28% da Maestria da espada (29 de ATQ).
+- CA: comum +2 (30 G) alcança o incomum +0 do mesmo tipo, exceto Botas do vento; nenhuma estratégia de Aion domina em todas as construções.
+- CA: nenhuma das 400 seeds carrega a Ultimate até 100 antes do chefe; o desbloqueio global ainda não tem chamada de produção.
+- Referência da F2 (modelo): nível 7, 165 de HP, 45–53 de ATQ, 21–35 de DEF, 2–3 slots, até uma habilidade.
+- Propostas decididas pelo usuário (28/12): fonte regular de Mana e recuperação ao iniciar a F2 **recusadas**; Defesa por ponto adotada como +3; habilidades reformuladas (seções abaixo); XP do chefe mantido.
+
+## Atributos, Defesa e recuperação — 15K.7.1 (28/12/2026)
+- **SUBSTITUÍDO pela 15K.7.1C:** o +3 de Defesa por ponto e as contas desta seção que dependem dele. O restante (poções, ausência de recuperação, Mana) segue vigente.
+- DD (usuário): ponto manual HP +5, Ataque físico +1, Ataque mágico +1, **Defesa +3** (valor em teste). Nível automático inalterado (Defesa +1). CA: só o `step` em `AdventureAttributeMath`.
+- DD: Poções de HP e Mana recuperam `Math.ceil(máximo efetivo × 0,30)`, limitadas ao máximo. CA: aplicado em `AdventureConsumables`; eram a única fonte de HP ou Mana fracionários.
+- DD definitiva: **nenhuma recuperação automática de HP ou Mana entre fases** (chefe, recompensas, Resultados, Refúgio, Aion, portal, antessala). Só curam a capacidade ganha por nível ou ponto em HP, a poção tomada e outras fontes aprovadas. Comprar poção não a consome; equipar ou aprimorar não enche a capacidade. CA: já era assim.
+- DD, Mana: inicial 50, magia custa 5, recarga 2,5 s; sem regeneração passiva, sem recuperação ordinária por abate, entre fases ou por troca de equipamento. Especialização mágica é progressiva: construção só mágica inviável nas primeiras fases é aceitável; não compensar com dano, custo ou Mana.
+- CA (contas com funções reais; acima do nível 7 é projeção): no nível 7, tudo em Defesa rende 13% menos HP efetivo que tudo em HP (1% com 60 de cura); com +1 eram 31%, com +2 22%, com +4 4% (e 9% a mais com cura). Virada com 192–240 de HP. Mistura supera HP puro a partir do nível 10 (+30% no 30). Cota de malha vale 2,7 pontos. Dano mínimo não é risco. Recomendação: manter +3 e escalar o dano das próximas fases.
+- CA: a lava e os espinhos passam pela Defesa; quedas não.
+- P: validação manual do usuário.
+
+## Auditoria da fórmula de Defesa — 15K.7.1B (28/12/2026)
+- CA: `math.damage` é a mesma para Lyra e inimigos, físico e mágico; aceita K como terceiro argumento, sem uso hoje. Mudar o K global mexe no tempo de combate (Talos +51% de golpes com K 100/3).
+- CA: o defeito original era de escala, não da forma da fórmula. O +3 equivale a dividir por três todas as outras fontes de Defesa.
+- CA: com +1 por ponto **e** por nível sobra um só parâmetro; o preço é mais resistência automática (com K 100/3: +5% no nível 4, +10% no 7, +40% no 30, projeção).
+- CA: eliminadas trocar só o K (facilita o início), subtrativa e híbrida (saturam em dano 1), exponencial e K por nível.
+- CA: todo ataque de chefe entra como `projectile`, inclusive Martelo e Investida; só o encontrão é `contact`. Importa para as reduções da Guarda de ferro.
+- Recomendação da auditoria, **decidida na 15K.7.1C**: a escala foi adotada; as tabelas de equipamento e a Guarda II/III abaixo foram substituídas por valores do usuário. Texto original: Defesa inicial 5, +1/+1, K 100/3 só para Lyra; Cota 3/4/5/6, Armadura de aço 4/5/6/7, Botas reforçadas 2/3/4/5, Grevas 3/4/5/6; Guarda de ferro 1/2/3 hoje e 2/3/5 na 15K.7.2. Na F1 é quase equivalente ao +3; ganha em uniformidade e aproxima as construções no longo prazo. Segunda opção: Defesa 6, K 40. Manter +3 também é seguro.
+
+## Escala definitiva da Defesa — 15K.7.1C (28/12/2026)
+- DD (usuário): Lyra tem Defesa inicial 5, +1 em **todo** nível e +1 por ponto (níveis a cada 2 ou 3 recusados). K = 100/3 para Lyra; K = 100 para inimigos e chefes. Defesa, HP e dano dos inimigos não mudam nem compensam a resistência extra.
+- CA: uma fórmula, `AdventureAttributeMath.damage(bruto, defesa, k)`. `config.defenseConstant` 100 é o padrão; `config.playerDefenseConstant` 100/3 é passado só em `AdventureCombat.hurt`, único ponto do dano recebido. Nunca usar 33,33 truncado. Contato, projétil, área, armadilha e lava passam pela Defesa; queda e queimadura periódica não.
+- DD, equipamentos (+0/+1/+2/+3): Cota de malha 2/3/4/5; Armadura de aço 3/4/5/6; Botas reforçadas Defesa 2/2/3/3 e Velocidade 3/4/4,5/6%; Grevas de aço Defesa 3/3/4/5 e Velocidade 5/6,25/7,5/8,75%. Os outros vinte não mudaram.
+- DD, aprimoramento: nenhum atributo diminui e ao menos um aumenta por nível; com um atributo só, ele sobe sempre; híbridos podem manter um. Os menus mostram o atributo parado em cor neutra, sem sinal de melhora.
+- CA: no nível 1 o dano recebido é idêntico ao da 15K.7.1 (13,04%). Sem equipamento nem pontos: Defesa 5/6/8/11/14/19/34 nos níveis 1/2/4/7/10/15/30; mitigação 19,35% no 4, 24,81% no 7, 50,50% no 30 (projeção).
+- CA (simulação, não experiência humana): construções reais antes do chefe com +4 a +7% de HP efetivo; bot sem poção no perfil mínimo contra Talos 45% → 63%, Vesper 87% → 87%. Dano causado por Lyra idêntico em 164 cenários antes/depois.
+- **M (usuário, 29/12): avaliada em runtime** ("a sensação de combate da F1 permaneceu bastante semelhante à anterior") e aprovada para continuidade.
+- P, **sem aprovação**, discutir depois da conclusão da F1: **diferenciação mecânica entre HP e Defesa**. Ideias a estudar: penetração parcial, ataques que ignoram Defesa, danos periódicos próprios, danos proporcionais ao HP máximo, resistências específicas, recuo e estabilidade, interações com habilidades, propriedades especiais de equipamentos.
+
+## Habilidades defensivas e de mobilidade — 15K.7.2 (29/12/2026)
+Valores totais por nível, em `AdventureSkills` (`bonuses` para atributos, `traits` para propriedades mecânicas, lidas por `trait(scene, chave)`).
+- DD, **Vitalidade** +10/+20/+30 HP. Adquirir ou evoluir preenche só a capacidade efetiva ganha, uma vez (40/120 → 50/130 → 60/140 → 70/150); nunca ressuscita. II: atordoamento comum −50%; III: sem atordoamento comum.
+- CA, atordoamento comum: `atingido` = 0,3 s só impede o **movimento** (nunca impediu atacar). A resistência libera o movimento antes (0,15 s / 0 s) em `BMAdventureCombat.stunned`; `atingido` continua correndo, então rosto de dor, som e os 2,3 s de invulnerabilidade (0,3 + 2) não mudam. A trava do golpe de espada (`charStop`), quedas, eventos e a morte seguem iguais. O Mímico espelhado usa o mesmo critério.
+- DD, **Guarda de ferro** +2/+3/+5 Defesa; II contato ×0,85; III contato ×0,75 e projétil hostil ×0,85. Um só multiplicador por golpe, antes da Defesa, com um único arredondamento. Lyra nível 1 com Guarda III: contato 40 → 23, projétil 40 → 26, outro 40 → 31, área 32 → 25, projétil 9 → 6.
+- CA, **forma do golpe** (`form` em `AdventureCombat.hurt`), independente do nome da rotina, da natureza física/arcana e da causa da morte. *Contato:* corpo de comuns, elites, invocados, chefes e cópias; arrancada do Diabinho Elite; contra-ataque do Escudeiro Elite; Mímico; Investida; Cortejo; Rasante; Travessia. *Projétil:* disparos de inimigos, chefes e cópias, disparadores, energia dos espelhos; Flechas, Círculo da Condenação, Presas, Baralho, Grande Farsa. *Outro (só Defesa):* impacto do Ogro Elite, espinhos, lava, Martelo, Decreto, Julgamento, Cárcere, Falsa Profecia. Queda e queimadura seguem fora da Defesa. Golpe novo de chefe sem `form` no seu tipo é tratado como área.
+- DD, **Passos ligeiros** +5/+10/+15% Velocidade; II lentidão de terreno −50%; III sem lentidão de terreno e Reflexos. `BMAdventureCombat.terrain(scene, multiplicador)` = 1 − (1 − m)(1 − resistência), só para m < 1; serve a terrenos futuros. Na lava (×0,25): 25% / 25% / 62,5% / 100%. Dano e cadência da lava não mudam.
+- DD, **Reflexos:** +40 pontos percentuais de velocidade por 2 s após **ataque de inimigo ou chefe** que tire HP com Lyra viva; renova sem acumular. **15K.7.2.1 (usuário, 29/12) substitui** a ativação por qualquer perda de HP: na lava, o dano a cada 0,8 s mantinha o efeito para sempre. Elegíveis: comuns, elites, invocados, chefes e cópias, em contato, projétil ou área. Não elegíveis: lava, espinhos, quedas, disparadores e espelhos de puzzle, Mímico, efeitos periódicos (mesmo aplicados por inimigo) e fonte sem autor; elas não ativam, não renovam e não cancelam. Decide `BMAdventureDeathCause.hostile`, pela descrição da causa da morte (tipo `enemy` ou `boss`), nunca pela forma usada na Guarda. Inimigo futuro que atire precisa pôr `_bmDamageSource` no projétil. Estado `reflexes` do `AdventureStatusSystem` (relógio da simulação, para na pausa, conserva o tempo entre mapas da fase, ícone e contagem na HUD existente). Sai na morte, nos resultados do chefe, na troca de fase, no Refúgio e em Partida nova. Conta desde o golpe, não do fim do atordoamento.
+- CA: não há teto nativo de velocidade, só o piso de 25%. Maior valor possível hoje: 190% (256,5 px/s) com Passos III, Reflexos, Botas do vento +3 e Colete de explorador +3; 150% sem Reflexos. No puzzle do Mímico ainda não concluído vale a velocidade certificada, sem Passos nem Reflexos.
+- DD, menu de atributos: o atributo selecionado mostra o ganho de um ponto ("Vida máxima: 105 → 110 (+5)"); sem pontos, "Cada ponto: +5". `AdventureAttributePreview.gain` usa a composição real.
+- CA, diagnóstico: Manto guardião Defesa 8 → 3 e Fortificação de `bmAdventureStatus=demo` 10 → 3. `bmAdventureSkills` aceita lista `id.nível` além de `demo` e `many`; esses parâmetros não gravam na memória real de Aion.
+- M (usuário, 29/12): 15K.7.2 e 15K.7.2.1 validadas em runtime e aprovadas. P: controle físico.
+
+## Lâmina flamejante: laboratório visual — 15K.7.3A (29/12/2026). APROVADA pelo usuário; integrada na 15K.7.3C (seção própria abaixo)
+- **DD (usuário, 29/12) para a 15K.7.3C, substitui as recomendações abaixo onde divergirem:** níveis I e II = alternativa C (incandescência com brasas), moderada; III = B (chama com rastro), moderada; queimadura = D híbrida, moderada. **Vesper: só o verdadeiro mostra a queimadura**, inclusive durante ilusões e embaralhamento; reconhecê-lo assim é vantagem estratégica intencional da habilidade; não reproduzir nas cópias. Preservar imunidades e duração natural dos efeitos; remover a queimadura quando a Grande Farsa começar. Avaliar máscara pré-calculada da espada, para não depender de leitura de pixels no LibreWolf.
+- CA: `flame-blade-lab.html/js` (só o laboratório) e `utils/AdventureFlameArt.js` (desenho reutilizável; desde a 15K.7.3C também carregado por `index.html`). Teste `tests/adventure/flame-blade-lab.test.js`. Nenhum arquivo do jogo foi alterado.
+- Fato do código: a espada nativa **não gira**. Aparece inteira e parada por 0,25 s, presa à mão; só o passo de Lyra a desloca. Trava de movimento: 0,20 s. Qualquer arco é só desenho.
+- Recursos usados: `assets/object.png` (432,191, 48×48 por direção; máscara do aço, empunhadura intocada) e, só nas técnicas de comparação, `assets/flame.png` (0,192). Chamas, brilho, brasas e luz são gerados em memória, uma vez, como `ImageBitmap` (desenhar a partir de canvas custava 18 vezes mais no Edge headless).
+- Alternativas: I/II A metal, B brilho, C brasas, D rastro curto; III A aderente, B com rastro, C arco, D partículas, E híbrida; queimadura A base, B distribuídas, C brasas e brilho, D híbrida; três intensidades.
+- Recomendação do laboratório (adotada pelo usuário): I/II = C, III = B, queimadura = D, todas moderadas. O arco (C e E) desenha fogo fora da hitbox.
+- Vesper (recomendação do laboratório, **recusada**: espelhar o desenho nas cópias). Hoje o golpe da queimadura já o revela pelo número, clarão e som. Durante o Baralho ele é invulnerável; na Grande Farsa os efeitos já foram limpos.
+- Simulados só no laboratório: Maestria (bloqueado/50%/livre, direção presa) e aplicações de 3 s, até 1/2/3, renovando a mais antiga. Sem dano periódico novo.
+- Limitações: as folhas do morcego e do diabinho trazem a sombra no desenho (cortada da silhueta); a máscara depende de leitura de pixels, como as colisões. Material em `BlueMoon-comparacoes\15K.7.3A`.
+
+## Lâmina flamejante — 15K.7.3C (29/12/2026). CA; validação manual pendente
+- DD (usuário): I 30%, até 1 aplicação; II 45%, até 2; III 60%, até 3. Total de uma aplicação, em 3 s, pulsos em 1, 2 e 3 s. Base = dano final do golpe, já com Defesa e modificadores, guardada na criação. `Math.round`, resto nos primeiros pulsos, sem dano mínimo. Só golpe de espada com dano incendeia.
+- CA, no limite: a mais antiga dá lugar; a nova tem dano e 3 s próprios, mas herda o tempo até o próximo pulso da substituída. O dano restante da antiga se perde. Pulsos vencidos são cobrados antes da troca. Assim golpear sem parar (período real ~0,73 s) não anula a queimadura. Exemplo III (golpes de 50/100/150/200 em 0/0,7/1,4/2,1 s, pulsos 10/20/30/40): 1:10, 1,7:20, 2:10, 2,4:30, 2,7:20, 3:40...
+- CA: os pulsos não reaplicam Fragilidade nem vínculo necrótico (já estão no golpe); Fragilidade posterior não aumenta queimadura existente. Queimadura de outra origem mantém a regra antiga.
+- CA, desenho: `utils/AdventureFlames.js` (ligação ao jogo), `AdventureFlameArt.js` (gerador) e `AdventureFlameShapes.js` (máscara da espada e contornos pré-calculados por `tests/adventure/flame-shapes.js`; regenerar se `object.png` ou as folhas dos inimigos mudarem). Nenhuma leitura de pixels no jogo. Falha gráfica desliga só o fogo.
+- CA, **a confirmar pelo usuário**: o ícone de queimadura da habilidade não aparece sobre inimigos enquanto o fogo está ativo (cobria o rosto); volta se o fogo falhar.
+- Vesper: só o verdadeiro mostra fogo, inclusive no Cortejo e no Baralho. No Baralho o dano é bloqueado, o tempo corre e nada fica acumulado. Pulso que leva a 0 inicia a Grande Farsa, que remove a queimadura. O jogo não explica a interação nos textos.
+- Fato: escudeiros têm HP 1 e morrem no golpe; nunca queimam.
+- Balanceamento (simulação, golpes contínuos): +8% / +23% / +44% de dano; com Maestria III + Lâmina III o tempo contra chefes cai para 57–58%. Na cadência máxima o nível I perde cerca de 70% da queimadura criada (uma só aplicação). O III antigo equivale ao I atual. Material em `BlueMoon-comparacoes\15K.7.3C`.
+
+## Maestria da espada — 15K.7.3B (29/12/2026). CA; validada e aprovada integralmente pelo usuário (29/12)
+- DD (usuário, 29/12): sem mudança adicional no escudeiro. Preservar a pequena diferença de orientação no fim do golpe original (imperceptível). A dependência da cadência em relação ao FPS fica para auditoria futura.
+- DD (usuário): I +3 Ataque; II +6 e anda a 50% durante o golpe; III +9 e anda livre. Direção do golpe e orientação de Lyra fixas do início ao fim; depois ela responde ao comando atual. Totais por nível. Só na Aventura; sem a habilidade e no nível I nada muda.
+- Fato do código (original): `porTeclasDirecionais` cria a espada, `charStop` 0,20 s trava Lyra, a espada vive 0,25 s. Nos últimos 0,05 s Lyra já anda e **pode virar** com a espada ainda na direção antiga. As recargas (`swCD`, `globalCD`, `spCD`) **não correm** durante a trava: o período real é 0,20 + 0,50 = 0,70 s (0,71 a 0,77 s medidos entre 144 e 30 FPS).
+- CA: propriedade `swordMobility` (50/100) no catálogo; `BMAdventureCombat.swordMobility(pc)` devolve 0,5 / 1 enquanto existir a espada da própria Lyra, senão 0. `porTeclasDirecionais` multiplica a velocidade efetiva e não troca `direcao`; `Sprite.mover` anda durante `charStop` com as recargas congeladas (mesma cadência). O multiplicador vale os 0,25 s inteiros. Magia, atordoamento, quedas, passagem e apresentação de chefe travam como antes. Mesmo passo animado do caminhar.
+- CA, Mímico: o reflexo acompanha o deslocamento feito durante o golpe (`MimicRuntime.capture`), na velocidade certificada × fração.
+- Lâmina flamejante futura: a posição real está em `sword.x/y`, `_swordHand` e `_swordBlade` (`CollisionSystem.swordPose`), já corretas em movimento; não duplicar o cálculo.
+- Medidas (60 FPS, 135 px/s): deslocamento por golpe 6,8 / 6,8 / 18 / 36 px; alcance à frente contra um ogro parado 37 / 37 / 50 / 67 px; 85 px com Passos III e Reflexos. Relatório e vídeos em `BlueMoon-comparacoes\15K.7.3B`.
+- Balanceamento (robô, simulação): recuar golpeando já vencia ogro e diabinho sem sofrer dano **antes** da Maestria, na pausa entre golpes; o ganho nos chefes vem quase todo do Ataque. P: risco maior no escudeiro, que o deslocamento permite contornar.
+
+## Reformulação das habilidades — DD (usuário, 28/12/2026); Vitalidade, Guarda e Passos na 15K.7.2, Maestria na 15K.7.3B e Lâmina na 15K.7.3C; as demais NÃO
+Valores por nível são totais daquele nível; benefícios anteriores permanecem, salvo versão superior.
+- **Maestria da espada:** +3 / +6 / +9 Ataque físico; II anda a 50% da velocidade durante o ataque; III anda livre. A direção do golpe fica fixa desde o início.
+- **Reserva arcana:** +10 / +20 / +30 Mana, preenchendo a capacidade ganha; II Poções de Mana recuperam 40%; III Sobrecarga arcana: +30% de dano mágico com pelo menos 75% da Mana máxima, verificada antes do consumo e compatível com Convergência Arcana. Não reduz o custo da magia.
+- **Concentração:** +3 / +6 / +9 Ataque mágico; II +25% de velocidade do projétil; III −20% de recarga da magia.
+- **Projétil perfurante:** atravessa 1 / 2 / 3 inimigos; III +15% de dano a cada alvo atravessado.
+- **Lâmina flamejante (feita na 15K.7.3C):** queimadura de 30% / 45% / 60% do dano em 3 s, até 1 / 2 / 3 aplicações independentes; no limite, renova a mais antiga sem adiar o próximo pulso; usa o dano efetivo do golpe, sem nova Defesa.
+- **Convergência Arcana:** mantém 10 s, magias gratuitas e −50% de recarga. Futuro: Mana por abate de Lyra durante a Ultimate, exclusiva dela; valores **propostos** comum 5, elite 10, chefe 25, invocação 0. Integração em etapa própria.

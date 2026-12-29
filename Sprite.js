@@ -96,7 +96,8 @@ Sprite.prototype.desenhar = function (ctx) {
 
     var F = Math.floor(this.frame);
     if (this.vx == 0 && this.vy == 0 && this.props.tipo == "pc") { F = 1; }
-    if (this.charStop > 0) { F = 0; }
+    // Na trava comum a velocidade e zero; so a Maestria da espada anda (e anima o passo) durante o golpe.
+    if (this.charStop > 0 && !(this.props.tipo == "pc" && (this.vx || this.vy))) { F = 0; }
     // LYRA_HD_RECORTE: escala do arquivo, nao do mundo.
     const sheet = this.scene.assets.img(img);
     const ratio = sheet.naturalWidth / 576;
@@ -130,6 +131,7 @@ Sprite.prototype.desenhar = function (ctx) {
     );
     if(bmSkeletonTint||bmNecroTint||bmOgreTint||bmImpTint||bmBatTint)ctx.filter=bmPreviousFilter||'none';
     if(bmNecroTint)globalThis.BMAdventureNecromancer?.drawBond(this,ctx);
+    if(this.props.tipo == "npc") globalThis.BMAdventureFlames?.enemy(ctx,this); // Lamina flamejante: sobre o corpo, sob a barra de vida
     if(this.props.tipo == "npc" && this.maxVidas > 1){
         ctx.fillStyle = "white";
         ctx.fillRect(-this.w,-this.h * 2.5,this.lifebar,5);
@@ -147,9 +149,19 @@ Sprite.prototype.mover = function (dt, combatDt = dt) {
     if (this.imune > 0 && this.atingido <= 0) {
         this.imune = this.imune - 1 * combatDt;
     }
-    if (this.charStop <= 0 && this.atingido <= 0) {
+    // Vitalidade: Lyra pode recuperar o movimento antes de `atingido` acabar; rosto e invulnerabilidade seguem iguais.
+    const stunned = this.atingido > 0 && (globalThis.BMAdventureCombat?.stunned?.(this) ?? true);
+    if (this.charStop <= 0 && !stunned) {
+        if (this.atingido > 0) { this.atingido = this.atingido - 1 * combatDt; }
         if (this.ortogonal == 0) { this.moverOrtogonal(dt); }
         else this.moverCircular(dt);
+    } else if (!stunned && globalThis.BMAdventureCombat?.swordMobility?.(this)) {
+        // Maestria da espada: anda durante a trava do golpe, com as recargas paradas como nela (mesma cadencia).
+        const { spCD, swCD, globalCD } = this;
+        if (this.atingido > 0) { this.atingido = this.atingido - 1 * combatDt; }
+        this.moverOrtogonal(dt);
+        Object.assign(this, { spCD, swCD, globalCD });
+        this.charStop = this.charStop - 1 * dt;
     } else {
         if (this.imune <= 0) { this.frame += 8 * dt; }
         if (this.atingido > 0) { this.atingido = this.atingido - 1 * combatDt; }

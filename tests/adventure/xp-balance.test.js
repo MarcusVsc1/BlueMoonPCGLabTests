@@ -24,12 +24,12 @@ let s=make();s.pc.vidas=70;P.grant(s,100);for(let i=0;i<3;i++)assert(A.allocate(
 s=make();s.pc.vidas=70;s.pc.mana=12;P.grant(s,100+140+202);assert.equal(P.snapshot(s).level,4);assert.deepEqual(hp(s),[85,120]);assert.equal(s.pc.mana,12);
 assert(A.allocate(s,'hp'));assert.deepEqual(hp(s),[90,125]);assert(A.allocate(s,'physicalAttack'));assert.deepEqual(hp(s),[90,125]);
 
-// Nothing else heals: recalculation, repeated initialization (new map), skills and equipment.
+// Nothing else heals: recalculation, repeated initialization (new map) and equipment. Vitalidade fills only what it adds.
 for(let i=0;i<100;i++){A.snapshot(s);A.project(s);A.syncHealth(s);C.initialize(s);}assert.deepEqual(hp(s),[90,125]);
-assert(S.acquire(s,'vitality'));assert.deepEqual(hp(s),[90,130]);
-assert(E.replace(s,E.available(s).find(o=>o.item.slot==='body')));assert.equal(s.pc.vidas,90);assert(s.pc.maxVidas>130);
+assert(S.acquire(s,'vitality'));assert.deepEqual(hp(s),[100,135]);
+assert(E.replace(s,E.available(s).find(o=>o.item.slot==='body')));assert.equal(s.pc.vidas,100);assert(s.pc.maxVidas>135);
 // Modified maximum: a level up adds exactly the effective gain.
-let max=s.pc.maxVidas;P.grant(s,P.required(4));assert.equal(s.pc.vidas,90+s.pc.maxVidas-max);assert(s.pc.maxVidas>max);assert.equal(s.pc.mana,12);
+let max=s.pc.maxVidas;P.grant(s,P.required(4));assert.equal(s.pc.vidas,100+s.pc.maxVidas-max);assert(s.pc.maxVidas>max);assert.equal(s.pc.mana,12);
 
 // Dead Lyra is not resurrected; a new game starts over; Traditional is untouched.
 s=make();P.grant(s,100);s.pc.vidas=0;assert(!A.allocate(s,'hp'));assert.equal(P.grant(s,500),null);assert.equal(s.pc.vidas,0);

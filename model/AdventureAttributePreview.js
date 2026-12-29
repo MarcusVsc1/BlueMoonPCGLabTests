@@ -24,20 +24,23 @@
     // O menu de personagem utiliza a pausa nativa; inimigos vivos não impedem investimentos.
     function canAllocate(scene){return !!state(scene)&&scene.pc?.vidas>0;}
     function canReset(scene){return demo(scene)&&canAllocate(scene);}
-    function project(scene,items=equipment.snapshot(scene)){
+    // extra: pontos hipotéticos, só para a prévia; nada é gasto.
+    function project(scene,items=equipment.snapshot(scene),extra={}){
         const s=state(scene);if(!s)return null;
         const acquired=skills.snapshot(scene),skillBonuses=skills.bonuses(scene),statusBonuses=status?.modifiers(scene,scene.pc)??{},lv=level(scene);
         const sum=(sources,field,id)=>sources.reduce((total,x)=>total+(x[field]?.[id]??0),0);
         return {points:available(scene,s),total:total(scene,s),level:lv,attributes:definitions.map(d=>math.compose(d,{
-            level:lv,spent:s.spent[d.id]||0,equipmentBonus:sum(items,'bonuses',d.id),skillBonus:skillBonuses[d.id]??0,statusBonus:statusBonuses[d.id]??0,
+            level:lv,spent:(s.spent[d.id]||0)+(extra[d.id]??0),equipmentBonus:sum(items,'bonuses',d.id),skillBonus:skillBonuses[d.id]??0,statusBonus:statusBonuses[d.id]??0,
             percentBonus:sum(items,'percentBonuses',d.id)+sum(acquired.map(x=>x.current),'percentBonuses',d.id)
         }))};
     }
     function snapshot(scene){return project(scene);}
+    // Ganho de um ponto, com a composição real do jogo. Somente leitura.
+    function gain(scene,id){if(!allocatable.includes(id)||!state(scene))return null;const at=extra=>project(scene,undefined,extra).attributes.find(d=>d.id===id).value,before=at({}),after=at({[id]:1});return {before,after,delta:after-before};}
     function value(scene,id){return snapshot(scene)?.attributes.find(d=>d.id===id)?.value??null;}
     // healFrom: max HP before a progression gain (level up or HP point). Only those two pass it.
     function syncHealth(scene,healFrom){if(!active(scene)||!scene._bmAdventure.combatEnabled||!scene.pc)return null;const max=value(scene,'hp');if(healFrom!==undefined&&scene.pc.vidas>0)scene.pc.vidas+=Math.max(0,max-healFrom);scene.pc.maxVidas=max;scene.pc.vidas=Math.max(0,Math.min(max,scene.pc.vidas));return {current:scene.pc.vidas,max};}
     function allocate(scene,id){const s=state(scene);if(!s||!canAllocate(scene)||available(scene,s)<=0||!allocatable.includes(id))return false;const hpBefore=value(scene,'hp');s.spent[id]++;syncHealth(scene,hpBefore);return true;}
     function reset(scene){const s=state(scene);if(!s||!canReset(scene)||available(scene,s)===total(scene,s))return false;for(const id of allocatable)s.spent[id]=0;syncHealth(scene);return true;}
-    return Object.freeze({active,snapshot,project,value,level,syncHealth,allocate,reset,canAllocate,canReset,demo,config,allocatable,definitions,POINTS});
+    return Object.freeze({active,snapshot,project,gain,value,level,syncHealth,allocate,reset,canAllocate,canReset,demo,config,allocatable,definitions,POINTS});
 });

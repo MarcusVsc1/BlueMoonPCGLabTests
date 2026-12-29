@@ -10,7 +10,7 @@
 ## Equipamentos da Aventura — DD (usuário, 24/12/2026, 15E.3A)
 - Quatro slots: Espada, Tronco, Botas, Bracelete. Lyra começa com espada comum +0 de ataque próprio baixo; os outros três vazios. Atributos absolutos efetivos iniciais preservados; percentuais normalizados (abaixo).
 - Atributos fixos por item (sem sorteio). Raridades: comum, incomum, raro, épico, lendário; raridade imutável (inicialmente).
-- Aprimoramento +0 a +3, referência aditiva 100/125/150/175% do valor +0 (DD, usuário, 15K.6; substitui 100/115/130/145%); valores de cada nível predefinidos no catálogo; aprimoram atributos, não efeitos especiais.
+- Aprimoramento +0 a +3, referência aditiva 100/125/150/175% do valor +0 (DD, usuário, 15K.6; substitui 100/115/130/145%); valores de cada nível predefinidos no catálogo; aprimoram atributos, não efeitos especiais. Desde a 15K.7.1C a porcentagem é referência geral, não obrigação: nenhum atributo cai, ao menos um sobe por nível, e um híbrido pode manter outro (DD, usuário).
 - Efeitos especiais: possíveis em épicos, obrigatórios em lendários; equipamentos funcionais são exceção à regra por raridade.
 - Orçamento relativo de poder: 100/130/170/220/280% (referência de balanceamento, não multiplicador automático).
 - Catálogo inicial: 48 itens, 12 por slot (3 comuns, 3 incomuns, 3 raros, 2 épicos, 1 lendário), incluindo a espada inicial. Comuns e incomuns (24) implementados na 15E.3C; raros, épicos, lendários e distribuição não autorizados.

@@ -20,7 +20,7 @@ function unit(root=rootDefault){
     render();assert(text('Pontos disponíveis'));assert(text('110'));assert(text('31'));
     assert(text('Defesa'));assert(text('Velocidade'));assert(text('Destreza'));
     menu.action(scene,m,'down');menu.action(scene,m,'down');render();assert(text('Redução do dano recebido.'));
-    assert.equal(model.definitions.find(d=>d.id==='physicalDefense').base,15);
+    assert.equal(model.definitions.find(d=>d.id==='physicalDefense').base,5);
     assert.equal(model.definitions.find(d=>d.id==='movementSpeed').base,100);
     assert.equal(model.definitions.find(d=>d.id==='attackSpeed').base,100);
     const colorOf=s=>calls.find(a=>a[0]==='text'&&a[1]===s)?.at(-1);

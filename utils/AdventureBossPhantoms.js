@@ -68,7 +68,7 @@ Object.assign(F.kinds,{
  barrage:{mobile:true,ownSound:true,prepare(b,a){b.gang=b.echoes.filter(p=>p.grace<=a.prepare).map(p=>[b.random(),p]).sort((x,y)=>x[0]-y[0]).slice(0,a.shooters).map(x=>x[1]);},
   start(b){b.beat=0;},
   run(b,a){while(b.beat<a.shots&&b.t>=b.beat*a.interval-1e-9){F.shot(b,a,toward(b,b.e));for(const p of b.gang)if(b.echoes.includes(p))shotFrom(b,a,p,toward(b,p),{damage:a.damage*b.boss.echo.share});b.play(a.sound);b.beat++;}return b.beat>=a.shots;}},
- cortege:{mobile:true,prepare(b){b.fx.add(b.boss.clips.vortex,{follow:b.e,dy:-10,tag:'prepare'});},start(b,a){court(b,a.echoes);b.court.life=a.duration;},run:()=>true},
+ cortege:{form:'contact',mobile:true,prepare(b){b.fx.add(b.boss.clips.vortex,{follow:b.e,dy:-10,tag:'prepare'});},start(b,a){court(b,a.echoes);b.court.life=a.duration;},run:()=>true},
  /* Swaps of places on a regular polygon. Untouchable until he stops; then he gathers energy, and only he fires. */
  shuffle:{ownSound:true,prepare(b,a){endCourt(b);immune(b,true);b.harmless=true;b.fx.add(b.boss.clips.vortex,{x:b.e.x,y:b.e.y-10,tag:'prepare'});},
   start(b,a){const n=a.sizes[Math.floor(b.random()*a.sizes.length)];b.show=deal(b,P.formation(n,a,b.hall,b.random),a.interval);b.phase='swap';},
@@ -79,7 +79,7 @@ Object.assign(F.kinds,{
     if(t>=a.hold-1e-9){for(const v of b.angles)F.shot(b,a,v);b.play(a.sound);b.fired=true;b.marks=[];b.tell=null;}return false;}
    if(t<a.hold+.25)return false;b.show=null;b.flyer=null;dissolve(b);hold(b,false);return true;}},
  // Straight across the hall, along the lane drawn before; his shadow never leaves the floor.
- swoop:{ownSound:true,flaps:true,aim(b,a){b.plan=P.dive(player(b),b.e,b.hall,b.random);b.start={x:b.e.x,y:b.e.y};b.shapes=[lane(b.plan.from,b,a,b.plan.length)];},
+ swoop:{form:'contact',ownSound:true,flaps:true,aim(b,a){b.plan=P.dive(player(b),b.e,b.hall,b.random);b.start={x:b.e.x,y:b.e.y};b.shapes=[lane(b.plan.from,b,a,b.plan.length)];},
   prepare(b){b.harmless=true;b.rise=30;b.dives=0;},during(b,a){glide(b,b.t/a.prepare);},
   start(b,a){b.along=0;b.play(a.sound);},
   run(b,a,dt){
@@ -97,7 +97,7 @@ Object.assign(F.kinds,{
  prophecy:{aim(b,a){b.show={kind:'prophecy',marks:P.prophecy(player(b),a,b.hall,b.random)};},prepare(b){look(b,b.e);},
   start(b,a){const real=b.show.marks.filter(m=>m.real);F.fire(b,real,a.damage);for(const m of real){b.fx.add(b.boss.clips[a.clip],{x:m.x,y:m.y,w:m.r*4.2,h:m.r*4.2});b.waves.push({x:m.x,y:m.y,r:m.r,t:0,life:.3});}b.show={...b.show,spent:true};},run(b){if(b.t<.4)return false;b.show=null;return true;}},
  /* A row of shades with fixed gaps. He hovers aside, open to attack, and touches nobody: the gaps stay gaps. */
- crossing:{ownSound:true,aim(b,a){this.next(b,a,undefined);b.rows=0;},next(b,a,axis){const c=P.crossing(player(b),a,b.hall,b.random,axis);b.show={kind:'crossing',row:c,d:0,moving:false};},
+ crossing:{form:'contact',ownSound:true,aim(b,a){this.next(b,a,undefined);b.rows=0;},next(b,a,axis){const c=P.crossing(player(b),a,b.hall,b.random,axis);b.show={kind:'crossing',row:c,d:0,moving:false};},
   prepare(b){b.harmless=true;},start(b,a){b.show.moving=true;b.play(a.sound);},
   run(b,a,dt){const w=b.show,c=w.row;look(b,b.e);
    if(!w.moving){w.wait=(w.wait??0)+dt;b.tell=Math.min(1,w.wait/a.again);if(w.wait<a.again-1e-9)return false;b.tell=null;w.moving=true;b.play(a.sound);return false;}
@@ -151,6 +151,8 @@ function drawActors(b,c,line,front,terminal){if(terminal&&front)return; // the p
    if(own&&b.flash>0)c.filter='brightness(1.7)';
    if(p.ripple>0){sprite(b,c,p,{alpha:opacity(b)*.4,dx:dx*1.8});sprite(b,c,p,{alpha:opacity(b)*.55,dx:-dx});}
    else sprite(b,c,p,{alpha:own?1:opacity(b)*Math.min(1,p.t/.2),dx});c.filter='none';}
+  // His fire, over the copies that pass in front: the flaming blade tells the true one apart.
+  if(here(b.e.y))root.BMAdventureFlames?.boss(c,b,b.boss.movement.lift+b.lift-Math.round(Math.sin(b.wing*.75)*2));
   // Over all of them, or a copy passing in front would hide the warning.
   const spell=charge(b);if(spell){c.globalAlpha=1;for(const p of spell.who)if(here(p.y))root.BMAdventureEffects.paint(c,b.image(b.boss.clips.charge.sheet),b.boss.clips.charge,spell.frame,{x:p.x-b.scene.cameraX,y:p.y-b.scene.cameraY-18-b.lift,w:spell.size,h:spell.size,alpha:spell.alpha});}
   if(b.show?.kind==='cage'&&b.show.ring){const {ring,r}=b.show,s=b.scene,clip=b.boss.clips.blaze,q=b.state==='prepare'?b.t/b.spec.prepare:1;c.globalAlpha=1;ring.flames.forEach((v,i)=>{const f=P.flameAt(ring,v,r);if(here(f.y))root.BMAdventureEffects.paint(c,b.image(clip.sheet),clip,root.BMAdventureEffects.frameOf(clip,b.time+i*.13,true),{x:f.x-s.cameraX,y:f.y-s.cameraY+5,alpha:.35+.65*q});});}

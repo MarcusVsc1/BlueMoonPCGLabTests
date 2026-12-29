@@ -13,8 +13,9 @@ const face=(b,a)=>{const c=Math.cos(a),s=Math.sin(a);b.e.direcao=Math.abs(c)>Mat
 function walls(map,b){for(let x=Math.floor((b.x-b.w/2+.01)/TILE);x<=Math.floor((b.x+b.w/2-.01)/TILE);x++)for(let y=Math.floor((b.y-b.h/2+.01)/TILE);y<=Math.floor((b.y+b.h/2-.01)/TILE);y++)if(!(Number(map.cells[x]?.[y]?.tipo)<6))return true;return false;}
 // How far the body can travel along an angle before a wall.
 function clearance(map,body,angle,max){for(let d=2;d<=max;d+=2)if(walls(map,{...body,x:body.x+Math.cos(angle)*d,y:body.y+Math.sin(angle)*d}))return d-2;return max;}
-/* A blow outside the contact rules: native Defense, invulnerability and death. */
-function strike(b,damage,attack=b.attack){const s=b.scene,p=s.pc;if(!(p.vidas>0)||p.imune>0)return false;p.atingido=.3;BMAdventureCombat.projectile(s,{_bmAdventureDamage:damage,_bmDamageSource:C.damageSource(b.boss,attack)});s.assets.play('damage');if(!BMGameOver.fatal(s,b.boss.name))p.imune=2;return true;}
+/* A blow outside the contact rules: native Defense, invulnerability and death. `form`, of the kind of attack, says how it reaches Lyra
+ * (see AdventureCombat): 'contact' for bodies that run into her; without one it is an area. Shots are projectiles of their own. */
+function strike(b,damage,attack=b.attack){const s=b.scene,p=s.pc;if(!(p.vidas>0)||p.imune>0)return false;p.atingido=.3;BMAdventureCombat.projectile(s,{_bmAdventureDamage:damage,_bmDamageForm:kinds[b.boss.attacks[attack]?.type]?.form??'other',_bmDamageSource:C.damageSource(b.boss,attack)});s.assets.play('damage');if(!BMGameOver.fatal(s,b.boss.name))p.imune=2;return true;}
 const fire=(b,shapes,damage)=>{const box=playerBox(b.scene);return shapes.some(h=>G.hits(h,box))&&strike(b,damage);};
 
 // from: whoever fires it, the boss unless said. The name of the attack goes with it, whatever happens to the boss later.
@@ -34,7 +35,7 @@ const kinds={
  circle:{aim(b,a){b.shapes=[G.circle(b.e,a.radius)];},
   prepare(b,a){const r=a.radius*TILE;if(a.prepareClip)b.fx.add(b.boss.clips[a.prepareClip],{x:b.e.x,y:b.e.y,w:r*2,h:r*2,tag:'prepare'});},
   start(b,a){fire(b,b.shapes,a.damage);const r=a.radius*TILE;b.waves.push({x:b.e.x,y:b.e.y,r,t:0,life:.38});if(a.clip)b.fx.add(b.boss.clips[a.clip],{x:b.e.x,y:b.e.y,w:r*2,h:r*3.4});},run:b=>b.t>=.38},
- charge:{flaps:true,aim(b,a){const body=bodyOf(b.e);b.length=clearance(b.scene.map,body,b.angle,a.range*TILE);b.shapes=[G.lane(body,b.angle,b.length)];},
+ charge:{form:'contact',flaps:true,aim(b,a){const body=bodyOf(b.e);b.length=clearance(b.scene.map,body,b.angle,a.range*TILE);b.shapes=[G.lane(body,b.angle,b.length)];},
   start(b,a){b.travelled=0;b.trail=0;b.origin={x:b.e.x,y:b.e.y};},
   run(b,a,dt){const e=b.e,s=b.scene,map=s.map,c=Math.cos(b.angle),n=Math.sin(b.angle);let left=a.speed*LYRA*dt;
    for(b.trail-=dt;b.trail<=0;b.trail+=.07)b.fx.add(b.boss.clips[a.trail],{x:e.x-c*30,y:e.y-14-n*22,angle:b.angle});
@@ -98,7 +99,7 @@ function sheetFrame(b){const sp=b.boss.sprite;return {row:sp.rows[b.e.direcao],c
 function draw(b,c){if(b.style.layer)return;const e=b.e,s=b.scene,sp=b.boss.sprite;const {row,col}=sheetFrame(b);let x=e.x-s.cameraX-sp.size/2,y=e.y-s.cameraY+sp.base-sp.size;
  if(b.state==='prepare'){const a=specOf(b),p=b.t/a.prepare;if(a.type==='cone')y-=7*Math.sin(Math.min(1,p*1.15)*Math.PI/2);else x+=p>.35?Math.round(Math.sin(b.t*55)*p):0;}
  else if(b.state==='transition')x+=Math.round(Math.sin(b.t*70)*1.4);
- c.save();try{c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';if(b.flash>0)c.filter='brightness(1.7)';for(const [id,alpha] of skins(b)){const img=b.image(id);if(!ready(img))continue;c.globalAlpha=alpha;c.drawImage(img,col*sp.cell,row*sp.cell,sp.cell,sp.cell,x,y,sp.size,sp.size);}}finally{c.restore();}}
+ c.save();try{c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';if(b.flash>0)c.filter='brightness(1.7)';for(const [id,alpha] of skins(b)){const img=b.image(id);if(!ready(img))continue;c.globalAlpha=alpha;c.drawImage(img,col*sp.cell,row*sp.cell,sp.cell,sp.cell,x,y,sp.size,sp.size);}}finally{c.restore();}root.BMAdventureFlames?.boss(c,b);}
 /* The defeated body: darkened by a Multiply that touches only its own pixels, then faded. */
 let scratch=null;
 function drawRemains(b,c,dark,alpha){const sp=b.boss.sprite,looks=skins(b).filter(([id])=>ready(b.image(id)));if(!(alpha>0)||!looks.length)return;const s=b.scene,{row,col}=sheetFrame(b),n=sp.cell;scratch??=root.document.createElement('canvas');scratch.width=scratch.height=n;const o=scratch.getContext('2d'),put=id=>o.drawImage(b.image(id),col*n,row*n,n,n,0,0,n,n);

@@ -10,7 +10,6 @@ function scenario(limit) {
     const hp = 'hp-potion', mana = 'mana-potion';
     const checks = [];
     const check = (condition, label) => { assert.ok(condition, label); checks.push(label); };
-    const near = (a, b) => Math.abs(a - b) < 1e-8;
     const list = () => s.inventory.consumables;
     const stock = id => [...list().nodes()].find(n => n.item.props.consumableId === id)?.quantity ?? 0;
     const selected = () => list().selected?.item.props.consumableId;
@@ -90,13 +89,13 @@ function scenario(limit) {
     s.pc.vidas = maxHp * .2;
     const startingHp = s.pc.vidas;
     press(6, 6);
-    check(near(s.pc.vidas-startingHp, .3*maxHp) && stock(hp) === 2, 'L2 mantido consome uma unidade e cura 30% efetivos');
+    check(s.pc.vidas-startingHp === Math.ceil(.3*maxHp) && stock(hp) === 2, 'L2 mantido consome uma unidade e cura 30% efetivos, para cima');
     check(BMAdventureDamageNumbers.snapshot(s).some(n => n.kind === 'heal'), 'feedback visual nativo de HP');
     const oldMana = s.pc.mana;
     press(5);
     check(selected() === mana, 'R1 navega até Mana');
     press(6);
-    check(near(s.pc.mana-oldMana,.3*maxMana) && stock(mana) === 0 && selected() === hp,
+    check(s.pc.mana-oldMana === Math.ceil(.3*maxMana) && stock(mana) === 0 && selected() === hp,
         'Mana cura 30% e remove pilha esgotada da roleta');
     check(BMAdventureDamageNumbers.snapshot(s).some(n => n.kind === 'mana'), 'feedback visual nativo de Mana');
     collect(pickup(mana));
@@ -156,7 +155,7 @@ function scenario(limit) {
     press(0);
     check(texts.includes('Adicionar à roleta') && !list().excluded.has(hp), 'rascunho sobrevive à aba e ao submenu');
     press(0, 5);
-    check(near(s.pc.vidas-startingHp,.3*maxHp) && stock(hp) === 1 && s.paused &&
+    check(s.pc.vidas-startingHp === Math.ceil(.3*maxHp) && stock(hp) === 1 && s.paused &&
         effects() === frozen && sounds.filter(k => k === 'heal').length === 1,
         'confirmar durante combate pausado tem efeito imediato e único, sem simulação');
     s.pc.mana = maxMana;
@@ -249,6 +248,52 @@ function scenario(limit) {
     return checks;
 }
 
+// 15K.7.1: a quantidade recuperada é inteira na origem, em qualquer capacidade; HUD e inventário a acompanham.
+function rounding() {
+    const s = cena1, A = BMAdventureAttributePreview, E = BMAdventureEquipment, C = BMAdventureConsumables;
+    BMAdventureMode.start(s);
+    s.gameDefiner();
+    const list = () => s.inventory.consumables, texts = [], hpMax = () => A.value(s,'hp'), manaMax = () => BMAdventureMana.snapshot(s).max;
+    const node = id => [...list().nodes()].find(n => n.item.props.consumableId === id);
+    const give = id => s.inventory.add(C.createPickup(id,0,0));
+    const drink = (id, field, from, max) => {
+        give(id);
+        s.pc[field] = from;
+        const used = C.use(s,node(id)), left = node(id)?.quantity ?? 0;
+        if (left) list().consume(node(id));
+        assert.equal(used, from < max);
+        assert.equal(left, used ? 0 : 1);
+        return s.pc[field];
+    };
+    const seen = {hp:{}, mana:{}};
+    function check() {
+        for (const [id,field,max,log] of [['hp-potion','vidas',hpMax(),seen.hp],['mana-potion','mana',manaMax(),seen.mana]]) {
+            const gain = Math.ceil(max*.3);
+            log[max] = gain;
+            for (const from of [1,2,Math.floor(max/2),max-gain,max-gain+1,max-1,max]) assert.equal(drink(id,field,from,max),Math.min(max,from+gain));
+            let value = 1;
+            while (value < max) { const next = drink(id,field,value,max); assert.ok(Number.isInteger(next) && next > value); value = next; }
+        }
+    }
+    const wear = (id, level) => assert.ok(E.replace(s,{shop:true,item:E.get(id,level)}), `${id} +${level}`);
+    const shop = BMAdventureAionShop;
+    globalThis.BMAdventureAionShop = {...shop,sells:() => true};
+    for (let level = 1; level <= 8; level++) {
+        if (level > 1) BMAdventureProgression.grant(s,BMAdventureProgression.required(level-1));
+        for (const id of ['body-leather','body-apprentice','body-sorcerer','bracelet-spirit'])
+            for (let up = 0; up < 4; up++) { wear(id,up); check(); }
+    }
+    for (const id of ['vitality','arcane-reserve']) for (let i = 0; i < 3; i++) { assert.ok(BMAdventureSkills.acquire(s,id)); check(); }
+    globalThis.BMAdventureAionShop = shop;
+    ctx.fillText = text => texts.push(String(text));
+    s.pc.vidas = 1; give('hp-potion'); C.use(s,node('hp-potion'));
+    s.pc.mana = 1; give('mana-potion'); C.use(s,node('mana-potion'));
+    BMAdventureHUD.draw(s);
+    assert.ok(texts.includes(`${1+Math.ceil(hpMax()*.3)} / ${hpMax()}`) && texts.includes(`${1+Math.ceil(manaMax()*.3)} / ${manaMax()}`),texts.join('|'));
+    assert.ok(!texts.some(t => /\d\.\d/.test(t)));
+    return seen;
+}
+
 function test(root = path.resolve(__dirname, '../..')) {
     const load = createLoader(root, {preparation:'current'});
     const query = 'bmAdventurePoints=demo&bmAdventureTheme=fortaleza&bmAdventureBudget=tactical';
@@ -258,6 +303,13 @@ function test(root = path.resolve(__dirname, '../..')) {
         const checks = vm.runInContext(`(${scenario.toString()})(${variant === 'limit'})`,sandbox,{timeout:180000});
         return [variant,{seed:1,query:`${query}&bmAdventureConsumables=${variant}`,checks}];
     }));
+    const plain = load(1,12,true,query.replace('bmAdventurePoints=demo&',''));
+    plain.assert = assert;
+    const seen = JSON.parse(JSON.stringify(vm.runInContext(`(${rounding.toString()})()`,plain,{timeout:180000})));
+    for (const values of Object.values(seen)) assert.ok(Object.keys(values).some(n => n%10) && Object.keys(values).some(n => !(n%10)));
+    assert.deepEqual([105,120,125,149].map(n => Math.ceil(n*.3)),[32,36,38,45]);
+    assert.deepEqual([50,63,65,71].map(n => Math.ceil(n*.3)),[15,19,20,22]);
+    results.capacidades = seen;
     const keys = {up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',sword:'KeyK',fire:'KeyH',
         previous:'KeyT',next:'KeyY',map:'KeyM',resetSokoban:'KeyP',confirm:'Enter',pause:'Escape',ultimate:'KeyU'};
     const pad = {sword:0,fire:1,previous:4,next:5,map:3,resetSokoban:7,pause:9,ultimate:6};

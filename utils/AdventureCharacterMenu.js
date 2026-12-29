@@ -63,6 +63,9 @@
         }
         const current=state.attributes[menu.row];
         txt(c,selected&&demo?'Restaura apenas a distribuição demonstrativa.':current?.description||'',379,550,12,colors.muted);
+        // O que um ponto muda no atributo selecionado; sem pontos, só o ganho.
+        const gain=current&&preview.gain(scene,current.id);
+        if(gain)txt(c,enabled?`${current.label}: ${gain.before} → ${gain.after} (+${gain.delta})`:`Cada ponto: +${gain.delta}`,379,568,14,enabled?colors.green:colors.muted,'left',enabled);
     }
     function draw(scene,menu,controls={}){
         if(!menu||!preview.active(scene))return false;

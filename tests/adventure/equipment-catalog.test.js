@@ -5,28 +5,33 @@ const E=require('../../model/AdventureEquipment'),A=require('../../model/Adventu
 // The approved +0 table, independent of the catalog source.
 const approved={'sword-iron':['common',{physicalAttack:8}],'sword-sabre':['common',{physicalAttack:6,attackSpeed:8}],'sword-runic':['common',{physicalAttack:5,magicAttack:4}],
  'sword-steel':['uncommon',{physicalAttack:11}],'sword-rapier':['uncommon',{physicalAttack:8,attackSpeed:12}],'sword-enchanted':['uncommon',{physicalAttack:7,magicAttack:6}],
- 'body-chainmail':['common',{physicalDefense:8}],'body-leather':['common',{hp:15}],'body-apprentice':['common',{hp:5,maxMana:10}],
- 'body-steel':['uncommon',{physicalDefense:11}],'body-explorer':['uncommon',{hp:15,movementSpeed:5}],'body-sorcerer':['uncommon',{hp:10,maxMana:12}],
- 'boots-leather':['common',{movementSpeed:8}],'boots-reinforced':['common',{physicalDefense:5,movementSpeed:3}],'boots-combat':['common',{attackSpeed:5,movementSpeed:5}],
- 'boots-wind':['uncommon',{movementSpeed:15}],'boots-steel':['uncommon',{physicalDefense:8,movementSpeed:5}],'boots-duelist':['uncommon',{attackSpeed:10,movementSpeed:7}],
+ 'body-chainmail':['common',{physicalDefense:2}],'body-leather':['common',{hp:15}],'body-apprentice':['common',{hp:5,maxMana:10}],
+ 'body-steel':['uncommon',{physicalDefense:3}],'body-explorer':['uncommon',{hp:15,movementSpeed:5}],'body-sorcerer':['uncommon',{hp:10,maxMana:12}],
+ 'boots-leather':['common',{movementSpeed:8}],'boots-reinforced':['common',{physicalDefense:2,movementSpeed:3}],'boots-combat':['common',{attackSpeed:5,movementSpeed:5}],
+ 'boots-wind':['uncommon',{movementSpeed:15}],'boots-steel':['uncommon',{physicalDefense:3,movementSpeed:5}],'boots-duelist':['uncommon',{attackSpeed:10,movementSpeed:7}],
  'bracelet-copper':['common',{physicalAttack:5}],'bracelet-arcane':['common',{magicAttack:5}],'bracelet-spirit':['common',{maxMana:10}],
  'bracelet-strength':['uncommon',{physicalAttack:7}],'bracelet-mage':['uncommon',{magicAttack:7}],'bracelet-focus':['uncommon',{maxMana:10,cooldownReduction:5}]};
-assert.deepEqual(Object.keys(E.catalog).sort(),Object.keys(approved).sort());
+// 15K.7.1C: os quatro itens de Defesa têm tabela própria; os outros vinte seguem as porcentagens da 15K.6.
+const own={'body-chainmail':{physicalDefense:[2,3,4,5]},'body-steel':{physicalDefense:[3,4,5,6]},'boots-reinforced':{physicalDefense:[2,2,3,3],movementSpeed:[3,4,4.5,6]},'boots-steel':{physicalDefense:[3,3,4,5],movementSpeed:[5,6.25,7.5,8.75]}};
+let steps=0;assert.deepEqual(Object.keys(E.catalog).sort(),Object.keys(approved).sort());
 assert.deepEqual(Object.keys(E.rarities),['common','uncommon','rare','epic','legendary']);
 for(const [id,[rarity,base]] of Object.entries(approved))for(let level=0;level<4;level++){
     const item=E.get(id,level),pct=[100,125,150,175][level];
     assert.equal(item.rarity,rarity,id);assert.equal(item.level,level);assert.deepEqual(Object.keys(item.bonuses),Object.keys(base),id+' adds no attribute');
-    for(const [k,v] of Object.entries(base))assert.equal(item.bonuses[k],['attackSpeed','movementSpeed','cooldownReduction'].includes(k)?v*pct/100:Math.floor((v*pct+50)/100),`${id}+${level} ${k}`);
-    if(level)for(const k of Object.keys(base))assert(item.bonuses[k]>E.get(id,level-1).bonuses[k],`${id}+${level} ${k} ganha`);
+    for(const [k,v] of Object.entries(base))assert.equal(item.bonuses[k],own[id]?own[id][k][level]:['attackSpeed','movementSpeed','cooldownReduction'].includes(k)?v*pct/100:Math.floor((v*pct+50)/100),`${id}+${level} ${k}`);
+    assert(Object.values(item.bonuses).every(v=>Number.isFinite(v)&&v>0),id);
+    // Nenhum atributo cai e ao menos um sobe; com um atributo só, é ele que sobe.
+    if(level){const gain=Object.keys(base).map(k=>item.bonuses[k]-E.get(id,level-1).bonuses[k]);assert(gain.every(g=>g>=0)&&gain.some(g=>g>0),`${id}+${level} evolui`);if(!own[id])assert(gain.every(g=>g>0),`${id}+${level} intacto`);steps++;}
 }
+assert.equal(steps,72);assert.equal(Object.keys(E.catalog).length,24);
 assert.deepEqual([0,1,2,3].map(l=>E.get('sword-iron',l).bonuses.physicalAttack),[8,10,12,14]);
 // 15K.6, os exemplos aprovados.
-for(const [id,k,v] of [['sword-steel','physicalAttack',[11,14,17,19]],['body-chainmail','physicalDefense',[8,10,12,14]],['body-steel','physicalDefense',[11,14,17,19]],['bracelet-copper','physicalAttack',[5,6,8,9]],['bracelet-strength','physicalAttack',[7,9,11,12]],['boots-leather','movementSpeed',[8,10,12,14]],['boots-wind','movementSpeed',[15,18.75,22.5,26.25]]])assert.deepEqual(E.catalog[id].map(i=>i.bonuses[k]),v,id);
+for(const [id,k,v] of [['sword-steel','physicalAttack',[11,14,17,19]],['bracelet-copper','physicalAttack',[5,6,8,9]],['bracelet-strength','physicalAttack',[7,9,11,12]],['boots-leather','movementSpeed',[8,10,12,14]],['boots-wind','movementSpeed',[15,18.75,22.5,26.25]]])assert.deepEqual(E.catalog[id].map(i=>i.bonuses[k]),v,id);
 assert.equal(E.get('sword-iron',4),null);assert.equal(E.get('toString'),null);
 
 const scene=()=>({_bmMode:'adventure',stageIndex:4,_bmAdventure:{stageIndex:4,seed:'7',combatEnabled:true},pc:{vidas:105,maxVidas:105,mana:50,maxMana:50}});
 const values=s=>Object.fromEntries(A.snapshot(s).attributes.map(d=>[d.id,d.value]));
-const natural={hp:105,physicalAttack:21,magicAttack:23,physicalDefense:15,maxMana:50,movementSpeed:100,attackSpeed:100,cooldownReduction:0};
+const natural={hp:105,physicalAttack:21,magicAttack:23,physicalDefense:5,maxMana:50,movementSpeed:100,attackSpeed:100,cooldownReduction:0};
 const start={...natural,physicalAttack:29};
 assert.deepEqual(Object.fromEntries(M.definitions.map(d=>[d.id,d.base])),natural);
 globalThis.location={search:''};
@@ -46,7 +51,7 @@ texts.length=0;UI.rows(s.ctx,s,{row:1});assert(texts.filter(t=>t==='Slot vazio')
 // Capacity grows without healing; replacing never stacks.
 s.pc.vidas=60;s.pc.mana=20;assert(E.replace(s,offers[1]));assert.deepEqual([s.pc.maxVidas,s.pc.vidas,s.pc.maxMana,s.pc.mana],[123,60,71,20]);
 for(const o of offers.slice(0,4))if(o!==offers[1])assert(E.replace(s,o));
-assert.deepEqual(values(s),{hp:123,physicalAttack:29,magicAttack:23,physicalDefense:15,maxMana:81,movementSpeed:105,attackSpeed:117,cooldownReduction:5});
+assert.deepEqual(values(s),{hp:123,physicalAttack:29,magicAttack:23,physicalDefense:5,maxMana:81,movementSpeed:105,attackSpeed:117,cooldownReduction:5});
 assert(E.replace(s,offers[4]));assert.deepEqual([values(s).physicalAttack,values(s).attackSpeed],[35,105],'rapier bonuses gone');
 assert.equal(E.snapshot(s).length,4);assert.equal(E.available(s).length,0);
 // Percentages reach the existing formulas.

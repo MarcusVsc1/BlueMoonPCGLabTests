@@ -8,6 +8,7 @@
  const item=(id,slot,name,description,bonuses)=>Object.freeze({id,slot,name,description,bonuses:Object.freeze(bonuses)});
  const rarities=Object.freeze({common:'Comum',uncommon:'Incomum',rare:'Raro',epic:'Épico',legendary:'Lendário'});
  // Final values per upgrade level (+0..+3), written out: references 100/125/150/175% of +0 (15K.6), integers rounded half up.
+ // The four Defense items follow their own approved table (15K.7.1C). Every step raises at least one bonus and lowers none.
  const rows=[
  ['sword-iron','sword','common','Espada de ferro',{physicalAttack:[8,10,12,14]}],
  ['sword-sabre','sword','common','Sabre',{physicalAttack:[6,8,9,11],attackSpeed:[8,10,12,14]}],
@@ -15,17 +16,17 @@
  ['sword-steel','sword','uncommon','Espada de aço',{physicalAttack:[11,14,17,19]}],
  ['sword-rapier','sword','uncommon','Florete',{physicalAttack:[8,10,12,14],attackSpeed:[12,15,18,21]}],
  ['sword-enchanted','sword','uncommon','Lâmina encantada',{physicalAttack:[7,9,11,12],magicAttack:[6,8,9,11]}],
- ['body-chainmail','body','common','Cota de malha',{physicalDefense:[8,10,12,14]}],
+ ['body-chainmail','body','common','Cota de malha',{physicalDefense:[2,3,4,5]}],
  ['body-leather','body','common','Gibão de couro',{hp:[15,19,23,26]}],
  ['body-apprentice','body','common','Manto de aprendiz',{hp:[5,6,8,9],maxMana:[10,13,15,18]}],
- ['body-steel','body','uncommon','Armadura de aço',{physicalDefense:[11,14,17,19]}],
+ ['body-steel','body','uncommon','Armadura de aço',{physicalDefense:[3,4,5,6]}],
  ['body-explorer','body','uncommon','Colete de explorador',{hp:[15,19,23,26],movementSpeed:[5,6.25,7.5,8.75]}],
  ['body-sorcerer','body','uncommon','Manto do feiticeiro',{hp:[10,13,15,18],maxMana:[12,15,18,21]}],
  ['boots-leather','boots','common','Botas de couro',{movementSpeed:[8,10,12,14]}],
- ['boots-reinforced','boots','common','Botas reforçadas',{physicalDefense:[5,6,8,9],movementSpeed:[3,3.75,4.5,5.25]}],
+ ['boots-reinforced','boots','common','Botas reforçadas',{physicalDefense:[2,2,3,3],movementSpeed:[3,4,4.5,6]}],
  ['boots-combat','boots','common','Botas de combate',{attackSpeed:[5,6.25,7.5,8.75],movementSpeed:[5,6.25,7.5,8.75]}],
  ['boots-wind','boots','uncommon','Botas do vento',{movementSpeed:[15,18.75,22.5,26.25]}],
- ['boots-steel','boots','uncommon','Grevas de aço',{physicalDefense:[8,10,12,14],movementSpeed:[5,6.25,7.5,8.75]}],
+ ['boots-steel','boots','uncommon','Grevas de aço',{physicalDefense:[3,3,4,5],movementSpeed:[5,6.25,7.5,8.75]}],
  ['boots-duelist','boots','uncommon','Botas do duelista',{attackSpeed:[10,12.5,15,17.5],movementSpeed:[7,8.75,10.5,12.25]}],
  ['bracelet-copper','bracelet','common','Bracelete de cobre',{physicalAttack:[5,6,8,9]}],
  ['bracelet-arcane','bracelet','common','Bracelete arcano',{magicAttack:[5,6,8,9]}],
@@ -41,7 +42,7 @@
  // Debug-only test data, never distributed by the game.
  const offers=Object.freeze([
  spot(112,112,item('sword-lunar','sword','Lâmina lunar','Uma lâmina poderosa, porém menos ágil.',{physicalAttack:12,attackSpeed:5})),
- spot(464,208,item('body-guardian','body','Manto guardião','Maior proteção, menor vitalidade.',{physicalDefense:8,hp:2})),
+ spot(464,208,item('body-guardian','body','Manto guardião','Maior proteção, menor vitalidade.',{physicalDefense:3,hp:2})),
  spot(112,272,get('boots-wind')),
  spot(464,272,item('bracelet-astral','bracelet','Bracelete astral','Canaliza magia e reduz a recarga.',{magicAttack:9,cooldownReduction:5}))]);
  const spots=[[112,112],[464,208],[112,272],[464,272],[176,240],[288,272]];

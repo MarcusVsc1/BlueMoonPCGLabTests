@@ -48,6 +48,7 @@ function desenhaEspada() {
         144 * this.imgX, 192 * this.imgY + this.direcao * 48 - 1, 48, 48,
         -12.5 + offset.x, -12.5 + offset.y, 25, 25);
     ctx.restore();
+    globalThis.BMAdventureFlames?.over(ctx, this);
 }
 
 //desenha o chefe 1. necessário pelo tamanho e pelo esquema da imagem do chefe, que são diferentes dos outros sprites

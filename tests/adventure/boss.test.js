@@ -83,7 +83,7 @@ const arena=(query='')=>{const b=boot('&bmBoss=arena'+query);b.until(()=>b.c.BMA
 const combat=(query='')=>{const b=arena(query);b.s.pc.y=340;b.until(()=>b.st().stage==='combat');b.brain=b.B.brain(b.s);return b;};
 // Reproduz um ataque isolado com Lyra parada no ponto pedido; devolve a vida perdida.
 const attack=(b,id,boss,pc,until=()=>b.brain.state==='recover')=>{const {s,brain}=b;Object.assign(brain.e,boss);Object.assign(s.pc,pc,{vx:0,vy:0,imune:0,atingido:0});s.pc.vidas=100;brain.force=id;b.c.BMAdventureBossFighter.begin(brain,id);b.until(until,400);const lost=100-s.pc.vidas;brain.force=null;return lost;};
-const hurtBy=(b,raw)=>Math.round(raw*100/(100+b.c.BMAdventureAttributePreview.value(b.s,'physicalDefense')));
+const hurtBy=(b,raw)=>Math.round(raw*100/(100+3*b.c.BMAdventureAttributePreview.value(b.s,'physicalDefense')));
 
 section('plano-preservado',()=>{
  // O chefe não consome nem altera o plano: mapas, puzzles, inimigos e recompensas iguais com a sala visitada ou não.

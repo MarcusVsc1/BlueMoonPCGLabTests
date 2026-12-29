@@ -9,13 +9,13 @@ function unit(){
  const plain=make(),noSkill=enemy();plain.spritesE.push(noSkill);C.hitEnemy(plain,noSkill,sword());assert.equal(F.burnSnapshot(plain,noSkill),null);assert.equal(C.tickEffects(plain,3,()=>assert.fail('unexpected death')),0);
  for(let level=1;level<=3;level++)for(const hz of [30,60,120]){
   const s=make(),e=enemy(1000);s.spritesE.push(e);for(let i=0;i<level;i++)assert(S.acquire(s,'flame-blade'));
-  const direct=C.hitEnemy(s,e,sword()),hp=e.vidas,expected=Math.max(1,Math.round(direct*level*.1));assert.equal(F.burnSnapshot(s,e).remaining,expected);assert.equal(s.pc.mana,20);
+  const direct=C.hitEnemy(s,e,sword()),hp=e.vidas,expected=Math.round(direct*[30,45,60][level-1]/100);assert.equal(F.burnSnapshot(s,e).remaining,expected);assert.equal(s.pc.mana,20);
   for(let i=0;i<hz*3;i++)C.tickEffects(s,1/hz,()=>assert.fail('unexpected death'));
   assert.equal(hp-e.vidas,expected);assert.equal(F.burnSnapshot(s,e),null);assert.equal(s.pc.mana,20);assert.equal(N.snapshot(s).filter(n=>n.kind==='burn').reduce((sum,n)=>sum+Number(n.text),0),expected);burnChecks++;
  }
- const s=make(),e=enemy(1000);S.acquire(s,'flame-blade');s.spritesE.push(e);assert(F.ignite(s,e,50));C.tickEffects(s,.6,()=>{});const next=F.burnSnapshot(s,e).next;assert(!F.ignite(s,e,20));assert(F.ignite(s,e,70));assert.equal(F.burnSnapshot(s,e).next,next);s.paused=true;C.tickEffects(s,10,()=>{});assert.equal(F.burnSnapshot(s,e).next,next);s.paused=false;const before=e.vidas;C.tickEffects(s,.4,()=>{});assert.equal(before-e.vidas,3);assert.equal(F.burnSnapshot(s,e).remaining,4);
+ const s=make(),e=enemy(1000);S.acquire(s,'flame-blade');s.spritesE.push(e);assert(F.ignite(s,e,50));C.tickEffects(s,.6,()=>{});const now=()=>F.burnSnapshot(s,e).stacks,next=now()[0].next;assert(F.ignite(s,e,20),'level I: the newer blow takes the place');assert(F.ignite(s,e,70));assert.deepEqual([now().length,now()[0].next,now()[0].remaining],[1,next,21]);s.paused=true;C.tickEffects(s,10,()=>{});assert.equal(now()[0].next,next);s.paused=false;const before=e.vidas;C.tickEffects(s,.4,()=>{});assert.equal(before-e.vidas,7);assert.equal(F.burnSnapshot(s,e).remaining,14);
  // The same reference twice cannot deal double periodic damage.
- s.spritesE.push(e);C.tickEffects(s,1,()=>{});assert.equal(e.vidas,before-5);C.tickEffects(s,1,()=>{});assert.equal(e.vidas,before-7);assert.equal(F.burnSnapshot(s,e),null);
+ s.spritesE.push(e);C.tickEffects(s,1,()=>{});assert.equal(e.vidas,before-14);C.tickEffects(s,1,()=>{});assert.equal(e.vidas,before-21);C.tickEffects(s,.6,()=>{});assert.equal(F.burnSnapshot(s,e),null);
  for(const summoned of [false,true]){const q=make(),v=enemy(1,{summoned});q.spritesE.push(v);S.acquire(q,'flame-blade');assert(F.ignite(q,v,40));let deaths=0;const cb=target=>{assert.strictEqual(target,v);deaths++;q.toRemove.push(target);};C.tickEffects(q,1,cb);C.tickEffects(q,10,cb);assert.equal(deaths,1);assert.equal(v.vidas,0);assert.equal(q.pc.mana,20);assert.equal(N.snapshot(q).filter(n=>n.kind==='burn'&&n.fatal).length,1);assert.equal(F.burnSnapshot(q,v),null);}
  const final=make(),v=enemy(1);S.acquire(final,'flame-blade');final.spritesE.push(v);C.hitEnemy(final,v,sword());assert.equal(F.burnSnapshot(final,v),null);assert.equal(final.pc.mana,20);
  for(let level=0;level<=3;level++){
@@ -26,7 +26,7 @@ function unit(){
  const q=make(),oldShot=fire();C.prepareShot(q,oldShot);S.acquire(q,'piercing');assert(C.projectileImpact(q,oldShot,enemy()).stop);const newShot=fire();assert.equal(C.prepareShot(q,newShot),1);assert(!C.projectileImpact(q,newShot,enemy()).stop);
  // Run and mode isolation, including a stale enemy reference.
  const target=enemy();S.acquire(q,'flame-blade');q.spritesE.push(target);F.ignite(q,target,40);q._bmAdventure={stageIndex:4};C.initialize(q,true);assert.equal(F.burnSnapshot(q,target),null);assert.equal(C.prepareShot(q,fire()),0);q._bmMode='traditional';assert.equal(C.tickEffects(q,5,()=>assert.fail('legacy effect')),0);assert.deepEqual(C.projectileImpact(q,fire(),target),{accepted:true,stop:true});assert(!F.ignite(q,target,100));assert.equal(C.hitEnemy(q,target,sword()),1);
- return {burnChecks,frameRates:[30,60,120],nonStacking:true,noTickDelay:true,pause:true,duplicateEnemyReference:true,killOnce:true,summonedExcluded:true,fatalIndicator:true,pierceChecks,castSnapshot:true,runIsolation:true,traditionalIsolation:true};
+ return {burnChecks,frameRates:[30,60,120],noTickDelay:true,pause:true,duplicateEnemyReference:true,killOnce:true,summonedExcluded:true,fatalIndicator:true,pierceChecks,castSnapshot:true,runIsolation:true,traditionalIsolation:true};
 }
 function test(root=path.resolve(__dirname,'../..')){
  const result=unit(),c=require('../core/game-loader').createLoader(root)(2026,12,true);
