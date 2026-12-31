@@ -80,7 +80,7 @@
 ## Auditoria de atributos — 15E.3A (24/12/2026, somente leitura)
 - M (usuário): 15E.2C validada manualmente.
 - Nível 1 efetivo (base + itens iniciais): HP 105, ataque 29 (24+5), mágico 23 (18+5), defesa 15 (12+3), mana 50, velocidade 110 (105+5), Destreza 120 (110+10), recarga 5.
-- Por nível: HP +5, ataque/mágico/defesa +1, e 3 pontos (HP +5, ataques +1, Defesa +1; foi +3 só na 15K.7.1). Defesa inicial 5 e K = 100/3 para Lyra desde a 15K.7.1C (ver a seção própria). Mana, velocidade, Destreza e recarga não crescem.
+- Por nível: HP +5, ataque/mágico/defesa +1, e 3 pontos (HP +5, ataques +1, Defesa +1; foi +3 só na 15K.7.1). Defesa inicial 5 e K = 100/3 para Lyra desde a 15K.7.1C (ver a seção própria). Mana, velocidade, Destreza e recarga não crescem por nível; a Mana cresce por ponto em Ataque mágico desde a 15K.7.4E.1B.
 - Dano = base × U[0,85;1,15] / (1+defesa/100), arredondado, mín. 1. Espada: 0,5/(Destreza/100) s; imunidade do inimigo 0,3 s satura Destreza em ~167. Magia: 2,5 s × (1−recarga), custo 5.
 - Atenção para o catálogo: `AdventureEquipment` supõe os quatro slots preenchidos (`project`/`compare` falham com slot vazio); com ataque baixo de espada, 15% some no arredondamento.
 - Lacunas: (XP/energia de puzzle: fechada na 15G.2) só a fase 1 é gerada; jogo pelo menu = D1 sem elites; `percentBonuses` sem uso.
@@ -336,6 +336,29 @@ Relatório em `BlueMoon-comparacoes\15K.7`. 200 seeds × 3 perfis × 4 construç
 - Referência da F2 (modelo): nível 7, 165 de HP, 45–53 de ATQ, 21–35 de DEF, 2–3 slots, até uma habilidade.
 - Propostas decididas pelo usuário (28/12): fonte regular de Mana e recuperação ao iniciar a F2 **recusadas**; Defesa por ponto adotada como +3; habilidades reformuladas (seções abaixo); XP do chefe mantido.
 
+## Habilidades e atributos: estado final da sequência 15K.7 (15K.7.5, encerramento documental, 30/12/2026)
+Só consolidação: nada foi auditado nem alterado. Em divergência com seções antigas deste arquivo, vale esta tabela; detalhes na seção citada. "Aprovada" e "validada" são palavras do usuário já registradas; CA não é validação manual.
+
+| Tema | Regra final | Estado |
+|---|---|---|
+| Defesa | Lyra 5 inicial, +1 por nível, +1 por ponto; K = 100/3 para Lyra e 100 para inimigos | 15K.7.1C, avaliada em runtime e aprovada para continuidade (29/12) |
+| Atributos | Nível: HP +5, ataques +1, Defesa +1 e 3 pontos. Ponto: HP +5, Ataque físico +1, Ataque mágico +1 (e +2 de Mana máxima), Defesa +1 | 15K.7.1C e 15K.7.4E.1B, aprovadas |
+| Equipamentos híbridos | Ao aprimorar, nenhum atributo cai e ao menos um sobe; com um atributo só, ele sobe sempre | 15K.7.1C, aprovada para continuidade |
+| Vitalidade | +10/+20/+30 HP; II atordoamento comum −50%; III sem atordoamento comum (a invulnerabilidade não muda) | 15K.7.2, validada e aprovada |
+| Guarda de ferro | +2/+3/+5 Defesa; II contato ×0,85; III contato ×0,75 e projétil ×0,85 | 15K.7.2, validada e aprovada |
+| Passos ligeiros | +5/+10/+15% de velocidade; II lentidão de terreno −50%; III sem lentidão e com Reflexos | 15K.7.2, validada e aprovada |
+| Reflexos | +40 pontos percentuais por 2 s só após ataque de inimigo ou chefe que tire HP; renova sem acumular. Lava, espinhos, quedas, puzzles, Mímico, efeitos periódicos e fonte sem autor não ativam, renovam nem cancelam | 15K.7.2.1, validada e aprovada |
+| Maestria da espada | +3/+6/+9 Ataque; II anda a 50% no golpe; III anda livre; direção do golpe fixa | 15K.7.3B, validada e aprovada |
+| Lâmina flamejante | 30/45/60% do golpe em 3 s, até 1/2/3 aplicações; só o Vesper verdadeiro mostra o fogo | 15K.7.3C, aprovada integralmente |
+| Perfuração | Atravessa 1/2/3; +0/+10/+20% por inimigo já atravessado | 15K.7.4C, validada e aprovada |
+| Concentração e magia carregada | +3/+6/+9 Ataque mágico; II carga de 150% (0,8 s); III também 200% com explosão (2,2 s no total); custo 5; dano cancela, salvo Vitalidade III; a redução de recarga encurta a carga | 15K.7.4C e adendo, validadas e aprovadas |
+| Reserva e Sobrecarga | +10/+20/+30 de Mana, só a diferença preenchida; Sobrecarga II +15%, III +30% com 75% da Mana máxima antes de pagar | 15K.7.4D, aprovada |
+| Mana | 50 + 2 por ponto **manual** em Ataque mágico + bônus diretos; os 2 pontos vêm preenchidos | 15K.7.4E.1B, aprovada |
+| Convergência arcana | 10 s; salva a cada recarga efetiva × 0,15 (0,375 s sem redução); três projéteis a 100%, ±20°; sem Mana, espada ou carga; Mana por abate 10/20% | Cadência aprovada no laboratório (30/12); 15K.7.4E.2 aceita para prosseguimento, sem validação manual detalhada |
+| Suspensão e fim das Ultimates | Matriz definitiva na seção da 15K.7.4E.3 | CA; **P: validação manual.** O usuário seguiu para a 15L sem registrar aprovação |
+
+P, futuro, sem investigação agora: balanceamento global da progressão; sustentabilidade de construções só mágicas; físicas × mágicas × híbridas; diferença entre HP e Defesa; braceletes; habilidades em níveis altos; frequência das Ultimates em fases maiores; pendências gráficas do LibreWolf (bandeiras, tapete, números de dano); falhas ocasionais de carregamento do servidor da 8775.
+
 ## Atributos, Defesa e recuperação — 15K.7.1 (28/12/2026)
 - **SUBSTITUÍDO pela 15K.7.1C:** o +3 de Defesa por ponto e as contas desta seção que dependem dele. O restante (poções, ausência de recuperação, Mana) segue vigente.
 - DD (usuário): ponto manual HP +5, Ataque físico +1, Ataque mágico +1, **Defesa +3** (valor em teste). Nível automático inalterado (Defesa +1). CA: só o `step` em `AdventureAttributeMath`.
@@ -388,15 +411,17 @@ Valores totais por nível, em `AdventureSkills` (`bonuses` para atributos, `trai
 - Simulados só no laboratório: Maestria (bloqueado/50%/livre, direção presa) e aplicações de 3 s, até 1/2/3, renovando a mais antiga. Sem dano periódico novo.
 - Limitações: as folhas do morcego e do diabinho trazem a sombra no desenho (cortada da silhueta); a máscara depende de leitura de pixels, como as colisões. Material em `BlueMoon-comparacoes\15K.7.3A`.
 
-## Lâmina flamejante — 15K.7.3C (29/12/2026). CA; validação manual pendente
+## Lâmina flamejante — 15K.7.3C (29/12/2026). CA; APROVADA integralmente pelo usuário em 29/12
 - DD (usuário): I 30%, até 1 aplicação; II 45%, até 2; III 60%, até 3. Total de uma aplicação, em 3 s, pulsos em 1, 2 e 3 s. Base = dano final do golpe, já com Defesa e modificadores, guardada na criação. `Math.round`, resto nos primeiros pulsos, sem dano mínimo. Só golpe de espada com dano incendeia.
 - CA, no limite: a mais antiga dá lugar; a nova tem dano e 3 s próprios, mas herda o tempo até o próximo pulso da substituída. O dano restante da antiga se perde. Pulsos vencidos são cobrados antes da troca. Assim golpear sem parar (período real ~0,73 s) não anula a queimadura. Exemplo III (golpes de 50/100/150/200 em 0/0,7/1,4/2,1 s, pulsos 10/20/30/40): 1:10, 1,7:20, 2:10, 2,4:30, 2,7:20, 3:40...
 - CA: os pulsos não reaplicam Fragilidade nem vínculo necrótico (já estão no golpe); Fragilidade posterior não aumenta queimadura existente. Queimadura de outra origem mantém a regra antiga.
 - CA, desenho: `utils/AdventureFlames.js` (ligação ao jogo), `AdventureFlameArt.js` (gerador) e `AdventureFlameShapes.js` (máscara da espada e contornos pré-calculados por `tests/adventure/flame-shapes.js`; regenerar se `object.png` ou as folhas dos inimigos mudarem). Nenhuma leitura de pixels no jogo. Falha gráfica desliga só o fogo.
-- CA, **a confirmar pelo usuário**: o ícone de queimadura da habilidade não aparece sobre inimigos enquanto o fogo está ativo (cobria o rosto); volta se o fogo falhar.
+- DD (usuário, 29/12): o ícone de queimadura da habilidade não aparece sobre inimigos enquanto o fogo está ativo (cobria o rosto); volta se o fogo falhar.
 - Vesper: só o verdadeiro mostra fogo, inclusive no Cortejo e no Baralho. No Baralho o dano é bloqueado, o tempo corre e nada fica acumulado. Pulso que leva a 0 inicia a Grande Farsa, que remove a queimadura. O jogo não explica a interação nos textos.
 - Fato: escudeiros têm HP 1 e morrem no golpe; nunca queimam.
 - Balanceamento (simulação, golpes contínuos): +8% / +23% / +44% de dano; com Maestria III + Lâmina III o tempo contra chefes cai para 57–58%. Na cadência máxima o nível I perde cerca de 70% da queimadura criada (uma só aplicação). O III antigo equivale ao I atual. Material em `BlueMoon-comparacoes\15K.7.3C`.
+
+- DD (usuário, 29/12), aprovação final: manter percentuais, acúmulos e reaplicações; manter o verdadeiro Vesper identificável pelo fogo. O usuário observou que a queimadura costuma durar pouco após o embaralhamento, o que torna a vantagem pouco relevante: **não prolongar artificialmente**. Nenhum ajuste na combinação com a Maestria.
 
 ## Maestria da espada — 15K.7.3B (29/12/2026). CA; validada e aprovada integralmente pelo usuário (29/12)
 - DD (usuário, 29/12): sem mudança adicional no escudeiro. Preservar a pequena diferença de orientação no fim do golpe original (imperceptível). A dependência da cadência em relação ao FPS fica para auditoria futura.
@@ -408,11 +433,99 @@ Valores totais por nível, em `AdventureSkills` (`bonuses` para atributos, `trai
 - Medidas (60 FPS, 135 px/s): deslocamento por golpe 6,8 / 6,8 / 18 / 36 px; alcance à frente contra um ogro parado 37 / 37 / 50 / 67 px; 85 px com Passos III e Reflexos. Relatório e vídeos em `BlueMoon-comparacoes\15K.7.3B`.
 - Balanceamento (robô, simulação): recuar golpeando já vencia ogro e diabinho sem sofrer dano **antes** da Maestria, na pausa entre golpes; o ganho nos chefes vem quase todo do Ataque. P: risco maior no escudeiro, que o deslocamento permite contornar.
 
+## Especialização mágica — regras aprovadas em 29/12/2026 (15K.7.4A a 15K.7.4C). Concentração e Projétil perfurante integrados na 15K.7.4C (aprovada); Reserva e Sobrecarga na 15K.7.4D (aprovada); Convergência na 15K.7.4E.2 (ver a seção própria), antes NÃO
+- DD (usuário), geral: Mana 50, custo 5, sem regeneração, sem recuperar entre fases nem por abate fora da Convergência; poções `Math.ceil`; construção mágica pura difícil no começo é aceitável.
+- DD, Projétil perfurante: atravessa 1 / 2 / 3; bônus por inimigo já atravessado 0 / +10% / +20% (base 40, III: 40/48/56/64). Um direto por alvo por projétil; paredes bloqueiam.
+- DD, Concentração: +3 / +6 / +9; II libera carga de 150%; III, também carga de 200% com explosão. Sempre 5 de Mana, paga só no disparo. Apertar inicia, soltar dispara na direção da soltura, movimento livre. Dano cancela (Vitalidade III impede); espada e consumível cancelam e agem; pausa congela; sem carga na recarga; sem botão novo. Sem carga desbloqueada, controle atual.
+- DD, explosão: 100% do dano mágico normal, raio 48 px no impacto, respeita paredes, sem queimadura nem empurrão, sem dano extra no alvo direto da própria. Cada direto de carga máxima explode; no máximo uma explosão por alvo por conjuração; não encadeia; perfuração não a aumenta.
+- DD, Reserva arcana: +10 / +20 / +30 preenchendo só o ganho (15/50 → 25/60 → 35/70); Sobrecarga II 15%, III 30% com Mana ≥ 75% do máximo efetivo antes de pagar; vale para normal, carga, explosão e Convergência.
+- (SUBSTITUÍDA na 15K.7.4E.2, ver a seção própria) DD, Convergência: 10 s, Mana zero, recarga −50% e zerada, automática, primeiro disparo imediato, direção atual, movimento livre, sem espada nem carga; central 100% + dois laterais 60% a ±20°, cada um com trajetória e perfuração próprias, podendo os três acertar o mesmo alvo; sem explosão. Mana por abate só nela: comum 10%, elite 20% do máximo (`Math.ceil`); chefe, invocação e cópia 0.
+- Fatos medidos (motor real): magia a cada 2,83 s (2,5 + trava de 0,3 que congela a recarga); na época, Convergência antiga 7 disparos em 10 s e a proposta 8 conjurações e 24 projéteis, iguais a 30/60/144 FPS.
+- **Fato, impedimento:** `enemy.imune = 0.3` após cada golpe (`Scene.js`) faz só 1 dos 3 projéteis acertar o mesmo alvo e o tiro atravessar sem dano. A ordem da lista de inimigos também decide quem recebe o bônus de perfuração. `syncCapacity` hoje não preenche a Reserva (15/50 → 15/55).
+- Fatos (simulação): F1 só com magia é impossível nas 200 seeds (precisa de 26 a 44 magias, há 10 a 14); no máximo 2 aquisições na F1; Ultimate não chega a 100 antes do chefe (máx. 77). Física causa 1,4 a 2,2 vezes o dano da mágica em alvo único com investimento igual. Convergência nova tira 31–35% de um chefe no nível 4.
+- **DD (usuário, 29/12), decisões da 15K.7.4B:**
+  - Carga assimétrica prioritária: 0,8 s e 2,2 s no total. Mega Man X só como referência de controle; manter a identidade do Blue Moon.
+  - Projéteis e explosões da mesma conjuração ignoram entre si só os 0,3 s que ela mesma criou; imunidades reais, de outros golpes, de chefes e de bloqueio continuam.
+  - Cancelada a carga, é preciso soltar e apertar de novo. Pausa, perda de foco e controle desconectado cancelam sem custo. Dano periódico não cancela; Vitalidade III preserva a carga. (Substitui "pausa congela".)
+  - Explosão: 48 px até a borda da hitbox do inimigo, respeitando obstáculos sólidos.
+  - Cópias de Vesper: atravessadas sem gastar perfuração, sem explosão e sem bônus. Reconhecer o verdadeiro pelo efeito de impacto é intencional.
+  - Escudeiro elite imune para até projétil perfurante, sem dano, explosão ou bônus; Sobrecarga não vence; protege quem está atrás; os da Convergência são absorvidos um a um. Escudeiro comum como hoje.
+  - (SUBSTITUÍDA na 15K.7.4E.2, ver a seção própria) Convergência: conjuração a cada 1,25 s, 8 conjurações e 24 projéteis em 10 s, automática, sem espada nem carga, movimento livre, aura.
+  - Manter a cadência atual da magia comum; auditoria geral de recargas depois. **15K.7.5: rever a disponibilidade da Ultimate na F1** (preferência: uma ativação antes do chefe para quem explora bastante). Não mexer na geração de carga agora.
+- CA (15K.7.4B, laboratório): F é a única configuração em que carga menor e máxima empatam em dano por segundo contra um alvo (41% e 40% do normal por segundo; sem carregar, 35%). Disparar ao soltar atrasa o tiro pelo tempo do toque mais um quadro (toque de 100 ms: 117 ms, contra 17 ms).
+- **DD (usuário, 29/12, 15K.7.4C), aparência e som aprovados:** carga **E (biblioteca externa)**, paleta B, intensidade elaborada, projétil aderente 100/125/150%, explosão C híbrida em 0,35 s, hitbox 12/14/16 contra inimigos e sempre 12 contra paredes, sons do conjunto B. Substitui a recomendação D/moderada da 15K.7.4B.
+- **DD (15K.7.4C), controle:** botão mantido na recarga começa a carregar quando ela acaba; carga cancelada exige soltar e apertar de novo.
+- **DD (15K.7.4C), lava:** Lyra não carrega sobre lava que a fere, nem com Passos ligeiros III, Vitalidade III ou invulnerabilidade; entrar cancela na hora. Só as Botas de Lava liberam. A magia normal continua possível. Não vale para outros danos periódicos.
+- **DD (15K.7.4C), sem Mana:** som discreto e pulso avermelhado de 0,25 s na barra, uma vez por tentativa; sem texto, carga, recarga ou custo.
+- **DD (usuário, adendo de 29/12), redução de recarga:** encurta os dois estágios da carga na mesma proporção da recarga (tempo = base × fator), **sem mínimo próprio**; vale o fator do início da carga até o fim dela.
+- CA, fator único: `BMAdventureCombat.magicPace(scene)` = 1 − redução (soma em pontos percentuais, teto global de 75% em `AdventureAttributeMath`); `magicCooldown` e a carga usam o mesmo. Desde a 15K.7.4E.2 não há mais fator de Ultimate aqui: a Convergência só usa o resultado.
+- Fato: a única fonte natural de redução é o Bracelete de concentração, 5 / 6,25 / 7,5 / 8,75%. Na F1 sai +0 (5%); +3 só com Aion, depois do chefe. O Bracelete do mago ainda rende mais dano por segundo.
+- CA (simulação, 15K.7.4C, nível 4, alvos parados, só magia): dano por segundo num alvo, normal 16,4, menor 18,5, máxima 18,6 (espada 88); em quatro alinhados com Perfuração III, 85 / 98 / 126; em grupo de nove, 65 / 75 / 167 (espada 98). Por Mana, a máxima rende 2 vezes a normal num alvo e 4,5 no grupo. Nada foi rebalanceado.
+- CA (15K.7.4D), Sobrecarga: decidida uma vez na conjuração, com a Mana antes de pagar; o disparo e as explosões guardam o fator e o Ataque mágico daquele instante. Ordem: Ataque × Sobrecarga × carga × (1 + Perfuração); a explosão leva só Ataque × Sobrecarga. Carregar não reserva o bônus: vale a Mana da soltura.
+- CA (15K.7.4D), HUD: traço nos 75% da barra de Mana e borda clara enquanto ativa; sem som, texto ou efeito novo no projétil. Aprovada pelo usuário em 29/12/2026.
+- Fatos: (até a 15K.7.4D) Mana não recebia pontos; **substituído pela progressão da 15K.7.4E.1B, abaixo**. Aumentar o máximo por equipamento pode desligar a Sobrecarga (60/80 sim, 60/90 não). No III, 5 dos 16 disparos da barra têm bônus; Poção cedo leva a 9.
+- CA (simulação, 15K.7.4D): Reserva III dá +72% de dano por barra, quase tudo pela Mana. Concentração III + Reserva III vence com uma barra, a 80% de acerto no nível 4, 69% (Talos) e 94% (Vesper); com as duas aquisições possíveis na F1, 0%. Só em fila ou agrupados a magia passa a espada. O Bracelete do mago amplia a vantagem sobre o de concentração.
+- (RESOLVIDA na 15K.7.4E.2: mantida, avaliada por salva) P (15K.7.4E): na Convergência a Mana não cai, então a Sobrecarga fica permanente se ativada com 75% (+30% nos 24 projéteis); abates religam. Alternativas no relatório da 15K.7.4D; recomendação: manter e medir no laboratório.
+- Fatos (15K.7.4E.1, simulação; não são decisões): regra aprovada dá 8 salvas e 24 projéteis a 30/60/144 FPS; uma Ultimate no nível 4 sem habilidade tira 37% de Talos e 29% de Vesper; devolve cerca de 14 de 50 de Mana (28%) por sala natural da F1 (corrigido na 15K.7.4E.1A: os "19 de 65" usavam a Reserva III antiga, +15); para os lados o tiro nasce 9 px acima dos pés. P (usuário): aura, paleta, projétil, sons, cadência afetada ou não pela redução de recarga, atordoamento, quais abates contam.
+- Fatos (15K.7.4E.1A, cálculo e simulação; **decidido depois pelo usuário: modelo A, abaixo**): Mana sem pontos é escolha de projeto (falta `step`), não limite técnico; não preencher ganhos de capacidade desligaria a Sobrecarga ao evoluir; em nenhum dos oito modelos testados a F1 se conclui só com magia (0 de 600); a devolução de 10%/20% da Convergência fica perto de 29% da barra em qualquer modelo; com Mana crescente, o Bracelete do mago vence o de concentração também por barra. Proposta: +2 de Mana máxima por ponto manual em Ataque mágico, preenchendo a diferença; segunda opção, também +1 por nível. P (usuário): modelo, preenchimento, exibição na tela de atributos.
+
+### Progressão de Mana (15K.7.4E.1B, 29/12/2026) — implementação aprovada pelo usuário em 29/12/2026
+- DD: Mana máxima = 50 + 2 × pontos manuais em Ataque mágico + bônus diretos de Mana de equipamentos, habilidades e efeitos. Só ponto manual conta: nível, item e habilidade de Ataque mágico não dão Mana. Sem teto novo, sem atributo distribuível novo.
+- DD: os 2 pontos vêm preenchidos ao confirmar (20/50 + 1 → 22/52; + 10 → 40/70). Selecionar, prever, cancelar, recalcular, menu, mapa, fase, Refúgio, loja, equipar e aprimorar não recuperam nada.
+- DD: o menu mostra os dois ganhos. CA: "Ataque mágico: 27 → 28 (+1)" e "Mana máxima: 50 → 52 (+2)"; sem pontos, "Cada ponto concede: +1 Ataque mágico e +2 Mana máxima".
+- CA: repor os pontos de teste (só no modo demonstrativo) descarta o excesso, e reinvestir não preenche outra vez. Investir nunca desliga a Sobrecarga.
+- Fatos (motor real): 0/3/5/10/14/20 pontos → 10/11/12/14/15/18 conjurações, e sempre 6 a mais com Reserva III; disparos fortes 5/5/5/6/6/7. Dano por disparo idêntico ao anterior (180 comparados).
+
+### Convergência, revisão da cadência (15K.7.4E.1C, laboratório) — DD do usuário em 29/12/2026; laboratório aprovado em 30/12 e regra integrada na 15K.7.4E.2, abaixo
+- Motivo: 1,25 s não parece excepcional; deve ser bem mais rápida e poderosa.
+- DD: três projéteis com **100% cada** (sai a redução de 60% dos laterais); não reduzir dano para compensar cadência. Mantidos: ±20°, 10 s, automática, direção controlada por quem joga, movimento livre, sem custo, espada e carga desativadas, Perfuração compatível, Sobrecarga por salva, 10%/20% de Mana por abate, disparos durante atordoamento, um só evento sonoro de disparo por salva (som original do conjunto A mantido até a avaliação).
+- DD, visual: Aura F híbrida, intensidade moderada, Paleta G turquesa, Projétil F híbrido, laterais menores e de rastro curto, conjunto sonoro A cristalino, som contínuo desligado.
+- DD, cadência: `recargaConvergencia = recargaMagicaConvencionalEfetiva * (1 - reducaoEspecificaConvergencia)`. O teto global vale na convencional; nada é aplicado duas vezes. **Redução final: 85% (DD, 30/12).**
+- A testar no laboratório: 1,25 (referência), 1,00, 0,80, 0,625, 0,50, 0,40, 0,375, 0,35 e 0,25 s, e uma alternativa progressiva; atenção a 80% e 85% (0,50 e 0,375 s sobre 2,5 s). Investigar os 0,3 s de invulnerabilidade dos inimigos. Preferência: preservar a sensação de poder; se faltar equilíbrio, olhar também frequência e carga da Ultimate, sem presumir corte de dano.
+- Fatos (15K.7.4E.1C, simulação; **não são decisões, nenhuma cadência aprovada**): presets A a K (50% a 92%), quatro progressivas e a histórica (1,25 s, 100/60/60). Com os 0,3 s de invulnerabilidade atuais, o dano cresce até cerca de 0,325 s e cai abaixo disso (0,25 s < 0,375 s); com Lyra avançando, há perda já a 0,525 s. No nível 4, uma Ultimate derrota Talos a partir de 0,625 s **de perto** (até 80 px, três acertos por salva); a 110 px ou mais só o central acerta e 0,375 s tira 58%. Vesper depende da mira e da distância. A Ultimate nunca derrota o escudeiro elite. Em 400 partidas da F1 a carga máxima antes do chefe foi 77. Som original: 0,55 s, sem saturar até 0,20 s.
+- Sugestões do agente, P (usuário): fixa 0,375 s (85%); progressiva D (0,50 → 0,375 → 0,25 s); exceção em que salvas da mesma Ultimate não se bloqueiam (modelo B do laboratório), preservando as imunidades de mecânica; manter o som.
+
+### Convergência arcana definitiva e ciclo de vida das Ultimates (15K.7.4E.2, 30/12/2026) — DD do usuário; CA; aceita em 30/12 para prosseguimento, sem validação manual detalhada
+- Substitui a Convergência antiga (magia comum sem Mana e com −50% de recarga), que não existe mais no jogo.
+- 10 s; intervalo = recarga mágica efetiva × 0,15 (0,375 s sem redução), lido a cada salva; teto de 75% só na recarga convencional; sem intervalo mínimo; a recarga convencional não muda. Primeira salva na hora, nenhuma aos 10 s: 27 salvas/81 projéteis; 5% 29/87; 8,75% 30/90; 10% 30/90; 20% 34/102; 30% 39/117; 50% 54/162; 75% 107/321.
+- Três projéteis a 100%, a ±20°, na direção de Lyra naquele momento, também parada; sem mira automática. Sem Mana. Espada, magia comum e carga desativadas; movimento normal; atordoamento não interrompe. Ao ativar, a carga some sem gasto; ao acabar, magia pronta na hora e botão mantido exige novo acionamento.
+- Invulnerabilidade, modelo B: só as salvas da mesma ativação não se bloqueiam; imunidade de outra fonte, chefe, escudo e remontagem continuam. Um projétil nunca acerta o mesmo alvo duas vezes. Perfuração por projétil; Sobrecarga decidida por salva, sem efeito retroativo; Concentração só com o bônus passivo de ataque.
+- Escudeiro elite para qualquer projétil; o usuário aceita que a Convergência possa ser inútil contra ele.
+- Mana por abate de Lyra durante a Ultimate: `Math.ceil` de 10% (comum) e 20% (elite) do máximo; chefe, invocado, cópia, mímico e morte alheia 0; desde a 15K.7.4E.3, projétil da Convergência que mata depois do fim também devolve (ver abaixo).
+- Aparência aprovada: aura F moderada, paleta G turquesa, projétil F com laterais menores, impacto em estrela; sons do conjunto A, salva original, um evento por salva.
+- **Ciclo de vida, as três:** troca de mapa na mesma fase: Convergência e Ruptura continuam, congeladas na passagem; Erupção é cancelada. Queda não fatal em buraco ou abismo: tempo, barra e salvas param, a aura some, a Ruptura fica sem efeito e nada pode ser ativado; na volta continua sem salva extra. Erupção já lançada segue e acerta durante a queda. Projéteis no ar não são apagados. Queda fatal, morte e reinício encerram e zeram.
+- **Fim da fase (Resultados):** Ultimate ativa encerra e a barra zera; carga guardada sem uso fica igual (65 → 65, 100 → 100). Sem recuperar HP nem Mana.
+- Causa corrigida: o código consultava `scene.pc.falling`, que nunca existiu; antes desta etapa as Ultimates gastavam tempo e podiam ser ativadas durante a queda.
+- (SUBSTITUÍDO na 15K.7.4E.3) Quebra-cabeça com combate isolado encerrava a Ultimate; na conversa de chefe o tempo corria.
+- **DD, economia da carga: sem mudança** (inimigos 3/8, chefe 25). Zero cargas na F1 é aceito; rever com várias fases. O desbloqueio definitivo por vitória não foi implementado.
+- **DD, "Balthor, o Dragão Dorminhoco" (implementado na 15L.2C, 30/12):** (conceito completo em 13) ao escorregar da pirâmide, Lyra usa a pose de dano e o som de queda, sem dano real e sem Reflexos; a duração da Ultimate continua correndo, os disparos ficam suspensos enquanto ela está sem controle, sem acúmulo, e a Ultimate pode acabar ali (diferente de buraco e abismo); se sobrar tempo, continua quando o controle volta. O escorrega acontece quando a janela de vulnerabilidade fecha e não é queda comum, diálogo nem troca de mapa: é uma mecânica de combate própria, exceção à matriz abaixo. Usar estado mecânico explícito, nunca a pose ou o som. A Convergência mantém a espada desativada, então Lyra não dissipa as torres; e não vence a imunidade de Balthor com a pirâmide fechada.
+
+### Suspensão das Ultimates e Mana tardia (15K.7.4E.3, 30/12/2026) — DD do usuário; CA; P: validação manual
+- Matriz definitiva (Convergência / Ruptura / Erupção). Congelar = tempo, barra e espera da próxima salva param, sem efeito, disparo nem nova ativação; na volta continua de onde parou, sem salva extra e sem repetir animação ou som.
+
+| Situação | Convergência | Ruptura | Erupção |
+| --- | --- | --- | --- |
+| Pausa ou perda de foco | congela | congela | congela |
+| Troca de mapa na mesma fase | congela | congela | cancelada |
+| Queda não fatal | congela | congela | a já lançada segue e acerta |
+| Quebra-cabeça com combate isolado | congela; projéteis de fora não entram | congela; velocidade normal lá dentro | cancelada, como antes |
+| Diálogo obrigatório (apresentação e fala final de chefe) | congela | congela | a já lançada segue, como antes |
+| Atordoamento, empurrão, dano comum | continua disparando | continua | continua |
+| Morte, queda fatal, nova Partida | encerra e zera | encerra e zera | encerra e zera |
+| Fim da fase | ativa encerra e zera; carga guardada fica | igual | igual |
+
+- Combate isolado, lista fechada: caixas (Sokoban), labirinto de canto e de passagem, mímico, disparadores de canto e a passagem de disparadores N1. Não isolam: espelhos, barreiras, espinhos, lava, alavanca, chave e porta, abismo, sala escura, arenas e passagem de disparadores N2+. Concluir o quebra-cabeça desfaz o isolamento e a Ultimate volta na hora.
+- Dentro do isolamento Lyra tem espada e magia nativas; ao sair, a carga em curso some sem gasto e botão mantido exige novo acionamento.
+- Erupção em diálogo: a decisão do usuário cobre as Ultimates contínuas; o "segue" é comportamento anterior preservado, não decisão nova.
+- Motivos simultâneos: só volta quando todos acabam. Atordoamento e empurrão nunca suspendem.
+- **Mana tardia:** projétil da Convergência que mata depois do fim devolve 10% (comum) ou 20% (elite), uma vez por inimigo, até o máximo; mesmas exclusões. Só a origem do projétil conta: magia comum (anterior ou posterior), espada e queimadura não devolvem depois do fim. Morte, fim da fase e nova Partida anulam os projéteis pendentes.
+- Sala de espelhos, sem mudança: não é isolada; os três projéteis seguem retos, refletem pela regra nativa sem se multiplicar, os receptores só aceitam a magia das gárgulas, e espelho só gira com a espada (desativada durante a Convergência).
+
 ## Reformulação das habilidades — DD (usuário, 28/12/2026); Vitalidade, Guarda e Passos na 15K.7.2, Maestria na 15K.7.3B e Lâmina na 15K.7.3C; as demais NÃO
 Valores por nível são totais daquele nível; benefícios anteriores permanecem, salvo versão superior.
 - **Maestria da espada:** +3 / +6 / +9 Ataque físico; II anda a 50% da velocidade durante o ataque; III anda livre. A direção do golpe fica fixa desde o início.
-- **Reserva arcana:** +10 / +20 / +30 Mana, preenchendo a capacidade ganha; II Poções de Mana recuperam 40%; III Sobrecarga arcana: +30% de dano mágico com pelo menos 75% da Mana máxima, verificada antes do consumo e compatível com Convergência Arcana. Não reduz o custo da magia.
-- **Concentração:** +3 / +6 / +9 Ataque mágico; II +25% de velocidade do projétil; III −20% de recarga da magia.
-- **Projétil perfurante:** atravessa 1 / 2 / 3 inimigos; III +15% de dano a cada alvo atravessado.
+- (SUBSTITUÍDA em 29/12, ver "Especialização mágica") **Reserva arcana:** +10 / +20 / +30 Mana, preenchendo a capacidade ganha; II Poções de Mana recuperam 40%; III Sobrecarga arcana: +30% de dano mágico com pelo menos 75% da Mana máxima, verificada antes do consumo e compatível com Convergência Arcana. Não reduz o custo da magia.
+- (SUBSTITUÍDA em 29/12) **Concentração:** +3 / +6 / +9 Ataque mágico; II +25% de velocidade do projétil; III −20% de recarga da magia.
+- (SUBSTITUÍDA em 29/12) **Projétil perfurante:** atravessa 1 / 2 / 3 inimigos; III +15% de dano a cada alvo atravessado.
 - **Lâmina flamejante (feita na 15K.7.3C):** queimadura de 30% / 45% / 60% do dano em 3 s, até 1 / 2 / 3 aplicações independentes; no limite, renova a mais antiga sem adiar o próximo pulso; usa o dano efetivo do golpe, sem nova Defesa.
-- **Convergência Arcana:** mantém 10 s, magias gratuitas e −50% de recarga. Futuro: Mana por abate de Lyra durante a Ultimate, exclusiva dela; valores **propostos** comum 5, elite 10, chefe 25, invocação 0. Integração em etapa própria.
+- (SUBSTITUÍDA em 29/12) **Convergência Arcana:** mantém 10 s, magias gratuitas e −50% de recarga. Futuro: Mana por abate de Lyra durante a Ultimate, exclusiva dela; valores **propostos** comum 5, elite 10, chefe 25, invocação 0. Integração em etapa própria.

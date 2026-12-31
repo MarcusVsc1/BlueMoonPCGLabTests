@@ -8,17 +8,17 @@ const PAUSE=Object.freeze({',':.12,';':.12,':':.12,'.':.22,'!':.22,'?':.22,'…'
 // Instante (s) em que cada caractere aparece; a pausa vem depois da pontuação.
 function timeline(text,cps){let t=0;return Array.from(text,c=>{t+=1/cps;const at=t;t+=PAUSE[c]||0;return at;});}
 
-// pages: [{text}] já diagramadas; skippable permite cancelar a sequência inteira.
+// pages: [{text, wait?}] já diagramadas; wait: segundos de silêncio antes de escrever, que a confirmação também pula; skippable permite cancelar a sequência inteira.
 function create({pages,skippable=true,onDone=null,rules=RULES}){
     if(!pages?.length)throw new RangeError('Sequência de mensagens vazia.');
-    let state='opening',elapsed=0,open=0,index=0,clock=0,times=timeline(pages[0].text,rules.cps),closeFrom=1,done=false,skipped=false;
+    let state='opening',elapsed=0,open=0,index=0,clock=-(pages[0].wait||0),times=timeline(pages[0].text,rules.cps),closeFrom=1,done=false,skipped=false;
     let press=null,armed=false,cancelArmed=false;
     const revealed=()=>{if(state==='opening')return 0;let n=0;while(n<times.length&&times[n]<=clock)n++;return n;};
     function complete(){clock=times[times.length-1]??0;state='complete';}
     function close(skip){if(state==='closing'||state==='closed')return;skipped=skip;closeFrom=open;state='closing';elapsed=0;press=null;}
     function advance(){
         if(index===pages.length-1){close(false);return;}
-        index++;clock=0;times=timeline(pages[index].text,rules.cps);state='typing';
+        index++;clock=-(pages[index].wait||0);times=timeline(pages[index].text,rules.cps);state='typing';
     }
     function step(dt,{action=false,cancel=false}={}){
         if(state==='closed')return state;

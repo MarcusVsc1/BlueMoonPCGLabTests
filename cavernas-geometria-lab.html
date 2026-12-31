@@ -1,0 +1,42 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Blue Moon — Cavernas, laboratório de geometria e ambiente</title>
+<style>
+*{box-sizing:border-box}html{overflow-y:scroll}body{margin:0;background:#17151c;color:#eee6da;font:15px/1.4 system-ui,"Segoe UI",Arial,sans-serif;display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+#controles{background:#221f29;padding:14px;overflow:auto;height:100vh;position:sticky;top:0}main{padding:14px 18px;min-width:0}h1{font-size:19px;margin:0 0 10px}h2{font-size:15px;margin:0 0 6px}
+.grupo{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #3a3542}label{display:grid;grid-template-columns:1fr;gap:2px;margin-bottom:8px}.linha{display:flex;flex-wrap:wrap;gap:6px}.marca{grid-template-columns:auto 1fr;align-items:center;gap:8px}.marca input{width:auto}.faixa{display:grid;grid-template-columns:1fr 40px;gap:8px;align-items:center}output{text-align:right;font-variant-numeric:tabular-nums}.nota{margin:2px 0 10px;color:#c9bfae}
+input,select,button{font:inherit;color:inherit;background:#322d3b;border:1px solid #544c61;border-radius:5px;padding:5px 8px;min-width:0;width:100%}input[type=range]{padding:0;accent-color:#d9a441}button{width:auto;cursor:pointer}button:hover{background:#443d50}button[aria-pressed=true]{background:#d9a441;border-color:#d9a441;color:#17151c}:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#vistas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#unico{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}canvas{display:block;max-width:100%;image-rendering:pixelated}#andar{border:0;width:880px;max-width:100%;height:720px;background:#000}#legenda{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px}#legenda span{display:inline-flex;align-items:center;gap:6px}#legenda i{width:13px;height:13px;border:1px solid #000}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;font-weight:400;padding:3px 0;border-bottom:1px solid #322d3b;vertical-align:top}td{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#aviso{min-height:1.4em;margin:0 0 6px;color:#f2c14e;overflow-wrap:anywhere}#grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:22px}#grade a{color:#f2c14e}[hidden]{display:none!important}article canvas{margin-bottom:8px}
+@media(max-width:1000px){body{grid-template-columns:1fr}#controles{height:auto;position:static}#unico{grid-template-columns:1fr}}
+</style></head><body>
+<aside id="controles" aria-label="Controles"></aside>
+<main><h1 id="titulo"></h1><div id="vistas" role="group" aria-label="Vistas"></div><p id="aviso" role="status"></p>
+<div id="unico"><div id="palco"><canvas id="mapa" role="img" aria-label="Mapa gerado"></canvas><iframe id="andar" title="Circulação manual" hidden></iframe><div id="legenda"></div></div><div id="numeros"></div></div><div id="grade" hidden></div></main>
+<!-- Pure modules of the Adventure and the laboratory. The game itself (index.html) loads none of the new ones. -->
+<script src="model/AdventureGeometry.js"></script>
+<script src="model/AdventureThemeProfiles.js"></script>
+<script src="model/AdventureGeometryIdentities.js"></script>
+<script src="model/AdventureGeometryMultiregion.js"></script>
+<script src="model/AdventureRectangularRegion.js"></script>
+<script src="model/AdventurePassageRegion.js"></script>
+<script src="model/AdventurePuzzleSpatialPolicy.js"></script>
+<script src="model/AdventureSpatialContract.js"></script>
+<script src="model/AdventureMapDimensions.js"></script>
+<script src="model/AdventurePortalPlacement.js"></script>
+<script src="model/AdventureNaturalShapes.js"></script>
+<script src="model/AdventureNaturalTerrain.js"></script>
+<script src="model/AdventureNaturalIdentities.js"></script>
+<script src="model/AdventureNaturalStructure.js"></script>
+<script src="model/AdventureNaturalCarving.js"></script>
+<script src="model/AdventureNaturalRegions.js"></script>
+<script src="model/AdventureNaturalCertificate.js"></script>
+<script src="model/AdventureNaturalFinish.js"></script>
+<script src="model/AdventureNaturalCrossings.js"></script>
+<script src="model/AdventureNaturalGeometry.js"></script>
+<script src="model/AdventureNaturalEnvironments.js"></script>
+<script src="model/AdventureNaturalBodies.js"></script>
+<script src="model/AdventureNaturalPassages.js"></script>
+<script src="model/AdventureNaturalEnvironmentCertificate.js"></script>
+<script src="model/AdventureNaturalReservation.js"></script>
+<script src="model/AdventureNaturalEnvironment.js"></script>
+<script src="labs/cavernas/options.js?v=7"></script><script src="labs/cavernas/paint.js?v=7"></script><script src="labs/cavernas/page.js?v=7"></script>
+</body></html>

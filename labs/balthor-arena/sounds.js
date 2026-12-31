@@ -1,0 +1,18 @@
+/* Laboratory of Balthor (15L.2A, 15L.2B) — candidates, chosen by duration and envelope; nobody has listened to them. First of each list plays in the arena. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BMBalthorSounds=api;})(globalThis,function(){'use strict';
+const D='labs/balthor-arena/recursos/audio/',f=(file,volume,rate=1)=>Object.freeze({file,url:D+file+'.ogg',volume,rate});
+const events=Object.freeze({
+ sono:{name:'Sono ou respiração',list:[f('Growl',.22,.7),f('Sleep',.4,.8),f('Wind2',.25,.7)]},despertar:{name:'Despertar',list:[f('Monster1',.7,.8),f('Monster4',.6,.9)]},rugido:{name:'Rugido',list:[f('Monster5',.8,.8),f('Monster3',.7,.7)]},
+ energizar:{name:'Energização',list:[f('Paralyze3',.5),f('Neon',.45)]},rajada:{name:'Rajada helicoidal',list:[f('Thunder9',.55),f('Laser1',.5,.8)]},dissipar:{name:'Dissipação de torre',list:[f('Break',.65),f('Crash',.55)]},
+ residual:{name:'Descarga residual',list:[f('Paralyze1',.35),f('Thunder2',.4)]},colapso:{name:'Colapso elétrico',list:[f('Thunder6',.6),f('Laser2',.4)]},preparo:{name:'Preparação do Colapso',list:[f('Absorb1',.55),f('Neon',.5,.8)]},
+ transferencia:{name:'Transferência do Colapso',list:[f('Absorb1',.55),f('Neon',.5,.8)]},alerta:{name:'Antecipação do Colapso',list:[f('Paralyze3',.55,.75),f('Neon',.5)]},bocejocurto:{name:'Grande Bocejo (4 s)',list:[f('Wind2',.7),f('Monster3',.6,.7)]},
+ abrir:{name:'Abertura da pirâmide',list:[f('Earth4',.6),f('Push',.6,.8)]},fechar:{name:'Fechamento da pirâmide',list:[f('Collapse1',.4),f('Earth3',.7)]},bocejo:{name:'Grande Bocejo',list:[f('Wind2',.7,.6),f('Monster3',.6,.5)]},
+ portao:{name:'Portão de entrada',list:[f('Close3',.8,.8),f('Close2',.7)]},
+ mira:{name:'Mira fixada',list:[f('Switch2',.4,1.3),f('Paralyze2',.25,1.4)]},recusa:{name:'Magia recusada pela torre',list:[f('Reflection',.22,1.3),f('Silence',.35)]},bloqueio:{name:'Magia contra o escudo',list:[f('Reflection',.32,.9),f('Paralyze2',.3)]},
+ inversao:{name:'Inversão do Colapso',list:[f('Machine',.18,1.5),f('Switch2',.5,.7)]},vulneravel:{name:'Balthor exausto',list:[f('Down2',.5,.7),f('Growl',.4,.6)]},aviso:{name:'Balthor começa a despertar',list:[f('Monster1',.35,1.1),f('Growl',.4)]},tremor:{name:'Escadaria tremendo',list:[f('Earth5',.35,.8),f('Sand',.5)]},
+ giratorio:{name:'Projéteis giratórios',list:[f('Evasion2',.45,.8),f('Slash4',.45,.8)]},ricochete:{name:'Ricochete',list:[f('Paralyze2',.22,1.2),f('Reflection',.2)]},sopro:{name:'Grande Bocejo (ataque)',list:[f('Thunder8',.7,.6),f('Collapse4',.6,1.4)]},corrente:{name:'Grande Bocejo (corrente inofensiva)',list:[f('Wind2',.5,.9),f('Sand',.5,.7)]},
+ fase2:{name:'Segunda fase',list:[f('Monster5',.8,1.05),f('Thunder10',.7,.8)]},ligacao:{name:'Conexões elétricas',list:[f('Thunder3',.4,1.2),f('Neon',.4,1.2)]},ferido:{name:'Balthor recebe dano',list:[f('Damage3',.4,.7),f('Monster2',.3,1.3)]},derrota:{name:'Derrota de Balthor',list:[f('Monster2',.8,.6),f('Collapse4',.6)]},
+ escorregar:{name:'Escorregamento (som de queda do jogo)',list:[Object.freeze({file:'fall',key:'fall',url:'assets/fall.ogg',volume:1,rate:1})]}});
+/* pick(event): index of the candidate. gap: equal sounds almost together are one. */
+function create(assets,enabled,{pick=()=>0,now=null,gap=.09}={}){const last=new Map();return Object.freeze({play(event){const s=events[event]?.list[pick(event)]??events[event]?.list[0];if(!s||!enabled())return;if(now){const t=now();if(t-(last.get(event)??-9)<gap)return;last.set(event,t);}const key=s.key??'balthor:'+s.file;if(!assets.audios[key])assets.loadAudio(key,s.url);assets.play(key,s.volume,s.rate);}});}
+return Object.freeze({events,create});});

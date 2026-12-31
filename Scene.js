@@ -47,6 +47,7 @@ Scene.prototype.constructor = Scene;
 //adiciona os sprites ao scene
 Scene.prototype.adicionar = function (sprite) {
     globalThis.BMAdventurePuzzleCombatIsolation?.tagShot(this,sprite);
+    globalThis.BMAdventureBossRuntime?.added(this,sprite);
     if (sprite?.props?.tipo === "npc" && typeof BMAdventureCombat !== "undefined" && BMAdventureCombat.active(this) && this.spritesE.includes(sprite)) return;
     DungeonMapSystem.beforeAdd(this, sprite);
     if (this.inventory.hidden(sprite)) return;
@@ -102,6 +103,15 @@ Scene.prototype.adicionar = function (sprite) {
 
 //desenha os sprites. os ifs são para colcoar o sprites em cima ou não do pc
 Scene.prototype.desenhar = function () {
+    // Lyra entre as duas camadas do carregamento da magia (BM_MAGIC_V1).
+    const lyra = () => {
+        if (!this.pc.desenhar) return;
+        globalThis.BMAdventureConvergence?.lyra(this, false);
+        globalThis.BMAdventureMagic?.lyra(this, false);
+        this.pc.desenhar(this.ctx);
+        globalThis.BMAdventureMagic?.lyra(this, true);
+        globalThis.BMAdventureConvergence?.lyra(this, true);
+    };
     // BM_WITCH_AI_V1: marcadores no chao, antes dos sprites.
     BMWitch.draw(this);
     // LYRA_GAMEOVER_DRAW: tela de derrota independente da lista de objetos e da camera.
@@ -141,13 +151,13 @@ Scene.prototype.desenhar = function () {
     if (globalThis.BMAdventureChest) globalThis.BMAdventureChest.layer(this,false,behind);
     else for (const e of behind) e.desenhar(this.ctx);
     globalThis.BMAdventureBossRuntime?.layer(this,false);
-    if (this.pc.direcao == 0) {
-        if (this.pc.desenhar) { this.pc.desenhar(this.ctx); }
-    }
+    if (this.pc.direcao == 0) lyra();
 
     for (var i = 0; i < this.spritesXP.length; i++) {
         this.spritesXP[i].desenhar(this.ctx);
     }
+    globalThis.BMAdventureMagic?.effects(this);
+    globalThis.BMAdventureConvergence?.effects(this);
     globalThis.BMAdventureFlames?.under(this.ctx, this);
     for (var i = 0; i < this.spritesT.length; i++) {
         this.spritesT[i].desenhar(this.ctx);
@@ -169,9 +179,7 @@ Scene.prototype.desenhar = function () {
         this.spritesEV[i].desenhar(this.ctx);
     }
 
-    if (this.pc.direcao != 0) {
-        if (this.pc.desenhar) { this.pc.desenhar(this.ctx); }
-    }
+    if (this.pc.direcao != 0) lyra();
     for (const obj of this.spritesO) {
         // No empate, a alavanca da Aventura fica à frente de Lyra.
         const inFront = obj.y > this.pc.y || ((obj._bmAdventureLever || obj._bmAdventureSpikeReward) && obj.y === this.pc.y);
@@ -501,8 +509,9 @@ Scene.prototype.comportar = function () {
     }
 
     if (globalThis.BMAdventureBossRuntime?.locked(this)) { this.pc.vx = 0; this.pc.vy = 0; globalThis.BMAdventureRefugeRuntime?.guide(this); } // 15J: apresentacao do chefe; 15K.3: Lyra vai ate Aion
+    else if (globalThis.BMAdventureBossRuntime?.carried(this)) { this.pc.vx = 0; this.pc.vy = 0; } // BM_BALTHOR_V1: levada pelo chefe, sem comando; os relogios seguem
     else if (this.pc != null && this.pc.comportar && !this.pc.onTP && !BMAbyss.isFalling(this.pc)) {
-        this.pc.comportar();
+        if (globalThis.BMAdventureConvergence) BMAdventureConvergence.drive(this.pc); else this.pc.comportar();
     }
 
     if (this.bruxa != null && this.bruxa.comportar) {
@@ -600,6 +609,8 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
         }
         for (var j = 0; j < this.spritesT.length; j++) {
 
+            // BM_MAGIC_V1: na Aventura a magia resolve os impactos pela trajetoria, depois deste laco.
+            if (this.spritesT[j].props.modelo === 'fireball' && BMAdventureCombat.active(this)) continue;
 
             //colisao tiro aliado com inimigo
             if ((globalThis.BMAdventurePuzzleCombatIsolation?.canHit(this,this.spritesT[j])??true) && !this.toRemove.includes(this.spritesT[j]) && !this.toRemove.includes(this.spritesE[i]) &&
@@ -609,19 +620,6 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                     (this.spritesT[j]._hitEnemies ||= new WeakSet()).add(this.spritesE[i]);
                     // BLUEMOON_SHIELD_ENEMY_V1: golpe bloqueado ja foi registrado neste ataque.
                     if (ShieldEnemy.blocksSword(this.spritesE[i], this.spritesT[j], this)) { globalThis.BMAdventureCombatTelemetry?.impact(this,this.spritesT[j],this.spritesE[i],0,true); continue; }
-                } else if (this.spritesT[j].props.modelo === 'fireball' && BMAdventureCombat.active(this)) {
-                    const impact = BMAdventureCombat.projectileImpact(this, this.spritesT[j], this.spritesE[i]);
-                    if (!impact.accepted) continue;
-                    (this.spritesT[j]._hitEnemies ||= new WeakSet()).add(this.spritesE[i]);
-                    if (impact.stop) {
-                        this.spritesT[j].imune = 3;
-                        this.adicionar(new Animation({ x: this.spritesE[i].x, y: this.spritesE[i].y, imagem: "explosion" }));
-                        this.assets.play("explosion");
-                        this.toRemove.push(this.spritesT[j]);
-                    } else {
-                        this.adicionar(new Animation({ x: this.spritesE[i].x, y: this.spritesE[i].y, imagem: "explosion" }));
-                        this.assets.play("explosion");
-                    }
                 } else {
                     this.spritesT[j].imune = 3;
                     if (this.spritesT[j].props.modelo == "fireball") {
@@ -644,6 +642,8 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
         }
     }
 
+    globalThis.BMAdventureMagic?.impacts(this);
+
     // BM_WITCH_AI_V2: resolver area apos movimento e golpes na chefe.
     if (BMWitch.resolvePulse(this)) return;
     //colisao tiro inimigo com pc
@@ -655,7 +655,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                 BMAdventureCombat.projectile(this, this.spritesTE[i]);
                 // BM_WITCH_IMPACT_V1: somente o disparo da Bruxa que realmente causa dano.
                 const projectile = this.spritesTE[i];
-                if (projectile._bmBossShot) { BMAdventureBossRuntime.impactShot(projectile); this.toRemove.push(projectile); }
+                if (projectile._bmBossShot) { if (BMAdventureBossRuntime.impactShot(projectile) !== 'through') this.toRemove.push(projectile); }
                 const witchImpact = projectile.props.bmDamageOrigin === 'witchFireball' && projectile.props.modelo === 'fireball';
                 /* BM_HOSTILE_PROJECTILE_IMPACT_1B */
                 /* BM_MAGIC_PROJECTILE_IMPACT_1A */
@@ -939,6 +939,7 @@ Scene.prototype.bmConsumeImmediatePower = function (pickup) {
 
 Scene.prototype.desenharMapa = function () {
     if (globalThis.BMAdventureRefugeRuntime?.floor(this)) return; // BM_REFUGE_V1
+    if (globalThis.BMAdventureBossRuntime?.ground(this)) return; // BM_BALTHOR_V1: arena que se desenha inteira
     this.map.desenhar(this.ctx, this);
     globalThis.BMAdventureDecorationRuntime?.draw(this);
     globalThis.BMAdventureSpikeRuntime?.draw(this);
@@ -1312,24 +1313,24 @@ Scene.prototype.bmRenderFrame = function () {
     this.desenharHUD();
 }
 Scene.prototype.passo = function (dt) {
-    if (BMAdventureMode.active(this) && BMAdventureMode.tickTransition(this,dt)) return; // BM_ADVENTURE_MAP_FADE
+    if (BMAdventureMode.active(this) && BMAdventureMode.tickTransition(this,dt)) { globalThis.BMAdventureMagic?.disarm('transição'); return; } // BM_ADVENTURE_MAP_FADE
     // BM_DUNGEON_MAP_V1: pausa a simulacao inteira, sem acumular dt.
     if (DungeonMapSystem.pause(this)) return;
     // BM_PHASE_STATS_V1: active time only; conversations of a boss keep the scene alive but do not count.
     if (!this.paused && !globalThis.BMAdventureBossRuntime?.modal(this)) globalThis.BMAdventurePhaseStats?.tick(this, dt);
     // 15J: parada curta de um impacto; a tela segue desenhada e a musica nao e tocada.
-    if (globalThis.BMAdventureBossRuntime?.hold(this, dt)) { this.bmRenderFrame(); return; }
+    if (globalThis.BMAdventureBossRuntime?.hold(this, dt)) { globalThis.BMAdventureMagic?.hold(); this.bmRenderFrame(); return; }
     // BM_TIMING_60_V1: segundos de simulacao (o limite de dt do loop permanece).
     this._bmTimingStep = Number.isFinite(dt) && dt > 0 ? dt : 0;
     this._bmDialogStepPending = this._bmTimingStep;
-    if (!this.paused && this.theEnd <= 0 && !globalThis.BMAdventureBossRuntime?.locked(this)) this.inventoryHUD.update(dt);
+    if (!this.paused && this.theEnd <= 0 && !globalThis.BMAdventureBossRuntime?.locked(this) && !globalThis.BMAdventureBossRuntime?.carried(this)) this.inventoryHUD.update(dt);
     this.globalCounter++;
     this.bmAdvanceSpikeClock(dt);
     if (this.theEnd <= 0) {
         this.gameDefiner();
         if (BMGameOver.victoryPending()) return; // BM_VICTORY_V1
         const currentStage = this.stageIndex;
-        if (BMAdventureCombat.active(this)) { BMAdventureUltimateRuntime.step(this, dt, !!input.comandos.ultimate?.valor && !globalThis.BMAdventureBossRuntime?.locked(this)); BMAdventureCombat.sync(this); BMAdventureDamageNumbers.update(this, dt); }
+        if (BMAdventureCombat.active(this)) { BMAdventureUltimateRuntime.step(this, dt, !!input.comandos.ultimate?.valor && !globalThis.BMAdventureBossRuntime?.locked(this) && !globalThis.BMAdventureBossRuntime?.carried(this)); BMAdventureCombat.sync(this); BMAdventureDamageNumbers.update(this, dt); }
         this.bmEndFirstVisitSlow();
         this.comportar();
         const inventoryTrack = currentStage === 0 && this.pc.vidas > 0 && !this.paused;
@@ -1356,6 +1357,8 @@ Scene.prototype.passo = function (dt) {
         if (this.stageIndex === currentStage) {
             this.updateCameraPosition();
             globalThis.BMAdventureFlames?.step(this, dt);
+            globalThis.BMAdventureMagic?.step(this, dt);
+            globalThis.BMAdventureConvergence?.step(this, dt);
             DungeonMapSystem.observe(this, dt);
             this.bmRenderFrame();
         }

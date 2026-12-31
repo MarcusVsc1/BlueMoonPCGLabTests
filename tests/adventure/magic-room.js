@@ -1,0 +1,18 @@
+'use strict';
+// Lyra with chosen skills inside the real engine: the directed rooms of magic-charge-check.html and the arena of a boss.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+module.exports=(root,load)=>{const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+function open(id,skills,extra=''){const c=load(5,12,false,`bmAdventurePlanning=sync&bmAdventureIntro=0&bmAdventureTheme=fortaleza&caso=${id}${extra}`),run=x=>vm.runInContext(x,c);c.history={replaceState:(a,b,url)=>{c.location.search=url.slice(url.indexOf('?'));}};
+ for(const f of ['scenarios','check'])vm.runInContext(read(`labs/magic-charge/${f}.js`),c,{filename:f});if(skills!==undefined)c.location.search+='&habilidades='+skills;c.BMMagicCheck.address();
+ run(`(()=>{let n=7;Math.random=()=>(n=(n*16807)%2147483647)/2147483647;})()`);
+ const s=c.cena1,sounds=[],log=[],M=c.BMAdventureMagic,later=c.requestAnimationFrame;s.ctx.canvas={width:576,height:384,style:{}};s.assets.play=(k,v)=>sounds.push(k);M.observe(e=>log.push(e));c.document.body.append=()=>{};
+ c.requestAnimationFrame=f=>f();const make=c.document.createElement;c.document.createElement=()=>({style:{},append(){}});c.BMMagicCheck.boot(s);c.document.createElement=make;c.requestAnimationFrame=later;
+ const k=run('input').comandos,V=run('CollisionSystem'),p=s.pc,g={c,s,p,k,V,M,run,sounds,log,step(n=1,hz=60){for(let i=0;i<n;i++)s.passo(1/hz);},press(v){k.fireball.valor=v?1:0;},of:t=>log.filter(e=>e.type===t),charge:()=>M.status().charge,
+  hold(t,hz=60){g.press(0);g.step(1,hz);g.press(1);g.step(1+Math.round(t*hz),hz);},shoot(t,hz=60){g.hold(t,hz);g.press(0);g.step(1,hz);},rest(){p.spCD=p.globalCD=p.charStop=p.swCD=0;},at(x,y){Object.assign(p,{x,y,vx:0,vy:0});V.sync(p,s.map);},
+  golpe(){p.imune=0;c.BMAdventureCombat.contact(s,{_bmAdventureContactDamage:20});p.imune=2;p.atingido=.3;}};
+ g.step(2);return g;}
+function arena(boss,attack='',skills='focus.3,piercing.3'){const c=load(5,12,false,`bmAdventurePlanning=sync&bmAdventureIntro=0&bmAdventureTheme=fortaleza&bmBoss=arena&bmBossId=${boss}${attack}&bmAdventureSkills=${skills}`),run=x=>vm.runInContext(x,c),s=c.cena1,log=[],B=c.BMAdventureBossRuntime;run(`(()=>{let n=7;Math.random=()=>(n=(n*16807)%2147483647)/2147483647;})()`);s.ctx.canvas={width:576,height:384,style:{}};s.assets.play=()=>{};c.BMAdventureMagic.observe(e=>log.push(e));c.BMAdventureMode.start(s);s.paused=false;
+ const beat=()=>{s.passo(1/60);if(B.talking(s))B.feed(s,1/60,{held:new Set(s.globalCounter%2?['back']:[]),any:false,focused:true});else B.feed(s,0,{held:new Set(),any:false,focused:true});},until=f=>{for(let i=0;i<9000&&!f();i++)beat();};
+ until(()=>c.BMAdventureAntechamberRuntime.status(s)?.phase==='open');const gate=c.BMAdventurePreparation.layout.gate;Object.assign(s.pc,{x:(gate.x+gate.w/2)*32,y:(gate.y+.6)*32});until(()=>s._bmAdventure.mapIndex===-3&&!c.BMAdventureMode.transitionActive(s));until(()=>{if(B.status(s)?.stage==='enter')s.pc.y-=2;return B.status(s)?.stage==='combat';});
+ assert.equal(B.status(s)?.stage,'combat',boss);const b=B.brain(s),g={c,s,run,log,B,b,e:b.e,of:t=>log.filter(v=>v.type===t),fire(stage=2,at=null){const e=at??b.e,S=run('Sprite'),t=new S({x:e.x-30,y:e.y,imagem:'flame',direcao:2,vm:220,w:12,h:12,imune:0,props:{tipo:'tiro',modelo:'fireball'},desenhar(){},mover:run('moverTiro')});c.BMAdventureCombat.prepareShot(s,t);c.BMAdventureMagic.launch(s,t,stage);s.adicionar(t);return t;},step(n=1){for(let i=0;i<n;i++){s.pc.imune=9;s.pc.vidas=s.pc.maxVidas;s.passo(1/60);if(B.talking(s))B.feed(s,1/60,{held:new Set(i%2?['back']:[]),any:false,focused:true});}}};return g;}
+return {open,arena};};

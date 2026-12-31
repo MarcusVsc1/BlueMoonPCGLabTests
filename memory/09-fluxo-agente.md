@@ -2,6 +2,13 @@
 
 Protocolo operacional recomendado para reduzir retrabalho; não altera design.
 
+## Prioridade atual — DD (usuário, 30/12/2026), permanente até nova orientação
+- Priorizar conteúdo jogável. Auditorias gerais de balanceamento, desempenho e progressão consumiam tempo demais para o conteúdo existente.
+- Testes: os da funcionalidade alterada e a regressão dos sistemas diretamente afetados. Suíte completa só em grande marco de integração.
+- Sem auditoria geral após cada implementação; sem grande simulação de balanceamento sem necessidade concreta; auditoria geral de balanceamento só depois de expansão significativa do conteúdo.
+- Poucos vídeos e pranchas representativos. Laboratório interativo para decisão visual e de experiência.
+- Problema específico identificado continua a ser investigado. Isto não justifica baixar a qualidade nem omitir teste necessário.
+
 ## Leitura seletiva
 | Tarefa | Leia após 00 |
 |---|---|
@@ -10,6 +17,7 @@ Protocolo operacional recomendado para reduzir retrabalho; não altera design.
 | Combate, elites, HUD, controles, áudio | 04, 07, 10 |
 | Worker, publicação, determinismo | 05, 07, 10 |
 | Planejamento, narrativa, chefes | 01, 06 |
+| Balthor | 13, 04 (Ultimates), 05 (chefes e laboratório) |
 | Entrega e atualização de memória | 11 |
 
 ## Ciclo mínimo

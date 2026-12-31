@@ -1,7 +1,7 @@
 /* BM_BOSS_V2 — a boss in combat: explicit states, attacks and drawing, all read from its catalog entry.
  * idle -> move -> select -> prepare -> execute -> recover -> move ..., plus transition (stage change) and defeat.
  * Open tables, filled here with what Talos needs and by AdventureBossPhantoms with the rest: `styles` (how it moves, with optional
- * hooks: step, states, touch, layer, floor...), `kinds` (attacks) and `finales` (what it still does with no life left).
+ * hooks: step, states, touch, layer, floor... and, for whoever paints and rules its own arena, those of AdventureBalthorFight), `kinds` (attacks) and `finales` (what it still does with no life left).
  * It is a native enemy, so Lyra's attacks, Defense, burn, damage numbers and hit invulnerability are the ones of every enemy. */
 (function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(root,common?require('../model/AdventureBossAttacks'):root.BMAdventureBossAttacks,common?require('../model/AdventureBossAI'):root.BMAdventureBossAI,common?require('../model/AdventureBossCatalog'):root.BMAdventureBossCatalog);if(common)module.exports=api;else root.BMAdventureBossFighter=api;})(globalThis,function(root,G,AI,C){'use strict';
 const TILE=G.TILE,LYRA=135,RED='226,58,44',brains=new WeakMap(),styles={},finales={};
@@ -23,7 +23,7 @@ function shot(b,a,angle,{from=b.e,damage=a.damage,reach=Math.max(0,G.edge({...bo
  b.scene.adicionar(new Sprite({x:from.x+Math.cos(angle)*reach,y:from.y+Math.sin(angle)*reach,w:p.body,h:p.body,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,_bmAdventureDamage:damage,_bmDamageSource:C.damageSource(b.boss,b.attack),_bmBossShot:{brain:b,clip:p,angle,t:0},props:{tipo:'tiroE',modelo:'boss',bmDamageOrigin:'boss'},
   mover(dt){this._bmBossShot.t+=dt;CollisionSystem.moveProjectile(this,dt);if(this._collisionWall)dissipate(this);},
   desenhar(c){const d=this._bmBossShot,s=this.scene;if(!d.spent)root.BMAdventureEffects.paint(c,b.image(d.clip.sheet),d.clip,root.BMAdventureEffects.frameOf(d.clip,d.t,true),{x:this.x-s.cameraX,y:this.y-s.cameraY,angle:d.clip.directional?d.angle:0});}}));}
-function dissipate(p){const d=p._bmBossShot;if(d.spent)return;d.spent=true;d.brain.fx.add(d.brain.boss.clips.burst,{x:p.x,y:p.y});d.brain.play('dissipate');}
+function dissipate(p){const d=p._bmBossShot,own=d.brain.style.dissipate;if(own)return own(d.brain,p);if(d.spent)return;d.spent=true;d.brain.fx.add(d.brain.boss.clips.burst,{x:p.x,y:p.y});d.brain.play('dissipate');}
 
 // Paths of the projectiles, as lanes from the boss to the wall.
 function paths(b,a,angles){const w=b.boss.projectiles[a.projectile].body,box={x:b.e.x,y:b.e.y,w,h:w};return angles.map(v=>({...G.lane(box,v,clearance(b.scene.map,box,v,1000)),half:w/2}));}
@@ -115,14 +115,14 @@ function drawDebug(b,c){const s=b.scene,x=s.cameraX,y=s.cameraY,box=(r,color)=>{
   const extra=b.style.debug?.(b,c,x,y,box),r=v=>v.toFixed(1),lines=[`${b.boss.id} ${b.state} ${b.attack??'-'} t=${r(b.t)} etapa ${b.stage+1}`,`HP ${b.e.vidas}/${b.e.maxVidas} DEF ${b.e._bmAdventureDefense} dist ${Math.round(gap(b))} espera ${r(Math.max(0,b.wait))}`,Object.entries(b.cooldowns).filter(e=>e[1]>0).map(([k,v])=>k+' '+r(v)).join('  ')||'sem recargas','efeitos '+b.fx.size+'  projeteis '+s.spritesTE.length,...(extra?[extra]:[])];c.font='11px monospace';c.textAlign='left';c.textBaseline='top';c.fillStyle='#000a';c.fillRect(8,s.h-14-lines.length*14,470,6+lines.length*14);c.fillStyle='#fff';lines.forEach((t,i)=>c.fillText(t,14,s.h-10-(lines.length-i)*14));}finally{c.restore();}}
 
 /* hall: the free floor in px. image(sheet), play(sound), fx: given by the encounter, which owns their resources. */
-function create(scene,boss,at,{hall,random,fx,image,play,hp=boss.attributes.hp}){const style=styles[boss.movement?.type??'walk'];if(!style)throw Error('Movimento de chefe desconhecido: '+boss.movement.type);const {body,hurt,attributes:t}=boss;
+function create(scene,boss,at,{hall,room=null,random,fx,image,play,hp=boss.attributes.hp}){const style=styles[boss.movement?.type??'walk'];if(!style)throw Error('Movimento de chefe desconhecido: '+boss.movement.type);const {body,hurt,attributes:t}=boss;
  const e=new Sprite({x:at.x,y:at.y,w:body.w,h:body.h,direcao:0,vidas:hp,maxVidas:hp,standardSpd:t.speed*LYRA,imagem:'boss:'+boss.id,collisionBox:{...body},hurtBox:{...hurt},props:{tipo:'npc',boss:1,modelo:'boss'},
   _bmBoss:boss.id,_bmBossSolid:style.solid,_bmDamageSource:C.damageSource(boss),_bmAdventureEnemyKind:boss.id,_bmAdventureUltimateKind:'boss',_bmAdventureXP:0,_bmAdventureDefense:t.defense,_bmAdventureContactDamage:t.contactDamage,
   mover(dt,real=dt){step(b,dt,real);},desenhar(c){draw(b,c);},
   // Against a solid body touching is enough to be hurt, since the two never overlap; whoever flies is met by overlapping.
   colidiuCom(o){if(b.state==='idle'||b.state==='defeat')return false;if(o!==scene.pc)return CollisionSystem.intersects(this,o);if(style.touch&&!style.touch(b))return false;const a=bodyOf(this);if(!style.solid)return CollisionSystem.overlaps(a,playerBox(scene),false);return CollisionSystem.overlaps({...a,w:a.w+1,h:a.h+1},playerBox(scene));}});
- const b={e,scene,boss,style,spec:null,tell:null,echoes:[],trails:[],court:null,show:null,last:null,flyer:null,immune:false,harmless:false,struck:false,calm:0,lift:0,rise:0,wing:0,resting:null,hall,random,fx,image,play,state:'idle',t:0,time:0,stage:0,tone:1,cooldowns:{},history:[],wait:0,walk:0,spark:1,flash:0,seen:hp,attack:null,angle:Math.PI/2,shapes:[],marks:[],angles:null,waves:[],moving:false,force:null,hitWall:false};brains.set(e,b);return b;}
-const start=b=>{set(b,'move');b.wait=.5;b.e.imune=0;};
+ const b={e,scene,boss,style,spec:null,tell:null,echoes:[],trails:[],court:null,show:null,last:null,flyer:null,immune:false,harmless:false,struck:false,calm:0,lift:0,rise:0,wing:0,resting:null,hall,room,random,fx,image,play,state:'idle',t:0,time:0,stage:0,tone:1,cooldowns:{},history:[],wait:0,walk:0,spark:1,flash:0,seen:hp,attack:null,angle:Math.PI/2,shapes:[],marks:[],angles:null,waves:[],moving:false,force:null,hitWall:false};brains.set(e,b);style.mount?.(b);return b;}
+const start=b=>{set(b,'move');b.wait=.5;b.e.imune=0;b.style.start?.(b);};
 // Nothing of the fight outlives the boss: no blow, marking, illusion or projectile.
 function stop(b){set(b,'defeat');b.shapes=[];b.marks=[];b.angles=null;b.waves=[];b.tell=null;b.resting=null;b.fx.clear();b.style.stop?.(b);const s=b.scene;for(const p of s.spritesTE)if(p._bmBossShot){p._bmBossShot.spent=true;p._collisionExpired=true;if(!s.toRemove.includes(p))s.toRemove.push(p);}root.BMAdventureEffects.calm(s);}
 /* The last stand of a boss that has one: its life is gone and so is everything of the fight; what follows only has to be survived. */

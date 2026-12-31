@@ -24,7 +24,7 @@ function unit(){
  const body=E.available(scene).find(x=>x.item.slot==='body'),cmp=E.compare(scene,body).changes.find(x=>x.id==='hp');assert.deepEqual([cmp.before,cmp.after,cmp.delta],[140,142,2]);assert.equal(A.value(scene,'hp'),140);assert(E.replace(scene,body));assert.equal(A.value(scene,'hp'),142);assert(A.reset(scene));assert.equal(A.value(scene,'hp'),137);assert.equal(A.snapshot(scene).points,3);
  // A projection never mutates the equipped set. Percentage multipliers are explicit.
  const items=E.snapshot(scene);const modified=items.map(x=>x.slot==='body'?{...x,percentBonuses:{hp:20}}:x);assert.equal(A.project(scene,modified).attributes.find(x=>x.id==='hp').value,164);assert.equal(A.value(scene,'hp'),137);
- assert(S.acquire(scene,'arcane-reserve'));assert.deepEqual(M.snapshot(scene),{max:55,current:30});assert.equal(M.cost(scene),5);assert.equal(scene.pc.vidas,7);
+ assert(S.acquire(scene,'arcane-reserve'));assert.deepEqual(M.snapshot(scene),{max:60,current:40});assert.equal(M.cost(scene),5);assert.equal(scene.pc.vidas,7);
  scene._bmAdventure={stageIndex:4,attributePointsDemo:true};assert.equal(A.value(scene,'hp'),105);assert.equal(A.snapshot(scene).level,1);assert.equal(A.snapshot(scene).points,3);scene._bmMode='traditional';assert.equal(A.snapshot(scene),null);assert.equal(M.cost(scene),1);
  return {attributes:T.definitions.length,formulaChecks:checks,percentageOrder:true,rateLimits:true,invalidInputs:true,defenseMonotonic:true,projection:true,levelGrowth:true,resetPreservesGrowth:true,manaNoFreeRecovery:true,traditionalIsolation:true};
 }

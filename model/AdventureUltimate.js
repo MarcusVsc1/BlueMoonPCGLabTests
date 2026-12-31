@@ -3,7 +3,7 @@
  'use strict';
  const config=Object.freeze({capacity:100,enemy:3,elite:8,puzzle:10,boss:25,offerSize:3,storageKey:'bmAdventureUltimateUnlocked.v1'});
  const catalog=Object.freeze([
-  Object.freeze({id:'arcane-convergence',name:'Convergência Arcana',duration:10,manaCostMultiplier:0,magicCooldownMultiplier:.5,resetMagicCooldown:true,description:'Magias não consomem mana e têm 50% menos tempo de recarga durante 10 segundos.'}),
+  Object.freeze({id:'arcane-convergence',name:'Convergência Arcana',duration:10,cooldownFactor:.15,angle:20,manaPerKill:Object.freeze({enemy:.1,elite:.2}),description:'Dispara sozinha em três direções, para onde Lyra olha, por 10 segundos. Não consome Mana. Cada abate recupera 10% da Mana máxima (elites: 20%). Sem espada nem magia carregada.'}),
   Object.freeze({id:'eruption',name:'Erupção',duration:0,radius:128,physicalMultiplier:2,magicMultiplier:2,fragilityMultiplier:1.2,fragilityDuration:6,description:'Explosão em área: 200% do ataque físico + 200% do ataque mágico. Sobreviventes recebem 20% mais dano por 6 segundos. Alcance: 128 px.'}),
   Object.freeze({id:'temporal-rupture',name:'Ruptura Temporal',duration:8,enemyTimeScale:.3,projectileTimeScale:.3,bossTimeScale:.6,description:'Desacelera inimigos e projéteis hostis em 70% durante 8 segundos. Chefes: 40%. Não afeta puzzles.'})
  ]);
@@ -20,8 +20,9 @@
  function snapshot(scene){const s=state(scene);if(!s)return null;return Object.freeze({unlocked:s.unlocked,energy:s.energy,acquired:s.acquired,definition:byId.get(s.acquired)||null,remaining:s.remaining,active:s.remaining>0,ready:s.unlocked&&s.acquired!==null&&s.energy===config.capacity&&s.remaining===0,offered:s.offer?Object.freeze(s.offer.slice()):null,demo:s.demo});}
  function initialize(scene){return snapshot(scene);}
  function arcaneActive(scene){const s=state(scene);return !!(s&&alive(scene)&&s.acquired==='arcane-convergence'&&s.remaining>0);}
- function magicManaMultiplier(scene){return arcaneActive(scene)?byId.get('arcane-convergence').manaCostMultiplier:1;}
- function magicCooldownMultiplier(scene){return arcaneActive(scene)?byId.get('arcane-convergence').magicCooldownMultiplier:1;}
+ // The one answer to "does an Ultimate that lasts wait now?": a fall, a puzzle with its combat isolated, or a presentation or conversation of a
+ // boss that holds Lyra. States of the mechanics, never her pose or a sound; being stunned is not one of them. Pause and crossings stop the scene.
+ function suspended(scene){return typeof BMAbyss!=='undefined'&&BMAbyss.isFalling(scene?.pc)||!!globalThis.BMAdventurePuzzleCombatIsolation?.inside(scene)||!!globalThis.BMAdventureBossRuntime?.locked(scene);}
  // RNG independente de combate, loot, habilidades e geração procedural.
  function offerOrder(seed){let n=2166136261;for(const c of 'ultimate-offer:'+String(seed??2026)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}const ids=catalog.map(d=>d.id);for(let i=ids.length-1;i>0;i--){n=(Math.imul(n,1664525)+1013904223)>>>0;const j=Math.floor((n/4294967296)*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}return ids.slice(0,config.offerSize);}
  // O gatilho de oferta (nível/marco) será instalado na 11B. Cancelar não sorteia de novo.
@@ -37,5 +38,5 @@
  // dt em segundos de simulação ativa (não usar tempo de parede; menus não devem chamar tick).
  function clearForPhase(scene,preserveCharge=false){const run=scene?._bmAdventure,s=run&&sessions.get(run);if(!s)return false;if(!preserveCharge||s.remaining>0)s.energy=0;s.remaining=0;return true;}
  function tick(scene,dt){if(!Number.isFinite(dt)||dt<0)throw new RangeError('Delta de tempo inválido');const s=state(scene);if(!s||!alive(scene))return false;const was=s.remaining>0;s.remaining=Math.max(0,s.remaining-dt);if(s.remaining<1e-9)s.remaining=0;return was&&s.remaining===0;}
- return Object.freeze({config,catalog,active,globallyUnlocked,unlockAfterVictory,initialize,snapshot,offer,acquire,awardEnemy,awardPuzzle,activate,tick,clearForPhase,arcaneActive,magicManaMultiplier,magicCooldownMultiplier});
+ return Object.freeze({config,catalog,active,globallyUnlocked,unlockAfterVictory,initialize,snapshot,offer,acquire,awardEnemy,awardPuzzle,activate,tick,clearForPhase,arcaneActive,suspended});
 });

@@ -1,0 +1,99 @@
+# Origem dos recortes (laboratório da 15L.2A)
+
+Biblioteca: `Documents\Resources`. `Inside_A4` e `biggate1` são do próprio jogo. Originais não alterados.
+
+- `balthor.png`: `$BigMonster2.png`, linha 1 (3 quadros de 120 px). Linha 2 do arquivo: pálpebras recoloridas pelo laboratório. Linha 3: sombra cinza separada.
+- `eletrico-*.png`: `Thunder1`, `StateParalys` e `HitThunder`, recoloridos por paleta, quadros de 192 reduzidos a 128.
+- `sono.png`: `StateSleep`, quadros 9 a 21.
+- `cenario.png`:
+  - mat_fort: Inside_A4.png bloco 5,0
+  - mat_brick: Dungeon_A4.png bloco 0,1
+  - mat_cobble: Dungeon_A4.png bloco 4,1
+  - mat_rock: Dungeon_A4.png bloco 1,0
+  - mat_dark: Dungeon_A4.png bloco 2,0
+  - mat_sand: Dungeon_A4.png bloco 3,1
+  - mat_brown: Dungeon_A4.png bloco 2,1
+  - mat_marble: Dungeon_A4.png bloco 0,2
+  - mat_olive: Dungeon_A4.png bloco 1,2
+  - mat_blue: Inside_A4.png bloco 4,2
+  - mat_pale: Inside_A4.png bloco 4,1
+  - mat_moss: Dungeon_A4.png bloco 4,0
+  - floor_slab: Dungeon_A5.png 3,4
+  - floor_paver: Dungeon_A5.png 0,4
+  - floor_paverx: Dungeon_A5.png 0,12
+  - floor_stone: Dungeon_A5.png 1,11
+  - floor_stone2: Dungeon_A5.png 1,2
+  - floor_blue: Dungeon_A5.png 4,4
+  - floor_bluex: Dungeon_A5.png 4,12
+  - floor_white: Dungeon_A5.png 6,6
+  - floor_whitex: Dungeon_A5.png 6,13
+  - floor_diamond: Dungeon_A5.png 5,6
+  - floor_diamondx: Dungeon_A5.png 5,13
+  - floor_cobble: Dungeon_A5.png 6,4
+  - floor_cobblex: Dungeon_A5.png 6,12
+  - floor_tile: Dungeon_A5.png 3,13
+  - floor_gravel: Dungeon_A5.png 2,4
+  - native: Inside_A4.png 24,72 (piso atual da Fortaleza)
+  - steps_grey: Dungeon_A5.png linha 9, colunas 0-2
+  - ramp_grey: derivado de steps_grey (média dos degraus)
+  - steps_greyx: Dungeon_A5.png linha 9, colunas 4-6
+  - ramp_greyx: derivado de steps_greyx (média dos degraus)
+  - steps_ivory: Dungeon_A5.png linha 10, colunas 0-2
+  - ramp_ivory: derivado de steps_ivory (média dos degraus)
+  - steps_ivoryx: Dungeon_A5.png linha 10, colunas 4-6
+  - ramp_ivoryx: derivado de steps_ivoryx (média dos degraus)
+  - steps_rock: Dungeon_A5.png linha 3, colunas 4-6
+  - ramp_rock: derivado de steps_rock (média dos degraus)
+  - steps_sand: Dungeon_A5.png linha 3, colunas 0-2
+  - ramp_sand: derivado de steps_sand (média dos degraus)
+  - relief: Dungeon_A5.png 0,14
+  - gate_nature: TileD-Dungeons.png 0,0
+  - gate_naturex: TileD-Dungeons.png 3,0
+  - gate_cave: TileD-Dungeons.png 0,8
+  - gate_cavex: TileD-Dungeons.png 3,8
+  - gate_dragon: TileD-Dungeons.png 8,10
+  - gate_dragonx: TileD-Dungeons.png 11,10
+  - gate_plain: TileD-Dungeons.png 8,8
+  - gate_plainx: TileD-Dungeons.png 11,8
+  - gate_fort: biggate1.png quadro 1,0 (portão atual)
+  - orn_garg: TileD-Dungeons.png 14,8 (1x2)
+  - orn_orb: TileD-Dungeons.png 14,10 (1x2)
+  - orn_spire: TileD-Dungeons.png 6,9 (1x2)
+  - orn_spirelet: TileD-Dungeons.png 6,8 (1x1)
+  - orn_skull: TileD-Dungeons.png 6,12 (1x2)
+  - orn_vine: TileD-Dungeons.png 0,4 (1x2)
+  - orn_bush: TileD-Dungeons.png 7,0 (1x1)
+  - orn_mossrock: TileD-Dungeons.png 7,3 (1x1)
+  - orn_candle: TileD-Dungeons.png 8,13 (1x3)
+  - orn_banner: TileD-Dungeons.png 0,14 (1x2)
+  - orn_bannerb: TileD-Dungeons.png 15,4 (1x2)
+  - orn_bannerg: TileD-Dungeons.png 7,4 (1x2)
+  - orn_rubble: Dungeon_B.png 0,13 (1x1)
+  - orn_rubbleb: Dungeon_B.png 4,13 (1x1)
+  - orn_rubbleg: Dungeon_B.png 1,13 (1x1)
+  - orn_angel: Dungeon_B.png 10,7 (1x2)
+  - orn_colround: Dungeon_C.png 0,0 (1x3)
+  - orn_colrect: Dungeon_C.png 1,0 (1x3)
+  - orn_colsand: Dungeon_C.png 2,0 (1x3)
+  - orn_colsandx: Dungeon_C.png 2,3 (1x3)
+  - orn_colrock: Dungeon_C.png 3,0 (1x3)
+  - orn_colrockx: Dungeon_C.png 3,3 (1x3)
+  - cry_yellow: Magic_Inside_D.png 1,11
+  - frag_yellow: Magic_Inside_D.png 1,10
+  - cry_green: Magic_Inside_D.png 2,11
+  - frag_green: Magic_Inside_D.png 2,10
+  - cry_blue: Magic_Inside_D.png 3,11
+  - frag_blue: Magic_Inside_D.png 3,10
+  - cry_grey: Magic_Inside_D.png 5,11
+  - frag_grey: Magic_Inside_D.png 5,10
+  - ped_block: Dungeon_B.png 11,7
+  - ped_blockx: Dungeon_B.png 11,8
+  - ped_col: Dungeon_B.png 7,10 (pedestal sem a esfera)
+  - ped_colx: Dungeon_B.png 7,12
+  - ped_drum: Dungeon_B.png 1,10 (capitel e base, sem o fuste)
+  - ped_drumx: Dungeon_B.png 1,12
+- `audio/`: `Resources\audio\`, arquivos de mesmo nome, sem alteração. O escorrega usa `assets/fall.ogg` do jogo.
+
+## Sons acrescentados na 15L.2B
+
+Copiados sem alteração de `Documents\Resources\audio`: Switch2, Reflection, Paralyze2, Evasion2, Slash4, Machine, Down2, Thunder3, Thunder8, Thunder10, Damage3, Monster2, Collapse4, Earth5, Silence, Sand. Escolhidos por duração e volume; ninguém os ouviu ainda.

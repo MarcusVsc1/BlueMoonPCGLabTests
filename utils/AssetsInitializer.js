@@ -1,6 +1,5 @@
 var assetsMng = new AssetsManager();
         assetsMng.loadImage("hero", "assets/hero.png");
-        assetsMng.loadImage("ultimateArcane", "assets/Magic1.png");
         assetsMng.loadImage("ultimateEruption", "assets/EruptionLayers.png");
         assetsMng.loadAudio("ultimateTime", "assets/time.ogg");
         assetsMng.loadImage("adventureDialogue", "font/dialogue.png");
@@ -82,6 +81,12 @@ assetsMng.loadImage("runeSeal", "assets/runeseal.png");
         assetsMng.loadAudio("sword2", "assets/sword2.ogg");
         assetsMng.loadAudio("explosion", "assets/explosion.mp3");
         assetsMng.loadAudio("shot", "assets/fire.ogg");
+        // BM_MAGIC_V1: magia carregada da Aventura.
+        for (const n of ["tktk_Charge_1", "tktk_Wind_1", "tktk_Impact_46", "HitPhoton", "tktk_Buff_4"]) assetsMng.loadImage(n, `assets/${n}.png`);
+        // BM_CONVERGENCE_V1: Convergência arcana; HitPhoton, tktk_Buff_4 e magicParry também são dela.
+        for (const n of ["Holy3", "HitIce"]) assetsMng.loadImage(n, `assets/${n}.png`);
+        for (const [k, n] of [["Start", "Saint2"], ["Salvo", "Ice1"], ["Impact", "Paralyze1"], ["Mana", "Bell3"], ["End", "Down1"]]) assetsMng.loadAudio("convergence" + k, `assets/${n}.ogg`);
+        for (const n of ["Raise2", "Ice3", "Flash2", "Shot3", "Skill2", "Ice2", "Explosion1", "Evasion1", "Parry", "Cancel1", "Buzzer1"]) assetsMng.loadAudio("magic" + n, `assets/${n}.ogg`);
         assetsMng.loadAudio("damage", "assets/damage.ogg");
         assetsMng.loadAudio("fall", "assets/fall.ogg"); // BM_ABYSS_FALL_V2
         assetsMng.loadAudio("gameover", "assets/gameover.ogg");

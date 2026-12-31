@@ -69,6 +69,7 @@ const BMGameOver = (() => {
         if(dying||menu)return;
         globalThis.BMAdventureAionRuntime?.defeat(scene); // BM_AION_V1: uma vez por morte real, com a causa já registrada
         BMAdventureUltimateRuntime.endPhase(scene);
+        globalThis.BMAdventureBossRuntime?.silence(scene); // BM_ASIDES_V1
         const player=scene.pc;
         dying={elapsed:0,hold:Math.max(DEATH_HOLD,Number(player.atingido)||0),themeWasPlaying:!!scene.gamer?.tema&&!scene.gamer.tema.paused&&!scene.gamer.tema.ended};
         scene.gamer?.tema?.pause();
@@ -278,6 +279,7 @@ const BMGameOver = (() => {
     function pausePad(g){return BMControls.menuPad(g);}
     function pauseHeld(g){return BMControls.held(g);}
     function neutralize(){
+        globalThis.BMAdventureMagic?.disarm('pausa'); // o botão não foi solto: foi tirado do jogador
         if(typeof input!=='undefined')input._bmKeys?.clear();
         if(typeof input!=='undefined')for(const bag of [input.teclas,input.comandos,input.movimentos])for(const k of Object.keys(bag||{})){if(typeof bag[k]==='object'&&bag[k])bag[k].valor=0;else bag[k]=false;}
         if(typeof teclas!=='undefined')for(const k of Object.keys(teclas))teclas[k]=0;

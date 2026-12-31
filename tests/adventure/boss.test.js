@@ -6,9 +6,9 @@ const {createLoader}=require('../core/game-loader'),load=createLoader(root,{prep
 const talos=C.get('talos'),DT=1/60,only=process.argv[2],section=(name,fn)=>{if(only&&!name.includes(only))return;fn();console.log('  ok',name);};
 
 section('sorteio',()=>{
- const f1={phase:0,theme:'fortaleza'};assert.deepEqual(C.eligible(f1).map(b=>b.id).sort(),['talos','vesper']);assert.equal(C.draw('3',{phase:0,theme:'cavernas'}),null);assert.equal(C.draw('3',{phase:1,theme:'fortaleza'}),null);
+ const f1={phase:0,theme:'fortaleza'};assert.deepEqual(C.eligible(f1).map(b=>b.id).sort(),['balthor','behemoth','talos','vesper']);for(const theme of ['cavernas','ruinas','santuario'])assert.deepEqual(C.eligible({phase:0,theme}).map(b=>b.id).sort(),['balthor','behemoth']);assert.equal(C.draw('3',{phase:1,theme:'fortaleza'}),null);
  const fake=(id,eligibility={})=>({id,arenas:{fortaleza:'x'},eligibility}),list={a:fake('a'),b:fake('b'),c:fake('c',{minimumLevel:9}),d:fake('d',{excludes:['a']})},seen=new Set();
- for(let i=0;i<60;i++){const x=C.draw(i,f1,list);assert.equal(x,C.draw(String(i),{...f1},list));seen.add(x.id);assert(['talos','vesper'].includes(C.draw(i,f1).id));}
+ for(let i=0;i<60;i++){const x=C.draw(i,f1,list);assert.equal(x,C.draw(String(i),{...f1},list));seen.add(x.id);assert(['talos','vesper','balthor','behemoth'].includes(C.draw(i,f1).id));}
  assert.deepEqual([...seen].sort(),['a','b','d']);assert(!C.eligible({...f1,defeated:['a']},list).some(b=>b.id==='d'));assert(C.eligible({...f1,level:9},list).some(b=>b.id==='c'));assert.throws(()=>C.eligible(f1,{z:fake('z',{typo:1})}));
  const old=Math.random;let used=0;Math.random=()=>{used++;return .5;};C.draw(1,f1);Math.random=old;assert.equal(used,0,'fluxo próprio');
 });
@@ -17,7 +17,7 @@ section('salas',()=>{
  for(const r of all){for(const row of r.matrix)assert.deepEqual(row,[...row].reverse(),r.id);
   // Caminho livre e largo do início ao portão.
   for(let y=r.gate.y+1;y<r.lines;y++)for(let x=r.gate.x;x<r.gate.x+3;x++)assert.equal(r.matrix[y][x],0,`${r.id} ${x},${y}`);
-  assert(r.gate.cells.every(c=>r.matrix[c.y][c.x]===R.WALL));assert(r.layout.pieces.every(p=>r.matrix[p.y][p.x]===R.BASE));}
+  assert(r.gate.cells.every(c=>r.matrix[c.y][c.x]===R.WALL));assert((r.layout?.pieces??[]).every(p=>r.matrix[p.y][p.x]===R.BASE));}
  const a=R.rooms.approach,seconds=(a.start.y-(a.gate.y+1)*32)/135;assert(seconds>=6&&seconds<=10,'travessia '+seconds);
  const arena=R.arenas['talos-fortaleza'];assert(arena.columns*32<=860&&(arena.lines+2)*32<=488,'arena inteira na tela');
  for(let y=arena.hall.y;y<arena.hall.y+arena.hall.h;y++)for(let x=arena.hall.x;x<arena.hall.x+arena.hall.w;x++)assert.equal(arena.matrix[y][x],0,'centro livre');
@@ -88,7 +88,7 @@ const hurtBy=(b,raw)=>Math.round(raw*100/(100+3*b.c.BMAdventureAttributePreview.
 section('plano-preservado',()=>{
  // O chefe não consome nem altera o plano: mapas, puzzles, inimigos e recompensas iguais com a sala visitada ou não.
  const a=boot('&bmBossId='),b=boot('&bmBossId=vesper'),view=x=>{x.until(()=>x.c.BMAdventureAntechamberRuntime.status(x.s)?.phase==='open');const p=x.P.decorationSource(x.s,0).published;return plain({identity:p.identity,maps:p.mapIds.map(i=>[p.matrix(i),p.record(i).encounter,p.record(i).placement]),puzzles:p.puzzleIndex.all.map(e=>[e.id,e.family,e.level])});};
- const before=a.B.bossOf(a.s);assert.equal(before.id,'talos');assert.deepEqual(view(a),view(b));assert.equal(a.B.bossOf(a.s),before);
+ const before=a.B.bossOf(a.s);assert.equal(before.id,'balthor');assert.deepEqual(view(a),view(b));assert.equal(a.B.bossOf(a.s),before);
  // Fluxo antigo, sem antessala: nenhuma sala de chefe.
  const l=boot('&bmAdventurePreparation=legacy');assert.equal(l.B.first(l.s),null);
 });

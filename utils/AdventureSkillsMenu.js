@@ -33,8 +33,7 @@
         text(c,d.description,389,491,13,colors.text,'left',false,391);
         const lines=Object.entries(d.current.bonuses).map(([k,v])=>`${attributes.stats[k]||k}: ${v>=0?'+':''}${v}${attributes.percent.includes(k)?'%':''}`);
         if(d.current.detail)lines.push(d.current.detail);lines.push(...d.current.details);
-        lines.slice(0,3).forEach((line,i)=>text(c,line,389,512+i*18,13,colors.green,'left',false,391));
-        if(d.current.effect)text(c,'Efeito de combate demonstrativo.',389,550,11,colors.muted,'left');
+        const gap=lines.length>3?15:18;lines.slice(0,4).forEach((line,i)=>text(c,line,389,(gap<18?508:512)+i*gap,13,colors.green,'left',false,391));
     }
     return Object.freeze({VISIBLE,action,rows});
 });

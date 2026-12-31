@@ -1,6 +1,6 @@
 /* BM_BOSS_V2 — identity of every boss and its draw. Data only: a new boss is a new entry; the flow, the state machine, the effects
  * and the audio read it and never name a boss. Lengths in tiles of 32 px, times in seconds, speeds relative to Lyra's base speed. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureBossCatalog=api;})(globalThis,function(){'use strict';
+(function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(common?require('./AdventureBehemothCatalog'):root.BMAdventureBehemothCatalog);if(common)module.exports=api;else root.BMAdventureBossCatalog=api;})(globalThis,function(Behemoth){'use strict';
 const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const talos={
@@ -117,7 +117,55 @@ const vesper={
  rewards:{xp:1000,gold:[40,60],equipment:{rarity:'uncommon'}},
  dialogue:'vesper',
 };
-const bosses=freeze({talos,vesper});
+/* Balthor never leaves his pyramid: four towers fight for him. Same fields as any boss; what is his: `movement`, played by
+ * AdventureBalthorFight, and `battle`, the times and measures of AdventureBalthorBattle (seconds, px, px/s, degrees), approved by the user
+ * with the life, the Defense and the damages below. He is not a guardian and does not die: beaten, he goes back to sleep and stays. */
+const balthor={
+ id:'balthor',name:'Balthor',title:'o Dragão Dorminhoco',fallen:'derrotado',
+ eligibility:{phases:[0]},
+ arenas:{fortaleza:'balthor-fortaleza',cavernas:'balthor-cavernas',ruinas:'balthor-ruinas',santuario:'balthor-santuario'},
+ attributes:{hp:1500,speed:0,contactDamage:20,defense:20,recoveryDefense:20},
+ // Only the trunk; what a shot may reach is in the arena (parts).
+ body:{w:62,h:108,offsetY:-52},hurt:{w:62,h:108,offsetY:-52},
+ movement:{type:'throne'},
+ battle:{mira:.5,preparo:1,rajada:2,/* growth of the burst, inside its 2 s */saida:.22,helice:13/* sideways reach of each line of the burst, from its axis */,descanso:2.5,residual:5,/* between two shots of one tower */cadencia:1,clarao:.3/* flash before each */,tiro:150,reinicio:2,
+  colapso:{transferencia:1.5,preparo:1,ida:2.5,pausa:.4,volta:2.5,amplitude:90,curva:2/* 1: constant speed; more: heavier */,sentido:0/* drawn; 1 clockwise; -1 */},abrir:1.2,janela:10,aviso:2,tremor:1,rampa:.7,fechar:.8,
+  lamina:{quantas:3,/* second phase */segunda:5,velocidade:250,abertura:.45,preparo:.7},bocejo:{vida:.4,preparo:4,corrente:2.4,sopro:2,virada:1.6},ligacao:{aviso:1,ativa:2.5,folga:1.5}},
+ // close: seconds between the slam of the entrance and the first words.
+ presentation:{close:1.7},
+ portrait:{asset:'portrait',sx:0,sy:144,sw:144,sh:144},
+ music:{src:'assets/boss%202.ogg',loop:true,fadeOut:1.6}, // provisional: the theme of Talos
+ images:{dragon:'assets/balthor.png',arena:'assets/balthor-arena.png',electric:'assets/balthor-electric.png',sleep:'assets/balthor-sleep.png',portrait:'assets/bossportrait.png'},
+ // Chosen by duration and envelope; nobody has listened to them yet. pitch: a fixed rate.
+ sounds:{ronco:{src:'assets/Growl.ogg',gain:.24},dormir:{src:'assets/Sleep.ogg',gain:.4,pitch:[.8,.8]},bolha:{src:'assets/Sleep.ogg',gain:.25,pitch:[1.15,1.25],gap:.9},portao:{src:'assets/Close3.ogg',gain:.8,pitch:[.8,.8]},estrondo:{src:'assets/Earth5.ogg',gain:.6,pitch:[.7,.7]},
+  sobressalto:{src:'assets/Paralyze1.ogg',gain:.35},despertar:{src:'assets/Monster1.ogg',gain:.7,pitch:[.8,.8]},rugido:{src:'assets/Monster5.ogg',gain:.8,pitch:[.8,.8]},
+  energizar:{src:'assets/Paralyze3.ogg',gain:.5,gap:.09},mira:{src:'assets/switch2.ogg',gain:.4,pitch:[1.3,1.3],gap:.09},rajada:{src:'assets/Thunder9.ogg',gain:.55,gap:.09},dissipar:{src:'assets/Break.ogg',gain:.65,gap:.09},recusa:{src:'assets/reflection.ogg',gain:.22,pitch:[1.3,1.3],gap:.09},bloqueio:{src:'assets/reflection.ogg',gain:.32,pitch:[.9,.9],gap:.09},
+  transferencia:{src:'assets/Absorb1.ogg',gain:.55},alerta:{src:'assets/Paralyze3.ogg',gain:.55,pitch:[.75,.75]},colapso:{src:'assets/Thunder6.ogg',gain:.6},inversao:{src:'assets/Machine.ogg',gain:.18,pitch:[1.5,1.5]},residual:{src:'assets/Paralyze1.ogg',gain:.35,gap:.09},
+  abrir:{src:'assets/Earth4.ogg',gain:.6},fechar:{src:'assets/Collapse1.ogg',gain:.4},vulneravel:{src:'assets/Down2.ogg',gain:.5,pitch:[.7,.7]},aviso:{src:'assets/Monster1.ogg',gain:.35,pitch:[1.1,1.1]},tremor:{src:'assets/Earth5.ogg',gain:.35,pitch:[.8,.8]},escorregar:{src:'assets/fall.ogg',gain:1},
+  bocejo:{src:'assets/Wind2.ogg',gain:.7,pitch:[1,1]}/* over when the current begins */,corrente:{src:'assets/Wind2.ogg',gain:.5,pitch:[.9,.9]},sopro:{src:'assets/Thunder8.ogg',gain:.7,pitch:[.6,.6]},fase2:{src:'assets/Monster5.ogg',gain:.8,pitch:[1.05,1.05]},
+  giratorio:{src:'assets/Evasion2.ogg',gain:.45,pitch:[.8,.8]},ricochete:{src:'assets/Paralyze2.ogg',gain:.22,pitch:[1.2,1.2],gap:.09},ligacao:{src:'assets/Thunder3.ogg',gain:.4,pitch:[1.2,1.2],gap:.09},ferido:{src:'assets/Damage3.ogg',gain:.4,pitch:[.7,.7],gap:.09},derrota:{src:'assets/Monster2.ogg',gain:.8,pitch:[.6,.6]}},
+ clips:{},projectiles:{},
+ attacks:{contato:{type:'touch',name:'Contato',damage:20},rajada:{type:'throne',name:'Rajada helicoidal',damage:32},colapso:{type:'throne',name:'Colapso elétrico',damage:35},residual:{type:'throne',name:'Descarga residual',damage:18},giratorio:{type:'throne',name:'Bumerangue elétrico',damage:20},ligacao:{type:'throne',name:'Conexão elétrica',damage:18},bocejo:{type:'throne',name:'Grande Bocejo',damage:40}},
+ stages:[{id:'drowsy',pause:[0,0],attacks:{}}],
+ // stays: no death; reaction: seconds before the last words; duration: from them to the reward, while he falls asleep.
+ defeat:{stays:true,reaction:1.1,duration:1.4},
+ rewards:{xp:1000,gold:[40,60],equipment:{rarity:'uncommon'}},
+ dialogue:'balthor',
+};
+/* Behemoth is one boss with six forms, one for each theme: a single entry of the draw, with the weight of any other. `forms` is what is
+ * fought; the entry itself carries the first of them only so that it reads like any boss. Only Lyra speaks. */
+const colossus={fallen:'derrotado',eligibility:{phases:[0]},arenas:Object.fromEntries(Object.keys(Behemoth.variants).map(theme=>[theme,'behemoth-'+theme])),dialogue:'behemoth',
+ // The arrival is the presentation: he comes, Lyra speaks, he roars, she answers.
+ presentation:{present:0},
+ music:{src:'assets/boss%202.ogg',loop:true,fadeOut:1.6}, // provisional: the theme of Talos
+ projectiles:{},
+ // stays: his arena paints itself, so the encounter never paints his remains; duration: he falls and fades (AdventureBehemothView), counted from the blow and not from the end of the conversation.
+ defeat:{stays:true,reaction:.9,duration:3,since:true},
+ rewards:{xp:1000,gold:[40,60],equipment:{rarity:'uncommon'}}};
+const form=theme=>({...Behemoth.boss(theme),...colossus}),behemoth={...form('fortaleza'),forms:Object.fromEntries(Object.keys(Behemoth.variants).map(theme=>[theme,form(theme)]))};
+const bosses=freeze({talos,vesper,balthor,behemoth});
+// The boss as he is in one theme.
+const formOf=(b,theme)=>b?.forms?.[theme]??b;
 // One conjunction, open to new criteria: progression and restrictions arrive in the context.
 const rules={phases:(v,c)=>v.includes(c.phase),themes:(v,c)=>v.includes(c.theme),minimumLevel:(v,c)=>(c.level??1)>=v,excludes:(v,c)=>!v.some(id=>c.defeated?.includes(id)),when:(v,c)=>v(c)};
 function eligible(context,list=bosses){return Object.values(list).filter(b=>b.arenas[context.theme]&&Object.entries(b.eligibility||{}).every(([k,v])=>{if(!rules[k])throw Error('Regra de elegibilidade desconhecida: '+k);return rules[k](v,context);}));}
@@ -127,4 +175,4 @@ function draw(seed,context,list=bosses){const options=eligible(context,list).sor
 const fullName=b=>`${b.name}, ${b.title}`;
 // Who hurt Lyra, for the Game Over: an attack of the boss, or its body when there is none.
 const damageSource=(b,attack=null)=>freeze({type:'boss',id:b.id,name:fullName(b),attack:attack??'contact',detail:attack?b.attacks[attack].name:'Contato'});
-return Object.freeze({bosses,get:id=>Object.hasOwn(bosses,id)?bosses[id]:null,eligible,draw,stream,fullName,damageSource});});
+return Object.freeze({bosses,formOf,get:id=>Object.hasOwn(bosses,id)?bosses[id]:null,eligible,draw,stream,fullName,damageSource});});

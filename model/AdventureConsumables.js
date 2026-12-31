@@ -33,6 +33,7 @@ globalThis.BMAdventureConsumables = (() => {
         list.consume(node);
         scene.inventoryHUD.inventoryChanged();
         scene.assets.play('heal');
+        globalThis.BMAdventureMagic?.cancel('consumível');
         return true;
     }
 

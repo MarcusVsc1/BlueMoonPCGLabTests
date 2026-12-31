@@ -1,0 +1,29 @@
+/* What a map must keep after its environment, on top of the certificate of the geometry. It counts again with floods of its own, from the terrain, and
+ * compares with what the layer wrote; it repairs nothing. */
+(function(root,factory){const common=typeof module==='object'&&module.exports,q=n=>common?require('./'+n):root['BM'+n];const api=factory(q('AdventureNaturalTerrain'),q('AdventureNaturalPassages'));if(common)module.exports=api;else root.BMAdventureNaturalEnvironmentCertificate=api;})(globalThis,function(T,P){'use strict';
+const near=[[1,0],[-1,0],[0,1],[0,-1]],AWAY=1;
+function flood(t,from,shut=null){const h=t.length,w=t[0].length,d=new Map([[from.y*w+from.x,0]]),q=[from];for(let i=0;i<q.length;i++)for(const [a,b] of near){const x=q[i].x+a,y=q[i].y+b,k=y*w+x;if(!d.has(k)&&T.walkable(t[y]?.[x])&&!shut?.has(k)){d.set(k,d.get(q[i].y*w+q[i].x)+1);q.push({x,y});}}return p=>d.get(p.y*w+p.x)??-1;}
+function certify(map,base,first){const {terrain:t,anchors,entry,exit,environment:e,areas,owner,rooms}=map,h=t.length,w=t[0].length,fail=[...first.failures],check=(id,ok,detail=null)=>{if(!ok)fail.push({id,detail});},at=(x,y)=>t[y]?.[x],walk=(x,y)=>T.walkable(at(x,y)),floor=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(walk(x,y))floor.push({x,y});
+ check('entrada-seca',anchors.every(a=>{for(let y=a.y-AWAY;y<=a.y+AWAY;y++)for(let x=a.x-AWAY;x<=a.x+AWAY;x++)if(x>0&&y>0&&x<w-1&&y<h-1&&at(x,y)!==T.FLOOR)return false;return true;}));
+ let mixed=false;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(at(x,y)===T.ABYSS)for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)mixed||=[T.DEEP,T.SHALLOW].includes(at(x+a,y+b));check('agua-no-abismo',!mixed);
+ // Crossings: straight, whole, over a body, both sides open.
+ const told=new Set();for(const c of e.crossings){const v=c.orientation==='vertical',xs=[...new Set(c.cells.map(q=>q.x))].sort((a,b)=>a-b),ys=[...new Set(c.cells.map(q=>q.y))].sort((a,b)=>a-b),run=v?ys:xs,side=v?xs:ys,cell=(k,j)=>v?[j,k]:[k,j];
+  check('travessia-forma',c.cells.length===run.length*side.length&&run.length===c.length&&side.length>=2,c.id);for(const q of c.standing)told.add(q.y*w+q.x);check('travessia-piso',c.standing.every(q=>at(q.x,q.y)===T.CROSSING&&areas[owner[q.y][q.x]]?.crossing===c.id),c.id);
+  check('travessia-cabeceira',side.every(j=>walk(...cell(run[0]-1,j))&&walk(...cell(run.at(-1)+1,j))),c.id);check('travessia-lados',run.slice(1,-1).every(k=>[side[0]-1,side.at(-1)+1].every(j=>!walk(...cell(k,j)))),c.id);
+  if(c.ruined){const whole=new Set(c.standing.map(q=>q.y*w+q.x)),gap=c.cells.filter(q=>!whole.has(q.y*w+q.x));check('ruina-vao',c.width===0&&gap.length>=4&&gap.every(q=>T.impassable(at(q.x,q.y))),c.id);const d=flood(t,c.ends[0]);check('ruina-alternativa',d(c.ends[1])>0,c.id);}else check('travessia-inteira',c.standing.length===c.cells.length&&c.width===side.length,c.id);}
+ check('travessia-registrada',floor.every(q=>(at(q.x,q.y)===T.CROSSING)===told.has(q.y*w+q.x)));
+ // The function of each one, from the floor.
+ const all=flood(t,entry),live=e.crossings.filter(c=>!c.ruined),lose=set=>{const shut=new Set(set.flatMap(c=>c.cells.map(q=>q.y*w+q.x))),d=flood(t,entry,shut);return {shut,lost:floor.filter(q=>!shut.has(q.y*w+q.x)&&d(q)<0).length,cut:anchors.some(a=>d(a)<0),route:exit?d(exit):-1};};
+ for(const c of live){const k=lose([c]),way=flood(t,c.ends[0],k.shut)(c.ends[1]);check('funcao',k.lost===c.lostCells&&k.cut===(c.function==='obrigatoria')&&k.route===c.routeWithout&&way===c.around&&(way>=0)===c.alternative&&(!exit||all(exit)===c.routeWith)&&(c.function!=='acesso-opcional'||k.lost>0)&&(c.function!=='atalho'||way-c.direct>=P.SAVING),c.id);}
+ for(const s of e.sets){const k=lose(s.crossings.map(i=>e.crossings[i]));check('funcao-conjunta',k.lost===s.lostCells&&k.cut===(s.function==='obrigatoria'),s.crossings);}
+ check('ilhas',e.islands.every(i=>walk(i.reference.x,i.reference.y)&&all(i.reference)>=0&&(i.around==='agua-rasa'||i.crossings.length>0)));check('ilha-seca',e.islands.every(i=>i.around==='agua-rasa'||floor.every(q=>owner[q.y][q.x]!==i.room||at(q.x,q.y)===T.FLOOR)));check('cenario',e.scenery.every(s=>!walk(s.reference.x,s.reference.y)));
+ // Nothing of the base disappears without being told.
+ const ids=new Set(rooms.map(r=>r.id));check('salas-da-base',base.rooms.every(r=>ids.has(r.id)!==e.changes.absorbedRooms.includes(r.id)));check('ligacoes-cortadas',areas.filter(a=>a.cut).length===e.changes.cutLinks);
+ // Nobody points to a room that is not there: a link may, only when it is told as cut. Every room under a body says where it went.
+ const linked=l=>l.every(id=>ids.has(id));check('referencias',linked(map.edges.flatMap(q=>[q.a,q.b]))&&linked([map.entryRoom,...(exit?[map.exitRoom]:[]),...map.regions.flatMap(q=>q.rooms??[]),...rooms.flatMap(q=>q.fused),...e.islands.map(q=>q.room),...live.flatMap(c=>c.rooms),...areas.flatMap(a=>a.kind==='room'||a.cut||a.ruined?[]:[a.a,a.b])]));
+ check('salas-absorvidas',e.changes.absorbed.length===e.changes.absorbedRooms.length&&e.changes.absorbed.every(a=>e.changes.absorbedRooms.includes(a.id)&&ids.has(a.into)&&!base.anchors.some(q=>base.roomAt[q.y][q.x]===a.id)));
+ // What was asked is there.
+ const asked={abyss:e.abyss!=='nenhum',divisor:e.abyss==='divisor'};if(asked.divisor){const shut=new Set(live.flatMap(c=>c.cells.map(q=>q.y*w+q.x))),d=flood(t,entry,shut);check('divisor',floor.some(q=>!shut.has(q.y*w+q.x)&&d(q)<0));}
+ if(asked.abyss)check('abismo-presente',t.some(r=>r.some(T.impassable)));if(['lago','grande-lago','curso'].includes(e.water))check('agua-presente',t.some(r=>r.includes(T.DEEP)));if(['faixa','raso','parcial'].includes(e.water))check('agua-presente',t.some(r=>r.includes(T.SHALLOW)));if(e.abyss==='ilhas')check('ilha-presente',e.islands.some(i=>i.around!=='agua-rasa'));if(e.abyss==='peninsulas')check('peninsula-presente',e.peninsulas.length>0);
+ return Object.freeze({ok:!fail.length,body:first.body,failures:Object.freeze(fail)});}
+return Object.freeze({certify});});

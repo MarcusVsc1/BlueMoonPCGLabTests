@@ -1,0 +1,8 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Blue Moon — laboratório da arena de Balthor (15L.2A)</title></head><body>
+<script>
+// 15L.2A: runs the real game from index.html, in a temporary partida, inside the experimental arena. Nothing here is loaded by index.html.
+(async()=>{const q=new URLSearchParams(location.search);for(const k of ['bmBoss','bmBossId','rooms','bmAdventureUltimate'])q.delete(k);q.set('bmAdventureIntro','0');q.set('bmAdventureTheme','fortaleza');history.replaceState(null,'',location.pathname+'?'+q);
+const html=await (await fetch('index.html',{cache:'no-store'})).text(),swap=(text,from,to)=>{if(text.split(from).length!==2)throw Error('Trecho ausente ou repetido em index.html: '+from);return text.replace(from,()=>to);},tag=s=>`<script src="labs/balthor-arena/${s}.js?v=1"><\/script>`;
+let page=swap(html,'BMGameOver.bootTitle(cena1);','BMBalthorLab.boot(cena1);');page=swap(page,'    <canvas></canvas>','    <canvas></canvas>'+['atlas','structure','finish','options','sounds','painter','electric','panel','lab'].map(tag).join(''));
+document.open();document.write(page);document.close();})().catch(e=>{document.body.textContent=e.stack||e.message;});
+</script></body></html>

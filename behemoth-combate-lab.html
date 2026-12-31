@@ -1,0 +1,8 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Blue Moon — Behemoth, laboratório de combate</title></head><body>
+<script>
+// Runs the real game from index.html, in a temporary partida, with the fight of Behemoth that the game has. Only labs/behemoth is added to it.
+(async()=>{const q=new URLSearchParams(location.search);for(const k of ['bmBoss','bmBossId','rooms'])q.delete(k);q.set('bmAdventureIntro','0');q.set('bmAdventureTheme','fortaleza');q.set('bmAdventureUltimate','demo');history.replaceState(null,'',location.pathname+'?'+q);
+const html=await (await fetch('index.html',{cache:'no-store'})).text(),swap=(text,from,to)=>{if(text.split(from).length!==2)throw Error('Trecho ausente ou repetido em index.html: '+from);return text.replace(from,()=>to);},tag=s=>`<script src="${s}.js?v=2"><\/script>`;
+let page=swap(html,'BMGameOver.bootTitle(cena1);','BMBehemothLab.boot(cena1);');page=swap(page,'    <canvas></canvas>','    <canvas></canvas>'+['labs/behemoth/options','labs/behemoth/sounds','labs/behemoth/panel','labs/behemoth/lab'].map(tag).join(''));
+document.open();document.write(page);document.close();})().catch(e=>{document.body.textContent=e.stack||e.message;});
+</script></body></html>

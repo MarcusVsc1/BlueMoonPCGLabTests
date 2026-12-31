@@ -1,0 +1,7 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Blue Moon — conferência da progressão de Mana</title></head><body>
+<script>
+// Runs the real game of index.html; only the starting state of Lyra comes from the address. Nothing here is loaded by index.html.
+(async()=>{const html=await (await fetch('index.html',{cache:'no-store'})).text(),from='BMGameOver.bootTitle(cena1);';if(html.split(from).length!==2)throw Error('Trecho ausente ou repetido em index.html: '+from);
+const page=html.replace(from,()=>'BMManaCheck.install();'+from).replace('    <canvas></canvas>',()=>'    <canvas></canvas><script src="labs/mana-progression/check.js"><\/script>');
+document.open();document.write(page);document.close();})().catch(e=>{document.body.textContent=e.stack||e.message;});
+</script></body></html>

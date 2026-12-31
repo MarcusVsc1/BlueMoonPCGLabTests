@@ -4,12 +4,13 @@
  const definitions=Object.freeze([
  {id:'hp',label:'Vida máxima',base:105,step:5,growth:5,min:1,description:'Quantidade máxima de vida da Lyra.'},
  {id:'physicalAttack',label:'Ataque físico',base:21,step:1,growth:1,min:0,description:'Dano dos ataques físicos, como a espada.'},
- {id:'magicAttack',label:'Ataque mágico',base:23,step:1,growth:1,min:0,description:'Dano dos ataques mágicos.'},
+ {id:'magicAttack',label:'Ataque mágico',base:23,step:1,growth:1,min:0,description:'Dano dos ataques mágicos. A Mana do ponto já vem preenchida.'},
  {id:'physicalDefense',label:'Defesa',base:5,step:1,growth:1,min:0,description:'Redução do dano recebido.'},
- {id:'maxMana',label:'Mana máxima',base:50,growth:0,min:1,description:'Quantidade máxima de mana da Lyra.'},
+ // pointsFrom: cada ponto manual nesse outro atributo também soma step aqui (15K.7.4E.1B). Só pontos: nível, itens e habilidades não contam.
+ {id:'maxMana',label:'Mana máxima',base:50,growth:0,pointsFrom:Object.freeze({id:'magicAttack',step:2}),min:1,description:'Quantidade máxima de mana da Lyra.'},
  {id:'movementSpeed',label:'Velocidade',base:100,growth:0,min:25,percent:true,description:'Velocidade relativa de deslocamento.'},
  {id:'attackSpeed',label:'Destreza',base:100,growth:0,min:25,percent:true,description:'Velocidade relativa dos ataques.'},
- {id:'cooldownReduction',label:'Redução de recarga',base:0,growth:0,min:0,max:75,percent:true,description:'Redução do tempo de recarga de habilidades.'}
+ {id:'cooldownReduction',label:'Redução de recarga',base:0,growth:0,min:0,max:75,percent:true,description:'Encurta a recarga da magia e a carga de Concentração.'}
  ].map(Object.freeze));
  // Mesma fórmula, duas escalas: defenseConstant é a dos inimigos (padrão de damage); playerDefenseConstant, a do dano recebido por Lyra.
  const config=Object.freeze({defenseConstant:100,playerDefenseConstant:100/3,minimumDamage:1,maxCooldownReduction:75});
@@ -20,11 +21,11 @@
  const round=(n,places=0)=>{const f=10**places;return finite(Math.round(n*f)/f,'resultado');};
  // Bônus antigos em atributos de taxa são pontos percentuais. Somente percentBonus
  // explícito é multiplicador relativo, aplicado depois das parcelas aditivas.
- function compose(def,{level=1,spent=0,equipmentBonus=0,skillBonus=0,statusBonus=0,percentBonus=0}={}){
-  integer(level,'nível',1);integer(spent,'pontos');finite(equipmentBonus,'bônus de equipamento');finite(skillBonus,'bônus de habilidade');finite(statusBonus,'bônus de status');finite(percentBonus,'bônus percentual');
+ function compose(def,{level=1,spent=0,linkedSpent=0,equipmentBonus=0,skillBonus=0,statusBonus=0,percentBonus=0}={}){
+  integer(level,'nível',1);integer(spent,'pontos');integer(linkedSpent,'pontos vinculados');finite(equipmentBonus,'bônus de equipamento');finite(skillBonus,'bônus de habilidade');finite(statusBonus,'bônus de status');finite(percentBonus,'bônus percentual');
   if(!def.step&&spent!==0)throw new RangeError('Atributo não distribuível: '+def.id);
   if(def.id==='cooldownReduction'&&percentBonus!==0)throw new RangeError('Recarga usa somente pontos percentuais.');
-  const growth=(level-1)*def.growth,invested=spent*(def.step||0);
+  const growth=(level-1)*def.growth,invested=spent*(def.step||0)+linkedSpent*(def.pointsFrom?.step??0);
   const subtotal=def.base+growth+invested+equipmentBonus+skillBonus+statusBonus;
   const rawValue=finite(subtotal*Math.max(0,1+percentBonus/100),'atributo');
   const value=round(clamp(rawValue,def.min,def.max),def.percent?2:0);

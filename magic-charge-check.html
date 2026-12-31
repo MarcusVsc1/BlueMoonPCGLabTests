@@ -1,0 +1,9 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Blue Moon — conferência da magia carregada</title></head><body>
+<script>
+// Runs the real game of index.html, with its own magic, inside directed rooms. Nothing here is loaded by index.html.
+(async()=>{const html=await (await fetch('index.html',{cache:'no-store'})).text(),swap=(text,from,to)=>{if(text.split(from).length!==2)throw Error('Trecho ausente ou repetido em index.html: '+from);return text.replace(from,()=>to);};
+let page=swap(html,'BMGameOver.bootTitle(cena1);','BMMagicCheck.boot(cena1);');
+page=swap(page,'    <canvas></canvas>','    <canvas></canvas>'+['scenarios','check'].map(s=>`<script src="labs/magic-charge/${s}.js"><\/script>`).join(''));
+await new Promise(ok=>{const s=document.createElement('script');s.src='labs/magic-charge/check.js';s.onload=ok;document.head.append(s);});BMMagicCheck.address();
+document.open();document.write(page);document.close();})().catch(e=>{document.body.textContent=e.stack||e.message;});
+</script></body></html>

@@ -1,0 +1,15 @@
+/* Candidate crossings over what cannot be crossed on foot: straight bands of two cells between two banks. They are floor of a kind of its own,
+ * so a later stage can put a bridge there, or take the band away where it is not `required`. */
+(function(root,factory){const common=typeof module==='object'&&module.exports,q=n=>common?require('./'+n):root['BM'+n];const api=factory(q('AdventureNaturalShapes'),q('AdventureNaturalStructure'),q('AdventureNaturalCarving'));if(common)module.exports=api;else root.BMAdventureNaturalCrossings=api;})(globalThis,function(S,Plan,Carving){'use strict';
+const LONGEST=12,{dist,square}=Plan,{VOID}=Carving;
+function bands(owner){const h=owner.length,w=owner[0].length,out=[];for(const v of [false,true]){const len=v?h:w,side=v?w:h,o=(i,j)=>v?owner[i]?.[j]??-1:owner[j]?.[i]??-1,cell=(a,b)=>v?{x:b,y:a}:{x:a,y:b};
+  for(let j=1;j+2<side;j++)for(let i=1;i<len-1;i++){if(o(i,j)!==VOID||o(i,j+1)!==VOID||o(i-1,j)<0||o(i-1,j+1)<0)continue;let e=i;while(o(e,j)===VOID&&o(e,j+1)===VOID)e++;const length=e-i;if(o(e,j)<0||o(e,j+1)<0||length<2||length>LONGEST)continue;let free=true;for(let k=i+1;k<e-1;k++)if(o(k,j-1)>=0||o(k,j+2)>=0)free=false;for(const k of [i,e-1])if(o(k,j-1)>=0&&o(k,j+2)>=0)free=false;if(!free)continue;
+   const cells=[];for(let k=i;k<e;k++)cells.push(cell(k,j),cell(k,j+1));out.push({cells,length,ends:[cell(i-1,j),cell(e,j)],feet:[cell(i-1,j),cell(i-1,j+1),cell(e,j),cell(e,j+1)],mid:cell((i+e-1)/2,j+.5)});}}return out;}
+/* Islands first (one band, a second from another side when there is one), then the bands that save the longest way round. */
+function lay({owner,core,areas,rooms},most,r){const h=owner.length,w=owner[0].length,open=(x,y)=>owner[y]?.[x]>=0,list=bands(owner),room=id=>rooms.find(q=>q.id===id),of=q=>{const o=owner[q.y][q.x],a=areas[o];return a.kind==='room'?o:dist(room(a.a),q)<=dist(room(a.b),q)?a.a:a.b;};for(const b of list)[b.a,b.b]=b.ends.map(of);
+ const taken=[],free=b=>taken.every(t=>dist(t.mid,b.mid)>=4&&!t.cells.some(c=>b.cells.some(d=>square(c,d)<=2))),isle=id=>room(id).kind==='ilha';
+ for(const q of rooms.filter(q=>q.kind==='ilha')){const l=list.filter(b=>(b.a===q.id)!==(b.b===q.id)&&!(isle(b.a)&&isle(b.b))&&free(b)).map(b=>({b,s:b.length+r()*2})).sort((a,b)=>a.s-b.s).map(q=>q.b);
+  if(!l.length){for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(owner[y][x]===q.id){owner[y][x]=VOID;core[y][x]=0;}q.gone=true;continue;}taken.push(l[0]);const other=l.filter(free).sort((a,b)=>dist(b.mid,l[0].mid)-dist(a.mid,l[0].mid))[0];if(other&&dist(other.mid,l[0].mid)>q.rx*1.6)taken.push(other);}
+ const saved=b=>{const d=S.distances(w,h,open,[b.ends[0]])(b.ends[1].x,b.ends[1].y);return (d<0?60:d)-b.length;};let l=list.filter(b=>b.a!==b.b&&!isle(b.a)&&!isle(b.b)).map(b=>({b,s:saved(b)+r()*6})).filter(q=>q.s>6).sort((a,b)=>b.s-a.s).map(q=>q.b);for(let i=0;i<most;i++){l=l.filter(free);if(!l.length)break;taken.push(l[0]);}
+ for(const b of taken){areas.push({kind:'crossing',a:b.a,b:b.b,length:b.length});for(const q of b.cells){owner[q.y][q.x]=areas.length-1;core[q.y][q.x]=2;}for(const q of b.feet)core[q.y][q.x]=2;}}
+return Object.freeze({LONGEST,bands,lay});});

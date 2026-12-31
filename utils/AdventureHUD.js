@@ -51,6 +51,7 @@
         const money = !preview && globalThis.BMAdventureMoney ? {gold: globalThis.BMAdventureMoney.balance(scene)} : {};
         return { ...profile, ...(progress || {}), ...real, ...money, maxHp, hp: health?health.current:Math.min(profile.hp, maxHp) };
     }
+    const manaOf = scene => ({ ...BMAdventureMana.snapshot(scene), overload: globalThis.BMAdventureCombat?.overload(scene) });
     const clamp = n => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
     function text(c, value, x, y, size, color, align = 'left', bold = false) {
         c.font = `${bold ? 'bold ' : ''}${size}px Arial`;
@@ -61,7 +62,7 @@
         c.fillStyle = bg; c.fillRect(x, y, w, h);
         c.strokeStyle = edge; c.lineWidth = 1; c.strokeRect(x + .5, y + .5, w - 1, h - 1);
     }
-    function bar(c, assets, l, y, h, fraction, bg, fg, edge, label, textureId, glow = 0) {
+    function bar(c, assets, l, y, h, fraction, bg, fg, edge, label, textureId, glow = 0, alert = 0, mark = null) {
         const x = l.barX, w = l.barW;
         c.save();
         try {
@@ -74,6 +75,14 @@
                 if (!skin.texture(c, assets, textureId, {x:x+2,y:y+2,w:w-4,h:h-4}, fill)) {
                     c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x + 2, y + 2, fill, Math.min(3, h - 4));
                 }
+            }
+            // Refusal (no mana): a red pulse under the number, which stays readable.
+            if (alert > 0) { c.fillStyle = `rgba(216,44,44,${(alert * .7).toFixed(3)})`; c.fillRect(x + 1, y + 1, w - 2, h - 2); c.strokeStyle = `rgba(255,120,104,${alert.toFixed(3)})`; c.strokeRect(x + .5, y + .5, w - 1, h - 1); }
+            // Sobrecarga arcana: a notch where it begins and, while a cast would have it, a pale edge.
+            if (mark) {
+                const at = x + 2 + Math.round((w - 4) * mark.threshold / 100);
+                c.fillStyle = mark.active ? '#f4fbff' : '#8fa6bd'; c.fillRect(at - 1, y + 1, 2, h - 2);
+                if (mark.active) { c.strokeStyle = '#e6f6ff'; c.lineWidth = 2; c.strokeRect(x, y, w, h); }
             }
             if (label) text(c, label, x + w / 2, y + h / 2, h >= 20 ? 12 : 10, '#fff', 'center', h >= 20);
         } finally { c.restore(); }
@@ -114,7 +123,7 @@
         text(c, 'LYRA', l.barX, 26, 15, '#e4ddce', 'left', true);
         text(c, 'Nv. ' + state.level, l.barX + l.barW, 26, 14, '#d5bd80', 'right');
         bar(c, assets, l, l.lifeY, l.lifeH, state.hp / state.maxHp, '#38232b', '#ae3949', '#9e796c', `${state.hp} / ${state.maxHp}`, 'stripe-red');
-        bar(c, assets, l, l.manaY, l.manaH, mana.current / mana.max, '#1b2d47', '#427ec9', '#476b9a', `${mana.current} / ${mana.max}`, 'stripe-blue');
+        bar(c, assets, l, l.manaY, l.manaH, mana.current / mana.max, '#1b2d47', '#427ec9', '#476b9a', `${mana.current} / ${mana.max}`, 'stripe-blue', 0, globalThis.BMAdventureMagic?.refusal() ?? 0, mana.overload);
         bar(c, assets, l, l.xpY, l.xpH, state.xp / state.nextXp, '#25332e', '#79ac95', '#6d806d', null, 'flat-leaf');
         text(c, `XP ${state.xp} / ${state.nextXp}`, l.barX, l.xpY + 17, 11, '#a1bfae');
     }
@@ -165,7 +174,7 @@
             c.setTransform(1, 0, 0, 1, 0, 0);
             c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
             c.shadowBlur = 0; c.imageSmoothingEnabled = true;
-            vitals(c, scene.assets, l, state, BMAdventureMana.snapshot(scene));
+            vitals(c, scene.assets, l, state, manaOf(scene));
             if (state.ultimate) ultimate(c, scene, state);
             statusHUD?.drawPlayer(c,scene,l.barX,layout.xpY+25);
             resources(c, scene, state.gold);
@@ -178,5 +187,5 @@
         } finally { c.restore(); }
         return true;
     }
-    return Object.freeze({ draw, vitals, purse, snapshot, setPreview, layout, profiles, PORTRAIT });
+    return Object.freeze({ draw, vitals, purse, snapshot, manaOf, setPreview, layout, profiles, PORTRAIT });
 });

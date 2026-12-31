@@ -22,8 +22,9 @@ section('catalogo',()=>{const b=boot();
   [[{hp:10},{}],[{hp:20},{stunResistance:50}],[{hp:30},{stunResistance:100}]],
   [[{physicalDefense:2},{}],[{physicalDefense:3},{contactReduction:15}],[{physicalDefense:5},{contactReduction:25,projectileReduction:15}]],
   [[{movementSpeed:5},{}],[{movementSpeed:10},{terrainResistance:50}],[{movementSpeed:15},{terrainResistance:100,reflexes:{speed:40,duration:2}}]]]);
- // As outras três não ganham propriedade nenhuma (Maestria da espada: blade-mastery.test.js; Lâmina flamejante: flame-blade.test.js).
- for(const d of b.S.catalog)if(!['vitality','iron-guard','quick-steps','blade-mastery','flame-blade'].includes(d.id))for(const l of d.levels)assert.deepEqual(plain([l.traits,l.details,l.text??null]),[{},[],null],d.id);
+ // Reserva arcana, da 15K.7.4D: arcane-reserve.test.js; Concentração e Perfuração, da 15K.7.4C, só textos (magic-charge.test.js) (Maestria da espada: blade-mastery.test.js; Lâmina flamejante: flame-blade.test.js).
+ for(const d of b.S.catalog)if(!['vitality','iron-guard','quick-steps','blade-mastery','flame-blade','focus','piercing','arcane-reserve'].includes(d.id))for(const l of d.levels)assert.deepEqual(plain([l.traits,l.details,l.text??null]),[{},[],null],d.id);
+ for(const id of ['focus','piercing'])for(const l of skill(b,id).levels)assert.deepEqual(plain(l.traits),{},id);
  for(const id of ['vitality','iron-guard','quick-steps']){for(const n of [1,2,3]){b.learn(id);assert.equal(b.S.snapshot(b.s).find(x=>x.id===id).level,n);}assert(!b.S.acquire(b.s,id),'teto');}
  assert.deepEqual([b.A.value(b.s,'hp'),b.A.value(b.s,'physicalDefense'),b.A.value(b.s,'movementSpeed'),b.speed()],[135,10,115,135*1.15]);
  b.T.apply(b.s,b.s.pc,'reflexes',{intensity:40,duration:2});b.M.restart(b.s);assert.equal(b.S.snapshot(b.s).length,0);assert.equal(b.speed(),135);assert.equal(b.reflex(),null);

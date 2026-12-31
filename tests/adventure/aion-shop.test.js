@@ -31,6 +31,10 @@ section('B estoque do encontro',()=>{const b=boot().arrive(),{s,Shop}=b,first=b.
  // Mesma seed: mesmo estoque, qualquer que seja o perfil de Aion; Partida nova, estoque novo.
  const again=boot('',{extra:'&bmAionMemory=lembrado'}).arrive();assert.deepEqual(ids(again.offers()),ids(first));assert.deepEqual(again.left(),[3,3,1,1,1]);b.P.restart(s);b.tick(2);assert.equal(b.offers(),null);});
 
+section('C pontos em Ataque mágico: comprar e aprimorar não dão Mana',()=>{const b=boot('900,bracelet-spirit.0').arrive(),{c,s}=b,G=c.BMAdventureProgression,A=c.BMAdventureAttributePreview,U=c.BMAdventureAionUpgrade,mana=()=>[s.pc.mana,c.BMAdventureMana.snapshot(s).max];
+ while(G.snapshot(s).level<5)G.grant(s,G.snapshot(s).nextXp-G.snapshot(s).xp);s.pc.mana=20;for(let i=0;i<10;i++)assert(A.allocate(s,'magicAttack'));assert.deepEqual(mana(),[40,80]);
+ for(let l=1;l<4;l++){assert(U.upgrade(s,U.offer(s,'bracelet')));assert.deepEqual(mana(),[40,70+E.get('bracelet-spirit',l).bonuses.maxMana],'+'+l);}
+ for(const o of b.Shop.stock(s).filter(o=>o.item?.slot)){assert(b.Shop.buy(s,o));assert.deepEqual(mana(),[40,70+b.Q.snapshot(s).reduce((n,i)=>n+(i.bonuses.maxMana??0),0)],o.item.id);}});
 section('C consumíveis',()=>{const b=boot('45').arrive(),{s}=b;s.pc.vidas=20;s.pc.mana=10;b.menu();b.hold('confirm');b.tick(90);assert.equal(b.phase(),'shop');assert.deepEqual([b.gold(),b.left()[0]],[45,3],'o botão que abriu a loja não compra');b.hold('confirm',false);b.tick(2);
  const at=[s.pc.x,s.pc.y];b.input.comandos.cima.valor=1;b.input.comandos.espada.valor=1;b.tick(20);b.input.comandos.cima.valor=b.input.comandos.espada.valor=0;assert.deepEqual([s.pc.x,s.pc.y],at);assert.equal(s.spritesT.length,0);assert(b.B.locked(s));
  // Só a confirmação explícita compra: Cancelar vem primeiro, e o botão mantido não atravessa a janela.

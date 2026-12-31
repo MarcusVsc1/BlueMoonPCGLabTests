@@ -14,9 +14,10 @@ function tick(e,dt,combatDt=dt,collision=root.CollisionSystem){const s=e?.scene;
  t.remaining=Math.max(0,t.remaining-step);if(t.remaining<=1e-9){if(phase==='windup'){t.phase='strike';t.remaining=config.strike;}else if(phase==='strike'){t.phase='recovery';t.remaining=config.recovery;}else{t.phase='idle';t.cooldown=config.cooldown;e.turnCooldown=0;}}return true;}
 function contact(e){const t=states.get(e);return !variant(e)||!t||t.phase==='idle'||(t.phase==='strike'||t.phase==='recovery')&&e.moving;}
 function draw(e,ctx,collision){if(!active(e?.scene,e))return;const t=states.get(e);if(!t||t.phase==='idle')return;const f=collision.direction(t.direction);if(!f)return;ctx.save();try{ctx.strokeStyle=t.phase==='recovery'?'#9ca3af':'#ffbd55';ctx.globalAlpha*=t.phase==='recovery'?.45:.85;ctx.lineWidth=t.phase==='strike'?3:1.5;ctx.beginPath();ctx.moveTo(f.x*9,f.y*9);ctx.lineTo(f.x*33,f.y*33);ctx.lineTo(f.x*25-f.y*5,f.y*25+f.x*5);ctx.moveTo(f.x*33,f.y*33);ctx.lineTo(f.x*25+f.y*5,f.y*25-f.x*5);ctx.stroke();}finally{ctx.restore();}}
-function rear(e,attacker){const f=[{x:0,y:1},{x:-1,y:0},{x:1,y:0},{x:0,y:-1}][e?.direcao];if(!f||!attacker)return false;const dx=attacker.x-e.x,dy=attacker.y-e.y;return -(dx*f.x+dy*f.y)>Math.abs(dx*f.y-dy*f.x)+1e-6;}
-function magicImmune(s,e){return active(s,e);}
-function magicBlock(s,e){if(!magicImmune(s,e))return false;e.blockFlash=Math.max(e.blockFlash||0,.2);s.assets?.play?.('sword3');return true;}
+// Whoever brings a ward of its own (e._bmWard: {immune(attack), block(), floor, struck()}) answers for itself: which attacks reach it, and what is seen when one does not.
+function rear(e,attacker){if(e?._bmWard)return false;const f=[{x:0,y:1},{x:-1,y:0},{x:1,y:0},{x:0,y:-1}][e?.direcao];if(!f||!attacker)return false;const dx=attacker.x-e.x,dy=attacker.y-e.y;return -(dx*f.x+dy*f.y)>Math.abs(dx*f.y-dy*f.x)+1e-6;}
+function magicImmune(s,e,attack){return e?._bmWard?e._bmWard.immune(attack):active(s,e);}
+function magicBlock(s,e,silent=false,attack){if(!magicImmune(s,e,attack))return false;if(e._bmWard){e._bmWard.block();return true;}e.blockFlash=Math.max(e.blockFlash||0,.2);if(!silent)s.assets?.play?.('sword3');return true;}
 function snapshot(s){return (s.spritesE||[]).filter(e=>active(s,e)).map(e=>({x:e.x,y:e.y,...state(e)}));}
 function cancel(e){const t=states.get(e);if(t&&t.phase!=='idle')Object.assign(t,{phase:'idle',remaining:0,pending:false,cooldown:Math.max(t.cooldown||0,config.cooldown)});}
 return Object.freeze({config,variant,active,mark,deployment,decorate,blocked,tick,contact,draw,rear,magicImmune,magicBlock,snapshot,cancel});

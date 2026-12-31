@@ -6,7 +6,7 @@ const VITALS=Object.freeze({x:14,y:13,w:323,h:98}),GOLD=Object.freeze({right:858
 // The slot of the band (56 px, centred at 788,96) and the clip of its neighbours.
 const SLOT=Object.freeze({cx:64,cy:44,scale:.875,x:36,y:16,w:56,h:56,clip:Object.freeze({x:1,y:0,w:126,h:76})}),SLOT_AT=Object.freeze({x:724,y:52});
 let slot=null;
-const values=s=>({...root.BMAdventureHUD.snapshot(s),mana:root.BMAdventureMana.snapshot(s)});
+const values=s=>({...root.BMAdventureHUD.snapshot(s),mana:root.BMAdventureHUD.manaOf(s)});
 /* v: what to show. item: 0 to 1, how visible the chosen consumable is. */
 function draw(s,v=values(s),item=0){const c=s.ctx,H=root.BMAdventureHUD;
  const box=b=>{c.globalAlpha=.78;c.fillStyle='#17151c';c.fillRect(b.x,b.y,b.w,b.h);c.globalAlpha=1;c.strokeStyle='#9e8969';c.lineWidth=1;c.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);};

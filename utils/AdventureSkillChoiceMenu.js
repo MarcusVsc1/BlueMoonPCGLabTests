@@ -24,7 +24,7 @@
    if(sel)text(c,'› SELECIONADA',x+121,469,12,gold,'center',true);
   });
   // O que o próximo nível faz, por extenso; as demais habilidades mantêm a descrição geral.
-  const says=wrap(c,list[menu.index]?.next.text??list[menu.index]?.description??'',750);says.forEach((s,i)=>text(c,s,430,507+i*17,14,white,'center',false,750));
+  const says=wrap(c,list[menu.index]?.next.text??list[menu.index]?.description??'',750);says.forEach((s,i)=>text(c,s,430,504+i*16,14,white,'center',false,750));
   if(menu.confirming){ui.row(c,{x:90,y:530,w:680,h:43},true);text(c,`Confirmar ${list[menu.index].name}?`,430,551,17,gold,'center',true);text(c,controls.confirm||'Enter / X: confirmar • Esc / O: voltar à escolha',430,590,13,muted,'center');}
   else text(c,controls.select||'← →: selecionar • Enter / X: escolher • Esc / O: adiar',430,571,13,muted,'center');
  }finally{c.restore();}return true;}

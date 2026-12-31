@@ -61,11 +61,11 @@
             txt(c,'Pontos investidos: '+(state.total-state.points)+' / '+state.total,389,516,15,colors.muted);
             if(!preview.canAllocate(scene))txt(c,'Distribuição indisponível.',389,534,12,colors.gold);
         }
-        const current=state.attributes[menu.row];
-        txt(c,selected&&demo?'Restaura apenas a distribuição demonstrativa.':current?.description||'',379,550,12,colors.muted);
-        // O que um ponto muda no atributo selecionado; sem pontos, só o ganho.
-        const gain=current&&preview.gain(scene,current.id);
-        if(gain)txt(c,enabled?`${current.label}: ${gain.before} → ${gain.after} (+${gain.delta})`:`Cada ponto: +${gain.delta}`,379,568,14,enabled?colors.green:colors.muted,'left',enabled);
+        const current=state.attributes[menu.row],gains=current?preview.gains(scene,current.id):[],pair=gains.length>1,at=pair?561:568;
+        txt(c,selected&&demo?'Restaura apenas a distribuição demonstrativa.':current?.description||'',379,pair?545:550,12,colors.muted);
+        // O que um ponto muda no atributo selecionado, uma linha por ganho; sem pontos, só os ganhos.
+        if(enabled)gains.forEach((g,i)=>txt(c,`${g.label}: ${g.before} → ${g.after} (+${g.delta})`,379,at+i*17,14,colors.green,'left',true));
+        else if(gains.length)txt(c,gains.length>1?'Cada ponto concede: '+gains.map(g=>`+${g.delta} ${g.label}`).join(' e '):`Cada ponto: +${gains[0].delta}`,379,at,14,colors.muted);
     }
     function draw(scene,menu,controls={}){
         if(!menu||!preview.active(scene))return false;

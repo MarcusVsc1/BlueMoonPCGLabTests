@@ -57,7 +57,7 @@ section('C derrotas',()=>{const b=boot(),{s,A,c}=b,last=()=>plain(A.lastDefeat(s
  const t=plain(A.totals(s));assert.deepEqual(t.defeatsBy,{enemy:3,elite:1,boss:2,environment:1,trap:1,unknown:1});assert.deepEqual(t.bosses,{talos:2});
  assert(!/Talos|Ogro|Pancada|Espinhos/.test(b.d.m.get(KEY)),'só identificadores');});
 
-section('D vitórias',()=>{const b=boot(),{s,A,B}=b;b.to('arena');s.pc.y=340;const talk=i=>{if(B.talking(s))B.feed(s,DT,{held:new Set(i%2?['back']:[]),any:false,focused:true});s.passo(DT);};
+section('D vitórias',()=>{const b=boot(disk(),{seed:6}),{s,A,B}=b;b.to('arena');s.pc.y=340;const talk=i=>{if(B.talking(s))B.feed(s,DT,{held:new Set(i%2?['back']:[]),any:false,focused:true});s.passo(DT);};
  for(let i=0;i<2400&&B.status(s).stage!=='combat';i++)talk(i);const e=B.brain(s).e;e.vidas=1;for(let i=0;i<50&&e.vidas>0;i++)b.C.hitEnemy(s,e,{props:{modelo:'espada'}});assert.equal(e.vidas,0);s.bmResolveEnemyDeath(e);for(let i=0;i<2400&&B.status(s).gate!=='open';i++)talk(i);
  assert.equal(A.partida(s).outcome,null,'26');const p=b.P.phaseStatus(s).portals[0];Object.assign(s.pc,{x:p.x,y:p.y});b.step();const R=b.c.BMAdventurePhaseResults;assert(R.active());R.latch('confirm');for(let i=0;i<200&&s._bmAdventure.mapIndex===-3;i++)b.G.tick(s,DT);b.fade();b.settle();
  assert.deepEqual(b.totals(),[1,1,0,0],'27');assert.equal(b.context().boss,'talos');assert.equal(A.partida(s).eligible,true);

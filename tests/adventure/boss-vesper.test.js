@@ -15,7 +15,7 @@ function survives(p,from,to,danger,{late=0,box=16,cell=4.5}={}){const dt=cell/LY
  return true;}
 
 section('sorteio',()=>{
- const f1={phase:0,theme:'fortaleza'},n={talos:0,vesper:0};for(let i=0;i<2000;i++){const b=C.draw(i,f1);assert.equal(C.draw(String(i),{...f1}),b);n[b.id]++;}assert(n.vesper>900&&n.vesper<1100,JSON.stringify(n));
+ const f1={phase:0,theme:'fortaleza'},n={talos:0,vesper:0,balthor:0,behemoth:0};for(let i=0;i<2000;i++){const b=C.draw(i,f1);assert.equal(C.draw(String(i),{...f1}),b);n[b.id]++;}for(const k in n)assert(n[k]>420&&n[k]<580,JSON.stringify(n));
  // Peso é configuração: três para um muda só a proporção.
  const list={talos:C.get('talos'),vesper:{...V,weight:3}};let v=0;for(let i=0;i<2000;i++)v+=C.draw(i,f1,list).id==='vesper';assert(v>1400&&v<1600,'peso '+v);
  assert.equal(C.draw(1,{phase:1,theme:'fortaleza'}),null);assert.equal(C.fullName(V),'Vesper, o Senhor das Farsas');
