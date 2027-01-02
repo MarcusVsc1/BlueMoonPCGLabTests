@@ -5,7 +5,7 @@
   active:s=>BMAdventureCombat.active(s)&&!BMAdventurePhases.transitioning(s),
   snapshot:s=>BMAdventurePhases.navigation(s,'hostile-ground'),
   domain:s=>root.BMAdventurePuzzleCombatIsolation?.regionForMap(s.map)??null,
-  box:e=>CollisionSystem.box(e), arena:s=>!!CombatArena.active(s)
+  box:e=>CollisionSystem.box(e), arena:(s,e)=>{const a=CombatArena.active(s);return !!a&&!a.members.has(e);}, sealed:s=>!!CombatArena.active(s)
  },new URLSearchParams(root.location?.search||'').get('bmAdventureEnemyNavigation')||'flow');
 })(globalThis,function(api,requested){'use strict';
  const mode=['legacy','local','flow'].includes(requested)?requested:'flow';
@@ -22,9 +22,12 @@
 
  if(Math.abs(dx)+Math.abs(dy)<eps)return null;const clamp=x=>Math.max(-e.vm,Math.min(e.vm,x));return {vx:clamp(vx+dx),vy:clamp(vy+dy)};}
  function view(s){let f=frames.get(s);if(!f||f.map!==s.map){f={map:s.map,view:null};frames.set(s,f);}const domain=api.domain?.(s)??null;if(!f.view||f.domain!==domain){f.view=api.snapshot(s);f.domain=domain;metrics(s).scans++;}return f.view;}
- // A sealed arena turns navigation off, but its members keep the spacing rule (inArena).
- function eligible(s,e,inArena){return mode!=='legacy'&&api.active(s)&&!s.paused&&!(s.theEnd>0)&&s.pc?.vidas>0&&e?.scene===s&&e.vidas>0&&e.props?.tipo==='npc'&&e.props.hostile!==false&&(!e.props.summoned||e.props.bmNecromancerSummon===true)&&!e.props.bmAbyssEnemy&&!e.props.bmProjectileGuard&&!e.props.bmMimic&&!e.props.bmPuzzleMimic&&!e.props.boss&&e!==s.boss&&e!==s.bruxa&&e.atravessa!=1&&e.ortogonal==0&&e.imagem==='monster'&&['0,0','0,1','1,1','2,0'].includes(`${e.imgX},${e.imgY}`)&&e.comportar?._bmAdventurePursuitTarget===s.pc&&!s.toRemove?.includes(e)&&(inArena===true||!api.arena?.(s))&&!!e.provocou&&Number.isFinite(e.vm)&&e.vm>0;}
+ // In a sealed arena only its members navigate: the closed gates are walls of the live terrain, whatever the shape of the room.
+ function eligible(s,e){return mode!=='legacy'&&api.active(s)&&!s.paused&&!(s.theEnd>0)&&s.pc?.vidas>0&&e?.scene===s&&e.vidas>0&&e.props?.tipo==='npc'&&e.props.hostile!==false&&(!e.props.summoned||e.props.bmNecromancerSummon===true)&&!e.props.bmAbyssEnemy&&!e.props.bmProjectileGuard&&!e.props.bmMimic&&!e.props.bmPuzzleMimic&&!e.props.boss&&e!==s.boss&&e!==s.bruxa&&e.atravessa!=1&&e.ortogonal==0&&e.imagem==='monster'&&['0,0','0,1','1,1','2,0'].includes(`${e.imgX},${e.imgY}`)&&e.comportar?._bmAdventurePursuitTarget===s.pc&&!s.toRemove?.includes(e)&&!api.arena?.(s,e)&&!!e.provocou&&Number.isFinite(e.vm)&&e.vm>0;}
  function forget(e){states.delete(e);}
+ // In a sealed arena a clear chase stays the native one, step and facing alike; the navigation only takes over while it goes around something.
+ function plain(s,e){return !!api.sealed?.(s)&&!states.get(e)?.routing;}
+ function facesMove(s,e){return eligible(s,e)&&!plain(s,e);}
  function walk(v,x,y){return v?.matrix[y]?.[x]===0;}
  function field(v,x,y){const w=v.columns,h=v.lines,n=w*h,d=new Int32Array(n);d.fill(-1);if(!walk(v,x,y))return d;const q=new Int32Array(n);let a=0,b=0;const k=y*w+x;d[k]=0;q[b++]=k;while(a<b){const i=q[a++],ix=i%w,iy=Math.floor(i/w);for(const [dx,dy] of directions){const nx=ix+dx,ny=iy+dy,j=ny*w+nx;if(walk(v,nx,ny)&&d[j]===-1){d[j]=d[i]+1;q[b++]=j;}}}return d;}
  function shared(s,v,x,y){let f=fields.get(v);if(!f||f.x!==x||f.y!==y){f={x,y,d:field(v,x,y)};fields.set(v,f);metrics(s).fields++;}return f.d;}
@@ -91,7 +94,7 @@
    if(r==='direct'){t.routing=false;t.stuck=0;t.waypoint=null;}
    else {const m=metrics(s);if(r){t.waypoint={x:r.gx,y:r.gy,view:v,tx,ty};t.reached=false;e.vx=r.vx;e.vy=r.vy;t.heading=(Math.abs(r.vx)>eps)!==(Math.abs(r.vy)>eps)?{x:Math.sign(Math.abs(r.vx)>eps?r.vx:0),y:Math.sign(Math.abs(r.vy)>eps?r.vy:0)}:null;m.detourSteps++;}else{t.waypoint=null;e.vx=e.vy=0;m.noRouteSteps++;}const ox=e.x,oy=e.y;try{return moveFacing(e,step,combatDt,t);}finally{e.vx=nativeX;e.vy=nativeY;if(r){const now=api.box(e);t.reached=Math.abs(now.x-r.gx)<eps&&Math.abs(now.y-r.gy)<eps;if(!t.reached&&Math.hypot(e.x-ox,e.y-oy)<eps)t.waypoint=null;}}}
   }
-  const ox=e.x,oy=e.y,expected=Math.hypot(nativeX||0,nativeY||0)*step;const proposed=crowdVelocity(s,e,nativeX||0,nativeY||0);const steer=proposed&&directClear(view(s),s.map.SIZE||32,b,e,s.pc)?proposed:null;let result;try{if(steer){e.vx=steer.vx;e.vy=steer.vy;}result=moveFacing(e,step,combatDt,t);}finally{e.vx=nativeX;e.vy=nativeY;}
+  const ox=e.x,oy=e.y,expected=Math.hypot(nativeX||0,nativeY||0)*step;const native=plain(s,e),proposed=native?null:crowdVelocity(s,e,nativeX||0,nativeY||0);const steer=proposed&&directClear(view(s),s.map.SIZE||32,b,e,s.pc)?proposed:null;let result;try{if(steer){e.vx=steer.vx;e.vy=steer.vy;}result=native?e.mover(step,combatDt):moveFacing(e,step,combatDt,t);}finally{e.vx=nativeX;e.vy=nativeY;}
   if(steer&&Math.hypot(e.x-ox,e.y-oy)>eps){t.stuck=0;return result;}
   if(!close&&expected>eps&&Math.hypot(s.pc.x-ox,s.pc.y-oy)-Math.hypot(s.pc.x-e.x,s.pc.y-e.y)<expected*.25){t.stuck+=step;if(t.stuck>=delay){t.routing=true;t.stuck=0;metrics(s).blocks++;}}else t.stuck=0;
   return result;
@@ -110,18 +113,22 @@
   return {x:-x.x||0,y:-x.y||0};
  }
  // 15D.3: straight-line movers (shield bearer) follow the same BFS field around walls.
- const detours=new WeakMap();
+ // Leaving the detour asks for a little more room than walking it (slack, in pixels): a line that only just
+ // passes the corner closes again on the next step, and every change of heading costs the bearer a whole turn.
+ const detours=new WeakMap(), slack=2;
  function lineClear(v,z,b,gx,gy){const dx=gx-b.x,dy=gy-b.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/2));
   for(let i=0;i<=n;i++){const x=b.x+dx*i/n,y=b.y+dy*i/n;if(!clearSegment(v,z,{...b,x,y},x,y))return false;}return true;}
  // Offset to the furthest path cell reachable in a straight line, or null to chase directly.
  function detour(s,e){if(mode==='legacy'||!api.active(s)||!s.map||!s.pc)return null;
   const v=view(s),z=s.map.SIZE||32,b=api.box(e),p=api.box(s.pc);
-  if(!v||lineClear(v,z,b,p.x,p.y)){detours.delete(e);return null;}
-  const {x:tx,y:ty}=lyraCell(s,z),to=g=>({dx:g.x-b.x,dy:g.y-b.y}),far=g=>Math.abs(g.x-b.x)>eps||Math.abs(g.y-b.y)>eps,old=detours.get(e);
-  // Keep the chosen point until reached: a shield turn must not be restarted every frame.
-  if(old&&old.view===v&&old.tx===tx&&old.ty===ty&&far(old)&&lineClear(v,z,b,old.x,old.y))return to(old);
-  const d=shared(s,v,tx,ty),at=(x,y)=>walk(v,x,y)?d[y*v.columns+x]:-1;let x=Math.floor(b.x/z),y=Math.floor(b.y/z),goal=null;
-  if(at(x,y)<0)return null;
+  const {x:tx,y:ty}=lyraCell(s,z),old=detours.get(e),body=old?{...b,w:b.w+2*slack,h:b.h+2*slack}:b;let x=Math.floor(b.x/z),y=Math.floor(b.y/z),goal=null;
+  if(!v||x===tx&&y===ty||lineClear(v,z,body,p.x,p.y)){detours.delete(e);return null;}
+  const to=g=>({dx:g.x-b.x,dy:g.y-b.y}),far=g=>Math.abs(g.x-b.x)>eps||Math.abs(g.y-b.y)>eps;
+  const d=shared(s,v,tx,ty),at=(x,y)=>walk(v,x,y)?d[y*v.columns+x]:-1;
+  if(at(x,y)<0){detours.delete(e);return null;}
+  // Keep the chosen point until reached, also when Lyra changes cells, while it is still on a shortest way to her.
+  if(old&&old.view===v&&far(old)&&lineClear(v,z,b,old.x,old.y)){const ox=Math.floor(old.x/z),oy=Math.floor(old.y/z);
+   if(old.tx===tx&&old.ty===ty||at(ox,oy)>=0&&at(x,y)-at(ox,oy)>=Math.max(1,Math.abs(ox-x)+Math.abs(oy-y))){old.tx=tx;old.ty=ty;return to(old);}}
   const centre=(cx,cy)=>({x:(cx+.5)*z,y:(cy+.5)*z}),own=centre(x,y);
   for(let here=at(x,y);here>0;here--){const next=directions.map(([dx,dy])=>[x+dx,y+dy]).find(([nx,ny])=>at(nx,ny)===here-1);if(!next)break;
    const c=centre(...next);if(!lineClear(v,z,b,c.x,c.y))break;goal=c;[x,y]=next;}
@@ -129,5 +136,5 @@
   detours.set(e,{...goal,view:v,tx,ty});return to(goal);
  }
  function diagnostics(s){const {run,...m}=metrics(s);return {mode,blockedDelay:delay,...m};}
- return Object.freeze({beginFrame,move,forget,diagnostics,field,eligible,crowdAxis,detour});
+ return Object.freeze({beginFrame,move,forget,diagnostics,field,eligible,facesMove,crowdAxis,detour});
 });

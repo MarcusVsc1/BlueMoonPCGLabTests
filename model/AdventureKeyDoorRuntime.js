@@ -1,6 +1,6 @@
 /* Native key inventory and sword interaction; independent persistent gates per run. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureKeyDoorRuntime=api;})(globalThis,function(){'use strict';
-const runs=new WeakMap(),active=s=>s?._bmMode==='adventure'&&s._bmAdventure&&s.stageIndex===s._bmAdventure.stageIndex&&s._bmAdventure.phaseIndex===0;
+const runs=new WeakMap(),active=s=>s?._bmMode==='adventure'&&s._bmAdventure&&s.stageIndex===s._bmAdventure.stageIndex;
 const doors=p=>p?.status==='planned'?(Array.isArray(p.doors)?p.doors:[p.door]):[];
 function mount(s,plan){
  if(!active(s)||!plan)return false;const run=s._bmAdventure;let v=runs.get(run);

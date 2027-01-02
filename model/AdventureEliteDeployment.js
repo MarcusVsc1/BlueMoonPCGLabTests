@@ -1,5 +1,5 @@
 /* Phase-local variant deployment. No new enemies, terrain edits, shared RNG or stat balancing. */
-(function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(common?require('./AdventureElitePlan'):root.BMAdventureElitePlan);if(common)module.exports=api;else root.BMAdventureEliteDeployment=api;})(globalThis,function(Policy){
+(function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(common?require('./AdventureElitePlan'):root.BMAdventureElitePlan,common?require('./AdventureCampaign'):root.BMAdventureCampaign);if(common)module.exports=api;else root.BMAdventureEliteDeployment=api;})(globalThis,function(Policy,Campaign){
 'use strict';
 const config=Object.freeze({commonChance:0.25,maxCommonPerMap:1});
 function hash(key){let h=2166136261;for(const c of String(key)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
@@ -23,10 +23,12 @@ function plan(graph,{seed='0',phase=1,roster=()=>[],canDeploy=()=>true}={}){
  }
  // Keep the original plan if it is realizable; otherwise select from feasible pairs.
  const preferred=policy.selected&&pairs.find(p=>p.mapId===policy.selected.mapId&&p.variantId===policy.selected.variantId);
- const selected=preferred??(pairs.length?pairs[hash(base+':fallback')%pairs.length]:null),deployments=[];
- if(selected)deployments.push(selected);
+ const selected=preferred??(pairs.length?pairs[hash(base+':fallback')%pairs.length]:null),deployments=selected?[selected]:[];
+ // A phase may have more than one, each on a map of its own.
+ while(deployments.length<Campaign.growthOf(phase-1).eliteMaps){const rest=pairs.filter(p=>deployments.every(d=>d.mapId!==p.mapId));if(!rest.length)break;deployments.push(rest[hash(`${base}:elite:${deployments.length+1}`)%rest.length]);}
+ const elites=new Set(deployments.map(d=>d.mapId));
  for(const [mapId,entries] of rows){
-  if(mapId===selected?.mapId)continue;
+  if(elites.has(mapId))continue;
   const possible=entries.filter(e=>byKind.get(e.kind)?.classification==='common'&&canDeploy(mapId,byKind.get(e.kind))&&hash(`${base}:${mapId}:${e.slot}:common`)/4294967296<config.commonChance);
   if(!possible.length)continue;
   const e=possible[hash(`${base}:${mapId}:common-slot`)%possible.length],v=byKind.get(e.kind);

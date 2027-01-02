@@ -1,9 +1,9 @@
 /* BM_PHASE_MUSIC_V1 — the music of the Adventure on the theme player of the game (Web Audio, with the loop metadata of each file).
  * One track per visual theme of the phase, never per geometry of a map: a new theme only needs an entry in `tracks`. */
-(function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(root,common?require('../model/AdventureDecorationCatalog'):root.BMAdventureDecorationCatalog);if(common)module.exports=api;else root.BMAdventureMusic=api;})(globalThis,function(root,C){'use strict';
+(function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(root,common?require('../model/AdventureCampaign'):root.BMAdventureCampaign);if(common)module.exports=api;else root.BMAdventureMusic=api;})(globalThis,function(root,C){'use strict';
 // The files on disk have a space in their names; loop points are the ones written in them.
-const tracks=Object.freeze({fortaleza:Object.freeze({src:'assets/dungeon%201.ogg',loop:true})});
-const trackOf=phase=>{const id=C.forPhase(phase)?.id;return id&&Object.hasOwn(tracks,id)?tracks[id]:null;};
+const tracks=Object.freeze({fortaleza:Object.freeze({src:'assets/dungeon%201.ogg',loop:true}),cavernas:Object.freeze({src:'assets/cave.ogg',loop:true})});
+const trackOf=run=>{const id=C.themeOf(run);return id&&Object.hasOwn(tracks,id)?tracks[id]:null;};
 
 const music=new WeakMap(); // theme player -> {own, src, raw, fade}; anyone else changing the track takes it back
 const ours=t=>{const m=t&&music.get(t);return m&&m.src===t.src?m:null;};
@@ -19,7 +19,7 @@ function step(s,dt){const t=s.gamer?.tema,m=ours(t);if(!m?.fade)return;m.fade.t+
 function reset(s){const t=s.gamer?.tema;if(ours(t))silence(t);else if(t)music.delete(t);}
 
 // Decoded in the antechamber, so that it starts on time.
-function prepare(s,phase=s._bmAdventure?.phaseIndex){const k=trackOf(phase),a=s.assets,key='phase-music:'+k?.src;if(k&&a&&!a.audios?.[key])a.loadAudio?.(key,k.src);}
+function prepare(s){const k=trackOf(s._bmAdventure),a=s.assets,key='phase-music:'+k?.src;if(k&&a&&!a.audios?.[key])a.loadAudio?.(key,k.src);}
 // On every arrival at a map of the phase: the same track already playing is left alone.
-function phase(s){const k=trackOf(s._bmAdventure.phaseIndex),t=s.gamer?.tema,m=ours(t);if(k&&!(m?.raw===k.src&&!m.fade&&playing(t)))start(s,k.src,k.loop);}
+function phase(s){const k=trackOf(s._bmAdventure),t=s.gamer?.tema,m=ours(t);if(k&&!(m?.raw===k.src&&!m.fade&&playing(t)))start(s,k.src,k.loop);}
 return Object.freeze({tracks,trackOf,start,fade,level,step,reset,prepare,phase,playing,owns:t=>ours(t)?.own===true});});

@@ -9,6 +9,7 @@
  const rarities=Object.freeze({common:'Comum',uncommon:'Incomum',rare:'Raro',epic:'Épico',legendary:'Lendário'});
  // Final values per upgrade level (+0..+3), written out: references 100/125/150/175% of +0 (15K.6), integers rounded half up.
  // The four Defense items follow their own approved table (15K.7.1C). Every step raises at least one bonus and lowers none.
+ // A single number is a penalty: the same at every level. The rares (15M.3) come last, so that no older draw changes: twelve plain, eight with a penalty.
  const rows=[
  ['sword-iron','sword','common','Espada de ferro',{physicalAttack:[8,10,12,14]}],
  ['sword-sabre','sword','common','Sabre',{physicalAttack:[6,8,9,11],attackSpeed:[8,10,12,14]}],
@@ -33,9 +34,29 @@
  ['bracelet-spirit','bracelet','common','Bracelete espiritual',{maxMana:[10,13,15,18]}],
  ['bracelet-strength','bracelet','uncommon','Bracelete de força',{physicalAttack:[7,9,11,12]}],
  ['bracelet-mage','bracelet','uncommon','Bracelete do mago',{magicAttack:[7,9,11,12]}],
- ['bracelet-focus','bracelet','uncommon','Bracelete de concentração',{maxMana:[10,13,15,18],cooldownReduction:[5,6.25,7.5,8.75]}]];
+ ['bracelet-focus','bracelet','uncommon','Bracelete de concentração',{maxMana:[10,13,15,18],cooldownReduction:[5,6.25,7.5,8.75]}],
+ ['sword-mithril','sword','rare','Espada de mitril',{physicalAttack:[14,18,21,25]}],
+ ['sword-fencer','sword','rare','Espada do esgrimista',{physicalAttack:[10,13,15,18],attackSpeed:[16,20,24,28]}],
+ ['sword-astral','sword','rare','Lâmina astral',{physicalAttack:[8,10,12,14],magicAttack:[10,13,15,18]}],
+ ['sword-heavy','sword','rare','Espada pesada',{physicalAttack:[19,24,29,33],movementSpeed:-10}],
+ ['sword-executioner','sword','rare','Espada do carrasco',{physicalAttack:[17,21,26,30],attackSpeed:[8,10,12,14],magicAttack:-10}],
+ ['body-mithril','body','rare','Armadura de mitril',{physicalDefense:[4,5,6,7],hp:[5,6,8,9]}],
+ ['body-wanderer','body','rare','Colete do andarilho',{hp:[20,25,30,35],movementSpeed:[6,7,8,10]}],
+ ['body-archmage','body','rare','Manto do arquimago',{maxMana:[15,19,23,26],magicAttack:[5,6,8,9]}],
+ ['body-heavy','body','rare','Armadura pesada',{physicalDefense:[6,7,8,10],hp:[15,19,23,26],movementSpeed:-12}],
+ ['body-concentration','body','rare','Manto da concentração',{magicAttack:[9,11,14,16],maxMana:[20,25,30,35],cooldownReduction:-15}],
+ ['boots-gale','boots','rare','Botas da ventania',{movementSpeed:[17,20,24,28]}],
+ ['boots-mithril','boots','rare','Grevas de mitril',{physicalDefense:[4,4,5,6],movementSpeed:[6,7,8,10]}],
+ ['boots-assassin','boots','rare','Botas do assassino',{attackSpeed:[13,16.25,19.5,22.75],movementSpeed:[8,10,12,14]}],
+ ['boots-lead','boots','rare','Grevas de chumbo',{physicalDefense:[6,7,8,9],hp:[10,13,15,18],movementSpeed:-8}],
+ ['boots-frenzy','boots','rare','Botas do frenesi',{attackSpeed:[20,25,30,35],movementSpeed:[8,10,12,14],cooldownReduction:-20}],
+ ['bracelet-berserker','bracelet','rare','Bracelete do berserker',{physicalAttack:[7,9,11,12],attackSpeed:[6,7.5,9,10.5]}],
+ ['bracelet-sorcery','bracelet','rare','Bracelete da feitiçaria',{magicAttack:[7,9,11,12],cooldownReduction:[6,7.5,9,10.5]}],
+ ['bracelet-serenity','bracelet','rare','Bracelete da serenidade',{maxMana:[15,19,23,26],cooldownReduction:[7,8.75,10.5,12.25]}],
+ ['bracelet-brute','bracelet','rare','Bracelete da força bruta',{physicalAttack:[12,15,18,21],magicAttack:-8}],
+ ['bracelet-overload','bracelet','rare','Bracelete da sobrecarga',{magicAttack:[12,15,18,21],cooldownReduction:[8,10,12,14],physicalAttack:-8}]];
  const descriptions={'boots-wind':'Botas encantadas para movimentos velozes.'};
- const catalog=Object.freeze(Object.fromEntries(rows.map(([id,slot,rarity,name,values])=>[id,Object.freeze([0,1,2,3].map(level=>Object.freeze({id,slot,rarity,level,name,description:descriptions[id]??'',bonuses:Object.freeze(Object.fromEntries(Object.entries(values).map(([k,v])=>[k,v[level]])))})))])));
+ const catalog=Object.freeze(Object.fromEntries(rows.map(([id,slot,rarity,name,values])=>[id,Object.freeze([0,1,2,3].map(level=>Object.freeze({id,slot,rarity,level,name,description:descriptions[id]??'',bonuses:Object.freeze(Object.fromEntries(Object.entries(values).map(([k,v])=>[k,v[level]??v])))})))])));
  const get=(id,level=0)=>Object.hasOwn(catalog,id)?catalog[id][level]??null:null;
  const initial=get('sword-iron');
  const spot=(x,y,i)=>Object.freeze({x,y,item:i});
@@ -63,7 +84,9 @@
  const active=s=>s?._bmMode==='adventure'&&!!s._bmAdventure&&s.stageIndex===s._bmAdventure.stageIndex;
  function state(scene){if(!active(scene))return null;const run=scene._bmAdventure;if(!sessions.has(run))sessions.set(run,{equipped:{sword:initial},taken:new Set(),near:null});return sessions.get(run);}
  function snapshot(scene){const s=state(scene);return s?slots.map(k=>s.equipped[k]).filter(Boolean):[];}
- function available(scene){const s=state(scene);const local=globalThis.BMAdventureLavaRuntime?.offers(scene);return s?(local??testOffers()).filter(o=>!s.taken.has(o.item.id)):[];}
+ // Every phase with lava names its offers alike: what was taken in one is still there to be taken in the next.
+ const mark=(scene,offer)=>isTestOffer(offer)?offer.item.id:(scene._bmAdventure.phaseIndex??0)+':'+offer.item.id;
+ function available(scene){const s=state(scene);const local=globalThis.BMAdventureLavaRuntime?.offers(scene);return s?(local??testOffers()).filter(o=>!s.taken.has(mark(scene,o))):[];}
  // Puzzle rewards are scene items: one offer per item, so identical equipment stays independent.
  const pickupOffers=new WeakMap();
  const takeable=(scene,item)=>!!item?.props?.equipmentRewardId&&!!globalThis.BMAdventureRewardRuntime?.canTakeEquipment(scene,item);
@@ -80,6 +103,6 @@
    .filter(d=>d.delta!==0||[current,candidate].some(i=>i&&(Object.hasOwn(i.bonuses,d.id)||Object.hasOwn(i.percentBonuses||{},d.id))));
   return {current,candidate,changes};}
  function replace(scene,offer){const s=state(scene),comparison=compare(scene,offer);if(!s||!comparison)return false;s.equipped[offer.item.slot]=offer.item;getMana().syncCapacity(scene);
-  if(offer.pickup)scene.bmConsumeImmediatePower(offer.pickup);else if(!offer.shop&&!offer.upgrade){s.taken.add(offer.item.id);globalThis.BMAdventureRewardRuntime?.acquireOffer(scene,offer.item.id);}return true;}
+  if(offer.pickup)scene.bmConsumeImmediatePower(offer.pickup);else if(!offer.shop&&!offer.upgrade){s.taken.add(mark(scene,offer));globalThis.BMAdventureRewardRuntime?.acquireOffer(scene,offer.item.id);}return true;}
  return Object.freeze({slots,labels,stats,percent,active,snapshot,available,nearby,begin,compare,replace,offers,rarities,catalog,get,isTestOffer});
 });

@@ -6,7 +6,7 @@
 })(globalThis,function(){
     'use strict';
     const budgets=Object.freeze([
-        {target:1,limit:2,minimum:1}, {target:3,limit:4}, {target:5,limit:7},
+        {target:1,limit:2,minimum:1}, {target:3,limit:4,minimum:1}, {target:5,limit:7},
         {target:8,limit:10}, {target:11,limit:14}, {target:14,limit:17}
     ].map(Object.freeze));
     const families=new Set(['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles','abyss']);

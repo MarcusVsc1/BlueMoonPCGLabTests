@@ -3,11 +3,13 @@
 (function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(common?require('./AdventureBehemothCatalog'):root.BMAdventureBehemothCatalog);if(common)module.exports=api;else root.BMAdventureBossCatalog=api;})(globalThis,function(Behemoth){'use strict';
 const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+// Where a conventional boss may wait: F1, F2, F4 and F5, whatever the theme.
+const CONVENTIONAL=Object.freeze({phases:Object.freeze([0,1,3,4])});
 const talos={
  id:'talos',name:'Talos',title:'o Guardião Corrompido',fallen:'derrotado',
- // Every field is optional; a boss with none is eligible everywhere it has an arena. weight: 1 unless given, the same for all today.
- eligibility:{phases:[0]},
- arenas:{fortaleza:'talos-fortaleza'},
+ // Every field is optional; a boss with none is eligible everywhere. weight: 1 unless given, the same for all today.
+ eligibility:CONVENTIONAL,
+ arenas:{fortaleza:'talos-fortaleza',cavernas:'talos-cavernas'},
  attributes:{hp:1200,/* balancing proposal, not approved: see memory/04 */speed:.65,contactDamage:24,defense:35,recoveryDefense:10},
  // body: what blocks and hurts by contact; hurt: what Lyra's attacks reach. Centred on the feet, in px.
  body:{w:36,h:24},hurt:{w:46,h:54,offsetY:-15},
@@ -62,8 +64,8 @@ const talos={
  * played by AdventureBossPhantoms, and `finale`, the attack he still has with no life left. */
 const vesper={
  id:'vesper',name:'Vesper',title:'o Senhor das Farsas',fallen:'derrotado',
- eligibility:{phases:[0]},
- arenas:{fortaleza:'vesper-fortaleza'},
+ eligibility:CONVENTIONAL,
+ arenas:{fortaleza:'vesper-fortaleza',cavernas:'vesper-cavernas'},
  attributes:{hp:900,/* proposal of the user, like the defense: not approved as balance yet */speed:.8,contactDamage:22,defense:20,recoveryDefense:20},
  // On the floor, under the flight: the sword reaches him as it reaches anyone.
  body:{w:36,h:24},hurt:{w:46,h:54,offsetY:-15},
@@ -122,7 +124,7 @@ const vesper={
  * with the life, the Defense and the damages below. He is not a guardian and does not die: beaten, he goes back to sleep and stays. */
 const balthor={
  id:'balthor',name:'Balthor',title:'o Dragão Dorminhoco',fallen:'derrotado',
- eligibility:{phases:[0]},
+ eligibility:CONVENTIONAL,
  arenas:{fortaleza:'balthor-fortaleza',cavernas:'balthor-cavernas',ruinas:'balthor-ruinas',santuario:'balthor-santuario'},
  attributes:{hp:1500,speed:0,contactDamage:20,defense:20,recoveryDefense:20},
  // Only the trunk; what a shot may reach is in the arena (parts).
@@ -154,7 +156,7 @@ const balthor={
 };
 /* Behemoth is one boss with six forms, one for each theme: a single entry of the draw, with the weight of any other. `forms` is what is
  * fought; the entry itself carries the first of them only so that it reads like any boss. Only Lyra speaks. */
-const colossus={fallen:'derrotado',eligibility:{phases:[0]},arenas:Object.fromEntries(Object.keys(Behemoth.variants).map(theme=>[theme,'behemoth-'+theme])),dialogue:'behemoth',
+const colossus={fallen:'derrotado',eligibility:CONVENTIONAL,arenas:Object.fromEntries(Object.keys(Behemoth.variants).map(theme=>[theme,'behemoth-'+theme])),dialogue:'behemoth',
  // The arrival is the presentation: he comes, Lyra speaks, he roars, she answers.
  presentation:{present:0},
  music:{src:'assets/boss%202.ogg',loop:true,fadeOut:1.6}, // provisional: the theme of Talos
@@ -166,13 +168,18 @@ const form=theme=>({...Behemoth.boss(theme),...colossus}),behemoth={...form('for
 const bosses=freeze({talos,vesper,balthor,behemoth});
 // The boss as he is in one theme.
 const formOf=(b,theme)=>b?.forms?.[theme]??b;
-// One conjunction, open to new criteria: progression and restrictions arrive in the context.
+/* The boss as he is in one phase: more life, more Defense (the lower one of his openings too, in the same proportion) and heavier blows, and a richer reward. What he does, when and how fast stays the same. by: the
+ * growth of the phase (AdventureCampaign). Rounding is left to the blow itself. */
+function grown(b,{hp,damage,defense,xp,gold,chest}){if(hp===1&&damage===1&&defense===1&&xp===1)return b;const each=(o,f)=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,f(v)])),life=Math.round(b.attributes.hp*hp),hit=n=>n*damage,guard=n=>Math.round(n*defense);
+ return freeze({...b,attributes:{...b.attributes,hp:life,defense:guard(b.attributes.defense),recoveryDefense:guard(b.attributes.recoveryDefense),contactDamage:hit(b.attributes.contactDamage)},attacks:each(b.attacks,a=>({...a,damage:hit(a.damage)})),...(b.rules&&{rules:{...b.rules,hp:life,defense:guard(b.rules.defense),damage:each(b.rules.damage,hit)}}),
+  rewards:{...b.rewards,xp:Math.round(b.rewards.xp*xp),...(gold&&{gold}),...(chest&&{equipment:{shares:chest}})}});}
+// One conjunction, open to new criteria: progression and restrictions arrive in the context. Nobody is met twice in a partida.
 const rules={phases:(v,c)=>v.includes(c.phase),themes:(v,c)=>v.includes(c.theme),minimumLevel:(v,c)=>(c.level??1)>=v,excludes:(v,c)=>!v.some(id=>c.defeated?.includes(id)),when:(v,c)=>v(c)};
-function eligible(context,list=bosses){return Object.values(list).filter(b=>b.arenas[context.theme]&&Object.entries(b.eligibility||{}).every(([k,v])=>{if(!rules[k])throw Error('Regra de elegibilidade desconhecida: '+k);return rules[k](v,context);}));}
+function eligible(context,list=bosses){return Object.values(list).filter(b=>!context.defeated?.includes(b.id)&&Object.entries(b.eligibility||{}).every(([k,v])=>{if(!rules[k])throw Error('Regra de elegibilidade desconhecida: '+k);return rules[k](v,context);}));}
 /* Independent stream: its own key, no shared generator, so drawing (or not) a boss never moves maps, puzzles, enemies or rewards. */
 function stream(key){let n=2166136261;for(const c of String(key)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}n>>>=0;return ()=>{n=(n+0x6D2B79F5)>>>0;let t=n;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
 function draw(seed,context,list=bosses){const options=eligible(context,list).sort((a,b)=>a.id<b.id?-1:1),weight=b=>b.weight??1;let pick=stream(`${seed}:${context.phase}:boss-v1`)()*options.reduce((n,b)=>n+weight(b),0);return options.find(b=>(pick-=weight(b))<0)??options.at(-1)??null;}
 const fullName=b=>`${b.name}, ${b.title}`;
 // Who hurt Lyra, for the Game Over: an attack of the boss, or its body when there is none.
 const damageSource=(b,attack=null)=>freeze({type:'boss',id:b.id,name:fullName(b),attack:attack??'contact',detail:attack?b.attacks[attack].name:'Contato'});
-return Object.freeze({bosses,formOf,get:id=>Object.hasOwn(bosses,id)?bosses[id]:null,eligible,draw,stream,fullName,damageSource});});
+return Object.freeze({bosses,formOf,grown,get:id=>Object.hasOwn(bosses,id)?bosses[id]:null,eligible,draw,stream,fullName,damageSource});});

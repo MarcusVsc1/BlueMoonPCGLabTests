@@ -14,7 +14,7 @@ function fight(seed,search,{inside=false,frames=480,before=false}={}){
     if(!pkg.arena)return null;
     c.ruled=c.BMAdventureEnemyNavigation.eligible;
     // before: the rule as it was, with the arena veto also applying to its members.
-    if(before){const A=c.BMAdventureEnemyNavigation;c.BMAdventureEnemyNavigation={...A,eligible:(s,e)=>A.eligible(s,e)};}
+    if(before){const A=c.BMAdventureEnemyNavigation;c.BMAdventureEnemyNavigation={...A,eligible:(s,e)=>!s.map?._bmCombatArenaActive&&A.eligible(s,e)};}
     Object.assign(c,{assert,pkg,inside,frames});
     return vm.runInContext(`(()=>{
         const C=CollisionSystem,M=BMAdventureMode,a=pkg.arena,{rect:r}=a;
@@ -59,7 +59,7 @@ function fight(seed,search,{inside=false,frames=480,before=false}={}){
                     const p=list[i],q=list[j];if((p.atravessa==1)!==(q.atravessa==1))continue;
                     const g=gap(p,q);
                     // Kinds the Adventure rule never separates (shield bearer, necromancer), arena or not.
-                    if(![p,q].every(e=>ruled(s,e,true))){if(g<4)unruled++;continue;}
+                    if(![p,q].every(e=>ruled(s,e))){if(g<4)unruled++;continue;}
                     samples++;min=Math.min(min,g);contract=Math.min(contract,radius(p)+radius(q));if(g<4)stacked++;
                 }
             }

@@ -16,7 +16,7 @@ function boot(d=disk(),{seed=3,extra='',start=true}={}){const c=load(seed,12,fal
   arrive(){b.to('interlude');assert.equal(s._bmAdventure.mapIndex,-4);},settle(){for(let i=0;i<200&&b.V.status(s).stage!=='free';i++)b.step();},refuge(){b.arrive();b.settle();},
   // Segunda visita em diante: o mesmo Refúgio, com a fase seguinte concluída.
   again(){const r=s._bmAdventure;r.phaseIndex++;s.map=Object.create(s.map);b.V.enter(s);for(let i=0;i<90;i++)b.V.step(s,DT,false);},
-  next(){b.cross();assert.equal(s._bmAdventure.roomId,'phase-preparation');assert.equal(s._bmAdventure.phaseIndex,1);},
+  next(){assert(c.BMTestCrossRefuge(s),'passagem');b.fade();assert.equal(s._bmAdventure.roomId,'phase-preparation');assert.equal(s._bmAdventure.phaseIndex,1);},
   over(){for(let i=0;i<400&&s.stageIndex!==2;i++)b.G.tick(s,DT);assert.equal(s.stageIndex,2,'Game Over');},
   die(blow=()=>b.C.trap(s,{}),after){s.pc.vidas=1;blow();assert.equal(s.pc.vidas,0);after?.();b.over();},
   // Depois da morte, pelo próprio menu de Game Over; com a Partida em curso, pelo reinício da pausa.

@@ -25,7 +25,10 @@ const sources=['a','b','c','d'].map((id,i)=>({id,mapId:i+1,family:'spikes',repla
     assert(Math.abs(boots/offers-1/7)<.02,'boots weight '+boots/offers); // 1/2 against three weights of 1
     const two=R.planEquipment(3,0,sources,['boots','sword']);assert.equal(two.offers.length,0);assert.equal(two.deficit,0);
     assert.equal(R.planEquipment(3,0,[],[],0).cause,'no-corner-puzzle');assert.equal(R.planEquipment(3,0,[],[],2).cause,'sources-used-by-skills');
-    assert.equal(R.planEquipment(3,1,sources),null,'F1 only');
+    // 15M.3: a F2 tem a própria política; a F3 ainda não tem nenhuma.
+    {const seen={},plans=1200;let total=0;for(let seed=0;seed<plans;seed++){const p=plain(R.planEquipment(seed,1,sources));assert.deepEqual(p,plain(R.planEquipment(seed,1,sources)));assert(p.offers.length>=1&&p.offers.length<=2);total+=p.offers.length;for(const o of p.offers){seen[o.rarity]=(seen[o.rarity]??0)+1;assert.equal(o.level,0);}}
+     assert(Math.abs(total/plans-1.4)<.05,'chance adicional '+total/plans);for(const [k,v] of [['common',.45],['uncommon',.45],['rare',.1]])assert(Math.abs(seen[k]/total-v)<.04,k+' '+seen[k]/total);}
+    assert.equal(R.planEquipment(3,2,sources),null);
 }
 // Real dungeons: eligible sources, skill minimum and dependencies untouched, determinism.
 let planned=0;

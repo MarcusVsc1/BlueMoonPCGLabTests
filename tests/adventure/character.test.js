@@ -5,7 +5,7 @@ const rootDefault=path.resolve(__dirname,'../..');
 function unit(root=rootDefault){
     require('./attribute-feedback.test').unit();
     const calls=[],stack=[];
-    const ctx={globalAlpha:.45,shadowBlur:8,imageSmoothingEnabled:false,save(){stack.push({...this});},restore(){Object.assign(this,stack.pop());},setTransform(...a){calls.push(['transform',...a]);},translate(){},scale(){},fillRect(){},strokeRect(){},fillText(...a){calls.push(['text',...a,this.fillStyle]);},drawImage(...a){calls.push(['image',...a]);}};
+    const ctx={globalAlpha:.45,shadowBlur:8,imageSmoothingEnabled:false,save(){stack.push({...this});},restore(){Object.assign(this,stack.pop());},setTransform(...a){calls.push(['transform',...a]);},translate(){},scale(){},fillRect(){},strokeRect(){},fillText(...a){calls.push(['text',...a,this.fillStyle]);},measureText:t=>({width:String(t).length*7}),drawImage(...a){calls.push(['image',...a]);}};
     const lyra={complete:true,naturalWidth:476,naturalHeight:640},sword={complete:true,naturalWidth:133,naturalHeight:640};
     const scene={_bmMode:'adventure',stageIndex:4,_bmAdventure:{stageIndex:4,attributePointsDemo:true},w:860,h:640,ctx,assets:{img:key=>({[menu.assets.lyra]:lyra,[menu.assets.sword]:sword})[key]},pc:{vidas:7,mana:5},inventory:{consumables:{size:0}}};
     let m=menu.open(scene);assert.equal(m.tab,0);assert.equal(m.row,0);assert.equal(m.initialValues.hp,105);

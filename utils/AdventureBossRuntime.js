@@ -13,27 +13,28 @@ function recolor(img,{body,wings,all}){const w=img.naturalWidth||img.width,h=img
 // image(id): a sheet of the boss, or one of its looks, made once.
 function images(s,boss){const made=new Map(),plain=id=>s.assets.img(key(boss,'img',id)),tint=query().get('bmBossTint');return id=>{let r=boss.recolors?.[id];if(!r)return plain(id);if(id==='fury'&&boss.recolors[tint])r=boss.recolors[tint];const base=plain(r.of);if(!F.ready(base))return base;if(!made.has(id)){let o=base;try{o=recolor(base,r);}catch(error){root.console?.warn?.('[Blue Moon] recolor do chefe',id,error);}made.set(id,o);}return made.get(id);};}
 const active=s=>s?._bmMode==='adventure'&&!!s._bmAdventure&&s.stageIndex===s._bmAdventure.stageIndex;
-const themeId=run=>root.BMAdventureDecorationCatalog?.forPhase(run.phaseIndex)?.id??null;
+const Campaign=root.BMAdventureCampaign,themeId=run=>Campaign.themeOf(run);
 
 // Theme of the arena, and of the form of who has several. ?bmBossTheme=: any theme that the boss has. Diagnostics.
 const arenaTheme=(run,boss)=>{const asked=query().get('bmBossTheme');return boss&&Object.hasOwn(boss.arenas,asked??'')?asked:themeId(run);};
 
-/* ---- plan ---- drawn once per phase, from the seed alone. */
-function bossOf(s){const run=s?._bmAdventure;if(!run||run.preparationFlow!==true)return null;let m=runs.get(run);if(!m)runs.set(run,m={drawn:new Map(),defeated:[]});
- if(!m.drawn.has(run.phaseIndex)){const forced=C.get(query().get('bmBossId')??''),boss=forced??C.draw(String(run.seed),{phase:run.phaseIndex,theme:themeId(run),level:run.level??1,defeated:m.defeated});m.drawn.set(run.phaseIndex,C.formOf(boss,arenaTheme(run,boss)));}
+/* ---- plan ---- drawn once per phase, from the seed alone, among those that the partida has not met. */
+const draw=(run,phase,defeated)=>C.draw(String(run.seed),{phase,theme:Campaign.themeOf(run,phase),level:run.level??1,defeated});
+function bossOf(s){const run=s?._bmAdventure;if(!run||run.preparationFlow!==true)return null;let m=runs.get(run);if(!m){runs.set(run,m={drawn:new Map(),defeated:[]});for(let i=0;i<run.phaseIndex;i++)m.defeated.push(draw(run,i,m.defeated).id);} // a partida that a shortcut began further on
+ if(!m.drawn.has(run.phaseIndex)){const boss=C.get(query().get('bmBossId')??'')??draw(run,run.phaseIndex,m.defeated);m.drawn.set(run.phaseIndex,C.grown(C.formOf(boss,arenaTheme(run,boss)),Campaign.growthOf(run.phaseIndex).boss));}
  return m.drawn.get(run.phaseIndex);}
 // First room after the last map of the phase; null when the phase has no boss.
 const first=s=>active(s)&&bossOf(s)?R.INDEX.approach:null;
 // Illustrative numbers of ?bmBoss=results: shown on the screen, never written to the record of the phase.
 const SAMPLE=Object.freeze({seconds:1122,kills:27,damageDealt:4386,damageReceived:312});
 // Diagnostics: ?bmBoss=corridor|arena|results|interlude leaves the antechamber straight to that room.
-function direct(s){const i={corridor:R.INDEX.approach,arena:R.INDEX.arena,results:R.INDEX.arena,interlude:R.INDEX.interlude}[query().get('bmBoss')];return i!==undefined&&first(s)!==null?i:null;}
+function direct(s){const i={corridor:R.INDEX.approach,arena:R.INDEX.arena,results:R.INDEX.arena,interlude:Campaign.last(s._bmAdventure)?undefined:R.INDEX.interlude}[query().get('bmBoss')];return i!==undefined&&first(s)!==null?i:null;}
 const Refuge=()=>root.BMAdventureRefugeRuntime;
 const roleOf=s=>active(s)&&R.isRoom(s._bmAdventure,s._bmAdventure.mapIndex)?R.byIndex(s._bmAdventure.mapIndex):null;
 /* Whether Aion waits in the Refuge that follows the phase: a decision of the progression, never of the room. After F1 he always does, and
  * no other phase leads there yet; the encounters with the Witch and the last battle will add theirs here. ?bmRefugeAion=0: diagnostics. */
 const aionAfter=s=>s._bmAdventure.phaseIndex===0&&query().get('bmRefugeAion')!=='0';
-function roomAt(s,index){if(index===R.INDEX.interlude)return Refuge().room(aionAfter(s));const boss=bossOf(s);return R.room(R.byIndex(index),boss?.arenas[arenaTheme(s._bmAdventure,boss)]);}
+function roomAt(s,index){if(index===R.INDEX.interlude)return Refuge().room(s,aionAfter(s));const boss=bossOf(s);return R.room(R.byIndex(index),boss?.arenas[arenaTheme(s._bmAdventure,boss)]);}
 const descriptors=new Map();
 function descriptor(s,index){const r=roomAt(s,index);if(!r)throw Error('Sala de chefe inexistente: '+index);if(!descriptors.has(r))descriptors.set(r,Object.freeze({id:r.id,role:'boss-'+r.role,columns:r.columns,lines:r.lines,...(r.size?{size:r.size}:{}),start:r.start,walls:Object.freeze([]),exit:null,portals:Object.freeze([]),generated:false,room:r}));return descriptors.get(r);}
 const next={approach:R.INDEX.arena,arena:R.INDEX.interlude};
@@ -81,7 +82,7 @@ const state=s=>active(s)&&s.map?rooms.get(s.map)??null:null;
 const FIGHTING=['combat','parley','terminal'];
 const to=(st,stage)=>{st.stage=stage;st.t=0;};
 function closeDoor(s,st){st.shut=true;for(const c of st.room.door)s.map.cells[c.x][c.y].tipo=R.WALL;if(!st.brain?.style.slam?.(st.brain))sound(s,themeGate(s)?.sound);}
-const themeGate=s=>root.BMAdventureDecorationCatalog?.forPhase(s._bmAdventure.phaseIndex)?.antechamber?.gate;
+const themeGate=s=>root.BMAdventureDecorationCatalog?.room(themeId(s._bmAdventure))?.antechamber.gate;
 const sound=(s,k)=>{try{if(k)s.assets.play(k);}catch(_){}};
 /* Runs with the simulation, after the collisions of the step. */
 function step(s,dt){if(!(dt>0))return;dt=Math.min(dt,.1);musicStep(s,dt);const st=state(s);if(!st)return;st.clock+=dt;st.t+=dt;st.fx?.step(dt);if(!s.paused)st.asides.step(dt);
@@ -145,7 +146,7 @@ function defeated(s,e){const st=state(s);if(!st||st.brain?.e!==e||!['combat','te
 function reward(s,st){const {boss,brain:{e}}=st,run=s._bmAdventure,rnd=C.stream(`${run.seed}:${run.phaseIndex}:${boss.id}:rewards-v1`),w=boss.rewards,id=`boss:${run.phaseIndex}:${boss.id}`;
  root.BMAdventureProgression.awardMilestone(s,id,w.xp);
  if(w.gold){const [a,b]=w.gold;st.gold=a+Math.floor(rnd()*(b-a+1));root.BMAdventureMoney?.drop(s,st.gold,st.room.reward?.coins??{x:e.x,y:e.y});}
- if(w.equipment){const E=root.BMAdventureEquipment,worn=new Map(E.snapshot(s).map(i=>[i.slot,i])),pool=Object.keys(E.catalog).map(k=>E.get(k)).filter(i=>i.rarity===w.equipment.rarity&&worn.get(i.slot)?.id!==i.id),better=pool.filter(i=>worn.get(i.slot)?.rarity!==w.equipment.rarity),list=better.length?better:pool,item=list[Math.floor(rnd()*list.length)],at=chestCell(s,st,e);
+ if(w.equipment){const rarity=w.equipment.shares?root.BMAdventureRewardSelection.rarityOf(w.equipment.shares,rnd()):w.equipment.rarity,E=root.BMAdventureEquipment,worn=new Map(E.snapshot(s).map(i=>[i.slot,i])),pool=Object.keys(E.catalog).map(k=>E.get(k)).filter(i=>i.rarity===rarity&&worn.get(i.slot)?.id!==i.id),better=pool.filter(i=>worn.get(i.slot)?.rarity!==rarity),list=better.length?better:pool,item=list[Math.floor(rnd()*list.length)],at=chestCell(s,st,e);
   const sprite=root.BMAdventureRewardRuntime.createBossItem(s,id,item.id,at.x,at.y);if(sprite){st.reward={items:[sprite],color:'blue'};s.estagio.sprites.push(sprite);s.incluirInimigos();}}}
 // Nearest free cell to the fallen boss that neither covers Lyra nor blocks the way out; the arena may have places of its own, in order.
 function chestCell(s,st,e){const own=st.room.reward?.cells;if(own)return own.find(c=>Math.hypot((c.x+.5)*SIZE-s.pc.x,(c.y+.5)*SIZE-s.pc.y)>=44)??own.at(-1);
@@ -155,13 +156,15 @@ const chest=s=>state(s)?.reward??null;
 /* ---- results ---- of the phase, at the gate of the arena. True while they hold Lyra there. */
 function results(s){const st=state(s);if(st?.role!=='arena'||st.results==='closed')return false;if(st.results)return true;st.results='open';
  const S=root.BMAdventurePhaseStats,run=s._bmAdventure;S.freeze(s);freeze(s);root.BMAdventureUltimateRuntime?.endPhase(s,true);root.BMAdventureStatusSystem?.remove(s,s.pc,'reflexes');s.inventory.dropKeys(s); // the phase ends here, and its keys with it
- root.BMAdventurePhaseResults.open({phaseIndex:run.phaseIndex,theme:root.BMAdventureDecorationCatalog.forPhase(run.phaseIndex).title,boss:`${C.fullName(st.boss)}, ${st.boss.fallen}`,stats:st.sample?SAMPLE:S.snapshot(s)});start(s,VICTORY,false);return true;}
-// By the main loop instead of the simulation. True when the player goes on; the crossing then follows by itself.
-function resultsStep(s,dt,data){const P=root.BMAdventurePhaseResults;Music.level(s,data.focused?1:.35);if(!P.step(dt,data))return false;state(s).results='closed';return true;}
+ root.BMAdventurePhaseResults.open({phaseIndex:run.phaseIndex,theme:Campaign.themes[themeId(run)].name,boss:`${C.fullName(st.boss)}, ${st.boss.fallen}`,stats:st.sample?SAMPLE:S.snapshot(s)});start(s,VICTORY,false);return true;}
+/* By the main loop instead of the simulation. True when the player goes on; the crossing then follows by itself. After the last phase that exists there
+ * is nowhere to go: the summary of the partida comes next, and then 'end', which is not a victory and unlocks nothing. */
+function resultsStep(s,dt,data){const P=root.BMAdventurePhaseResults,st=state(s);Music.level(s,data.focused?P.fading():.35);if(!P.step(dt,data))return false;if(st.results==='ending')return 'end';if(!Campaign.last(s._bmAdventure)){st.results='closed';return true;}
+ st.results='ending';s._bmAdventure.outcome='content-end';for(const k of ['BMAdventureRewardRuntime','BMAdventureCombatTelemetry'])root[k]?.finish(s,'content-end');P.ending({phases:s._bmAdventure.phaseIndex+1,level:s._bmAdventure.level??1,...root.BMAdventurePhaseStats.total(s)});return false;}
 
 /* ---- drawing ---- */
 const fixtures=new WeakMap();
-function fixture(r){let f=fixtures.get(r);if(!f)fixtures.set(r,f=root.BMAdventureAntechamberRuntime.fixture({matrix:r.matrix,layout:r.layout,index:r.index,gateOf:s=>rooms.get(s.map)?.gate??{phase:'closed',t:0,error:null},shut:r.role==='arena'?r.door:null}));return f;}
+function fixture(r){let f=fixtures.get(r);if(!f)fixtures.set(r,f=root.BMAdventureAntechamberRuntime.fixture({matrix:r.matrix,layout:r.layout,index:r.index,gateOf:s=>rooms.get(s.map)?.gate??{phase:'closed',t:0,error:null},shut:r.role==='arena'?r.door:null,role:r.role}));return f;}
 function room(s){const st=state(s);if(!st?.room.layout||st.role==='interlude')return null;const f=fixture(st.room);return st.shut?f.sealed:f.masonry;}
 const source=s=>{const st=state(s);return st?.room.layout&&st.role!=='interlude'?fixture(st.room).source(s):null;};
 // An arena that paints itself, floor and walls.
@@ -197,5 +200,5 @@ function status(s){const st=state(s);if(!st)return null;const b=st.brain;return 
 /* Hooks of the scene for the boss of this room: what enters it, where Lyra may go, and the shake of the camera. */
 const own=(s,hook)=>{const b=state(s)?.brain;return b?.style[hook]?b:null;};
 const added=(s,o)=>{const b=own(s,'born');if(b)b.style.born(b,o);},limit=(o,box,delta,axis)=>{const b=own(o.scene,'limit');return b?b.style.limit(b,o,box,delta,axis):F.limit(o,box,delta,axis);},offset=s=>{const b=own(s,'offset');return b?.style.offset(b)??Fx.offset(s);};
-return Object.freeze({TIMES,bossOf,first,direct,isRoom:(s,i)=>R.isRoom(s?._bmAdventure,i),descriptor,portals,atGate,ready,enter,step,musicStep,silence,ownsTheme:t=>Music.owns(t),locked,carried,added,modal,talking,feed,latch:n=>{if(n)latched.add(n);},blur:()=>{latched.clear();Refuge()?.blur();},
+return Object.freeze({TIMES,bossOf,first,direct,isRoom:(s,i)=>R.isRoom(s?._bmAdventure,i),after:(s,i)=>[next[R.byIndex(i)]??[]].flat(),descriptor,portals,atGate,ready,enter,step,musicStep,silence,ownsTheme:t=>Music.owns(t),locked,carried,added,modal,talking,feed,latch:n=>{if(n)latched.add(n);},blur:()=>{latched.clear();Refuge()?.blur();},
  defers,lastStand,defeated,chest,results,resultsStep,room,source,ground,floor,layer,overlay,debug,leaving,reset,status,tools,brain:s=>state(s)?.brain??null,fallen:s=>runs.get(s?._bmAdventure)?.defeated.at(-1)??null,limit,impactShot:p=>F.dissipate(p),hold:Fx.hold,offset});});

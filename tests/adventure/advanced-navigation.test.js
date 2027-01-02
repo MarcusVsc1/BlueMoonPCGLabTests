@@ -4,7 +4,7 @@ const make=require('../../model/AdventureNavigation'),I=require('../../model/Adv
 function unit(){
  const map={COLUMNS:7,LINES:3,SIZE:32,cells:Array.from({length:7},()=>Array.from({length:3},()=>({tipo:0})))};
  const blocked=new Set(),tile=(m,x,y)=>m.cells[x]?.[y],N=make({tile,solid:(m,x,y,a)=>blocked.has(`${x},${y}`)||!tile(m,x,y)||Number(tile(m,x,y).tipo)===13||(a.atravessa!==1&&Number(tile(m,x,y).tipo)>=6)});
- const rows=[[0,true,true,true],[5.5,true,true,true],[6,false,true,false],[7,false,true,false],[8,false,true,true],[9,false,true,true],[10,false,true,false],[11,false,true,false],[13,false,false,false],[-1,false,true,true]];let checks=0;
+ const rows=[[0,true,true,true],[5.5,true,true,true],[6,false,true,false],[7,false,true,false],[8,false,true,true],[9,false,true,true],[10,false,true,false],[11,false,true,false],[13,false,false,false],[14,false,true,false],[15,false,true,true],[-1,false,true,true]];let checks=0;
  for(const [t,g,e,p] of rows){map.cells[3][1].tipo=t;for(const [profile,expected] of [['ground',g],['lyra',g],['ethereal',e],['projectile',p]]){assert.equal(N.walkable(map,3,1,profile),expected,`${t} ${profile}`);checks++;}}
  map.cells[3][1].tipo=0;const a=N.snapshot(map),ghost=N.snapshot(map,'ethereal'),projectile=N.snapshot(map,'projectile');assert.notEqual(a,ghost);assert.equal(a.profile,'ground');assert.equal(ghost.profile,'ethereal');assert.equal(projectile.profile,'projectile');assert.throws(()=>N.snapshot(map,'invalid'),/Perfil/);
  map.cells[3][1].tipo=7;const box=N.snapshot(map);assert.equal(box.revision,a.revision+1);assert.strictEqual(N.snapshot(map,'ethereal'),ghost);assert.equal(N.snapshot(map,'projectile').revision,projectile.revision+1);

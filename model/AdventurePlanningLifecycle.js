@@ -1,4 +1,4 @@
-/* Phase-zero planning lifecycle: default certified publication on supported HTTP, explicit synchronous fallback. */
+/* Planning lifecycle of a phase, from its antechamber: default certified publication on supported HTTP, explicit synchronous fallback. */
 (function(root,factory){
  const common=typeof module==='object'&&module.exports;
  const api=factory(root,common?require('./AdventurePlanningProtocol'):root.BMAdventurePlanningProtocol,common?require('./AdventurePlanningTransport'):root.BMAdventurePlanningTransport);
@@ -31,21 +31,21 @@ function capture(scene,q=getQuery(),actorBody=pc=>root.BMAdventurePhaseInputs.ac
 }
 function create({transportFactory=()=>T.create(),query=getQuery,configuration=capture,selectMode=resolveMode,publish=(s,staged,cfg,run)=>root.BMAdventurePhases.publishPlanning(s,staged,cfg,run),materialize=(result,t,runId)=>root.BMAdventurePhaseMaterialization.prepare(result,t,runId),fallback=(s,reason)=>root.BMAdventurePhases.planningFallback(s,reason),clock=()=>root.performance.now(),schedule=fn=>root.setInterval(fn,100),unschedule=id=>root.clearInterval(id)}={}){
  let transport=null,active=null,last=Object.freeze({state:'idle'}),timer=null,disposed=false;
- const valid=(s,r)=>!!r&&s?._bmAdventure===r&&s._bmMode==='adventure'&&s.stageIndex===r.stageIndex&&r.preparationFlow===true&&r.phaseIndex===0&&r.mapIndex===-1&&s.pc?.vidas>0&&!(s.theEnd>0);
- const live=a=>active===a&&valid(a.scene,a.run);
+ const valid=(s,r)=>!!r&&s?._bmAdventure===r&&s._bmMode==='adventure'&&s.stageIndex===r.stageIndex&&r.preparationFlow===true&&r.mapIndex===-1&&s.pc?.vidas>0&&!(s.theEnd>0);
+ const live=a=>active===a&&a.phase===a.run.phaseIndex&&valid(a.scene,a.run);
  function status(a,state,extra={}){a.status=Object.freeze({state,seed:a.cfg.seed,runId:a.runId??null,...extra});last=a.status;}
  function clearTimer(){if(timer!==null){const id=timer;timer=null;try{unschedule(id);}catch(e){root.console?.warn?.('Adventure planning monitor:',e);}}}
  function stop(scene,reason='scene-left'){const a=active;if(!a||scene&&a.scene!==scene)return false;const wasPending=['connecting','planning'].includes(a.status.state);active=null;clearTimer();a.package=null;status(a,'invalidated',{reason});if(a.publishing&&wasPending&&valid(a.scene,a.run)){try{fallback(a.scene,reason);}catch(e){root.console?.warn?.('Adventure planning fallback:',e);}}try{transport?.invalidate(reason);}catch(e){try{transport?.close();}catch(_){}transport=null;}return true;}
  function poll(scene){const a=active;if(a&&(!scene||scene===a.scene)&&!live(a))stop(a.scene,'partida-or-phase-ended');}
  function start(scene){if(disposed)return false;let q;try{q=query();}catch(e){return false;}const selected=selectMode(q);if(!['shadow','worker'].includes(selected)){stop(scene,'planning-disabled');return false;}const publishing=selected==='worker';
   if(active?.scene===scene&&active.run===scene._bmAdventure&&live(active))return true;
-  stop(null,'new-run');const run=scene?._bmAdventure;if(!run||!valid(scene,run)){last=Object.freeze({state:'skipped',reason:'not-phase-zero-preparation'});return false;}
+  stop(null,'new-run');const run=scene?._bmAdventure;if(!run||!valid(scene,run)){last=Object.freeze({state:'skipped',reason:'not-in-preparation'});return false;}
   let cfg;try{cfg=configuration(scene,q);}catch(e){last=Object.freeze({state:'failed',reason:String(e.message||e)});if(publishing)fallback(scene,last.reason);return false;}if(!cfg){last=Object.freeze({state:'skipped',reason:publishing?'unsupported-worker-config':'unsupported-shadow-config'});if(publishing)fallback(scene,last.reason);return false;}
-  const a={scene,run,cfg,publishing,package:null,runId:null,started:clock()};active=a;status(a,'connecting');
+  const a={scene,run,phase:run.phaseIndex,cfg,publishing,package:null,runId:null,started:clock()};active=a;status(a,'connecting');
   try{timer=schedule(()=>poll());}catch(e){stop(scene,'monitor-unavailable');return false;}
   (async()=>{try{transport??=transportFactory();const t=transport;a.runId=t.beginRun();await t.connect();if(!live(a)){if(active===a)stop(scene,'obsolete-connection');return;}
    status(a,'planning');const result=await t.plan(cfg);if(!live(a)){if(active===a)stop(scene,'obsolete-result');return;}
-   if(result.identity.runId!==a.runId||result.identity.phaseId!==0||result.package.seed!==cfg.seed||t.peek(result.identity)!==result.package)throw Error('Shadow result identity mismatch');
+   if(result.identity.runId!==a.runId||result.identity.phaseId!==(cfg.phase??0)||(result.package.recovery?.seed??result.package.seed)!==cfg.seed||t.peek(result.identity)!==result.package)throw Error('Shadow result identity mismatch');
    // Only the native scene authority can commit the fully verified private candidate.
    const details={identity:result.identity,maps:result.package.maps.length,readyMs:clock()-a.started,workerStarts:t.snapshot().workerStarts,...(publishing?{published:true}:{})};
    if(publishing){const staged=materialize(result,t,a.runId);if(!live(a)||!publish(scene,staged,cfg,run))throw Error('Publication rejected');}

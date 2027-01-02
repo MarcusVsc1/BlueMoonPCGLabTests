@@ -18,7 +18,7 @@ section('sorteio',()=>{
  const f1={phase:0,theme:'fortaleza'},n={talos:0,vesper:0,balthor:0,behemoth:0};for(let i=0;i<2000;i++){const b=C.draw(i,f1);assert.equal(C.draw(String(i),{...f1}),b);n[b.id]++;}for(const k in n)assert(n[k]>420&&n[k]<580,JSON.stringify(n));
  // Peso é configuração: três para um muda só a proporção.
  const list={talos:C.get('talos'),vesper:{...V,weight:3}};let v=0;for(let i=0;i<2000;i++)v+=C.draw(i,f1,list).id==='vesper';assert(v>1400&&v<1600,'peso '+v);
- assert.equal(C.draw(1,{phase:1,theme:'fortaleza'}),null);assert.equal(C.fullName(V),'Vesper, o Senhor das Farsas');
+ assert.equal(C.draw(1,{phase:2,theme:'fortaleza'}),null);assert.equal(C.fullName(V),'Vesper, o Senhor das Farsas');
  assert.deepEqual(Object.values(A).map(a=>a.name),['Presas do Engano','Cortejo das Sombras','Baralho de Sombras','Rasante Infernal','Cárcere Profano','Falsa Profecia','Travessia dos Condenados','Grande Farsa']);
  assert.deepEqual([V.attributes.hp,V.attributes.defense],[900,20]);assert.deepEqual(plain(V.rewards),plain(C.get('talos').rewards));
  assert.deepEqual([Texts.get('vesper').intro.length,Texts.get('vesper').final.length],[7,3]);assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(Texts.get('vesper'))).digest('hex').slice(0,16),'c1a9d7d47f1eef8d');

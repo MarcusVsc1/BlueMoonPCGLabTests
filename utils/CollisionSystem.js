@@ -124,6 +124,10 @@ class CollisionSystem {
         }
         return lo>=0 && lo<=1 ? lo:null;
     }
+    // BM_OPEN_GAP_V1: agua profunda e abismo. Solido para quem anda, como todo tipo >= 6; sem parede no ar.
+    // O 14 fica de fora: e a base das pecas macicas. Disparador de puzzle mantem o alcance certificado.
+    static OPEN_GAP = 15;
+    static fliesOverGap(s) { return s?.props?.modelo==='fireball' && s.props.bmDamageOrigin!=='hostileProjectileLab'; }
     // Dissipacao exclusivamente visual, em segundos e pixels de mundo.
     static projectileFadeSeconds = 0.35;
         static moveProjectile(s,dt) {
@@ -142,6 +146,7 @@ class CollisionSystem {
             const tile=this.tile(map,x,y);
             // BM_PROJECTILE_HOLES_V1: buracos nao bloqueiam projeteis aereos.
             if(tile && [-1,8,9].includes(Number(tile.tipo))) continue;
+            if(tile && Number(tile.tipo)===this.OPEN_GAP && this.fliesOverGap(s)) continue;
             if(!this.solid(map,x,y,s)) continue;
             const hit=this.sweep(a,dx,dy,{x:(x+.5)*z,y:(y+.5)*z,w:z,h:z});
             const kind=!tile?'bounds':[7,10].includes(Number(tile.tipo))?'barrier':'wall';

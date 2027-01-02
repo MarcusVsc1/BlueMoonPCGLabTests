@@ -16,7 +16,7 @@
     const snapshots=new WeakMap(), hostileViews=new WeakMap();
     // Safe ground routes exclude falls even if the player can physically fall.
     // Ethereal follows the native ignisFatuus atravessa=1; projectile follows
-    // the hole exemption in CollisionSystem.moveProjectile, not actor motion.
+    // the exemptions of magic in CollisionSystem.moveProjectile (holes, open gap), not actor motion.
     const actor=(atravessa,tipo)=>Object.freeze({atravessa,props:Object.freeze({tipo})});
     const profiles=Object.freeze({ground:actor(0,'npc'),'hostile-ground':actor(0,'npc'),lyra:actor(0,'pc'),ethereal:actor(1,'npc'),projectile:actor(0,'tiro')});
     function profileActor(profile){if(!Object.hasOwn(profiles,profile))throw Error('Perfil de navegação inválido: '+profile);return profiles[profile];}
@@ -32,7 +32,7 @@
         // Structural voids and pits are not safe destinations. Lava is still
         // traversable according to collision; its cost is deliberately not modeled here.
         if(!t||t.tipo==null||!Number.isFinite(kind))return false;
-        if(profile==='projectile'&&[-1,8,9].includes(kind))return true;
+        if(profile==='projectile'&&[-1,8,9,15].includes(kind))return true;
         if((profile==='ground'||profile==='lyra')&&(kind<0||kind===8||kind===9))return false;
         return !solid(map,x,y,actor);
     }

@@ -13,7 +13,8 @@ const approved={'sword-iron':['common',{physicalAttack:8}],'sword-sabre':['commo
  'bracelet-strength':['uncommon',{physicalAttack:7}],'bracelet-mage':['uncommon',{magicAttack:7}],'bracelet-focus':['uncommon',{maxMana:10,cooldownReduction:5}]};
 // 15K.7.1C: os quatro itens de Defesa têm tabela própria; os outros vinte seguem as porcentagens da 15K.6.
 const own={'body-chainmail':{physicalDefense:[2,3,4,5]},'body-steel':{physicalDefense:[3,4,5,6]},'boots-reinforced':{physicalDefense:[2,2,3,3],movementSpeed:[3,4,4.5,6]},'boots-steel':{physicalDefense:[3,3,4,5],movementSpeed:[5,6.25,7.5,8.75]}};
-let steps=0;assert.deepEqual(Object.keys(E.catalog).sort(),Object.keys(approved).sort());
+let steps=0;// Os vinte raros da 15M.3 têm teste próprio (equipment-rares).
+assert.deepEqual(Object.keys(E.catalog).filter(id=>E.get(id).rarity!=='rare').sort(),Object.keys(approved).sort());
 assert.deepEqual(Object.keys(E.rarities),['common','uncommon','rare','epic','legendary']);
 for(const [id,[rarity,base]] of Object.entries(approved))for(let level=0;level<4;level++){
     const item=E.get(id,level),pct=[100,125,150,175][level];
@@ -23,7 +24,7 @@ for(const [id,[rarity,base]] of Object.entries(approved))for(let level=0;level<4
     // Nenhum atributo cai e ao menos um sobe; com um atributo só, é ele que sobe.
     if(level){const gain=Object.keys(base).map(k=>item.bonuses[k]-E.get(id,level-1).bonuses[k]);assert(gain.every(g=>g>=0)&&gain.some(g=>g>0),`${id}+${level} evolui`);if(!own[id])assert(gain.every(g=>g>0),`${id}+${level} intacto`);steps++;}
 }
-assert.equal(steps,72);assert.equal(Object.keys(E.catalog).length,24);
+assert.equal(steps,72);assert.equal(Object.keys(E.catalog).length,44);
 assert.deepEqual([0,1,2,3].map(l=>E.get('sword-iron',l).bonuses.physicalAttack),[8,10,12,14]);
 // 15K.6, os exemplos aprovados.
 for(const [id,k,v] of [['sword-steel','physicalAttack',[11,14,17,19]],['bracelet-copper','physicalAttack',[5,6,8,9]],['bracelet-strength','physicalAttack',[7,9,11,12]],['boots-leather','movementSpeed',[8,10,12,14]],['boots-wind','movementSpeed',[15,18.75,22.5,26.25]]])assert.deepEqual(E.catalog[id].map(i=>i.bonuses[k]),v,id);
@@ -41,7 +42,7 @@ const s=scene();assert.deepEqual(values(s),start);assert.deepEqual(E.snapshot(s)
 globalThis.location={search:'?bmAdventureEquipment=sword-rapier,body-sorcerer.3,boots-combat,bracelet-focus,sword-iron.3,nope,boots-wind.9'};
 const offers=E.available(s);assert.deepEqual(offers.map(o=>o.item.id+'+'+o.item.level),['sword-rapier+0','body-sorcerer+3','boots-combat+0','bracelet-focus+0','sword-iron+3']);
 assert(offers.every(E.isTestOffer));assert.equal(E.available(s)[0],offers[0],'stable identity');
-const texts=[],noop=()=>{};s.ctx=new Proxy({fillText:t=>texts.push(String(t))},{get:(o,k)=>k in o?o[k]:noop});s.assets={img:()=>null};s.w=860;s.h=640;
+const texts=[],noop=()=>{};s.ctx=new Proxy({fillText:t=>texts.push(String(t)),measureText:t=>({width:String(t).length*6})},{get:(o,k)=>k in o?o[k]:noop});s.assets={img:()=>null};s.w=860;s.h=640;
 const empty=E.compare(s,offers[1]);assert.equal(empty.current,null);
 assert.deepEqual(empty.changes.map(c=>[c.id,c.before,c.after]),[['hp',105,123],['maxMana',50,71]]);
 assert(UI.draw(s,{offer:offers[1],choice:1}));for(const t of ['Slot vazio','Manto do feiticeiro +3','Incomum • +3','Equipar'])assert(texts.some(x=>x.includes(t)),t);

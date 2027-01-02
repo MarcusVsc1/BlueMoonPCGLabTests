@@ -61,4 +61,6 @@ function passageInput(graph,m,e,T=getT(),R=getR()){
  // Maps already holding lava, boots, mechanisms, keys, doors or the lever.
 function obstacleMaps(pkg){const env=pkg.environment?.plan,kd=pkg.keyDoor,doors=kd?.status==='planned'?(kd.doors??[kd.door]):[];
  return new Set([...(env?[...env.terrains,...env.mechanisms].map(t=>t.mapId):[]),env?.boots?.mapId,...(pkg.environment?.testOffers??[]).map(t=>t.mapId),...doors.flatMap(d=>[d.keyMap,d.mountMap,d.targetMap]),pkg.lever?.local?.mapId].filter(Number.isInteger));}
-return Object.freeze({project,classify,enforce,passageInput,validateRegistry,isPassage,obstacleMaps});});
+// The corner puzzles added after the core, in the order they were planned.
+const corners=pkg=>[pkg.extraPuzzle,...(pkg.morePuzzles??[])].flatMap(x=>x?.entry?[x.entry]:[]);
+return Object.freeze({project,classify,enforce,passageInput,validateRegistry,isPassage,obstacleMaps,corners});});

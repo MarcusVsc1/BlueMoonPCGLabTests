@@ -80,7 +80,7 @@ function circulation(a,portals){
 }
 
 // Cells whose occupant would be covered, wholly or in part, by art of the given height standing on (x,y).
-const height=e=>e.layers.reduce((n,l)=>Math.max(n,l.rect[3]+(l.cap?.h||0)-(l.dy||0)),0)*Z/48;
+const height=e=>e.layers.reduce((n,l)=>Math.max(n,l.rect[3]*(l.scale??1)+(l.cap?.h||0)-(l.dy||0)),0)*Z/48;
 function shadow(x,y,h){const out=[];for(let k=1;h>k*Z+Z/2-FEET;k++)out.push({x,y:y-k});return out;}
 
 const spread=(length,min,max)=>{const out=[];for(let s=min;s<=max;s++)for(let n=2;(n-1)*s<length;n++){const rest=length-1-(n-1)*s;if(rest%2===0&&rest/2<=2)out.push({n,s,e:rest/2,at:Array.from({length:n},(_,i)=>rest/2+i*s)});}
@@ -203,10 +203,10 @@ const crowded0=(a,e,p)=>AROUND.some(([x,y])=>!a.floor(p.x+x,p.y+y));
 const ground=source=>source.matrix.map(r=>r.map(v=>v===A.BASE?FLOOR:v));
 function survey(source){const matrix=ground(source),blocked=protection({...source,matrix});return {blocked,...analyse(matrix,blocked)};}
 
-/* source: {seed,phaseId,mapId,matrix,descriptor,placement,arena,environment,lever,keyDoor}. volumes=false plans the same
+/* source: {seed,phaseId,themeId,mapId,matrix,descriptor,placement,arena,environment,lever,keyDoor}. volumes=false plans the same
  * regions and flat surfaces without any solid piece. without: compositions this phase already has elsewhere. */
 function compose(source,{density='medium',volumes=true,without=[]}={},a=survey(source)){
- const theme=C.forPhase(source.phaseId),level=C.density[density];if(!theme||!level)throw Error('Decoração: configuração inválida');
+ const theme=C.get(source.themeId??C.FIRST),level=C.density[density];if(!theme||!level)throw Error('Decoração: configuração inválida');
  const K=prepare(theme),{blocked}=a,kinds=theme.compositions.kinds,seed=['decoration',theme.id,source.seed,source.phaseId,source.mapId].join(':'),portals=source.descriptor.portals||[];
  const flows=circulation(a,portals),apart=(list,bases)=>list.flatMap((s,k)=>footprint(s).map(p=>({...p,k:s.group===undefined?k:'g'+s.group}))).every((p,i,all)=>[...bases].every(c=>Math.max(Math.abs(c%a.w-p.x),Math.abs((c/a.w|0)-p.y))>space.gap)&&all.slice(0,i).every(q=>q.k===p.k||Math.max(Math.abs(q.x-p.x),Math.abs(q.y-p.y))>space.gap));
  const halls=[],fits=(l,bases)=>apart(l.slots,bases)&&flows(new Set([...bases,...l.slots.flatMap(footprint).map(p=>a.id(p.x,p.y))]),[...halls,l.hall]),none=new Set();

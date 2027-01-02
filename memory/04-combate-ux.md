@@ -174,9 +174,17 @@ Observações da auditoria (não são decisões): padrão 16,7% ambiental e 4,3%
 
 ## Espaçamento na arena do Aventura (25/12/2026)
 - Causa: `bmSeparateEnemies` no Aventura só separa elegíveis da navegação, e `AdventureEnemyNavigation.eligible` vetava qualquer arena ativa; participantes chegavam a 0 px (seed 3). Surgimento estava correto (≥64 px).
-- Correção: participantes da arena passam pelo mesmo critério (`eligible(s,e,true)`); a navegação BFS segue desligada na arena. Regra: distância mínima = soma dos raios, `min(8, menor lado da caixa/2)` (12 px para caixas 12×12), correção limitada por quadro (mínimo medido ~10–12 px; transitório de 5,5 px com convencional na sala).
+- Correção: participantes da arena passam pelo mesmo critério (`eligible(s,e,true)`); a navegação BFS seguia desligada na arena (ligada na 15M.1D.2A, abaixo). Regra: distância mínima = soma dos raios, `min(8, menor lado da caixa/2)` (12 px para caixas 12×12), correção limitada por quadro (mínimo medido ~10–12 px; transitório de 5,5 px com convencional na sala).
 - CA: `tests/adventure/arena-spacing.test.js`. M: validada pelo usuário em 25/12.
 - DD (usuário, 25/12): escudeiro e necromante permanecem fora da separação convencional, por terem movimentação distinta. Possibilidade futura, não autorizada: separação assimétrica (os demais respeitam o espaço deles, sem deslocá-los).
+
+## Navegação na arena e escudeiro em quina — 15M.1D.2A (01/01/2027, sem avaliação manual)
+- O veto à arena em `eligible` existia desde a criação do arquivo (09/12), antes das arenas da Aventura, sem regra registrada por trás. Quem isola a arena são as barreiras (tipo 13, sólidas no mapa vivo), `suspended`/`canContact` e `confine`.
+- Agora só os participantes navegam na arena. Não há máscara de células: com as barreiras fechadas, o piso alcançável de dentro é exatamente o da arena (143 arenas de 480 fases).
+- Com caminho livre na arena, passo e direção do sprite são os nativos (`plain`); a navegação assume só depois de 0,2 s travado. Ligar tudo como no mapa aberto trazia o desvio de aglomeração e, em sala retangular, 4 de 116 inimigos deixavam de alcançar Lyra em 20 s.
+- Escudeiro: o alvo alternava entre Lyra e o ponto de contorno quando a reta passava rente à quina, e cada troca custa uma virada (0,4 s e mais 0,5 s de intervalo). `detour` agora só larga o contorno com 2 px de folga de cada lado e mantém o ponto enquanto ele estiver num caminho mais curto até ela. Tempos de virada, velocidade e escudo não mudaram.
+- Parar para virar com Lyra correndo em volta é a mecânica do escudeiro: em sala vazia ele fica parado 13,7% do tempo, igual antes e depois. Não tratar como bloqueio.
+- Conhecido, não corrigido: no mapa aberto, inimigo encostado em Lyra pode trocar de lado a cada quadro (só o sprite). O contrato de `enemy-facing.test.js` é olhar para onde andou.
 
 ## Progressão e XP da F1 — auditoria 15G.1 (25/12/2026, somente leitura; valores de XP, HP e puzzles superados pela 15G.2)
 **DD (usuário):** puzzles não concedem XP; XP vem do combate (arenas: pelos inimigos derrotados); recompensa material independe de XP; balanceamento fase a fase, escopo F1; gelo adiado; distribuição temática e decoração procedural pendentes.
@@ -529,3 +537,27 @@ Valores por nível são totais daquele nível; benefícios anteriores permanecem
 - (SUBSTITUÍDA em 29/12) **Projétil perfurante:** atravessa 1 / 2 / 3 inimigos; III +15% de dano a cada alvo atravessado.
 - **Lâmina flamejante (feita na 15K.7.3C):** queimadura de 30% / 45% / 60% do dano em 3 s, até 1 / 2 / 3 aplicações independentes; no limite, renova a mais antiga sem adiar o próximo pulso; usa o dano efetivo do golpe, sem nova Defesa.
 - (SUBSTITUÍDA em 29/12) **Convergência Arcana:** mantém 10 s, magias gratuitas e −50% de recarga. Futuro: Mana por abate de Lyra durante a Ultimate, exclusiva dela; valores **propostos** comum 5, elite 10, chefe 25, invocação 0. Integração em etapa própria.
+
+## Magia sobre água profunda e abismo — 15M.1D.2B (01/01/2027, sem avaliação manual)
+- Regra (usuário): magia convencional de Lyra e equivalente inimiga atravessa água profunda e abismo, como já fazia nos buracos; parede e peça maciça barram; pés, investidas e espada iguais.
+- Causa: os dois usavam o tipo 14, que também é a base das peças maciças (salões de chefe, antessala, volumes). Não liberar o 14.
+- Implementação: tipo 15, `CollisionSystem.OPEN_GAP`; `fliesOverGap` aceita só `modelo:"fireball"` e exclui disparador de puzzle (`hostileProjectileLab`). Tema futuro: usar a célula 15. Sólido para andar como todo tipo ≥ 6. `BMAdventureEruption.clearLine` (explosão da magia carregada e Erupção) e o perfil `projectile` de `AdventureNavigation` seguem a mesma lista.
+- Continuam parando no vão: rocha, tiros de chefe (`boss`), energia dos espelhos, disparadores de puzzle. Nenhum inimigo comum da Aventura atira hoje; a regra inimiga foi verificada com tiro dirigido.
+- CA: `open-gap.test.js`; seed 46 no Edge headless, disparo pelo comando: 54 de 54 tiros acertaram do outro lado de vãos, 0 de 48 através de parede. O Tradicional nunca cria célula 15.
+- Necromante, só diagnóstico: na Aventura não há teste de distância (`bmEnemyShouldAct` → `BMAdventureNecromancer.canAct`). "Ativo" é invocação de verdade: caveiras aos 2 s e aos 6,3 s da chegada, a 9–11 células, no máximo duas; com Lyra parada 30 s nenhuma a perseguiu nem houve dano. Igual na Fortaleza. **DD (usuário, 01/01/2027): intencional**, ver abaixo.
+
+## Decisões consolidadas (DD, usuário, 01/01/2027; não reabrir sem evidência nova)
+- Necromantes comuns e de elite invocam a qualquer distância de Lyra, respeitando o limite de invocações. É intencional.
+- Segurança de chegada e provocação dos inimigos ficam como estão.
+- Cada ataque inimigo interage com o terreno conforme a própria natureza.
+- Água rasa não tem penalidade mecânica.
+
+## Raros e escala da F2 — 15M.3 (01/01/2027) e 15M.3.1
+- DD (usuário): 20 raros, 12 convencionais e 8 com penalidade (catálogo de 44). Penalidade constante em todos os aprimoramentos e cumulativa; só o benefício cresce. Ataque mágico de equipamento não altera a Mana máxima. Efeitos especiais ficam para épicos e lendários, do segundo ato em diante.
+- Recarga negativa vale: −15% dá recarga 15% maior, inclusive na carga de Concentração. O teto positivo de 75% continua.
+- Referência de velocidade por conjunto (design, não é limite no código): comum 20%, incomum 35%, raro 40%, épico 50%, lendário 60%.
+- Ícones: os da categoria, já existentes.
+- **F2 sobre a F1 (DD do usuário, 15M.3.1; substitui a escala da 15M.3)**, uma vez, em `AdventureCampaign.growthOf`: comuns e elites HP +35%, dano +35%, Defesa +10%, XP +20%, ouro +25%, dois pontos por mapa, até dois elites em mapas opcionais distintos. Chefes: HP +60%, dano +75%, Defesa +40% (a da recuperação também), XP 1.250, ouro 50–70. Velocidade, tempos e HP do escudeiro iguais. Escala anterior: +25/+20/0 e +20/+15/0. P: avaliação manual.
+- Especial do Vesper (Grande Farsa), diagnóstico: recebia a escala uma vez, sem omissão. São 228 orbes de 9 de dano bruto em 6,7 s, com 2 s de invulnerabilidade entre acertos. Em Lyra nível 9, D2, sem equipamento: F1 6; F2 7 → 11 por acerto.
+- Entre fases atravessam nível, pontos, HP, Mana, equipamentos, habilidades, Ultimate com carga, ouro, poções e históricos. Terminam recargas, atordoamento, queimadura, invulnerabilidade, magia carregada, chaves e Ultimate ativa (barra a zero). CA: `phase-continuity.test.js`.
+- CA, nível sem contar arenas. Todos os inimigos dos mapas (5 seeds): chegada à F2 entre 7 e 9, fim da F2 entre 11 e 14. Só o caminho principal (6 seeds): 6 a 7 e 10 a 11. Alvos: 6–7 e 9–11. Não recalibrado.

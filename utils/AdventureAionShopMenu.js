@@ -27,9 +27,9 @@ function details(c,s,o,why){const x=450,right=755;icon(c,s,o,x,196,60);txt(c,nam
  if(o.kind==='consumable'){txt(c,'Consumível',x+74,239,14,color.muted);txt(c,potion(o).description,x,284,16,color.text,'left',false,right-x);txt(c,'No inventário',x,322,15,color.muted);let n=0;for(const k of s.inventory.consumables.nodes())if(k.item.props?.consumableId===o.id)n=k.quantity;txt(c,`${n} / ${root.BMAdventureConsumables.stackLimit}`,right,322,15,color.text,'right',true);}
  else{const {item}=o;txt(c,`${E.rarities[item.rarity]}  •  ${E.labels[item.slot]}`,x+74,239,14,color.muted);let y=280;
   if(item.description){txt(c,item.description,x,y,14,color.muted,'left',false,right-x);y+=26;}
-  for(const [k,v] of Object.entries(item.bonuses)){txt(c,Gear.bonus(k,v),x,y,16);y+=24;}
-  y+=10;const cmp=E.compare(s,o);if(cmp){txt(c,'EQUIPADO',x,y,12,color.muted,'left',true);y+=22;txt(c,cmp.current?`${cmp.current.name} +${cmp.current.level}`:'Slot vazio',x,y,15,cmp.current?color.text:color.muted);y+=28;
-   for(const d of cmp.changes){txt(c,d.label,x,y,14,color.muted);txt(c,signed(d),right,y,15,d.delta>0?color.green:d.delta<0?color.red:color.muted,'right',true);y+=22;}}}
+  for(const [k,v] of Object.entries(item.bonuses)){txt(c,Gear.bonus(k,v),x,y,16,Gear.tone(v));y+=24;}
+  y+=10;const cmp=E.compare(s,o);if(cmp){txt(c,'EQUIPADO',x,y,12,color.muted,'left',true);y+=22;txt(c,cmp.current?`${cmp.current.name} +${cmp.current.level}`:'Slot vazio',x,y,15,cmp.current?color.text:color.muted);y+=28;const gap=Math.min(22,(444-y)/Math.max(1,cmp.changes.length-1));
+   for(const d of cmp.changes){txt(c,d.label,x,y,14,color.muted);txt(c,signed(d),right,y,15,d.delta>0?color.green:d.delta<0?color.red:color.muted,'right',true);y+=gap;}}}
  txt(c,'Preço',x,462,15,color.muted);price(c,s,o.price,right,462,18,color.text);
  if(WHY[why])txt(c,WHY[why],(x+right)/2,492,15,why==='sold'?color.muted:color.red,'center',true);}
 function ask(c,s,{offer:o,choice},hint,look){const gold=root.BMAdventureMoney.balance(s),x=258,right=602;c.fillStyle='rgba(4,8,16,.6)';c.fillRect(0,0,860,640);UI.panel(c,s.assets,{x:225,y:172,w:410,h:296},look);

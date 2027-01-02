@@ -72,7 +72,7 @@ section('fluxo',()=>{const b=won(),{s,c,M,S,B,R,t,log}=b,keep=()=>JSON.stringify
  for(let i=0;i<60&&b.run().mapIndex===-3;i++)b.tick();assert.equal(b.run().mapIndex,-4);assert.equal(log.at(-1),'assets/magical.ogg');assert.equal(t.loop,true);for(let i=0;i<60&&M.transitionActive(s);i++)b.tick();assert.equal(keep(),state,'sem cura, sem recompensa repetida');
  // O botão ainda pressionado não ataca nem conversa no Refúgio, que libera Lyra depois da chegada.
  b.input.comandos.espada.valor=1;for(let i=0;i<20;i++)s.passo(DT);assert(B.locked(s),'chegada');for(let i=0;i<50;i++)s.passo(DT);assert(!B.locked(s));assert.equal(s.spritesT.length,0);assert.equal(c.BMAdventureRefugeRuntime.status(s).talks,0);b.input.comandos.espada.valor=0;b.tick(3);
- const p=M.phaseStatus(s).portals[0];Object.assign(s.pc,{x:p.x,y:p.y});for(let i=0;i<120&&b.run().phaseIndex===0;i++)b.tick();assert.deepEqual([b.run().phaseIndex,b.run().roomId],[1,'phase-preparation']);assert.equal(b.stats(),null,'fase nova ainda sem ficha');assert.deepEqual({...S.snapshot(s,0)},frozen,'a anterior permanece');});
+ assert(b.c.BMTestCrossRefuge(s));for(let i=0;i<120&&b.run().phaseIndex===0;i++)b.tick();assert.deepEqual([b.run().phaseIndex,b.run().roomId],[1,'phase-preparation']);assert.equal(b.stats(),null,'fase nova ainda sem ficha');assert.deepEqual({...S.snapshot(s,0)},frozen,'a anterior permanece');});
 
 // 15K.5.1: as chaves são da fase. Saem no portão de saída da arena, antes dos resultados, e só elas.
 section('chaves',()=>{const b=boot('&bmBoss=arena&bmAdventureConsumables=keys'),{s,c,M,B,R}=b,bag=()=>[...s.inventory.consumables.nodes()].map(n=>n.item.keyId!=null?'chave-'+n.item.keyId:n.item.props.consumableId+':'+n.quantity),all=bag();assert.equal(all.length,4);assert.deepEqual(all.filter(x=>/chave/.test(x)).sort(),['chave-0','chave-4']);
@@ -82,7 +82,7 @@ section('chaves',()=>{const b=boot('&bmBoss=arena&bmAdventureConsumables=keys'),
  let changed=0;const native=s.inventoryHUD.inventoryChanged;s.inventoryHUD.inventoryChanged=function(){changed++;return native.call(this);};
  const Pp=M.phaseStatus(s).portals[0];Object.assign(s.pc,{x:Pp.x,y:Pp.y});s.passo(DT);assert(R.active());const rest=all.filter(x=>!/chave/.test(x));assert.deepEqual(bag(),rest,'resultados');assert.equal(changed,1);assert(s.inventory.selectedItem().props.consumableId,'a roleta passa a um item válido');assert.equal(keep(),was);
  assert.equal(s.inventory.dropKeys(s),0,'idempotente');assert.equal(changed,1);b.tick(5);R.latch('confirm');for(let i=0;i<200&&b.run().mapIndex!==-4;i++)b.tick();assert.equal(b.run().mapIndex,-4);assert.deepEqual(bag(),rest,'Refúgio');
- for(let i=0;i<60&&M.transitionActive(s);i++)b.tick();for(let i=0;i<70;i++)s.passo(DT);const p=M.phaseStatus(s).portals[0];Object.assign(s.pc,{x:p.x,y:p.y});for(let i=0;i<120&&b.run().phaseIndex===0;i++)b.tick();assert.equal(b.run().phaseIndex,1);assert.deepEqual(bag(),rest,'fase seguinte');});
+ for(let i=0;i<60&&M.transitionActive(s);i++)b.tick();for(let i=0;i<70;i++)s.passo(DT);assert(c.BMTestCrossRefuge(s));for(let i=0;i<120&&b.run().phaseIndex===0;i++)b.tick();assert.equal(b.run().phaseIndex,1);assert.deepEqual(bag(),rest,'fase seguinte');});
 
 // 15K.7.1: nenhuma etapa entre o chefe e a fase seguinte recupera HP ou Mana; só o ganho de capacidade da progressão e a poção tomada.
 section('recuperacao',()=>{const b=boot('&bmBoss=arena&bmAdventureConsumables=keys&bmAionShop=500'),{s,c,M,B,R}=b,A=c.BMAdventureAttributePreview,E=c.BMAdventureEquipment,Shop=c.BMAdventureAionShop,Up=c.BMAdventureAionUpgrade,at=()=>[s.pc.vidas,s.pc.mana],max=()=>[A.value(s,'hp'),A.value(s,'maxMana')];
@@ -103,7 +103,7 @@ section('recuperacao',()=>{const b=boot('&bmBoss=arena&bmAdventureConsumables=ke
  s.pc.vidas=max()[0];s.pc.mana=max()[1];wear('body-chainmail',0);assert.deepEqual(at(),max(),'excedente cortado');c.BMAdventureAionShop=Shop;s.pc.vidas=now[0];s.pc.mana=now[1];
  // Poção tomada no Refúgio: a única recuperação.
  const node=id=>[...s.inventory.consumables.nodes()].find(n=>n.item.props.consumableId===id);assert(c.BMAdventureConsumables.use(s,node('hp-potion')));assert(c.BMAdventureConsumables.use(s,node('mana-potion')));now=[now[0]+Math.ceil(max()[0]*.3),4+Math.ceil(max()[1]*.3)];same('poções');
- const spent=JSON.stringify(A.snapshot(s)),p=M.phaseStatus(s).portals[0];Object.assign(s.pc,{x:p.x,y:p.y});for(let i=0;i<120&&b.run().phaseIndex===0;i++)b.tick();assert.equal(b.run().phaseIndex,1);for(let i=0;i<120;i++)b.tick();same('antessala seguinte');assert.equal(JSON.stringify(A.snapshot(s)),spent,'atributos entre fases');
+ const spent=JSON.stringify(A.snapshot(s));assert(c.BMTestCrossRefuge(s));for(let i=0;i<120&&b.run().phaseIndex===0;i++)b.tick();assert.equal(b.run().phaseIndex,1);for(let i=0;i<120;i++)b.tick();same('antessala seguinte');assert.equal(JSON.stringify(A.snapshot(s)),spent,'atributos entre fases');
  M.restart(s);assert.equal(A.value(s,'physicalDefense'),5,'reinício');});
 
 section('chaves-mapas',()=>{const b=boot('&bmAdventureConsumables=keys'),{s,c,M}=b,held=()=>[...s.inventory.consumables.nodes()].filter(n=>n.item.keyId!=null).length;c.BMTestEnterDungeon(s);cleanup(b);assert.equal(held(),2);const g=b.P.status(s).graph;

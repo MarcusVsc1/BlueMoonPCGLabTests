@@ -11,7 +11,7 @@
       "theme": "fortaleza",
       "difficulty": 1,
       "level": 1,
-      "ms": 309.11179999999996,
+      "ms": 482.3647,
       "status": "planned",
       "model": "rings",
       "attempts": [
@@ -39,7 +39,7 @@
       "theme": "ruinas",
       "difficulty": 1,
       "level": 1,
-      "ms": 211.80630000000002,
+      "ms": 264.50629999999995,
       "status": "planned",
       "model": "stripes",
       "attempts": [
@@ -68,7 +68,7 @@
       "theme": "cavernas",
       "difficulty": 1,
       "level": 1,
-      "ms": 261.56680000000006,
+      "ms": 349.6335999999999,
       "status": "planned",
       "model": "stripes",
       "attempts": [
@@ -97,7 +97,7 @@
       "theme": "santuario",
       "difficulty": 1,
       "level": 1,
-      "ms": 190.44899999999996,
+      "ms": 249.45879999999988,
       "status": "planned",
       "model": "rings",
       "attempts": [
@@ -125,7 +125,7 @@
       "theme": "fortaleza",
       "difficulty": 2,
       "level": 2,
-      "ms": 213.90009999999995,
+      "ms": 282.76839999999993,
       "status": "planned",
       "model": "rings",
       "attempts": [
@@ -153,7 +153,7 @@
       "theme": "ruinas",
       "difficulty": 2,
       "level": 2,
-      "ms": 127.17330000000015,
+      "ms": 172.1180999999999,
       "status": "planned",
       "model": "halves",
       "attempts": [
@@ -181,7 +181,7 @@
       "theme": "cavernas",
       "difficulty": 2,
       "level": 2,
-      "ms": 124.4668999999999,
+      "ms": 198.3967,
       "status": "planned",
       "model": "checker",
       "attempts": [
@@ -209,7 +209,7 @@
       "theme": "santuario",
       "difficulty": 2,
       "level": 2,
-      "ms": 193.93290000000002,
+      "ms": 262.53679999999986,
       "status": "planned",
       "model": "checker",
       "attempts": [
@@ -237,7 +237,7 @@
       "theme": "fortaleza",
       "difficulty": 3,
       "level": 3,
-      "ms": 191.97440000000006,
+      "ms": 249.68409999999994,
       "status": "planned",
       "model": "rings-alternating",
       "attempts": [
@@ -265,7 +265,7 @@
       "theme": "ruinas",
       "difficulty": 3,
       "level": 3,
-      "ms": 200.6014,
+      "ms": 266.47990000000027,
       "status": "planned",
       "model": "checker-alternating",
       "attempts": [
@@ -293,7 +293,7 @@
       "theme": "cavernas",
       "difficulty": 3,
       "level": 3,
-      "ms": 139.01829999999973,
+      "ms": 173.63540000000012,
       "status": "planned",
       "model": "halves",
       "attempts": [
@@ -321,7 +321,7 @@
       "theme": "santuario",
       "difficulty": 3,
       "level": 3,
-      "ms": 212.8344000000002,
+      "ms": 227.35320000000002,
       "status": "planned",
       "model": "halves",
       "attempts": [
@@ -349,7 +349,7 @@
       "theme": "fortaleza",
       "difficulty": 4,
       "level": 4,
-      "ms": 165.47879999999986,
+      "ms": 207.66710000000012,
       "status": "planned",
       "model": "full",
       "attempts": [
@@ -377,7 +377,7 @@
       "theme": "ruinas",
       "difficulty": 4,
       "level": 4,
-      "ms": 313.3717999999999,
+      "ms": 333.40520000000015,
       "status": "planned",
       "model": "checker-alternating",
       "attempts": [
@@ -405,7 +405,7 @@
       "theme": "cavernas",
       "difficulty": 4,
       "level": 4,
-      "ms": 314.72559999999976,
+      "ms": 307.4775999999997,
       "status": "planned",
       "model": "concentric-wave",
       "attempts": [
@@ -433,7 +433,7 @@
       "theme": "santuario",
       "difficulty": 4,
       "level": 4,
-      "ms": 152.9922999999999,
+      "ms": 165.6610999999998,
       "status": "planned",
       "model": "full",
       "attempts": [
@@ -461,7 +461,7 @@
       "theme": "fortaleza",
       "difficulty": 5,
       "level": 1,
-      "ms": 301.6567,
+      "ms": 339.33870000000024,
       "status": "planned",
       "model": "stripes",
       "attempts": [
@@ -490,7 +490,7 @@
       "theme": "ruinas",
       "difficulty": 5,
       "level": 1,
-      "ms": 281.8742000000002,
+      "ms": 323.03860000000077,
       "status": "planned",
       "model": "checker",
       "attempts": [
@@ -518,7 +518,7 @@
       "theme": "cavernas",
       "difficulty": 5,
       "level": 1,
-      "ms": 321.09479999999985,
+      "ms": 347.33590000000004,
       "status": "planned",
       "model": "stripes",
       "attempts": [
@@ -547,7 +547,7 @@
       "theme": "santuario",
       "difficulty": 5,
       "level": 1,
-      "ms": 180.36260000000038,
+      "ms": 247.72760000000017,
       "status": "planned",
       "model": "cross",
       "attempts": [
@@ -575,7 +575,7 @@
       "theme": "fortaleza",
       "difficulty": 1,
       "level": 2,
-      "ms": 157.79929999999968,
+      "ms": 198.10360000000037,
       "status": "planned",
       "model": "halves",
       "attempts": [
@@ -603,7 +603,7 @@
       "theme": "ruinas",
       "difficulty": 1,
       "level": 2,
-      "ms": 140.1265000000003,
+      "ms": 180.85390000000007,
       "status": "planned",
       "model": "linear-wave",
       "attempts": [
@@ -631,7 +631,7 @@
       "theme": "cavernas",
       "difficulty": 1,
       "level": 2,
-      "ms": 235.67929999999978,
+      "ms": 275.3037000000004,
       "status": "planned",
       "model": "cross",
       "attempts": [
@@ -659,7 +659,7 @@
       "theme": "santuario",
       "difficulty": 1,
       "level": 2,
-      "ms": 199.9989999999998,
+      "ms": 233.59310000000005,
       "status": "planned",
       "model": "rings",
       "attempts": [
@@ -687,7 +687,7 @@
       "theme": "fortaleza",
       "difficulty": 2,
       "level": 3,
-      "ms": 135.60399999999936,
+      "ms": 185.59310000000005,
       "status": "planned",
       "model": "linear-wave",
       "attempts": [
@@ -715,7 +715,7 @@
       "theme": "ruinas",
       "difficulty": 2,
       "level": 3,
-      "ms": 230.90819999999985,
+      "ms": 305.20690000000013,
       "status": "planned",
       "model": "concentric-wave",
       "attempts": [
@@ -743,7 +743,7 @@
       "theme": "cavernas",
       "difficulty": 2,
       "level": 3,
-      "ms": 193.86160000000018,
+      "ms": 219.60459999999966,
       "status": "planned",
       "model": "rings-alternating",
       "attempts": [
@@ -771,7 +771,7 @@
       "theme": "santuario",
       "difficulty": 2,
       "level": 3,
-      "ms": 226.14359999999942,
+      "ms": 287.39800000000014,
       "status": "planned",
       "model": "checker-alternating",
       "attempts": [
@@ -799,7 +799,7 @@
       "theme": "fortaleza",
       "difficulty": 3,
       "level": 4,
-      "ms": 179.91309999999976,
+      "ms": 204.17050000000017,
       "status": "planned",
       "model": "rings",
       "attempts": [
@@ -827,7 +827,7 @@
       "theme": "ruinas",
       "difficulty": 3,
       "level": 4,
-      "ms": 213.40999999999985,
+      "ms": 265.3016000000007,
       "status": "planned",
       "model": "rings",
       "attempts": [
@@ -855,7 +855,7 @@
       "theme": "cavernas",
       "difficulty": 3,
       "level": 4,
-      "ms": 166.8728000000001,
+      "ms": 215.8127999999997,
       "status": "planned",
       "model": "halves",
       "attempts": [
@@ -883,7 +883,7 @@
       "theme": "santuario",
       "difficulty": 3,
       "level": 4,
-      "ms": 174.59830000000056,
+      "ms": 237.65180000000055,
       "status": "planned",
       "model": "quadrants",
       "attempts": [
@@ -911,7 +911,7 @@
       "theme": "fortaleza",
       "difficulty": 4,
       "level": 1,
-      "ms": 214.14609999999993,
+      "ms": 272.70930000000044,
       "status": "planned",
       "model": "rings",
       "attempts": [
@@ -939,7 +939,7 @@
       "theme": "ruinas",
       "difficulty": 4,
       "level": 1,
-      "ms": 191.66480000000047,
+      "ms": 227.32459999999992,
       "status": "planned",
       "model": "cross",
       "attempts": [
@@ -967,7 +967,7 @@
       "theme": "cavernas",
       "difficulty": 4,
       "level": 1,
-      "ms": 236.71960000000036,
+      "ms": 304.09410000000025,
       "status": "planned",
       "model": "checker",
       "attempts": [
@@ -995,7 +995,7 @@
       "theme": "santuario",
       "difficulty": 4,
       "level": 1,
-      "ms": 156.10769999999957,
+      "ms": 195.5568999999996,
       "status": "planned",
       "model": "cross",
       "attempts": [
@@ -1023,7 +1023,7 @@
       "theme": "fortaleza",
       "difficulty": 5,
       "level": 2,
-      "ms": 298.09310000000005,
+      "ms": 361.0676000000003,
       "status": "planned",
       "model": "stripes",
       "attempts": [
@@ -1052,7 +1052,7 @@
       "theme": "ruinas",
       "difficulty": 5,
       "level": 2,
-      "ms": 235.09889999999996,
+      "ms": 296.21380000000136,
       "status": "planned",
       "model": "stripes",
       "attempts": [
@@ -1081,7 +1081,7 @@
       "theme": "cavernas",
       "difficulty": 5,
       "level": 2,
-      "ms": 166.7504000000008,
+      "ms": 220.45849999999882,
       "status": "planned",
       "model": "cross",
       "attempts": [
@@ -1109,7 +1109,7 @@
       "theme": "santuario",
       "difficulty": 5,
       "level": 2,
-      "ms": 170.77150000000074,
+      "ms": 217.6857,
       "status": "planned",
       "model": "linear-wave",
       "attempts": [

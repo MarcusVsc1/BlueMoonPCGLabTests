@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),root=path.resolve(__dirname,'../..');
 const {createLoader}=require('../core/game-loader'),load=createLoader(root,{preparation:'current'});
 const D=require('../../model/AdventureDecorationPlan'),A=require('../../model/AdventureArchitecture'),C=require('../../model/AdventureDecorationCatalog');
-const plain=o=>JSON.parse(JSON.stringify(o)),K=D.prepare(C.forPhase(0)),on='&bmAdventureDecoration=1';
+const plain=o=>JSON.parse(JSON.stringify(o)),K=D.prepare(C.get(C.FIRST)),on='&bmAdventureDecoration=1';
 function enter(seed,query=''){const c=load(seed,12,false,'bmAdventurePlanning=sync&bmAdventureIntro=0'+query);let published,pkg,cfg;const M=c.BMAdventurePhaseMaterialization;
  c.BMAdventurePhaseMaterialization={...M,prepareLocal:(p,f,...a)=>{pkg=p;cfg=f;return published=M.prepareLocal(p,f,...a);}};c.BMAdventureMode.start(c.cena1);for(let i=0;i<3;i++)c.cena1.passo(1/60);c.BMTestEnterDungeon(c.cena1);return {c,published,pkg,cfg};}
 const reach=(m,from)=>{const seen=new Set([from.y*m[0].length+from.x]),q=[from];for(let i=0;i<q.length;i++)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=q[i].x+a,y=q[i].y+b,k=y*m[0].length+x;if(m[y]?.[x]===0&&!seen.has(k)){seen.add(k);q.push({x,y});}}return seen;};

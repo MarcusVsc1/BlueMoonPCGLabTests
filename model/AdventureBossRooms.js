@@ -39,10 +39,13 @@ function colossus(theme){const T=Colossus,Z=T.Z,row=y=>[0,1,2].map(k=>({x:T.entr
  return {id:'boss-arena',role:'arena',index:INDEX.arena,columns:T.COLUMNS,lines:T.LINES,matrix:T.matrix(),start:{x:T.CX,y:T.entrance.y+Z/2},back:{x:T.CX,y:(gy+2)*Z},door:[...row(top),...row(top+1)],gate:{x:T.gate.x/Z,y:gy,w:3,cells:row(gy)},
   hall:{x:T.hall.x/Z,y:T.hall.y/Z,w:T.hall.w/Z,h:T.hall.h/Z},layout:null,theme};}
 /* Arenas belong to a boss and a visual theme together, so they may also name ornaments of that theme. Talos: a single clear hall, statues only inside the walls. */
-const arenas=freeze({'talos-fortaleza':compose({id:'boss-arena',role:'arena',lines:13,half:10,top:2,niches:[5,8],ornaments:[[3,'banner-navy'],[5,'torch'],[7,'window'],[9,'banner-navy']]}),
+const hall={id:'boss-arena',role:'arena',lines:13,half:10,top:2,niches:[5,8]},flight={id:'boss-arena',role:'arena',lines:14,half:8,top:2};
+const arenas=freeze({'talos-fortaleza':compose({...hall,ornaments:[[3,'banner-navy'],[5,'torch'],[7,'window'],[9,'banner-navy']]}),
  // Vesper: 17 x 11 cells, the most that keeps every row of the floor on the screen. Candles and pilasters only inside the walls, a short
  // carpet so that the shadows read on the stone, and violet light from the windows.
- 'vesper-fortaleza':compose({id:'boss-arena',role:'arena',lines:14,half:8,top:2,niches:[[4,'candelabrum'],[7,'hooded'],[10,'candelabrum']],ornaments:[[3,'window'],[5,'banner-wine'],[7,'window']],runner:2,light:{role:'window',color:[176,96,255],ambient:'#ddd6f2',carpet:'wine'}}),
+ 'vesper-fortaleza':compose({...flight,niches:[[4,'candelabrum'],[7,'hooded'],[10,'candelabrum']],ornaments:[[3,'window'],[5,'banner-wine'],[7,'window']],runner:2,light:{role:'window',color:[176,96,255],ambient:'#ddd6f2',carpet:'wine'}}),
+ // The same halls in the rock: what stands and hangs there is of AdventureCavernRooms.
+ 'talos-cavernas':compose({...hall,niches:[[5,'crystal-azul'],[8,'crystal-azul']]}),'vesper-cavernas':compose({...flight,niches:[[4,'crystal-violeta'],[7,'spire'],[10,'crystal-violeta']]}),
  ...Object.fromEntries(['fortaleza','cavernas','ruinas','santuario'].map(theme=>['balthor-'+theme,throne(theme)])),
  ...Object.fromEntries(['fortaleza','cavernas','ruinas','santuario','vulcao','neve'].map(theme=>['behemoth-'+theme,colossus(theme)]))});
 const byIndex=i=>Object.keys(INDEX).find(k=>INDEX[k]===i)??null;

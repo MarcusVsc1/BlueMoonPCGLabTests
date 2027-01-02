@@ -57,7 +57,18 @@ const offers=()=>get('AdventureSkillOfferPolicy');
         }
         return Object.freeze({skills, deficit:Math.max(0,minimum-skills.size)});
     }
-    const equipmentBudgets = Object.freeze([Object.freeze({minimum:1, extraChance:.2, uncommonChance:.25})]);
+    // By phase. rarity: from the rarest to the most common; the shares add up to one. convert: when the puzzles cannot carry the
+    // whole target, treasures of optional rooms do (AdventureRewardRuntime).
+    const equipmentBudgets = Object.freeze([
+        {minimum:1, extraChance:.2, rarity:Object.freeze({uncommon:.25, common:.75})},
+        {minimum:1, extraChance:.4, convert:true, rarity:Object.freeze({rare:.1, uncommon:.45, common:.45})}
+    ].map(Object.freeze));
+    // u in [0,1). The last one also takes what rounding leaves.
+    function rarityOf(shares, u) {
+        const names = Object.keys(shares);
+        for (const name of names) if ((u -= shares[name]) < 0) return name;
+        return names.at(-1);
+    }
     // Which sources receive the phase equipment. A planned arena has already won its place.
     function equipmentSources(seed, phase, sources, functionalCount = 0) {
         const budget = equipmentBudgets[phase];
@@ -79,6 +90,7 @@ const offers=()=>get('AdventureSkillOfferPolicy');
     }
     const arenaId = (phase, mapId) => `phase:${phase}:map:${mapId}:arena`;
     // Would the arena be drawn among the sources of this plan (the one that would exist without it)?
+    // shortcut: the plan does not know which skills the partida already took, so the arena counts on a clean history; hand them over in the configuration if its share ever matters.
     function arenaWins(pkg, mapId) {
         const phase = pkg.phaseId, D = get('AdventureFunctionalDependencies');
         const bound = new Set((D.directed(pkg) ? D.bindings(pkg) : []).map(b => b.sourceId));
@@ -92,5 +104,5 @@ const offers=()=>get('AdventureSkillOfferPolicy');
             {id:arenaId(phase,mapId), family:'arena-candidate'}];
         return equipmentSources(pkg.seed,phase,sources,env?.boots ? 1 : 0).chosen.some(r => r.source.family === 'arena-candidate');
     }
-    return Object.freeze({hash, skillPolicy, selectPuzzleSkills, applySkillMinimum, equipmentBudgets, equipmentSources, arenaId, arenaWins});
+    return Object.freeze({hash, skillPolicy, selectPuzzleSkills, applySkillMinimum, equipmentBudgets, rarityOf, equipmentSources, arenaId, arenaWins});
 });

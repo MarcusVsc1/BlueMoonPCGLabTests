@@ -194,6 +194,7 @@ Scene.prototype.desenhar = function () {
     else for (const e of ahead) e.desenhar(this.ctx);
     globalThis.BMAdventureBossRuntime?.layer(this,true);
     globalThis.BMAdventureFlames?.loose(this.ctx, this);
+    globalThis.BMAdventureCavernRuntime?.over(this); // BM_CAVERN_RUNTIME_V1: respingos da agua rasa
     globalThis.BMAdventureDecorationRuntime?.front(this); // BM_VOLUMES_V1: colunas com alguem atras
     desenharCelulas(this.extras, 'rgba(0, 0, 255, 0.2)')
     desenharCelulas(this.paintCorridor, 'rgba(125, 0, 125, 0.2)')
@@ -306,7 +307,7 @@ Scene.prototype.bmSeparateEnemies = function(dt, moved) {
     if ((!adventureSpacing && this.stageIndex !== 0 && this.stageIndex !== 3) || this.paused || this.theEnd > 0 || !(dt > 0) || !Number.isFinite(dt) || !this.map) return;
     const map = this.map, z = map.SIZE || 32, step = Math.min(dt,.05);
     const removed = new Set(this.toRemove || []), arena = CombatArena.active(this);
-    const live = this.spritesE.filter(e => e && e.vidas > 0 && !removed.has(e) && Number.isFinite(e.x) && Number.isFinite(e.y) && CombatArena.canContact(this,e) && (!adventureSpacing || BMAdventureEnemyNavigation.eligible(this,e,arena?.members.has(e))));
+    const live = this.spritesE.filter(e => e && e.vidas > 0 && !removed.has(e) && Number.isFinite(e.x) && Number.isFinite(e.y) && CombatArena.canContact(this,e) && (!adventureSpacing || BMAdventureEnemyNavigation.eligible(this,e)));
     const radius = b => Math.max(1,Math.min(z/4, Math.min(b.w,b.h)/2));
     const cell = z, buckets = new Map(), key = (x,y) => `${x},${y}`;
     const entries = live.map((e,i)=>{
@@ -941,6 +942,7 @@ Scene.prototype.desenharMapa = function () {
     if (globalThis.BMAdventureRefugeRuntime?.floor(this)) return; // BM_REFUGE_V1
     if (globalThis.BMAdventureBossRuntime?.ground(this)) return; // BM_BALTHOR_V1: arena que se desenha inteira
     this.map.desenhar(this.ctx, this);
+    globalThis.BMAdventureCavernRuntime?.under(this);
     globalThis.BMAdventureDecorationRuntime?.draw(this);
     globalThis.BMAdventureSpikeRuntime?.draw(this);
     globalThis.BMAdventureArenaRuntime?.draw(this);

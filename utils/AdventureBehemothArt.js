@@ -26,14 +26,15 @@ function create(image){const img=()=>image('cenario'),pieces=new Map();
    for(let qy=0;qy<2;qy++)for(let qx=0;qx<2;qx++){const dx=qx?1:-1,dy=qy?1:-1,h=top(x+dx,y),v=top(x,y+dy),d=top(x+dx,y+dy),[tx,ty]=h&&v?d?[qx?1:2,qy?3:4]:[2+qx,qy]:h?[qx?1:2,qy?5:2]:v?[qx?3:0,qy?3:4]:[qx?3:0,qy?5:2];c.drawImage(img(),sx+tx*Q,sy+ty*Q,Q,Q,x*48+qx*Q,y*48+qy*Q,Q,Q);}}}
  const chance=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v);};
  /* Floor and walls. closed: the entrance is shut. */
- function still(theme,closed){const M=C.themes[theme],W=A.COLUMNS,H=A.LINES,o=canvas(W*48,H*48),c=o.getContext('2d'),m=A.matrix(),solid=(x,y)=>x<0||y<0||x>=W||y>=H||(m[y][x]!==A.FLOOR||closed&&y>14)&&!(x>11&&x<15&&y<3&&y>0);
+ function still(theme,closed,bare=false){const M=C.themes[theme],W=A.COLUMNS,H=A.LINES,o=canvas(W*48,H*48),c=o.getContext('2d'),m=A.matrix(),solid=(x,y)=>x<0||y<0||x>=W||y>=H||(m[y][x]!==A.FLOOR||closed&&y>14)&&!(x>11&&x<15&&y<3&&y>0);
+  const h=A.hall,out=canvas(W*Z,H*Z);if(!bare){ // bare: the rock and the floor are already painted (AdventureCavernRuntime)
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=M.chao[chance(x,y)<.07?M.chao.length-1:0];c.drawImage(img(),...T[k],x*48,y*48,48,48);}
-  const h=A.hall,u=v=>v/K;if(M.dim){c.fillStyle=`rgba(10,10,20,${M.dim})`;c.fillRect(0,0,o.width,o.height);}
+  const u=v=>v/K;if(M.dim){c.fillStyle=`rgba(10,10,20,${M.dim})`;c.fillRect(0,0,o.width,o.height);}
   // The northern opening: dark inside.
   let g=c.createLinearGradient(0,48,0,144);g.addColorStop(0,'#05060a');g.addColorStop(1,'rgba(5,6,10,.35)');c.fillStyle='#05060a';c.fillRect(12*48,48,144,60);c.fillStyle=g;c.fillRect(12*48,48,144,96);
   walls(c,theme,solid);const shade=(x0,y0,x1,y1,a,x,y,w,hh)=>{const q=c.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,`rgba(6,8,16,${a})`);q.addColorStop(1,'rgba(6,8,16,0)');c.fillStyle=q;c.fillRect(x,y,w,hh);};
   const L=u(h.x),R=u(h.x+h.w),Y=u(h.y),D=u(h.h);shade(0,Y,0,Y+34,.55,L,Y,R-L,34);shade(L,0,L+22,0,.5,L,Y,22,D);shade(R,0,R-22,0,.35,R-22,Y,22,D);if(!closed)shade(0,17*48,0,15*48,.8,12*48,15*48,144,96);
-  const out=canvas(W*Z,H*Z);smooth(out.getContext('2d')).drawImage(o,0,0,out.width,out.height);
+  smooth(out.getContext('2d')).drawImage(o,0,0,out.width,out.height);}
   const d=out.getContext('2d'),post=piece(M.pecas[0][0]);for(const x of [11*Z,15*Z])d.drawImage(post,x+(Z-post.width)/2,h.y-post.height+6);return out;}
  /* Frames of one variant at one size. bob: how much each frame moves the shell; cracks and their light, cut by the drawing itself. */
  const sheets=new Map();

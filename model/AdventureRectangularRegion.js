@@ -13,7 +13,8 @@ function analyze(m, anchors, opts={}){
  const a=[...new Set(anchors.map(p=>idx(p.x,p.y)))];if(!a.length||a.some(i=>!floor[i]))throw Error('Ancora fora do piso');
  const nbr=Array.from({length:N},(_,i)=>{const x=i%W,y=(i-x)/W;return DIR.map(([dx,dy])=>[x+dx,y+dy]).filter(([x,y])=>x>=0&&y>=0&&x<W&&y<H).map(([x,y])=>idx(x,y)).filter(j=>floor[j]);});
  const q=new Int32Array(N),blockedCells=new Uint8Array(N);
- const bfs=(start,blocked)=>{const d=new Int16Array(N).fill(-1);let tail=0;if(floor[start]&&(!blocked||!blocked[start])){q[tail++]=start;d[start]=0;}for(let k=0;k<tail;k++){const i=q[k],next=d[i]+1;for(const j of nbr[i])if(d[j]<0&&(!blocked||!blocked[j])){d[j]=next;q[tail++]=j;}}return {d,count:tail};};
+ // Loop by index: the engine makes `for...of` over these small lists slower after many calls. The order is the same.
+ const bfs=(start,blocked)=>{const d=new Int16Array(N).fill(-1);let tail=0;if(floor[start]&&(!blocked||!blocked[start])){q[tail++]=start;d[start]=0;}for(let k=0;k<tail;k++){const i=q[k],next=d[i]+1;const near=nbr[i];for(let n=0;n<near.length;n++){const j=near[n];if(d[j]<0&&(!blocked||!blocked[j])){d[j]=next;q[tail++]=j;}}}return {d,count:tail};};
  const base=a.map(i=>bfs(i,null));if(base[0].count!==total)throw Error('Geometria original desconectada');
  const near=Float64Array.from(floor,(_,i)=>floor[i]?Math.min(...base.map(b=>b.d[i])):0),central=new Float64Array(N);let pairs=0;
  for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){pairs++;const len=base[i].d[a[j]];for(let k=0;k<N;k++)if(floor[k]&&base[i].d[k]+base[j].d[k]===len)central[k]++;}

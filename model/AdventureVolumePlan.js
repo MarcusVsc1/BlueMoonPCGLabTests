@@ -5,8 +5,8 @@
 function append(pkg,cfg){
  if(!cfg.volumes)return pkg;const D=get('AdventureDecorationPlan'),L=get('AdventureLavaPhasePlan');
  // Compositions with a quota per phase: the maps take their turn in an order of the seed, so that none is favoured.
- const C=get('AdventureDecorationCatalog').forPhase(pkg.phaseId),quota={...C?.compositions.phaseLimits},rng=get('AdventureDecorationSolver').random(`decoration:${pkg.seed}:${pkg.phaseId}:turns`),done=new Map();
- const compose=m=>{const matrix=m.matrix.map(r=>r.slice()),composed=D.compose({seed:pkg.seed,phaseId:pkg.phaseId,mapId:m.mapId,matrix:pkg.environment?L.overlay(matrix,pkg.environment,m.mapId):matrix,descriptor:m.descriptor,placement:m.placement,arena:pkg.arena,environment:pkg.environment,lever:pkg.lever,keyDoor:pkg.keyDoor},{density:cfg.volumes,without:Object.keys(quota).filter(k=>quota[k]<1)});
+ const K=get('AdventureDecorationCatalog'),themeId=cfg.theme??K.FIRST,C=K.get(themeId),quota={...C?.compositions.phaseLimits},rng=get('AdventureDecorationSolver').random(`decoration:${pkg.seed}:${pkg.phaseId}:turns`),done=new Map();
+ const compose=m=>{const matrix=m.matrix.map(r=>r.slice()),composed=D.compose({seed:pkg.seed,phaseId:pkg.phaseId,themeId,mapId:m.mapId,matrix:pkg.environment?L.overlay(matrix,pkg.environment,m.mapId):matrix,descriptor:m.descriptor,placement:m.placement,arena:pkg.arena,environment:pkg.environment,lever:pkg.lever,keyDoor:pkg.keyDoor},{density:cfg.volumes,without:Object.keys(quota).filter(k=>quota[k]<1)});
   for(const r of composed.regions)if(quota[r.kind])quota[r.kind]--;return composed;};
  for(const [m] of pkg.maps.map(m=>[m,rng()]).sort((p,q)=>p[1]-q[1]))done.set(m,compose(m));
  const maps=pkg.maps.map(m=>done.get(m));

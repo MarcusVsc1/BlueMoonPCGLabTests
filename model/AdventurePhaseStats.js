@@ -14,4 +14,6 @@ function add(s,field,amount){const r=open(s);if(r&&amount>0)r[field]+=amount;}
 function frame(seconds){real=Number.isFinite(seconds)?Math.max(0,Math.min(MAX_FRAME,seconds)):null;}
 function tick(s,dt){add(s,'seconds',real??dt);real=null;}
 const snapshot=(s,phase=s?._bmAdventure?.phaseIndex)=>{const r=records(s)?.get(phase);return r?{...r}:null;};
-return Object.freeze({MAX_FRAME,begin,freeze,add,frame,tick,snapshot});});
+// The whole partida: every phase added up.
+const total=s=>{const out={seconds:0,kills:0,damageDealt:0,damageReceived:0};for(const r of records(s)?.values()??[])for(const k of Object.keys(out))out[k]+=r[k];return out;};
+return Object.freeze({MAX_FRAME,begin,freeze,add,frame,tick,snapshot,total});});

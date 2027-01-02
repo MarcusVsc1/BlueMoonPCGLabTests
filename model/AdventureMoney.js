@@ -219,8 +219,11 @@
         }
         ctx.restore();
     }
+    // The coins themselves, for whoever has to take the floor from under them.
+    const loose=s=>active(s)?registry.get(s.map)??[]:[];
+    function settle(c,x,y){Object.assign(c,{x,y,from:{x,y},age:Math.max(c.age,config.dropTime),pull:0});}
     const coins=s=>active(s)?(registry.get(s.map)??[]).map(c=>({kind:c.kind.id,value:c.kind.value,x:c.x,y:c.y})):[];
 
-    const api=Object.freeze({config,economy,valueRange,rollValue,denominations,balance,credit,debit,decompose,drop,pickup,update,draw,coins,recolor});
+    const api=Object.freeze({config,economy,valueRange,rollValue,denominations,balance,credit,debit,decompose,drop,pickup,update,draw,coins,loose,settle,reachable,recolor});
     if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureMoney=api;
 })(globalThis);

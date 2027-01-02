@@ -1,8 +1,8 @@
-/* Seeded topology of a phase; independent of tile geometry and combat. */
+/* Seeded topology of a phase; independent of tile geometry and combat. max: the most maps the phase may have (AdventureCampaign). */
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./AdventurePortalPlacement'):root.BMAdventurePortalPlacement);if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureMapGraph=api;})(globalThis,function(Portal){
 'use strict';
 function random(seed){let n=2166136261;for(const c of String(seed)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}return max=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return Math.floor(n/4294967296*max);};}
-function generate(seed,mode='diverse'){const r=random(`${seed}:adventure:phase-1:topology`),spine=3+r(2),count=spine+2+r(2),edges=[],degree=Array(count).fill(0);
+function generate(seed,mode='diverse',max=7){const r=random(`${seed}:adventure:phase-1:topology`),base=(max-1)/2,spine=base+r(2),count=spine+base-1+r(2),edges=[],degree=Array(count).fill(0);
  const add=(a,b,kind)=>{if(a>b)[a,b]=[b,a];if(a===b||degree[a]>=3||degree[b]>=3||edges.some(e=>e.a===a&&e.b===b))return false;edges.push({a,b,kind});degree[a]++;degree[b]++;return true;};
  for(let i=1;i<spine;i++)add(i-1,i,'main');
  // The exit remains on the main spine; at least two optional maps hang off it.

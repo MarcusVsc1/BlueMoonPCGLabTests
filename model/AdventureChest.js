@@ -209,9 +209,12 @@
             if(i<list.length)paint(s,list[i],img,front);
         }
     }
+    // Equipment offers still to be taken: solid while the chest holds them, loose at c.at afterwards.
+    const offers=s=>chests(s).filter(c=>c.offer&&root.BMAdventureEquipment?.available(s).some(o=>o.item.id===c.id))
+        .map(c=>({x:c.to.x,y:c.to.y,w:BODY,h:BODY,solid:locked(c),settle(x,y){c.at={x,y};c.to={x,y};}}));
     const status=s=>chests(s).map(c=>({id:c.id,color:c.color,x:c.x,y:c.y,at:{...c.at},
         state:c.state,reward:locked(c)?'locked':c.items.some(i=>s.spritesPoder.includes(i)||s.spritesO.includes(i))||
             root.BMAdventureEquipment?.available(s).some(o=>o.item.id===c.id)?'available':'collected'}));
-    const api=Object.freeze({SKIN,SCALE,BLADE,body,strikes,slide,OPEN,SLIDE,sync,update,layer,blocks,limit,position,view,status,treasure});
+    const api=Object.freeze({SKIN,SCALE,BLADE,body,strikes,slide,OPEN,SLIDE,sync,update,layer,blocks,limit,position,view,status,offers,treasure});
     if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureChest=api;
 })(globalThis);

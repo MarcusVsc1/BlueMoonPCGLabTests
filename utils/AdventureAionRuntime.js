@@ -37,7 +37,7 @@ function meet(s,r,interlude,phase,facts){if(r.outcome||r.visits.some(v=>v.interl
 const encounter=guard('encontro',s=>{const r=of(s);if(!r||!root.BMAdventureRefugeRuntime?.aion(s))return false;const phase=s._bmAdventure.phaseIndex;return meet(s,inspect(s,r),phase,phase+1,{boss:root.BMAdventureBossRuntime?.fallen?.(s)});},false);
 const finish=(s,kind,facts)=>{const r=of(s);if(!r||r.outcome)return false;r.outcome=kind;if(r.visits.length){inspect(s,r);storeOf(r).commit({type:kind,run:r.id,phase:s._bmAdventure.phaseIndex+1,...facts(s)});}changed(s,kind);return r.visits.length>0;};
 // The last HP is gone and AdventureDeathCause already holds the blow. True when Aion comes to know it.
-const defeat=guard('derrota',s=>finish(s,'defeat',()=>({theme:root.BMAdventureDecorationCatalog?.forPhase(s._bmAdventure.phaseIndex)?.id??null,cause:root.BMAdventureDeathCause?.snapshot(s)??null})),false);
+const defeat=guard('derrota',s=>finish(s,'defeat',()=>({theme:root.BMAdventureCampaign?.themeOf(s._bmAdventure)??null,cause:root.BMAdventureDeathCause?.snapshot(s)??null})),false);
 /* For the end of the campaign, which does not exist yet: call it once, where the partida is won. Never for a boss or a phase. */
 const victory=guard('vitória',s=>s?.pc?.vidas>0&&finish(s,'victory',()=>({})),false);
 

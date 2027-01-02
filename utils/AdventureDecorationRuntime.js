@@ -12,11 +12,11 @@ const config=configuration(),now=()=>root.performance?.now?.()??0;
 // published package -> map id -> entry. A new phase or a new match brings a new package.
 const cache=new WeakMap();
 // The preparation room is a fixed composition: it wears the same art even with the procedural decoration off.
-for(const id of new Set(C.phaseThemes)){const theme=C.get(id);P.prepare(theme);for(const s of Object.values(theme.sheets))if(root.assetsMng&&!root.assetsMng.img(s.asset))root.assetsMng.loadImage(s.asset,s.src);}
+{const theme=C.get(C.FIRST);P.prepare(theme);for(const s of Object.values(theme.sheets))if(root.assetsMng&&!root.assetsMng.img(s.asset))root.assetsMng.loadImage(s.asset,s.src);}
 
 function warn(error){const text=String(error?.message||error);if(!warned.has(text)){warned.add(text);root.console?.warn?.('Decoração ignorada: '+text);}}
 function entry(source){let maps=cache.get(source.published);if(!maps)cache.set(source.published,maps=new Map());let e=maps.get(source.mapId);
- if(!e){const start=now(),theme=source.theme??C.forPhase(source.phaseId);if(!theme)return null;const {volume,wall}=P.prepare(theme);e={plan:null,theme,flats:[],lights:[],layer:null,hidden:'',source,planMs:0,layerMs:0,last:null,
+ if(!e){const start=now(),theme=source.theme??C.get(source.themeId??C.FIRST);if(!theme)return null;const {volume,wall}=P.prepare(theme);e={plan:null,theme,flats:[],lights:[],layer:null,hidden:'',source,planMs:0,layerMs:0,last:null,
    // Bases are part of the certified phase: their art never depends on the cosmetic stage below.
    pieces:(source.volumes?.items??[]).map(p=>{const element=volume.get(p.element),h=P.height(element);return {...p,element,h,mid:(p.x+(p.w||1)/2)*Z,left:p.x*Z,top:(p.y+1)*Z-h,right:(p.x+(p.w||1))*Z,bottom:(p.y+1)*Z,line:p.y*Z+Z/2,alpha:1,covering:false};}).sort((a,b)=>a.y-b.y||a.x-b.x)};
   // Decoration can never stop a phase: an unexpected error only leaves this map bare.
@@ -49,7 +49,7 @@ const ready=(scene,e)=>Object.keys(e.theme.sheets).every(k=>{const i=image(scene
 /* Hem of the altar cloth used as a banner, in source pixels of its cut. */
 const clips={banner:(c,x,y,k)=>{const p=(a,b)=>[x+a*k,y+b*k];c.beginPath();c.moveTo(...p(0,0));c.lineTo(...p(48,0));c.lineTo(...p(48,43));c.quadraticCurveTo(...p(46,51),...p(34,52));c.lineTo(...p(14,52));c.quadraticCurveTo(...p(2,51),...p(0,43));c.closePath();c.clip();}};
 // Bottom-centred on (x,y), in the native 48 -> 32 proportion.
-function sprite(c,scene,e,l,x,y,frame=0){const w=l.rect[2],h=l.rect[3]+(l.cap?.h||0),{img,x:sx,y:sy}=l.cap?whole(scene,e,l):source(scene,e,l.sheet,l.rect,l.dye),k=SCALE,dx=x-w*k/2,dy=y-h*k+(l.dy||0);if(l.clip){c.save();clips[l.clip](c,dx,dy,k);}c.drawImage(img,sx+(l.frames?frame%l.frames*w:0),sy,w,h,dx,dy,w*k,h*k);if(l.clip)c.restore();}
+function sprite(c,scene,e,l,x,y,frame=0){const w=l.rect[2],h=l.rect[3]+(l.cap?.h||0),{img,x:sx,y:sy}=l.cap?whole(scene,e,l):source(scene,e,l.sheet,l.rect,l.dye),k=SCALE*(l.scale??1),dx=x-w*k/2,dy=y-h*k+(l.dy||0);if(l.clip){c.save();clips[l.clip](c,dx,dy,k);}c.drawImage(img,sx+(l.frames?frame%l.frames*w:0),sy,w,h,dx,dy,w*k,h*k);if(l.clip)c.restore();}
 const frameAt=(x,y)=>Math.floor(now()/FRAME_MS)+x*5+y*3;
 function piece(c,scene,e,p,x,y){for(const l of p.element.layers)sprite(c,scene,e,l,x,y,frameAt(p.x,p.y));}
 function ornament(c,scene,e,{element,o},x,y,frame){const face=o.half*Z/2;for(const l of element.layers){const h=l.rect[3]*SCALE;sprite(c,scene,e,l,x+Z/2,y+Z-(face-h)*.6+(l.dy||0),frame);}}

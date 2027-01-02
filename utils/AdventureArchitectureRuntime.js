@@ -5,12 +5,11 @@ const A=root.BMAdventureArchitecture,CELL=48,Q=24; // source pixels per cell and
 /* Materials belong to the phase, never to the geometric identity. top: A4 ring of 96x144; face: 96x96, two cells high;
  * floor: seamless 48x48. A phase without materials keeps the native terrain. */
 const themes=Object.freeze({fortaleza:Object.freeze({sheet:'adventureArchitectureFortress',top:Object.freeze([480,0]),face:Object.freeze([480,144]),floor:Object.freeze([24,72])})});
-const phaseThemes=Object.freeze(['fortaleza']);
 const SHADOW='rgba(10,12,20,.42)';
 /* The preparation room is the same for every phase; without a theme of its own a phase borrows the first one there. */
 const room=s=>root.BMAdventureAntechamberRuntime?.room(s)??root.BMAdventureBossRuntime?.room(s)??null;
-function material(s){const run=s?._bmAdventure;return s?._bmMode==='adventure'&&run&&s.stageIndex===run.stageIndex&&(run.mapIndex>=0||room(s))?themes[phaseThemes[run.phaseIndex]??(room(s)?phaseThemes[0]:null)]??null:null;}
-const margin=s=>material(s)&&s.map?A.NORTH*s.map.SIZE:0;
+function material(s){const run=s?._bmAdventure;return s?._bmMode==='adventure'&&run&&s.stageIndex===run.stageIndex&&(run.mapIndex>=0||room(s))?themes[root.BMAdventureCampaign.themeOf(run)]??(room(s)?themes.fortaleza:null):null;}
+const margin=s=>s.map&&(material(s)||root.BMAdventureCavernRuntime?.holds(s))?A.NORTH*s.map.SIZE:0;
 function sheet(s,mat){const img=s.assets?.img(mat.sheet);return img&&img.complete!==false&&(img.naturalWidth??img.width)>0?img:null;}
 
 /* Paints the cells x0..x1, y0..y1 (y from -NORTH) with the corner (x0,y0) at the origin of c. */
@@ -62,6 +61,7 @@ function build(map,walls,img,mat,maze,from,fixed){
 const entries=new WeakMap();
 /* Draws the layer and tells Grid which cells are done. null: this scene keeps the native terrain. */
 function begin(map,ctx,s,fades){
+ if(root.BMAdventureCavernRuntime?.holds(s))return s.map===map?root.BMAdventureCavernRuntime.begin(map,ctx,s,fades):null; // a theme that paints its own ground
  const mat=material(s);if(!mat||s.map!==map)return null;const img=sheet(s,mat);if(!img)return null;
  // The gate is part of its wall: opening it changes the collision, never the masonry around it.
  const fixed=room(s);let e=entries.get(map);const walls=fixed?.walls??occupancy(map),maze=root.BMAdventureMazeRuntime?.record(s)?.plan.rect;
@@ -79,5 +79,5 @@ function begin(map,ctx,s,fades){
 function floor(s){const mat=material(s),img=mat&&sheet(s,mat);return img?{img,x:mat.floor[0],y:mat.floor[1],size:CELL}:null;}
 /* Surfaces of the current map for decorators and diagnostics. */
 const surfaces=s=>{const e=material(s)&&s.map?entries.get(s.map):null;return e?A.surfaces(e.now.layer):null;};
-root.BMAdventureArchitectureRuntime=Object.freeze({themes,phaseThemes,material,margin,begin,floor,surfaces,status:s=>{const e=s?.map&&entries.get(s.map);return e?{canvas:[e.now.canvas.width,e.now.canvas.height],paints:e.now.paints,dissolving:!!e.after}:null;}});
+root.BMAdventureArchitectureRuntime=Object.freeze({themes,material,margin,begin,floor,surfaces,status:s=>{const e=s?.map&&entries.get(s.map);return e?{canvas:[e.now.canvas.width,e.now.canvas.height],paints:e.now.paints,dissolving:!!e.after}:null;}});
 })(globalThis);

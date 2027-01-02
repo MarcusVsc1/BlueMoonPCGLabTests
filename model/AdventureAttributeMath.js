@@ -10,10 +10,10 @@
  {id:'maxMana',label:'Mana máxima',base:50,growth:0,pointsFrom:Object.freeze({id:'magicAttack',step:2}),min:1,description:'Quantidade máxima de mana da Lyra.'},
  {id:'movementSpeed',label:'Velocidade',base:100,growth:0,min:25,percent:true,description:'Velocidade relativa de deslocamento.'},
  {id:'attackSpeed',label:'Destreza',base:100,growth:0,min:25,percent:true,description:'Velocidade relativa dos ataques.'},
- {id:'cooldownReduction',label:'Redução de recarga',base:0,growth:0,min:0,max:75,percent:true,description:'Encurta a recarga da magia e a carga de Concentração.'}
+ {id:'cooldownReduction',label:'Redução de recarga',base:0,growth:0,min:-100,max:75,percent:true,description:'Encurta a recarga da magia e a carga de Concentração.'}
  ].map(Object.freeze));
  // Mesma fórmula, duas escalas: defenseConstant é a dos inimigos (padrão de damage); playerDefenseConstant, a do dano recebido por Lyra.
- const config=Object.freeze({defenseConstant:100,playerDefenseConstant:100/3,minimumDamage:1,maxCooldownReduction:75});
+ const config=Object.freeze({defenseConstant:100,playerDefenseConstant:100/3,minimumDamage:1,/* negative: a longer recharge, at most twice the base */minCooldownReduction:-100,maxCooldownReduction:75});
  const finite=(n,name)=>{if(!Number.isFinite(n))throw new TypeError(name+' deve ser finito.');return n;};
  const nonnegative=(n,name)=>{finite(n,name);if(n<0)throw new RangeError(name+' deve ser não negativo.');return n;};
  const integer=(n,name,min=0)=>{if(!Number.isSafeInteger(n)||n<min)throw new RangeError(name+' inválido.');return n;};
@@ -33,7 +33,7 @@
  }
  function movement(base,speed){return finite(nonnegative(base,'velocidade base')*clamp(finite(speed,'velocidade'),25)/100,'velocidade final');}
  function attackInterval(base,dexterity){return nonnegative(base,'intervalo base')/(clamp(finite(dexterity,'destreza'),25)/100);}
- function cooldown(base,reduction){return nonnegative(base,'recarga base')*(1-clamp(finite(reduction,'redução'),0,config.maxCooldownReduction)/100);}
+ function cooldown(base,reduction){return nonnegative(base,'recarga base')*(1-clamp(finite(reduction,'redução'),config.minCooldownReduction,config.maxCooldownReduction)/100);}
  function mitigation(defense,k=config.defenseConstant){nonnegative(defense,'defesa');finite(k,'constante de defesa');if(k<=0)throw new RangeError('Constante de defesa deve ser positiva.');return 1-1/(1+defense/k);}
  function damage(raw,defense,k=config.defenseConstant){nonnegative(raw,'dano');mitigation(defense,k);if(raw===0)return 0;return Math.max(config.minimumDamage,Math.round(raw/(1+defense/k)));}
  return Object.freeze({definitions,config,compose,movement,attackInterval,cooldown,mitigation,damage});

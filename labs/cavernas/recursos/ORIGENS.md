@@ -1,0 +1,168 @@
+# Origem dos recortes (laboratório da 15M.2A)
+
+Biblioteca: `Documents\Resources\tilesets`. Originais não alterados. Medidas: x,y larguraxaltura, em pixels do arquivo.
+
+- `barrel`: Dungeon_B.png 672,624 48x48
+- `beam`: Dungeon_B.png 0,240 192x48
+- `bones`: caverna B.png 288,480 48x48
+- `bridge_h`: Outside_A5.png 240,0 48x96
+- `bridge_v`: Outside_A5.png 96,0 e 192,0 48x48
+- `chip_azul`: Dungeon_B.png 240,288 48x48 — matiz 212
+- `chip_verde`: Dungeon_B.png 240,288 48x48 — matiz 150
+- `chip_vermelha`: Dungeon_B.png 240,288 48x48 — matiz 354
+- `chip_violeta`: Dungeon_B.png 240,288 48x48 — matiz 276
+- `col_pedra`: lava B.png 336,288 48x192
+- `col_terra`: lava B.png 0,240 48x192
+- `crack`: Dungeon_A2.png 672,48 96x96
+- `crate`: Dungeon_B.png 576,528 48x48
+- `cry_azul`: Dungeon_B.png 240,336 48x48 — matiz 212
+- `cry_verde`: Dungeon_B.png 240,336 48x48 — matiz 150
+- `cry_vermelha`: Dungeon_B.png 240,336 48x48 — matiz 354
+- `cry_violeta`: Dungeon_B.png 240,336 48x48 — matiz 276
+- `crybig_azul`: caverna B.png 288,528 96x96
+- `crybig_verde`: caverna B.png 288,528 96x96 — matiz 150
+- `crybig_vermelha`: caverna B.png 288,528 96x96 — matiz 354
+- `crybig_violeta`: caverna B.png 288,528 96x96 — matiz 276
+- `crytall_azul`: Dungeon_B.png 240,384 48x96 — matiz 212
+- `crytall_verde`: Dungeon_B.png 240,384 48x96 — matiz 150
+- `crytall_vermelha`: Dungeon_B.png 240,384 48x96 — matiz 354
+- `crytall_violeta`: Dungeon_B.png 240,384 48x96 — matiz 276
+- `deep_pedra`: Dungeon_A1.png 0,432 288x144 — 3 quadros; piso embutido retirado
+- `deep_roxa`: Dungeon_A1.png 0,432 288x144 — 3 quadros; piso embutido retirado; matiz 232
+- `deep_terra`: Dungeon_A1.png 0,288 288x144 — 3 quadros; piso embutido retirado
+- `fade_roxa`: purple_caves_01_tilesheet_v2.png 416,250 96x96 — ampliado 1,5
+- `floor_cristal`: Dungeon_A2.png 312,216 48x48
+- `floor_escura`: Dungeon_A2.png 216,216 48x48
+- `floor_noturna`: Dungeon_A2.png 120,504 48x48
+- `floor_pedra`: Dungeon_A2.png 24,216 48x48
+- `floor_roxa`: purple_caves_01_tilesheet_v2.png 384,32 32x32 — ampliado 1,5
+- `floor_roxa2`: purple_caves_01_tilesheet_v2.png 288,32 32x32 — ampliado 1,5
+- `floor_terra`: Dungeon_A2.png 24,72 48x48
+- `floor_terrosa`: Dungeon_A2.png 216,72 48x48
+- `group_pedra`: lava B.png 192,480 96x96
+- `group_terra`: lava B.png 48,480 96x96
+- `hang_h`: purple_caves_01_tilesheet_v2.png 10,270 204x62 — ampliado 1,5
+- `hang_post`: caverna B.png 432,98 24x24 — estaca da escada de corda
+- `hang_v`: Outside_A5.png 96,0 — tábuas recortadas com vãos; cordas desenhadas por script
+- `log`: Dungeon_B.png 144,624 48x48
+- `mound_pedra`: Dungeon_B.png 48,336 48x48
+- `mound_terra`: Dungeon_B.png 0,336 48x48
+- `needle_pedra`: lava B.png 192,216 48x168
+- `needle_terra`: lava B.png 144,216 48x168
+- `ore`: Dungeon_B.png 384,528 48x48
+- `pick`: Dungeon_B.png 432,624 48x48
+- `pillar_pedra`: Dungeon_C.png 144,0 48x126
+- `pillar_terra`: Dungeon_C.png 288,0 48x126
+- `pit_limpo`: Dungeon_A2.png 576,0 96x144; preto retirado
+- `pit_rocha`: Outside_A2.png 480,288 96x144; preto retirado
+- `pit_rocha_escura`: Outside_A2.png 480,288 96x144 — escurecido; preto retirado
+- `pit_rocha_roxa`: Outside_A2.png 480,288 96x144 — matiz 262; preto retirado
+- `pit_terra`: Dungeon_A2.png 384,0 96x144 — piso embutido retirado; preto retirado
+- `posts`: Dungeon_B.png 0,672 192x96
+- `rail_h`: Dungeon_C.png 96,624 48x48
+- `rail_v`: Dungeon_C.png 0,660 48x48
+- `rub_pedra`: Dungeon_B.png 48,288 48x48
+- `rub_terra`: Dungeon_B.png 0,288 48x48
+- `skeleton`: caverna B.png 384,480 144x96
+- `spire_pedra`: Dungeon_B.png 48,384 48x96
+- `spire_terra`: Dungeon_B.png 0,384 48x96
+- `stub_pedra`: Dungeon_C.png 144,306 48x30
+- `stub_terra`: Dungeon_C.png 288,306 48x30
+- `veil`: caverna 2 A1.png 0,144 288x144 — 3 quadros translúcidos
+- `wall_cristal`: Dungeon_A4.png 480,0 96x240
+- `wall_escura`: Dungeon_A4.png 192,0 96x240 — brilho da base trocado por sombra
+- `wall_pedra`: Dungeon_A4.png 96,0 96x240
+- `wall_penhasco`: Dark_Round_Cliffs001.png 0,0 144x240 — remontado em 96x240; miolo de 528,96 escurecido
+- `wall_petroleo`: Dungeon_A4.png 672,0 96x240 — brilho da base trocado por sombra
+- `wall_roxa`: purple_caves_01_tilesheet_v2.png 256,0 96x96 e 160,96 96x64 — ladrilho de 32 ampliado 1,5; quinas internas remontadas
+- `wall_terra`: Dungeon_A4.png 0,0 96x240
+- `wetrock`: submerso B.png 576,672 48x96
+- `wetrock2`: submerso B.png 432,696 48x72
+
+# Versão aprimorada (laboratório da 15M.2B)
+
+212 recortes em `cavernas-b2.png`, feitos por `recursos.py` da entrega 15M.2B. Mesma biblioteca; processamento convencional: recorte, redução de 48 para 32 pixels por célula, costura de texturas, matiz e remoção de sombra embutida. `#` é o número da peça; `{cor}` é azul, violeta, verde ou vermelha.
+
+- `face`: costura de Dark_Round_Cliffs001.png 48,144 48x48; Caverna A5.png 14,676 112x60, lava B.png 250,152 124x118, Dungeon_A4.png 4,148 88x80, Dungeon_A4.png 100,148 88x80, Dungeon_A4.png 388,632 88x80 (na cor do primeiro)
+- `top`: costura de Dark_Round_Cliffs001.png 528,96 48x48; Caverna A5.png 148,582 88x84, Dungeon_A4.png 196,52 88x88, Dungeon_A4.png 100,52 88x88, Dungeon_A4.png 484,532 88x88 (na cor do primeiro)
+- `rim_n#`: outros B.png 27,98 13x13 (pedra da borda) (e mais 9 recortes vizinhos)
+- `rim_ng#`: outros B.png 27,98 13x13 (pedra da borda) (e mais 9 recortes vizinhos)
+- `rim_e#`: outros B.png 130,123 9x10 (pedra da borda) (e mais 7 recortes vizinhos)
+- `rim_eg#`: outros B.png 130,123 9x10 (pedra da borda) (e mais 7 recortes vizinhos)
+- `rim_w#`: outros B.png 1,133 8x8 (pedra da borda) (e mais 8 recortes vizinhos)
+- `rim_wg#`: outros B.png 1,133 8x8 (pedra da borda) (e mais 8 recortes vizinhos)
+- `rim_s#`: outros B.png 10,213 14x12 (pedra da borda) (e mais 10 recortes vizinhos)
+- `rim_sg#`: outros B.png 10,213 14x12 (pedra da borda) (e mais 10 recortes vizinhos)
+- `g_pedra`: costura de Dungeon_A2.png 24,216 48x48; Caverna A5.png 148,676 88x88, Dungeon_A4.png 484,532 88x88, Dungeon_A2.png 216,216 44x44, Dungeon_A5.png 50,98 44x44 (na cor do primeiro)
+- `g_terra`: costura de Dungeon_A2.png 216,72 48x48; Caverna A5.png 148,580 88x88, Dungeon_A4.png 388,532 88x88, Dungeon_A4.png 4,52 88x88, Dungeon_A2.png 24,72 44x44 (na cor do primeiro)
+- `g_escura`: costura de Dungeon_A2.png 216,216 48x48; Caverna A5.png 148,676 88x88, Dungeon_A4.png 196,52 88x88, Dungeon_A2.png 24,216 44x44, Dungeon_A4.png 484,532 88x88 (na cor do primeiro)
+- `grain`: grão em cinza, costurado de Outside_A5.png 56,98 34x44; SF_Outside_A5.png 150,532 86x88; Dungeon_A5.png 2,98 44x44
+- `ripple#`: Outside_A1.png 408,360 48x48 (cáustica, em cinza); Outside_A1.png 504,360 48x48 (cáustica, em cinza); Outside_A1.png 600,360 48x48 (cáustica, em cinza)
+- `swell#`: Dungeon_A1.png 24,504 48x48 (onda, em cinza); Dungeon_A1.png 120,504 48x48 (onda, em cinza); Dungeon_A1.png 216,504 48x48 (onda, em cinza)
+- `battle`: assets/floor.png 192,672 48x48 (piso de batalha do jogo)
+- `rock_mound#`: Dark_Round_Cliffs001.png 768,816 48x48; Dark_Round_Cliffs001.png 816,816 48x48
+- `rock_spikes#`: Dark_Round_Cliffs001.png 864,816 48x48; Dark_Round_Cliffs001.png 912,816 48x48
+- `rock_spire#`: Dark_Round_Cliffs001.png 768,864 48x96; Dark_Round_Cliffs001.png 816,864 48x96; Dark_Round_Cliffs001.png 1008,888 48x72
+- `rock_needles`: Dark_Round_Cliffs001.png 864,864 48x96
+- `rock_gravel`: Dark_Round_Cliffs001.png 912,864 48x48
+- `rock_pile`: Dark_Round_Cliffs001.png 912,912 48x48
+- `rock_heap`: Dark_Round_Cliffs001.png 960,720 96x96
+- `bones`: caverna B.png 288,480 48x48
+- `crack`: Dungeon_A2.png 672,48 96x96
+- `boulder#`: caverna B.png 288,48 48x48 — cor da rocha escura; caverna B.png 336,48 48x48 — cor da rocha escura; caverna B.png 384,48 48x48 — cor da rocha escura
+- `cry_{cor}`: Dungeon_B.png 240,336 48x48 — matiz da cor
+- `crytall_{cor}`: Dungeon_B.png 240,384 48x96 — matiz da cor
+- `crybig_{cor}`: caverna B.png 288,528 96x96 — matiz da cor
+- `cryb_{cor}`: caverna B.png 336,480 48x48 — matiz da cor
+- `cryc_{cor}`: lava B.png 480,528 48x48 — matiz da cor
+- `crate_ore`: Dungeon_B.png 576,528 48x48
+- `crate_iron`: Dungeon_B.png 624,528 48x48
+- `crate_broken`: Dungeon_B.png 672,528 48x48
+- `crate`: Dungeon_B.png 576,624 48x48
+- `crate_open`: Dungeon_B.png 624,624 48x48
+- `barrel`: Dungeon_B.png 672,624 48x48
+- `barrel_broken`: Dungeon_B.png 720,624 48x48
+- `ore`: Dungeon_B.png 384,528 48x48
+- `iron`: Dungeon_B.png 432,528 48x48
+- `ore_big`: Dungeon_B.png 384,432 96x96
+- `iron_big`: Dungeon_B.png 480,432 96x96
+- `shovel`: Dungeon_B.png 384,624 48x48
+- `pick`: Dungeon_B.png 432,624 48x48
+- `rope_coil`: Dungeon_B.png 480,624 48x48
+- `log`: Dungeon_B.png 144,624 48x48
+- `planks`: Dungeon_B.png 240,624 48x48
+- `crates`: volcanic_01_tilesheet_v2.png 144,388 64x46 (já em 32)
+- `lantern`: TileD-Dungeons.png 192,528 48x48 — metal recolorido
+- `lantern_off`: TileD-Dungeons.png 144,528 48x48 — metal recolorido
+- `rail_h`: Dungeon_C.png 96,624 48x48
+- `rail_h_w`: Dungeon_C.png 48,624 48x48
+- `rail_h_e`: Dungeon_C.png 144,624 48x48
+- `rail_v`: Dungeon_C.png 0,672 48x48
+- `rail_v_n`: Dungeon_C.png 0,624 48x48
+- `rail_v_s`: Dungeon_C.png 0,720 48x48
+- `rail_h_be`: Dungeon_C.png 192,624 48x48
+- `rail_h_bw`: Dungeon_C.png 240,624 48x48
+- `rail_v_bn`: Dungeon_C.png 288,624 48x48
+- `rail_v_bs`: Dungeon_C.png 336,624 48x48
+- `sleeper_h`: Dungeon_C.png 48,672 48x48
+- `sleeper_v`: Dungeon_C.png 48,720 48x48
+- `board_h`: Dungeon_B.png 34,681 76x18
+- `board_v`: Dungeon_B.png 34,681 76x18 (deitada)
+- `post_v`: Dungeon_B.png 0,672 20x96
+- `beam_h`: Dungeon_B.png 0,672 125x28
+- `splint#`: Dungeon_B.png 258,676 44x20; Dungeon_B.png 326,676 40x20
+- `stake#`: purple_caves_01_tilesheet_v2.png 10,270 7x31 (já em 32; madeira recolorida); purple_caves_01_tilesheet_v2.png 10,307 7x26 (já em 32; madeira recolorida)
+- `stub`: Dungeon_C.png 144,306 48x30
+- `pillar`: Dungeon_C.png 144,0 48x126
+- `peb_#`: Dark_Round_Cliffs001.png 768,768 48x48 — pedra solta, em cinza (e mais 4 recortes vizinhos)
+- `shard_{cor}_#`: Dungeon_B.png 240,288 48x48 — matiz da cor — pedra solta
+- `collapse`: caverna B.png 240,48 48x64
+
+# Sons (laboratório da 15M.2B)
+
+Biblioteca: `Documents\Resources\bgs`. Cópias idênticas aos originais, em `sons/`.
+
+- `Drips.ogg`: gotas, ambiente geral
+- `River.ogg`: água próxima
+- `Wind.ogg`: grandes abismos
+- `Darkness.ogg`: regiões profundas

@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Blue Moon — Cavernas, laboratório de arte</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17151c;color:#eee6da;font:15px/1.4 system-ui,"Segoe UI",Arial,sans-serif}
+header{background:#221f29;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}h1{font-size:18px;margin:0;width:100%}label{display:grid;gap:2px}
+input,select,button{font:inherit;color:inherit;background:#322d3b;border:1px solid #544c61;border-radius:5px;padding:5px 8px}input[type=number]{width:90px}button{cursor:pointer}button:hover{background:#443d50}:focus-visible{outline:2px solid #fff;outline-offset:1px}
+main{padding:14px 16px}#aviso{min-height:1.4em;margin:0 0 10px;color:#f2c14e}#palco{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}figure{margin:0;min-width:0}figcaption{margin-bottom:5px}canvas{display:block;max-width:100%}a{color:#f2c14e}
+</style></head><body>
+<header id="controles" aria-label="Controles"></header><main><p id="aviso" role="status"></p><div id="palco"></div></main>
+<!-- The planner of the game, script by script as its Worker loads it, with the adapter of the laboratory before. The game loads none of the last ones. -->
+<script src="model/AdventurePlanningWorkerDependencies.js?bmRecovery=1"></script><script src="labs/cavernas/plan.js?v=5"></script>
+<script>BMCavernasPlan.install();for(const s of [...BMAdventurePlanningWorkerDependencies,...BMCavernasPlan.scripts])document.write(`<script src="${s}${s.startsWith('labs/')?'?v=4':''}"><\/script>`);</script>
+<script>const random=new SeedGenerator('worker-local','sfc32');</script>
+<script src="labs/cavernas/plan-result.js?v=4"></script><script src="labs/cavernas/atlas.js?v=1"></script><script src="labs/cavernas/art.js?v=3"></script>
+<script src="labs/cavernas/relief.js?v=4"></script><script src="labs/cavernas/props.js?v=4"></script><script src="labs/cavernas/finish.js?v=5"></script><script src="labs/cavernas/pixels.js?v=3"></script><script src="labs/cavernas/atlas-b2.js?v=3"></script><script src="labs/cavernas/art-b2.js?v=3"></script><script src="labs/cavernas/quinas.js?v=2"></script><script src="labs/cavernas/art-page.js?v=3"></script>
+</body></html>

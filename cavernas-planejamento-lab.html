@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Blue Moon — Cavernas, laboratório de planejamento</title>
+<style>
+*{box-sizing:border-box}html{overflow-y:scroll}body{margin:0;background:#17151c;color:#eee6da;font:15px/1.4 system-ui,"Segoe UI",Arial,sans-serif;display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+#controles{background:#221f29;padding:14px;overflow:auto;height:100vh;position:sticky;top:0}main{padding:14px 18px;min-width:0}h1{font-size:19px;margin:0 0 10px}h2{font-size:15px;margin:0 0 6px}.grupo{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #3a3542}label{display:grid;gap:2px;margin-bottom:8px}.linha,#mapas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.marca{grid-template-columns:auto 1fr;align-items:center;gap:8px;margin-bottom:5px}.marca input{width:auto}
+input,select,button{font:inherit;color:inherit;background:#322d3b;border:1px solid #544c61;border-radius:5px;padding:5px 8px;min-width:0;width:100%}button{width:auto;cursor:pointer}button:hover{background:#443d50}button[aria-pressed=true]{background:#d9a441;border-color:#d9a441;color:#17151c}:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#palco{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}figure{margin:0;min-width:0}figcaption{margin-bottom:4px;color:#c9bfae}canvas{display:block;max-width:100%}#legenda{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 14px}#legenda span{display:inline-flex;align-items:center;gap:6px}#legenda i{width:13px;height:13px;border:1px solid #000}#textos{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;font-weight:400;padding:3px 0;border-bottom:1px solid #322d3b;vertical-align:top}th{padding-right:12px;color:#c9bfae}td{overflow-wrap:anywhere}#aviso{min-height:1.4em;margin:0 0 6px;color:#f2c14e;overflow-wrap:anywhere}a{color:#f2c14e}[hidden]{display:none!important}
+@media(max-width:1000px){body{grid-template-columns:1fr}#controles{height:auto;position:static}}
+</style></head><body>
+<aside id="controles" aria-label="Controles"></aside>
+<main><h1>Cavernas no planejador da Aventura</h1><div id="mapas" role="group" aria-label="Mapas da fase"></div><p id="aviso" role="status"></p>
+<div id="palco"><figure id="lado"><figcaption id="nome-antes"></figcaption><canvas id="mapa-antes" role="img" aria-label="Mapa antes do planejador"></canvas></figure><figure><figcaption>Depois do planejador</figcaption><canvas id="mapa-depois" role="img" aria-label="Mapa planejado"></canvas></figure></div>
+<div id="legenda"></div><p><a id="jogar" target="_blank" rel="noopener">Jogar este mapa com os puzzles de verdade</a> <a id="jogar-fase" target="_blank" rel="noopener">Jogar a fase inteira, desde a entrada</a></p>
+<section id="camaras"></section><div id="textos"><section><h2>Este mapa</h2><div id="dados"></div></section><section><h2>A fase</h2><div id="fase"></div></section></div></main>
+<!-- The planner of the game, script by script as its Worker loads it, with the adapter of the laboratory before. The game loads none of the last ones. -->
+<script src="model/AdventurePlanningWorkerDependencies.js?bmRecovery=1"></script><script src="labs/cavernas/plan.js?v=5"></script>
+<script>BMCavernasPlan.install();for(const s of [...BMAdventurePlanningWorkerDependencies,...BMCavernasPlan.scripts])document.write(`<script src="${s}${s.startsWith('labs/')?'?v=4':''}"><\/script>`);</script>
+<script>const random=new SeedGenerator('worker-local','sfc32');</script>
+<script src="labs/cavernas/regions.js?v=9"></script><script src="labs/cavernas/paint.js?v=9"></script><script src="labs/cavernas/plan-result.js?v=4"></script><script src="labs/cavernas/plan-page.js?v=4"></script>
+</body></html>

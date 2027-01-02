@@ -182,5 +182,21 @@ const reserve={sheets:{castleB:'assets/Castelo B.png',castleExterior:'assets/cas
 
 /* Single place for density: weight of the plain compositions, share of ornaments on the walls, weight and quota of stairs. */
 const density={low:{plain:3.2,walls:.55,flights:.45,flightMax:1},medium:{plain:1,walls:1,flights:1,flightMax:2},high:{plain:.3,walls:1.4,flights:2,flightMax:3}};
-const themes=freeze({fortaleza}),phaseThemes=freeze(['fortaleza']);
-return Object.freeze({themes,phaseThemes,reserve:freeze(reserve),density:freeze(density),get:id=>Object.hasOwn(themes,id)?themes[id]:null,forPhase:i=>themes[phaseThemes[i]]??null});});
+// The theme of a phase is a decision of the campaign (AdventureCampaign.themeOf); FIRST is the one of whoever does not say.
+const themes=freeze({fortaleza}),FIRST='fortaleza';
+/* camp: the column of its gate sheet under the lanterns of the antechamber. Themes that dress only the fixed rooms of their phase: the maps of the caverns have a painter of their own. Same shape, without what no room uses. The cuts are
+ * already at the size of the map. approach, arena: other pieces for the same roles there; a role that is null is not placed. */
+const cut=(x,y,w,h,more)=>L('caverns',x,y,w,h,{scale:1.5,...more}),none={taxonomy:{root:{empty:1}},rules:[],elements:[]};
+const piece=(id,label,...layers)=>({id,parents:{piece:1},label,layers});
+const rooms=freeze({cavernas:{id:'cavernas',label:'Cavernas',title:'Cavernas',sheets:{caverns:{asset:'adventureCaverns',src:'assets/adventure-caverns.png?bmCavernArt=2'}},
+ compositions:{taxonomy:{root:{sober:1}},rules:[],kinds:{sober:{label:'Câmara'}}},flights:{taxonomy:{root:{level:1}},tiles:['level']},walls:none,
+ volumes:{taxonomy:{root:{empty:0,piece:1},piece:{}},rules:[],elements:[
+  piece('lamp-post','Poste com lanterna',cut(0,934,22,64)),
+  piece('load','Caixa de minério',cut(24,934,32,32)),
+  piece('spire','Pináculo de rocha',cut(58,934,32,64)),
+  piece('crystal-azul','Cristal azul',cut(962,512,30,63)),
+  piece('crystal-violeta','Cristal violeta',cut(30,768,30,63))]},
+ antechamber:{roles:{column:'lamp-post',sentinel:'load',torch:null,window:null},approach:{column:'spire',sentinel:'crystal-azul'},camp:1,
+  gate:{asset:'adventureGateCaverns',src:'assets/adventure-cavern-gate.png',w:96,h:96,from:0,scale:1,stages:[[0,0],[0,1],[0,2],[0,3]],sound:'door'}}}});
+const own=(o,id)=>Object.hasOwn(o,id)?o[id]:null,room=id=>own(rooms,id)??own(themes,id);
+return Object.freeze({themes,rooms,room,FIRST,reserve:freeze(reserve),density:freeze(density),get:id=>Object.hasOwn(themes,id)?themes[id]:null});});

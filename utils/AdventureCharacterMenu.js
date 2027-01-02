@@ -49,7 +49,7 @@
             const y=199+i*37, selected=!!d.step&&menu.row===i;
             ui.row(c,{x:379,y,w:411,h:34},selected);
             txt(c,d.label,389,y+19,15,colors.text,'left',selected);
-            txt(c,String(d.value).replace('.',',')+(d.percent?'%':''),726,y+19,17,d.value>menu.initialValues[d.id]?colors.green:colors.text,'right',true);
+            txt(c,equipment.number(d.value)+(d.percent?'%':''),726,y+19,17,d.value>menu.initialValues[d.id]?colors.green:equipment.tone(d.value),'right',true);
             if(d.step){rect(c,746,y+6,32,26,enabled?'#554634':'#2c2c35',enabled?'#ae8f61':'#45434b');txt(c,'+',762,y+19,19,enabled?colors.gold:colors.muted,'center',true);}
             else txt(c,'—',762,y+19,15,colors.muted,'center');
         });

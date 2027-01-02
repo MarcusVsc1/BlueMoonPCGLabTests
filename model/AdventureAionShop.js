@@ -1,7 +1,7 @@
 /* BM_AION_SHOP_V1 — what Aion sells in the Refuge: prices, the stock of each meeting and the purchase. The stock belongs to the partida
  * and to the phase that ended there: drawn once, on arrival, from its own stream, and never again. Nothing here touches his memory. */
 (function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(root,common?require('./AdventureEquipment'):root.BMAdventureEquipment,common?require('./AdventureBossCatalog'):root.BMAdventureBossCatalog);if(common)module.exports=api;else root.BMAdventureAionShop=api;})(globalThis,function(root,E,C){'use strict';
-const PRICES=Object.freeze({'hp-potion':10,'mana-potion':10,common:35,uncommon:60}),POTIONS=3,RARITIES=Object.freeze(['common','common','uncommon']);
+const PRICES=Object.freeze({'hp-potion':10,'mana-potion':10,common:35,uncommon:60,/* not for sale after F1 */rare:100}),POTIONS=3,RARITIES=Object.freeze(['common','common','uncommon']);
 /* An empty slot weighs a little more; the slots of a stock never repeat. First reference, not a rule of balance. */
 const WEIGHT=Object.freeze({empty:1.5,occupied:1});
 const runs=new WeakMap(); // partida -> Map(phase -> offers)

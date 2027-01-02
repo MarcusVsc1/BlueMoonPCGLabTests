@@ -2,7 +2,7 @@
  * Open during the same meeting as the shop, whose stock it never touches. Only what the catalog defines from +0 to +3 can be raised. */
 (function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(root,common?require('./AdventureEquipment'):root.BMAdventureEquipment,common?require('./AdventureAionShop'):root.BMAdventureAionShop);if(common)module.exports=api;else root.BMAdventureAionUpgrade=api;})(globalThis,function(root,E,Shop){'use strict';
 // By rarity: from +0, from +1, from +2.
-const PRICES=Object.freeze({common:Object.freeze([10,20,30]),uncommon:Object.freeze([20,40,60])});
+const PRICES=Object.freeze({common:Object.freeze([10,20,30]),uncommon:Object.freeze([20,40,60]),rare:Object.freeze([30,60,90])});
 const worn=(s,slot)=>E.snapshot(s).find(i=>i.slot===slot)??null;
 const listed=item=>!!PRICES[item.rarity]&&E.get(item.id,item.level)===item; // lava boots and other functional items have no levels
 /* The next level of what is worn in the slot, or null. */

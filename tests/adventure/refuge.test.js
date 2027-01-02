@@ -12,7 +12,7 @@ const boot=(extra='')=>{const c=load(3,12,false,`bmAdventurePlanning=sync&bmAdve
   key:(k,v)=>{b.input.comandos[k].valor=v;},step:(n=1,dt=DT)=>{for(let i=0;i<n;i++)s.passo(dt);},put:(x,y)=>{Object.assign(s.pc,{x,y,vx:0,vy:0});b.CS.sync(s.pc,s.map);},
   fade:()=>{for(let i=0;i<100&&b.M.transitionActive(s);i++)b.M.tickTransition(s,DT);assert(!b.M.transitionActive(s));},free:()=>{for(let i=0;i<200&&b.V.status(s).stage!=='free';i++)b.step();assert.equal(b.V.status(s).stage,'free');},
   keep:()=>plain([c.BMAdventureProgression.snapshot(s),c.BMAdventureMoney.balance(s),c.BMAdventureEquipment.snapshot(s).map(i=>i.id),c.BMAdventureSkills.snapshot(s),s.pc.vidas,s.pc.maxVidas,s.pc.mana,b.run().seed,items(s)]),
-  gate:()=>{b.M.stepPhase(s);const p=b.M.phaseStatus(s).portals[0];b.put(p.x,p.y);assert(b.M.stepPhase(s));b.fade();}};return b;};
+  gate:()=>{if(b.V.active(s)){assert(c.BMTestCrossRefuge(s));return b.fade();}b.M.stepPhase(s);const p=b.M.phaseStatus(s).portals[0];b.put(p.x,p.y);assert(b.M.stepPhase(s));b.fade();}};return b;};
 const items=s=>{const out=[];let n=s.inventory.consumables.head;for(let i=0;n&&i<s.inventory.consumables.size;i++,n=n.next)out.push([n.item.props?.consumableId,n.quantity]);return out;};
 // Entrada dirigida (?bmBoss=interlude), pela antessala real.
 const direct=(extra='')=>{const b=boot('&bmBoss=interlude'+extra);b.c.BMTestOpenGate(b.s);b.gate();assert.equal(b.run().mapIndex,-4);return b;};
@@ -38,7 +38,7 @@ section('fora do jogo procedural',()=>{const src=['model/AdventureRefuge.js','ut
  const b=direct(),{s,M,P}=b,st=M.phaseStatus(s);assert.equal(st.graph,null);assert.equal(P.graphDiscovery(s),null,'sem grafo');assert.equal(s.map.SIZE,16);assert.equal(b.run().phaseIndex,0);assert.equal(vm.runInContext('DungeonMapSystem',b.c).toggle(s),false,'sem mapa');
  b.gate();assert.equal(s.map.SIZE,32,'a resolução fica no Refúgio');});
 
-section('chegada',()=>{const b=direct(),{s,V}=b;assert.deepEqual([s.pc.x,s.pc.y,s.pc.direcao],[432,504,3]);assert.equal(V.status(s).lyra,0);assert.deepEqual(plain(V.status(s).portals),['passage']);assert.deepEqual([s.cameraX,s.cameraY],[2,0]);
+section('chegada',()=>{const b=direct(),{s,V}=b;assert.deepEqual([s.pc.x,s.pc.y,s.pc.direcao],[432,504,3]);assert.equal(V.status(s).lyra,0);assert.deepEqual(plain(V.status(s).portals),['cavernas'],'só o que existe depois da F1');assert.deepEqual([s.cameraX,s.cameraY],[2,0]);
  b.key('cima',1);b.step(20);assert.equal(s.pc.y,504,'parada enquanto surge');b.free();assert(V.status(s).clock<=1.05);assert.equal(V.status(s).lyra,1);b.step(5);assert(s.pc.y<504,'a direção já pressionada vale');b.key('cima',0);
  b.put(100,504);b.step();b.put(700,300);b.step();assert.deepEqual([s.cameraX,s.cameraY],[2,0],'câmera fixa');});
 
@@ -80,10 +80,15 @@ section('botão de ação',()=>{const b=direct(),{s,V,B}=b,talks=()=>V.status(s)
  // O botão que fechou não reabre enquanto não sobe.
  for(let i=0;i<60;i++){B.feed(s,DT,hold);s.passo(DT);}assert.equal(B.status(s).stage,'settle');assert.equal(talks(),1);B.feed(s,DT,none);b.key('espada',0);b.step(3);assert.equal(B.status(s).stage,'free');assert(!B.locked(s));press();assert.equal(talks(),2);assert.equal(b.music.length,start,'a música não recomeça');});
 
-section('portais',()=>{for(const i of [0,1]){const b=direct('&bmRefugePortals=2'),{s,M,V}=b,p=R.rooms[2].layout.portals[i];b.free();assert.deepEqual(plain(V.status(s).portals),['sample','sample']);
+section('portais',()=>{for(const i of [0,1]){const b=direct('&bmRefugePortals=2'),{s,c,M,V,B}=b,p=R.rooms[2].layout.portals[i];b.free();assert.deepEqual(plain(V.status(s).portals),['fortaleza','cavernas']);
   b.put(p.x,p.y+60);b.step(60);const far=V.status(s).glow[i];b.put(p.x,p.y+7);b.step(120);assert(V.status(s).glow[i]>far&&V.status(s).glow[1-i]<.05,'só o brilho');assert(!M.transitionActive(s),'aproximar-se não atravessa');
   b.key('espada',1);b.step(5);b.key('espada',0);assert(!M.transitionActive(s),'o botão não abre portal');b.put(p.x+40,p.y+7);b.key('cima',1);b.step(30);assert(!M.transitionActive(s),'a estrutura é sólida');b.key('cima',0);
-  b.put(p.x,p.y+20);b.key('baixo',1);b.step(20);b.key('baixo',0);assert(s.pc.y>p.y+40,'dá para voltar');b.put(p.x,p.y+20);b.key('cima',1);let n=0;while(!M.transitionActive(s)&&n++<60)b.step();assert(M.transitionActive(s));assert(s.pc.y<p.y-R.DEPTH&&s.pc.y>p.y-16);assert(b.t.volume>0&&b.t.src.endsWith('magical.ogg'));
+  b.put(p.x,p.y+20);b.key('baixo',1);b.step(20);b.key('baixo',0);assert(s.pc.y>p.y+40,'dá para voltar');b.put(p.x,p.y+20);b.key('cima',1);let n=0;while(!V.status(s).ask&&n++<60)b.step();
+  // 15M.3: dentro do arco ele pergunta; sem resposta ninguém passa, e recusar não gasta nem muda o destino.
+  const theme=['fortaleza','cavernas'][i],say=(...k)=>{b.B.feed(s,DT,{held:new Set(k),any:k.length>0,focused:true});b.step();},offer=plain(b.run().journey);assert.deepEqual(plain(V.status(s).ask),{theme,choice:0});assert(B.locked(s)&&B.modal(s));b.key('cima',0);
+  say('confirm');for(let k=0;k<40;k++)say('confirm');assert(V.status(s).ask&&!M.transitionActive(s),'o que já estava apertado não responde');say();say('right');assert.equal(V.status(s).ask.choice,1);say();say('confirm');say();assert.equal(V.status(s).ask,null);assert(!M.transitionActive(s));assert.deepEqual(plain(b.run().journey),offer,'recusar não muda nada');
+  for(let k=0;k<60;k++)say();assert.equal(V.status(s).ask,null,'só volta a perguntar depois de sair do arco');assert(!M.transitionActive(s));assert(!B.locked(s));b.put(p.x,p.y+60);say();b.put(p.x,p.y+20);b.key('cima',1);n=0;while(!V.status(s).ask&&n++<60)b.step();say();say('back');say();assert.equal(V.status(s).ask,null,'voltar também recusa');b.key('cima',0);
+  b.put(p.x,p.y+60);say();b.put(p.x,p.y+20);b.key('cima',1);n=0;while(!V.status(s).ask&&n++<60)b.step();say();say('confirm');say();n=0;while(!M.transitionActive(s)&&n++<10)say();assert(M.transitionActive(s),'atravessa depois do sim');assert.deepEqual(plain(b.run().journey.offers),[{phase:1,shown:['fortaleza','cavernas'],taken:theme}]);assert.equal(c.BMAdventureCampaign.themeOf(b.run(),1),theme);assert(s.pc.y<p.y-R.DEPTH&&s.pc.y>p.y-16);assert(b.t.volume>0&&b.t.src.endsWith('magical.ogg'));
   const run=b.run();for(let k=0;k<5;k++)assert.equal(M.stepPhase(s),false,'uma transição');b.fade();b.key('cima',0);assert.equal(b.run(),run);assert.deepEqual([run.phaseIndex,run.roomId],[1,'phase-preparation']);assert.equal(s.pc.direcao,3);}});
 
 section('consumíveis',()=>{const b=direct(),{s,c,V}=b,I=c.BMAdventureConsumables;b.free();for(const id of ['hp-potion','hp-potion','mana-potion'])s.inventory.add(I.createPickup(id,0,0));s.pc.vidas=20;s.pc.mana=5;b.step(1);

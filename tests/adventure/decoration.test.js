@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),root=path.resolve(__dirname,'../..');
 const {createLoader}=require('../core/game-loader'),load=createLoader(root,{preparation:'current'});
 const P=require('../../model/AdventureDecorationPlan'),C=require('../../model/AdventureDecorationCatalog');
-const theme=C.forPhase(0),K=P.prepare(theme),plain=o=>JSON.parse(JSON.stringify(o)),freeze=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
+const theme=C.get(C.FIRST),K=P.prepare(theme),plain=o=>JSON.parse(JSON.stringify(o)),freeze=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o);}return o;};
 const random=Math.random;
 function enter(seed,query=''){ // mesma sequência de Math.random em todas as variantes
  let n=1;Math.random=()=>(n=n*16807%2147483647)/2147483647;const c=load(seed,12,false,'bmAdventurePlanning=sync&bmAdventureIntro=0'+query);let published;const M=c.BMAdventurePhaseMaterialization;
@@ -14,7 +14,7 @@ const live=c=>plain({pc:[c.cena1.pc.x,c.cena1.pc.y,c.cena1.pc.vidas],sprites:['s
 { // O tema pertence à fase; o que não combina com a Fortaleza continua guardado, sem ser desenhado.
  const used=[...theme.volumes.elements,...theme.walls.elements].map(e=>e.id),kept=new Set(C.reserve.items.map(i=>i[0]));
  for(const id of ['ivy-hanging','vine','rubble-pile','moss-wide','panel-plain','crack-long'])assert(kept.has(id)&&!used.includes(id),id);
- assert(used.length>=15&&C.reserve.items.length>=50);assert.equal(C.forPhase(0).id,'fortaleza');assert.equal(C.forPhase(1),null);
+ assert(used.length>=15&&C.reserve.items.length>=50);assert.equal(C.FIRST,'fortaleza');assert.equal(C.get('ruinas'),null);
 }
 const seen={kinds:new Set(),floors:new Set(),walls:{low:0,medium:0,high:0},maps:0};
 try{for(const [seed,query] of [[4,'&bmAdventureTheme=fortaleza'],[7,''],[6,'&bmAdventureTheme=fortaleza'],[3,'&bmAdventureTheme=ruinas'],[2,'&bmAdventureTheme=cavernas'],[5,'&bmAdventureTheme=santuario']]){

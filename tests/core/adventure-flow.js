@@ -8,6 +8,16 @@ function openGate(s,limit=300){
  // A phase that cannot be prepared keeps the gate shut; its reason is what the caller expects to see.
  const error=globalThis.BMAdventureAntechamberRuntime?.status(s)?.error;if(error)throw Error(error);
 }
+// 15M.3: a portal of the Refuge lets Lyra through after a yes. What Aion says by himself is heard first. theme: the first portal without it.
+function crossRefuge(s,theme=null){
+ const M=BMAdventureMode,B=BMAdventureBossRuntime,V=BMAdventureRefugeRuntime,none={held:new Set(),any:false,focused:true},yes={held:new Set(['confirm']),any:true,focused:true},back={held:new Set(['back']),any:true,focused:true};
+ const wait=(f,m,each)=>{for(let i=0;i<6000&&!f();i++){each?.(i);B.step(s,1/60);}if(!f())throw Error('Refugio: '+m);};
+ wait(()=>V.status(s).stage==='free'&&B.status(s).stage==='free','chegada',i=>{if(B.modal(s))B.feed(s,1/60,[none,back,none,yes][i%4]);});
+ const i=theme===null?0:[...V.status(s).portals].indexOf(theme),p=M.phaseStatus(s).portals[i];if(!p||p.open)throw Error('Refugio: portal '+theme);
+ M.stepPhase(s);s.pc.x=p.x;s.pc.y=p.y;CollisionSystem.sync(s.pc,s.map);if(M.stepPhase(s))throw Error('Refugio: passagem sem resposta');
+ wait(()=>V.status(s).ask,'pergunta');B.feed(s,1/60,none);B.feed(s,1/60,yes);wait(()=>B.status(s).stage==='free','resposta',()=>B.feed(s,1/60,none));
+ return M.stepPhase(s);
+}
 // 15J: the last stair leads to the rooms of the boss. Crosses them by their own passages and defeat sequence, without playing
 // the fight. `atInterlude` runs after the rewards, right before the phase changes. Does nothing outside those rooms.
 function crossBoss(s,atInterlude){
@@ -20,11 +30,14 @@ function crossBoss(s,atInterlude){
    s.pc.y-=64;CollisionSystem.sync(s.pc,s.map);wait(()=>B.status(s).stage==='combat','combate');ck(!M.phaseStatus(s).portals[0].open,'saida fechada');
    ck(B.tools.kill(s),'derrota');wait(()=>M.phaseStatus(s).portals[0].open,'saida livre');ck(!s.spritesE.length&&!s.spritesTE.length,'residuo hostil');
   }
-  if(role==='interlude')atInterlude?.();
+  if(role==='interlude'){atInterlude?.();ck(BMTestCrossRefuge(s),'portal');for(let i=0;i<100&&M.transitionActive(s);i++)M.tickTransition(s,1/60);ck(!M.transitionActive(s),'fade');continue;}
   M.stepPhase(s);const p=M.phaseStatus(s).portals[0];s.pc.x=p.x;s.pc.y=p.y;CollisionSystem.sync(s.pc,s.map);
   ck(M.stepPhase(s),'passagem '+role);
   // The gate of the arena shows the results of the phase first; one confirmation goes on.
-  if(role==='arena'){const R=BMAdventurePhaseResults;ck(R.active()&&!M.transitionActive(s),'resultados');R.latch('confirm');ck(B.resultsStep(s,1/60,{focused:true}),'sair dos resultados');ck(M.stepPhase(s),'interludio');}
+  if(role==='arena'){const R=BMAdventurePhaseResults;ck(R.active()&&!M.transitionActive(s),'resultados');R.latch('confirm');
+   // 15M.3: after the last phase that exists comes the summary of the partida, and there is nowhere to go from it.
+   if(BMAdventureCampaign.last(run)){ck(B.resultsStep(s,1/60,{focused:true})===false&&R.snapshot().title==='FIM DO CONTEÚDO DISPONÍVEL','encerramento');R.latch('confirm');let end=false;for(let i=0;i<90&&!end;i++)end=B.resultsStep(s,1/60,{focused:true});ck(end==='end'&&!R.active(),'sair do encerramento');return 'end';}
+   ck(B.resultsStep(s,1/60,{focused:true}),'sair dos resultados');ck(M.stepPhase(s),'interludio');}
  for(let i=0;i<100&&M.transitionActive(s);i++)M.tickTransition(s,1/60);ck(!M.transitionActive(s),'fade');
  }
 }
@@ -76,4 +89,4 @@ function without(context,ids){
  require('node:vm').runInContext(`{const S=BMAdventurePuzzleFamilySelector,out=${JSON.stringify(ids)};globalThis.BMAdventurePuzzleFamilySelector=Object.freeze({...S,level:()=>1,select:o=>S.select({...o,families:o.families.filter(f=>!out.includes(f.id))})});}`,context);
  return context;
 }
-module.exports={crossBoss,openGate,enterDungeon,claimPuzzleSkill,pinPreBarrierFamilies,pinPreProjectileFamilies};
+module.exports={crossBoss,crossRefuge,openGate,enterDungeon,claimPuzzleSkill,pinPreBarrierFamilies,pinPreProjectileFamilies};

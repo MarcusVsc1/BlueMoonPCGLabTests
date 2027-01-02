@@ -58,7 +58,7 @@
 - CA unitária: `maze-runtime.test.js --reward-fog` e `functional-selection.test.js --saturation`. Sonda do plano local da seed 113, Santuário, dificuldade 5, orçamento tático: alavanca obrigatória no mapa 2, chave obrigatória no mapa 5 e poção de HP no labirinto de canto do mapa 6. P: validação manual.
 
 ## Garantia mínima de ofertas 14F.4G — 23/12/2026
-- DD: `skillBudgets`/`skillPolicy` passam a aceitar `minimum` por fase; somente F1 tem mínimo 1, F2–F6 ficam sem mínimo. Probabilidade-base de 50%, limite acumulado, prioridade dos vínculos funcionais, adiamento/ignorância da oferta, histórico e compensação permanecem.
+- DD: `skillBudgets`/`skillPolicy` passam a aceitar `minimum` por fase; somente F1 tem mínimo 1, F2–F6 ficam sem mínimo (**F2 revista na 15M.3.1: mínimo 1**). Probabilidade-base de 50%, limite acumulado, prioridade dos vínculos funcionais, adiamento/ignorância da oferta, histórico e compensação permanecem.
 - DD: depois do sorteio natural de `selectPuzzleSkills`, `applySkillMinimum` garante o mínimo usando somente puzzles elegíveis já existentes sem vínculo funcional, em ordem determinística por seed/id e respeitando `remainingOffers`. O mínimo prevalece sobre a reserva de diversidade quando a configuração exige mais ofertas do que a reserva permitiria.
 - DD: sem elegível suficiente, o déficit fica registrado em `snapshot().skillDeficits` (e na política publicada da fase), sem criar oportunidade fictícia no ledger, puzzles adicionais ou alterar vínculos obrigatórios.
 - CA unitária: `reward-history.test.js --skill-minimum`, `--skill-budget`, `--puzzle-skills`, `--material`, `functional-selection.test.js` e `--puzzle-skills`. Sonda da seed 6, Santuário, dificuldade 5, tático, planejamento sync: sorteio natural de F1 vazio; garantia seleciona o Sokoban do mapa 3, mantendo o espinho do mapa 4 com poção de Mana. P: validação manual.
@@ -68,7 +68,7 @@
 - CA focalizada: seed 1076, Santuário D1, recusou o Sokoban saturado pela proposta de alavanca e um fallback sem vaga material. O fallback certificado aceito usa chave obrigatória fora do puzzle e habilidade nos espinhos (`mapId=1`). A seed 113 preservou os dois vínculos obrigatórios e a habilidade no labirinto. `functional-selection.test.js --skill-minimum-structural` e `--saturation`, `reward-history.test.js --skill-minimum` e `--skill-budget`; pacotes e histórico equivalentes sync/Worker em thread Node nas duas seeds. Sem nova campanha de 100 seeds.
 
 ## Encerramento 14F — 23/12/2026
-- DD vigente: um plano publicado deve atingir o mínimo configurado de ofertas de habilidade daquela fase (F1=1; F2–F6 sem mínimo). Seleção, fallback e validação rejeitam planos abaixo do mínimo; a publicação com déficit da 14F.4G foi superada. Oferta planejada não é aquisição obrigatória.
+- DD vigente: um plano publicado deve atingir o mínimo configurado de ofertas de habilidade daquela fase (F1=1; F2=1 desde a 15M.3.1; F3–F6 sem mínimo). Seleção, fallback e validação rejeitam planos abaixo do mínimo; a publicação com déficit da 14F.4G foi superada. Oferta planejada não é aquisição obrigatória.
 - CA final 14F.5R2: 100/100 planos naturais de F1 publicados com oferta (57 pelo sorteio; 43 pela garantia), zero violações, determinismo 10/10 e equivalência sync/Worker 5/5 em Node. Registros em `C:\sokoban\BlueMoon_Aventura_14F5R2_relatorio.md`. Certificação de planejamento e publicação; não equivale à validação manual.
 
 ## Disponibilidade da bota antilava — 15E.1.2 (24/12/2026)
@@ -76,3 +76,36 @@
 - DD: bota atribuída segue só as regras da origem (montagem, resolução do puzzle, baú ou livre). Sem novas origens e sem lista de exceções por puzzle.
 - Implementação: removido o filtro "lava vista" de `AdventureLavaRuntime.offers`; substitui a exceção de espinhos da 15E.1.1. Distribuição, proximidade no planejamento, mapas e dependências inalterados.
 - CA: `boots-availability.test.js`. P: validação manual.
+
+## Equipamento mínimo e recuperação da geração (15M.1D.3, 01/01/2027)
+- DD (usuário): toda fase da Aventura oferece ao menos um equipamento, em qualquer tema e tamanho; obter é opcional; sem máximo novo e sem exigir arena. Poções não têm mínimo, pois também se compram.
+- Implementação: `AdventureRewardRuntime.prepare`, na publicação; o plano da fase não muda. Conta puzzle, arena, lava e botas antilava. Só com zero, um tesouro de sala opcional vira equipamento em baú cinza: primeiro entre os de ouro, senão um coração. Sorteio, raridade e espaço são os de `planEquipment`.
+- Sem nenhum tesouro na fase (nunca visto nas 480): baú cinza próprio em `secondarySpot`, com piso livre em volta, a 4 células ou mais dos portais, longe de inimigos, puzzles e obstáculos; a entrada é o último recurso.
+- Limite: só a F1 tem entrada em `equipmentBudgets`; a próxima fase planejada precisa da sua.
+- 240 fases por tema, antes → depois: Cavernas 29 sem equipamento → 0 (equipamentos 235 → 264, ouro 224 → 205, corações 424 → 414); Fortaleza 11 → 0 (255 → 266, 244 → 238, 407 → 402). Habilidades, poções, chaves e mecanismos iguais.
+- Recuperação: `AdventurePlanningRecovery`, em volta de `AdventurePhasePuzzles.planPhase`, para qualquer tema. Até 4 tentativas; a primeira é a seed do jogador, intocada; as outras refazem a fase inteira com `seed:retry:n` e as mesmas regras. Só repete recusa declarada (`planRefusal`, em `AdventureObstacleJointPlan`); erro de programação aparece na hora.
+- O pacote recuperado leva em `seed` a seed derivada, da qual tudo se refaz, e em `recovery` a seed do jogador, a tentativa e as causas (`planningStatus().recovery`). Partida, chefe, loja e saques seguem com a seed do jogador.
+- Esgotadas as tentativas: portão da antessala fechado com aviso, sem replanejar a cada toque.
+- Seed 278 em A (15M.1D): a geometria sorteada não deu lugar a nenhuma das nove famílias, e a fase ficou sem puzzle para a habilidade mínima. Refazer só os puzzles não resolve. Recupera na 2ª tentativa, pelo Worker. Recusas nas 480 fases de referência: 0.
+- CA: `tests/adventure/phase-guarantees.test.js`.
+
+## Distribuição da F2 e das próximas fases (15M.3, DD do usuário, 01/01/2027)
+- F2 (no jogo): mínimo de um equipamento, 40% de chance de mais um no orçamento, 45/45/10 comum/incomum/raro, +0, sorteio uniforme no mesmo slot e raridade. Baú do chefe 30/60/10. Poções sem mínimo.
+- Planejado, não implementado (comum/incomum/raro/épico/lendário): F3 25/55/20; F4 10/50/35/5; F5 0/40/45/15; F6 0/25/50/25; F7 0/10/50/35/5; F8 0/0/50/40/10; F9 0/0/25/55/20.
+- Raros: compra 100 e melhorias 30/60/90 já têm preço, mas a loja após F1 só vende comuns e incomuns.
+- Pesos de nível dos puzzles por fase: ver 01. A F2 usa 40/60; o N2 sem lugar certificado é refeito como N1 (64 fases: 80 N1, 137 N2).
+- O número de puzzles e o segundo equipamento da F2: ver a 15M.3.1, logo abaixo. O peso da lava ambiente segue próprio da F1.
+- Corrigido: a lava espacial escolhida pelo planejamento conjunto era tomada pela ambiental na conferência (`AdventurePlanningProtocol`), e a fase era recusada para sempre. A linha é anterior à 15M.3 e vale também para a F1, onde não foi reproduzida. F2 seed 110.
+- Botas antilava: seguem com Lyra; o planejamento não olha o que ela veste. O caminho obrigatório é certificado sem botas, então trocá-las na F2 nunca o fecha. Corrigido: a marca de "já pego" valia para a partida inteira e escondia as botas da F2 de quem pegou as da F1; agora é por fase. CA: `phase-lava.test.js` (seed 104).
+
+## Puzzles progressivos, habilidade mínima, segundo equipamento e drops sobre buracos — 15M.3.1 (01/01/2027, sem avaliação manual)
+- DD (usuário): `mínimo(F) = ceil(mínimo(F1) × menos mapas(F) / menos mapas(F1))`, mesma convenção em todas as fases; F1 igual; não completar só com passagens; não criar salas nem enfraquecer certificação.
+- Implementação: `AdventureCampaign.puzzleGoal(fase, dificuldade, mapas)`. Conta o total da fase, passagens e cantos. F1: 3 (D1–2) ou 4 (D3–5) em 5 a 7 mapas. F2 tem 7 a 9: 5/5/6 e 5/6/7, com mais um a cada dois mapas além do mínimo. O teto é mapas − 2: a entrada e a saída nunca recebem puzzle, regra antiga de todas as famílias.
+- O núcleo certificado com os obstáculos segue em 2 ou 3. Os demais entram em `morePuzzles`, só de canto (com recompensa), depois da arena e da lava ambiente, que assim não perdem mapa. O protocolo desfaz e confere um a um.
+- Escolha de implementação, não pedida pelo usuário: a vaga tenta primeiro famílias ainda ausentes e só repete uma, noutro mapa, quando nenhuma cabe. Se nada couber, a fase é publicada com menos, sem nova tentativa de planejamento.
+- DD (usuário): habilidades F1 meta 1, limite 2, mínimo 1; F2 meta acumulada 3, limite acumulado 4, mínimo próprio 1. O mínimo é de oferta. O limite desconta aquisições, como antes.
+- DD (usuário): equipamento adicional da F2, quando sorteado, usa fonte elegível, puzzle opcional, tesouro de ouro e por fim coração ou Mana; nunca um baú próprio (`convert` em `equipmentBudgets`). O baú próprio continua só para o mínimo. As botas antilava continuam contando no orçamento da fase (15M.1D.3).
+- CA, 80 seeds da F2, antes → depois: puzzles 3,48 → 4,70 (mín. 2 → 3); com recompensa 3,09 → 4,31; habilidades da F2 0,96 → 1,73 (fases sem nenhuma 16 → 0); acumuladas 2,19 → 2,95; orçamento de dois equipamentos atendido em 23 → 27 de 27 sorteados, contando as botas antilava (dois convencionais: 14 → 18); poções 1,04 → 1,56; ouro em puzzle 0,24 → 0,35; corações 2,50 → 2,39; raros 6 → 6; arenas 18 → 19; lava 25 → 25; recuperações 0 → 0.
+- A referência 3/4 da F1 é a nominal; na prática ela tem 3,01 em média (80 seeds, 1 a 4).
+- P: o mínimo é buscado, não garantido: 32 das 80 fases ficam abaixo de 5 puzzles por falta de mapa (chave e porta reservam até três) ou de geometria.
+- DD (usuário): no Aventura, drop coletável não impede a alavanca; o que fica sobre um buraco novo vai para a célula segura mais próxima. Lyra, inimigos, objetos e baús ainda fechados continuam impedindo. `AdventureLeverRuntime.rehome`: mesmo objeto; busca a partir do drop, de preferência onde Lyra alcança; moedas podem dividir célula. CA: `lever-drops.test.js`.

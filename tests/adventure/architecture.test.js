@@ -36,7 +36,7 @@ assert.equal(A.classify(parse(['#####','#...#','#.#.#','#...#','#####'])).fronts
 {
     const canvases=[];const make=()=>{const c={width:0,height:0,ops:[]};const g={canvas:c,globalAlpha:1};
         for(const k of ['save','restore','beginPath','rect','clip','fillRect','drawImage'])g[k]=(...a)=>c.ops.push([k,...a]);c.getContext=()=>g;canvases.push(c);return c;};
-    const box={BMAdventureArchitecture:A,document:{createElement:make},console};box.globalThis=box;vm.createContext(box);
+    const box={BMAdventureArchitecture:A,BMAdventureCampaign:require('../../model/AdventureCampaign'),document:{createElement:make},console};box.globalThis=box;vm.createContext(box);
     vm.runInContext(fs.readFileSync(path.join(root,'utils/AdventureArchitectureRuntime.js'),'utf8'),box);const R=box.BMAdventureArchitectureRuntime;
     const m=parse(['##########','#........#','#...##...#','#........#','#........#','##########']);
     const map={COLUMNS:10,LINES:6,SIZE:32,cells:m[0].map((_,x)=>m.map(row=>({tipo:row[x]})))},img={complete:true,naturalWidth:768};
@@ -53,7 +53,7 @@ assert.equal(A.classify(parse(['#####','#...#','#.#.#','#...#','#####'])).fronts
     assert.equal(R.margin(s),64);
     for(const [k,v] of [['mapIndex',-1],['phaseIndex',1],['stageIndex',0]]){const old=run[k];run[k]=v;assert.equal(R.margin(s),0,k);assert.equal(R.begin(map,ctx,s),null,k);run[k]=old;}
     s._bmMode='dungeon';assert.equal(R.begin(map,ctx,s),null,'Traditional keeps the native terrain');assert.equal(R.margin(s),0);
-    assert.equal(JSON.stringify(R.phaseThemes),'["fortaleza"]');assert(!/ruinas|santuario|caverna/.test(fs.readFileSync(path.join(root,'utils/AdventureArchitectureRuntime.js'),'utf8')),'no identity decides materials');
+    assert(R.themes.fortaleza);assert(!/ruinas|santuario|caverna/.test(fs.readFileSync(path.join(root,'utils/AdventureArchitectureRuntime.js'),'utf8')),'no identity decides materials');
 }
 
 // Whole phases: reserve inside the plan, sync/Worker equality, protocol, portals and content on open floor.

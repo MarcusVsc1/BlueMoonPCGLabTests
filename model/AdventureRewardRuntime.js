@@ -38,7 +38,7 @@ globalThis.BMAdventureRewardRuntime = (() => {
         return Object.freeze({type, category:type === 'heart' ? 'recovery' : 'consumable',
              quantity:type === 'heart' ? 1 : quantity});
     }
-    // 15E.4A plans the F1 equipment; 15E.4B delivers it as the puzzle's only material reward.
+    // 15E.4A plans the equipment; 15E.4B delivers it as the puzzle's only material reward.
     // sources: corner puzzles whose reward is neither a skill nor a functional binding.
     // functional: slots of the equipment the phase already offers, which shares the budget.
     function planEquipment(seed, phase, sources, functional = [], cornerPuzzles = sources.length) {
@@ -55,7 +55,7 @@ globalThis.BMAdventureRewardRuntime = (() => {
                 while (i < weights.length-1 && pick >= weights[i]) pick -= weights[i++];
                 const slot = E.slots[i];
                 offered[slot]++;
-                const rarity = draw(source.id+':rarity') < budget.uncommonChance ? 'uncommon' : 'common';
+                const rarity = Selection.rarityOf(budget.rarity,draw(source.id+':rarity'));
                 const pool = Object.keys(E.catalog).map(id => E.get(id)).filter(item => item.slot === slot && item.rarity === rarity && item.id !== 'sword-iron'); // the initial sword is never offered
                 const item = pool[Math.floor(draw(source.id+':item')*pool.length)];
                 return Object.freeze({source:source.id, map:source.mapId, family:source.family,
@@ -80,9 +80,31 @@ globalThis.BMAdventureRewardRuntime = (() => {
     }
     function mapKey(map, key) { return JSON.stringify([map, key]); }
     function encounterSource(p) { return `encounter:${p.x},${p.y}:${p.kind}`; }
+    // A phase with no optional-room reward at all still gets its gray chest: the farthest cell from the portals, with free
+    // floor all around so that the chest never closes a way, away from enemies and puzzles and never in a room with an
+    // obstacle or the arena. A free optional room comes first, then a main one, then one with a puzzle; the entry is the last.
+    function secondarySpot(pkg) {
+        const used = BMAdventurePhaseTopology.obstacleMaps(pkg);
+        used.add(pkg.arena?.mapId);
+        const puzzles = id => pkg.puzzleIndex.all.filter(e => e.mapId === id).map(e => e.plan.rect);
+        const rank = id => id === pkg.graph.entry ? 3 : puzzles(id).length ? 2 : Number(pkg.graph.nodes.find(n => n.id === id).role !== 'optional');
+        for (const map of pkg.mapIds.filter(id => !used.has(id)).sort((a,b) => rank(a)-rank(b) || a-b)) {
+            const m = pkg.permanentMatrix(map), {descriptor,encounter} = pkg.record(map);
+            const far = BMAdventureInfluence.distance(m,descriptor.portals), enemies = encounter?.enemies ?? [], rects = puzzles(map);
+            let best = null;
+            for (let y = 1; y < m.length-1; y++) for (let x = 1; x < m[0].length-1; x++) {
+                if ([-1,0,1].some(b => [-1,0,1].some(a => m[y+b][x+a] !== 0)) || !(far[y][x] >= 4) ||
+                    enemies.some(e => Math.abs(e.x-x)+Math.abs(e.y-y) < 3) ||
+                    rects.some(r => x >= r.x-2 && x < r.x+r.w+2 && y >= r.y-2 && y < r.y+r.h+2)) continue;
+                if (!best || far[y][x] > best.far) best = {x,y,far:far[y][x]};
+            }
+            if (best) return {map, x:best.x, y:best.y, kind:'heart'};
+        }
+        return null;
+    }
     function prepare(s, pkg, production, quantities = potionQuantity, budgets = skillBudgets) {
         if (!active(s) || !BMAdventurePhaseMaterialization.isPrepared(pkg) ||
-            pkg.phaseId !== s._bmAdventure.phaseIndex || pkg.seed !== s._bmAdventure.seed) {
+            pkg.phaseId !== s._bmAdventure.phaseIndex || BMAdventurePlanningRecovery.playerSeed(pkg) !== BMAdventureCampaign.planningSeed(s._bmAdventure)) {
             throw Error('Plano de recompensas não validado para a fase atual');
         }
         const run = s._bmAdventure, h = state(s), phase = pkg.phaseId;
@@ -178,14 +200,40 @@ globalThis.BMAdventureRewardRuntime = (() => {
                 target(map,id,'mechanism','lava-drain',{kind:'lever',targetId:id,targetMap:map});
             }
         }
-        for (const map of pkg.mapIds) for (const reward of pkg.record(map).encounter?.rewards ?? []) {
-            const money = treasureValue(pkg.seed,phase,map,reward);
-            add(map,encounterSource(reward),money ? 'money' : 'recovery',money ? 'money' : reward.kind);
+        const treasures = pkg.mapIds.flatMap(map => (pkg.record(map).encounter?.rewards ?? []).map(reward =>
+            ({map, reward, id:`${map}:${encounterSource(reward)}`, money:treasureValue(pkg.seed,phase,map,reward) > 0})));
+        // 15M.1D.3: every phase offers at least one equipment. When nothing above does, an optional-room treasure becomes
+        // it: a monetary gray chest if there is one, a heart otherwise.
+        const converted = [];
+        const convert = (sources,offered) => {
+            const offer = planEquipment(pkg.seed,phase,sources.map(t => ({id:t.id, mapId:t.map})),offered)?.offers[0];
+            if (offer) converted.push({...sources.find(t => t.id === offer.source), itemId:offer.itemId, slot:offer.slot});
+        };
+        if (!functional.length && !equipment?.offers.length && !pkg.arena?.directed) {
+            if (!treasures.length) {
+                const spot = secondarySpot(pkg);
+                if (spot) treasures.push({map:spot.map, reward:spot, id:`${spot.map}:${encounterSource(spot)}`, money:true, added:true});
+            }
+            const paid = treasures.filter(t => t.money);
+            convert(paid.length ? paid : treasures,[]);
+        }
+        // 15M.3.1: the additional one that was drawn and found no puzzle: a monetary treasure first, then a heart. Never a chest of its own.
+        const offered = [...functional,...(equipment?.offers ?? []).map(o => o.slot),...converted.map(t => t.slot)];
+        if (equipmentBudgets[phase]?.convert && offered.length && offered.length < equipment.target) {
+            const left = treasures.filter(t => !t.added && !converted.some(c => c.id === t.id)), paid = left.filter(t => t.money);
+            if (left.length) convert(paid.length ? paid : left,offered);
+        }
+        for (const t of treasures) {
+            const gear = converted.find(c => c.id === t.id);
+            if (gear) {
+                const key = add(t.map,encounterSource(t.reward),'equipment',gear.itemId,{quantity:1});
+                gear.material = materialGroup({type:gear.itemId, category:'equipment', quantity:1},key);
+            } else add(t.map,encounterSource(t.reward),t.money ? 'money' : 'recovery',t.money ? 'money' : t.reward.kind);
         }
         const commit = h.ledger.prepare(rows, true);
         return () => {
             if (s._bmAdventure !== run || run.phaseIndex !== phase || !commit()) return;
-            h.phases.set(phase,{puzzleKeys, puzzleMaterials, targets, skillPolicy:policy, equipment, lavaCells});
+            h.phases.set(phase,{puzzleKeys, puzzleMaterials, targets, skillPolicy:policy, equipment, lavaCells, converted, seed:pkg.seed});
         };
     }
 
@@ -288,8 +336,18 @@ globalThis.BMAdventureRewardRuntime = (() => {
     }
     function treasure(s,p) {
         const c = context(s);
-        return c ? treasureValue(s._bmAdventure.seed,c.phase,c.map,p) : 0;
+        return c ? treasureValue(c.plan?.seed ?? s._bmAdventure.seed,c.phase,c.map,p) : 0;
     }
+    const convertedHere = s => { const c = context(s); return c?.plan?.converted.filter(g => g.map === c.map) ?? []; };
+    // The optional-room treasure that carries an equipment of the phase, ready for its gray chest.
+    function treasureEquipment(s,p) {
+        const g = convertedHere(s).find(g => g.reward.x === p.x && g.reward.y === p.y);
+        if (!g) return null;
+        const item = equipmentItem(g.itemId,`treasure-equipment:${g.material.key}`,p.x,p.y);
+        pickups.set(item,{run:s._bmAdventure,map:s.map,phase:s._bmAdventure.phaseIndex,key:g.material.key,material:g.material});
+        return item;
+    }
+    const addedTreasure = s => convertedHere(s).filter(g => g.added).map(g => g.reward);
     function tagEncounter(s,item,p) {
         const money = item.props?.moneyValue;
         runtimePickup(s,item,encounterSource(p),money ? 'money' : 'recovery',money ? 'money' : p.kind);
@@ -381,7 +439,7 @@ globalThis.BMAdventureRewardRuntime = (() => {
         return Object.freeze({...base,skillDeficits:noSkillDeficits});
     }
     const equipmentPlan = s => context(s)?.plan?.equipment ?? null;
-    return Object.freeze({planEquipment, equipmentPlan, equipmentBudgets, prepare, snapshot, selectMaterial, selectPuzzleSkills, applySkillMinimum, skillPolicy, skillBudgets, potionQuantity, createPuzzleItems, createBossItem, mountLavaTreasure, lavaReward, treasure, treasureValue, canChooseSkill, canTakeEquipment, runtimePickup, tagPuzzle, tagEncounter, tagDrop, tagTarget,
+    return Object.freeze({planEquipment, equipmentPlan, equipmentBudgets, prepare, snapshot, selectMaterial, selectPuzzleSkills, applySkillMinimum, skillPolicy, skillBudgets, potionQuantity, createPuzzleItems, createBossItem, mountLavaTreasure, lavaReward, treasure, treasureEquipment, addedTreasure, treasureValue, canChooseSkill, canTakeEquipment, runtimePickup, tagPuzzle, tagEncounter, tagDrop, tagTarget,
         completeTarget, release, acquireOffer, closePhase, finish,
         mounted: (s,item) => itemEvent(s,item,'available'),
         acquired: (s,item) => itemEvent(s,item,'acquired'),

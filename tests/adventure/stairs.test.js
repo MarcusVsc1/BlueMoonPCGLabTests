@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),root=path.resolve(__dirname,'../..');
 const {createLoader}=require('../core/game-loader'),load=createLoader(root,{preparation:'current'});
 const D=require('../../model/AdventureDecorationPlan'),C=require('../../model/AdventureDecorationCatalog');
-const plain=o=>JSON.parse(JSON.stringify(o)),F=C.forPhase(0).flights,total={maps:0,flights:0,carpets:0,wide:0};
+const plain=o=>JSON.parse(JSON.stringify(o)),F=C.get(C.FIRST).flights,total={maps:0,flights:0,carpets:0,wide:0};
 function enter(seed,query){const c=load(seed,12,false,'bmAdventurePlanning=sync&bmAdventureIntro=0&bmAdventureDecoration=1&'+query);let published;const M=c.BMAdventurePhaseMaterialization;
  c.BMAdventurePhaseMaterialization={...M,prepareLocal:(...a)=>published=M.prepareLocal(...a)};c.BMAdventureMode.start(c.cena1);for(let i=0;i<3;i++)c.cena1.passo(1/60);c.BMTestEnterDungeon(c.cena1);return {c,published};}
 

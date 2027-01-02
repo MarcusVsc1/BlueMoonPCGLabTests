@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),zlib=require('node:zlib'),root=path.resolve(__dirname,'../..');
 const {createLoader}=require('../core/game-loader'),load=createLoader(root,{preparation:'current'});
 const D=require('../../model/AdventureDecorationPlan'),A=require('../../model/AdventureArchitecture'),C=require('../../model/AdventureDecorationCatalog'),V=require('../../model/AdventureVolumePlan');
-const plain=o=>JSON.parse(JSON.stringify(o)),theme=C.forPhase(0),K=D.prepare(theme),art=id=>K.volume.get(id).layers[0].rect;
+const plain=o=>JSON.parse(JSON.stringify(o)),theme=C.get(C.FIRST),K=D.prepare(theme),art=id=>K.volume.get(id).layers[0].rect;
 
 { // Recortes: medidos nos pixels da folha original.
  const p=fs.readFileSync(path.join(root,theme.sheets.furniture.src)),w=p.readUInt32BE(16),h=p.readUInt32BE(20),idat=[];assert.deepEqual([w,h,p[24],p[25],p[28]],[768,768,8,6,0]);

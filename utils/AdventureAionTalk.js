@@ -52,4 +52,4 @@ function draw(s){const t=of(s);if(t?.service&&s.ctx){SERVICES[t.phase]().draw(s,
 /* Diagnostics: one dialogue chosen by hand, whatever its condition. Never over the real profile. */
 function direct(s,id){const t=of(s),d=D.get(id);if(!t||!d||!['idle','menu'].includes(t.phase)||A().partida(s)?.store==='profile')return false;t.back=t.phase;say(s,d.pages,d);return true;}
 const status=s=>{const t=of(s);return t?{phase:t.phase,choice:t.choice,options:OPTIONS.map(o=>o.label),dialogue:t.current?.dialogue?.id??null,service:t.service&&{tab:t.service.tab??null,row:t.service.row,confirm:t.service.confirm?.choice??null}}:null;};
-return Object.freeze({open,busy,arrived,guide,step,skippable,said,menu,feed,blur:()=>{lost=true;},draw,facts,direct,status});});
+return Object.freeze({open,busy,arrived,guide,step,skippable,said,menu,feed,blur:()=>{lost=true;},hints,draw,facts,direct,status});});

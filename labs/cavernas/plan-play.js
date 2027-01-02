@@ -1,0 +1,54 @@
+/* Laboratory of the caverns — a planned phase played for real. The partida is the one of the game: planning in a Worker, publication, combat, puzzles,
+ * doors, lava, rewards. The laboratory changes three things: the ground is a cavern, its drawing is provisional, and the antechamber leads to the map asked for.
+ * With `arte=b2`, or `som=1`, it also has the ambient sound of 15M.2B; `som=0` takes it away. */
+(function(root){'use strict';
+const L=root.BMCavernasPlan,R=root.BMCavernasResult,G=root.BMCavernasRegions,P=root.BMCavernasPaint,T=root.BMAdventureNaturalTerrain,Z=32,DARK='#241f2b';
+const q=new URLSearchParams(location.search),base=L.pageDefaults(q),get=k=>q.get(k)??base[k],options={cenario:get('cenario'),opcional:get('opcional')==='1',geometria:q.get('geometria')??'sorteio',identidade:q.get('identidade')??'auto',refino:get('refino'),chance:Number(get('chance')),reserva:get('reserva'),inimigos:get('inimigos'),arena:get('arena'),ordem:get('ordem'),boca:get('boca')};
+// Without `mapa` the partida starts at the entry of the phase, as in the game. The addresses before v=3 meant the second map.
+const entry=q.has('mapa')?Number(q.get('mapa')):base===L.APPROVED?null:1;
+let result=null,pkg=null,failure=null;const arts=new Map();
+// `arte`: one of the artistic proposals (15M.2A; b2 is B refined in 15M.2B) instead of the plain drawing. Looks only.
+const A2=root.BMCavernasArt,style=A2?.names.includes(q.get('arte'))?q.get('arte'):null,density=Number(q.get('pecas')??1),baked=new WeakMap();
+function art(m){let a=arts.get(m.mapId);if(!a){a=document.createElement('canvas');a.width=m.map.terrain[0].length*Z;a.height=m.map.terrain.length*Z;const c=a.getContext('2d');if(m.regions){G.floor(c,m.map,m.regions,Z,{fine:true});P.dress(c,m.map,Z);}else P.floor(c,m.map,Z,true);arts.set(m.mapId,a);}return a;}
+const cavern=s=>root.BMAdventureMode.active(s)?result?.maps.find(m=>m.mapId===s._bmAdventure.mapIndex&&s.map?.COLUMNS===m.map.terrain[0].length&&s.map.LINES===m.map.terrain.length)??null:null;
+/* The planner says 0 and 6; the partida gets the native type of deep water and of abyss (15), which stops feet and lets magic over. */
+function ground(model){const k=JSON.stringify(model.m),m=result?.maps.find(m=>JSON.stringify(T.matrix(m.map.terrain))===k);return m?{...model,m:model.m.map((row,y)=>row.map((v,x)=>v===6?T.of(m.map.terrain[y][x]).tile:v))}:model;}
+/* The ground as it is now: walls that a puzzle raised or lowered are rock or floor. 13 is a closed barrier: the floor under it stays. */
+const live=(m,map,fades)=>m.map.terrain.map((row,y)=>row.map((v,x)=>{const t=map.cells[x][y].tipo,rock=(t===6||t===11||t===12)&&!fades?.has(map.cells[x][y]);return rock?T.ROCK:v===T.ROCK?T.FLOOR:v;}));
+function picture(m,map,fades){let e=baked.get(map);if(!e)baked.set(map,e={all:new Map(),keep:A2.content(m),arena:A2.arena(m)});const ground=live(m,map,fades),k=ground.map(l=>l.join('')).join();let b=e.all.get(k);if(!b){if(e.all.size>3)e.all.delete(e.all.keys().next().value);e.all.set(k,b=A2.bake(m.map,m.regions,style,{live:ground,keep:e.keep,density,...e.arena}));}return b;}
+/* The first map is painted while the planning screen is still up; the others, in a Worker. */
+function paintAhead(){const first=result.maps.find(m=>m.mapId===(entry??0))??result.maps[0],job=m=>[m.map,m.regions,{keep:A2.content(m),density,...A2.arena(m)}],[map,l,o]=job(first);A2.bake(map,l,style,o);A2.ahead(result.maps.filter(m=>m!==first).map(job),'?v=18');}
+function dressed(m,map,ctx,s,fades){const ms=performance.now(),at=b=>{ctx.drawImage(A2.frame(b,ms),-s.cameraX,-b.north*Z-s.cameraY);A2.glow(ctx,b,ms,-s.cameraX,-b.north*Z-s.cameraY);},now=picture(m,map);if(fades?.size){at(picture(m,map,fades));ctx.save();ctx.globalAlpha*=Math.min(...fades.values());at(now);ctx.restore();}else at(now);
+ return {covers(x,y){const c=map.cells[x][y],t=c.tipo;if(t===13){A2.pillar(ctx,x*Z-s.cameraX,y*Z-s.cameraY,m.map.terrain[y][x]===T.SHALLOW,style);return true;}return t===6||t===11||t===12||t===14||t===15||t===0&&!c.bmAbyssTerrain&&!root.BMAdventureLavaRuntime?.isDrainedCell(map,s,x,y)&&!root.BMAdventureSokobanFloor?.contains(s,x,y);},
+  wall(x,y){const b=picture(m,map);ctx.drawImage(A2.frame(b,ms),x*Z,(y+b.north)*Z,Z,Z,x*Z-s.cameraX,y*Z-s.cameraY,Z,Z);}};}
+/* Bodies in shallow water: the effect of 15M.1A (utils/AdventureSubmersion) around the own drawing of Lyra and of each ground enemy. Bats fly, and in b2 little devils too. */
+const FLIES=new Set(style==='b2'?['morcego','diabinho']:['morcego']);let field=null;const wetted=new WeakSet(),names=new WeakMap();let count=0;
+const nameOf=e=>{if(!names.has(e))names.set(e,'c'+count++);return names.get(e);},kindOf=e=>String(e._bmAdventureEnemyKind??'');
+// In b2, whoever stands on the stone base of an arena barrier stands above the water.
+const onBase=(m,x,y)=>style==='b2'&&!!A2.arena(m).gates?.some(c=>c.x===Math.floor(x/Z)&&c.y===Math.floor(y/Z)),surface=s=>(x,y)=>{const m=cavern(s);return m&&!onBase(m,x,y)&&T.of(T.at(m.map.terrain,x,y))?.submersion||null;};
+function wet(s,p){if(wetted.has(p)||typeof p.desenhar!=='function')return;wetted.add(p);const own=p.desenhar;p.desenhar=function(c){const d=this.renderOffset??{x:-15,y:-24},z=this.renderSize??{},w=z.w??30,h=z.h??30,X=this.props?.tipo==='pc'?s.w/2+Math.round(this.x-s.w/2)-s.cameraX:this.x-s.cameraX,Y=this.props?.tipo==='pc'?s.h/2+Math.round(this.y-s.h/2)-s.cameraY:this.y-s.cameraY;const box={x:X+d.x,y:Y+d.y,w,h};if(!field.level(nameOf(this)))return own.call(this,c);c.save();c.beginPath();c.rect(box.x-40,box.y-60,w+80,60);c.clip();own.call(this,c);c.restore();field.draw(c,nameOf(this),box,k=>own.call(this,k));};}
+function water(s){field=root.BMAdventureSubmersion.create({surface:surface(s)});// Read from the prototype each time: the puzzles install their own drawing there after the page opens.
+ const own=(k,...a)=>Object.getPrototypeOf(s)[k].apply(s,a);s.passo=function(dt){own('passo',dt);if(!cavern(s)){field.clear();return;}const list=[s.pc,...s.spritesE].filter(p=>p&&!p.morto);for(const p of list)wet(s,p);field.step(Math.min(dt,.05),list.map(p=>({id:nameOf(p),x:p.x,y:p.y+5.9,width:18,flies:FLIES.has(kindOf(p))})));};
+ s.desenharMapa=function(){own('desenharMapa');field.ground(this.ctx,this.cameraX,this.cameraY);};s.desenhar=function(){own('desenhar');field.front(this.ctx,this.cameraX,this.cameraY);};}
+function begin(native,map,ctx,s,fades){const m=cavern(s);if(!m||s.map!==map)return native(map,ctx,s,fades);if(style)return dressed(m,map,ctx,s,fades);const a=art(m),at=(x,y)=>[x*Z-s.cameraX,y*Z-s.cameraY],rock=t=>t===6||t===11||t===12||t===13;ctx.drawImage(a,-s.cameraX,-s.cameraY);
+ const paint=(x,y,solid)=>{const [X,Y]=at(x,y);if(solid){ctx.fillStyle=DARK;ctx.fillRect(X,Y,Z,Z);ctx.strokeStyle='#5a5064';ctx.lineWidth=1;ctx.strokeRect(X+.5,Y+.5,Z-1,Z-1);}else{ctx.fillStyle=P.colors[T.FLOOR];ctx.fillRect(X,Y,Z,Z);}};
+ return {covers(x,y){const c=map.cells[x][y],t=c.tipo;if(t===13)return false;const solid=rock(t),plain=t===0&&!c.bmAbyssTerrain&&!root.BMAdventureLavaRuntime?.isDrainedCell(map,s,x,y)&&!root.BMAdventureSokobanFloor?.contains(s,x,y);if(!solid&&t!==14&&t!==15&&!plain)return false;
+   // A wall that a puzzle raised or lowered after the drawing was made; and every wall it owns is told apart from the rock of the cavern.
+   const own=T.walkable(m.map.terrain[y][x]);if(solid&&(own||m.changed.some(q=>q.x===x&&q.y===y))||plain&&!own)paint(x,y,solid);return true;},wall:(x,y)=>paint(x,y,true)};}
+/* The theme of the caverns, on the player of the game. In the game it will be one entry in `tracks` of AdventureMusic. */
+const THEME='assets/cave.ogg';
+// shortcut: an arrival while this track fades out does not bring it back, until it is an entry of `tracks`.
+function music(){const M=root.BMAdventureMusic;root.BMAdventureMusic=Object.freeze({...M,prepare(s){const a=s.assets,key='phase-music:'+THEME;if(a&&!a.audios?.[key])a.loadAudio?.(key,THEME);},phase(s){const t=s.gamer?.tema;if(!(t?.src?.endsWith(THEME)&&M.owns(t)&&M.playing(t)))M.start(s,THEME,true);}});}
+function boot(s){const A=root.BMAdventurePhases,V=root.BMAdventureArchitectureRuntime,B=root.BMAdventureBossRuntime,U=root.BMAdventurePlanningLifecycle,M=root.BMAdventurePhaseMaterialization,D=root.BMAdventurePlanningTransport,want=entry;
+ L.configure(options);if(L.missing().length)throw Error('Módulos do planejador sem adaptador: '+L.missing());
+ const life=U.create({transportFactory:()=>D.create({workerUrl:'labs/cavernas/plan-worker.js?v=5&opcoes='+encodeURIComponent(JSON.stringify(L.options))}),materialize(out,t,run){pkg=out.package;result=R.read(pkg);if(!result.ok)throw Error('certificado das Cavernas: '+result.errors[0].id);if(style==='b2')paintAhead();return M.prepare(out,t,run);}});
+ root.BMAdventurePlanningLifecycle=Object.freeze({...U,...life});root.addEventListener('pagehide',()=>life.close());
+ // The planning of the page itself is not offered: a phase without the caverns must never pass for one.
+ root.BMAdventurePhases=Object.freeze({...A,advance:(x,make)=>A.advance(x,m=>make(ground(m))),planningFallback(x,why){failure=String(why);say('O planejamento falhou: '+failure);return true;}});
+ root.BMAdventureArchitectureRuntime=Object.freeze({...V,begin:(...a)=>begin(V.begin,...a)});
+ root.BMAdventureBossRuntime=Object.freeze({...B,direct:s=>want===null?B.direct(s):result?.maps.some(m=>m.mapId===want)?want:null});
+ music();if(style)water(s);if(q.get('som')===null?style==='b2':q.get('som')==='1')root.BMCavernasPartida.ambience=root.BMCavernasAmbience.start({s,where:cavern,T,make:()=>BMAudio.create(),effect:(a,v)=>BMSettings.effect(a,v),
+  quiet:s=>s.paused||!(s.pc?.vidas>0)||B.modal(s),held:s=>!!s.map?._bmCombatArenas?.some(a=>a.state==='closing'||a.state==='active')},q.get('painel')!=='0');let ready=!style;if(style)A2.load().then(()=>{ready=true;},e=>say(e.message));const until=()=>{if(!ready||s.assets.progresso()<100)return requestAnimationFrame(until);root.BMAdventureMode.start(s);root.BMAdventureAionRuntime?.disqualify(s,'laboratório das Cavernas');panel();root.__labReady=true;};requestAnimationFrame(until);}
+const box=document.createElement('p');function say(t){box.textContent=t;}
+function panel(){box.style.cssText='position:fixed;left:8px;bottom:8px;margin:0;background:#221f29;color:#eee6da;padding:8px 10px;font:14px system-ui,Arial;border-radius:6px;z-index:5';box.setAttribute('role','status');if(!failure)say(entry===null?`Laboratório: seed ${q.get('seed')}. Partida completa, desde a entrada da fase. Paredes com borda clara são dos puzzles.`:`Teste isolado — Mapa original ${entry+1}. Seed ${q.get('seed')}: o portão da antessala pula direto para ele; não é o primeiro mapa de uma partida.`);if(entry!==null&&!failure)box.style.borderLeft='4px solid #ffb35a';if(q.get('painel')!=='0')document.body.append(box);}
+root.BMCavernasPartida={boot,style,get result(){return result;},get package(){return pkg;},get failure(){return failure;}};})(globalThis);

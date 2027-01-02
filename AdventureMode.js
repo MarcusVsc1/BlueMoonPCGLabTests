@@ -124,6 +124,7 @@
             preparationFlow,
             roomId: preparation?.id??'experimental-room'
         };
+        globalThis.BMAdventureShortcuts?.begin(scene._bmAdventure);
         globalThis.BMAdventureAionRuntime?.begin(scene); // BM_AION_V1
         BMAdventureSkills.initialize(scene);
         BMAdventureMana.syncCapacity(scene);
@@ -133,6 +134,7 @@
             BMAdventureCombat.spawnExperimentalEnemies(scene);
         }
         globalThis.BMAdventureConsumableScenario?.mount(scene, globalThis.location?.search ?? '');
+        globalThis.BMAdventureShortcuts?.ready(scene);
         updateCamera(scene);
         scene.paused = false;
         globalThis.BMAdventureMusic?.prepare(scene);

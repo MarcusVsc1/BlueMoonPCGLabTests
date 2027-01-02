@@ -400,7 +400,7 @@ const BMGameOver = (() => {
             if(p.failed){text(p.initialFailure?'Não foi possível gerar a run. Confira o console (F12).':'Não foi possível recriar a run. Confira o console (F12).',-110,16);item('Voltar à seleção de fases',0,true);}
             else if(p.screen==='controls'){controlRows(p.adventure).forEach(([a,b],i)=>{text(a,-151+i*37,16,ui.muted,-250,'left');text(b,-151+i*37,16,ui.text,250,'right');});text(menuHint(),204,15,ui.muted);}
             else if(p.screen==='confirm'){text(pauseIsRestart(p)?(p.adventure?'Reiniciar a sala experimental?':'Reiniciar esta run com a mesma seed?'):(p.adventure?'Voltar à seleção de modos?':'Abandonar a run e voltar à seleção?'),-74,19);text('Todo o progresso atual será perdido.',-42,16,ui.warning);item('Cancelar',-2,p.choice===0);item(pauseIsRestart(p)?'Reiniciar desde o início':p.adventure?'Voltar aos modos':'Abandonar run',52,p.choice===1);}
-            else{const r=scene._bmRun;const reason=({blur:'Janela sem foco — retome quando estiver pronto.',disconnect:'Controle desconectado — use o teclado ou reconecte.'})[p.reason];text(p.seedMessage||reason||(p.adventure?'Modo Aventura  •  Sala experimental':'Seed: '+(r?.seed??'—')+'  •  Tempo: '+time(r?.seconds||0)+'  •  →: copiar seed'),-151,15,ui.muted);pauseItems(p).forEach((s,i)=>item(s,(p.ultimateAvailable?-128:-115)+i*(p.ultimateAvailable?46:p.adventure?52:60),p.choice===i));}
+            else{const r=scene._bmRun;const reason=({blur:'Janela sem foco — retome quando estiver pronto.',disconnect:'Controle desconectado — use o teclado ou reconecte.'})[p.reason];text(p.seedMessage||reason||(p.adventure?'Modo Aventura  •  '+(globalThis.BMAdventureCampaign?.label(scene?._bmAdventure)??'Sala experimental'):'Seed: '+(r?.seed??'—')+'  •  Tempo: '+time(r?.seconds||0)+'  •  →: copiar seed'),-151,15,ui.muted);pauseItems(p).forEach((s,i)=>item(s,(p.ultimateAvailable?-128:-115)+i*(p.ultimateAvailable?46:p.adventure?52:60),p.choice===i));}
             if(p.screen!=='controls')text(p.failed?'Enter / X: confirmar':menuHint(),compactConfirm?132:205,14,ui.muted);
         }finally{c.restore();}}
     function pauseTick(scene,dt){lastScene=scene;const g=preferredPad(),id=padIdentity(g),now=pausePad(g);
@@ -518,7 +518,7 @@ const BMGameOver = (() => {
         if(m.adventure){const label='Causa da morte:',line=label+' '+r.cause;c.font=`${15*scale}px Arial`;
             // Um chefe traz também o ataque; um nome que não cabe ao lado do rótulo desce para a linha de baixo.
             const lines=r.detail?[label,r.cause,r.detail]:c.measureText(line).width>w*.72?[label,r.cause]:[line];
-            text('Modo Aventura • Sala experimental',lines.length>1?421:435,17);lines.forEach((t,i)=>text(t,lines.length>1?445+i*18:474,15,'#b6bfd5','Arial'));}else{text(menu.seedMessage||`Seed: ${r.seed??'—'}    •    Fase: ${r.total||'—'} salas    •    →: copiar`,423,17);text(`Tempo: ${time(r.seconds)}    •    Inimigos derrotados: ${r.kills}    •    Salas: ${r.visited}/${r.total}`,450,15,'#b6bfd5','Arial');text(`Causa da morte: ${r.cause}`,474,15,'#b6bfd5','Arial');}
+            text('Modo Aventura • '+(globalThis.BMAdventureCampaign?.label(scene?._bmAdventure)??'Sala experimental'),lines.length>1?421:435,17);lines.forEach((t,i)=>text(t,lines.length>1?445+i*18:474,15,'#b6bfd5','Arial'));}else{text(menu.seedMessage||`Seed: ${r.seed??'—'}    •    Fase: ${r.total||'—'} salas    •    →: copiar`,423,17);text(`Tempo: ${time(r.seconds)}    •    Inimigos derrotados: ${r.kills}    •    Salas: ${r.visited}/${r.total}`,450,15,'#b6bfd5','Arial');text(`Causa da morte: ${r.cause}`,474,15,'#b6bfd5','Arial');}
         if(m.elapsed>=1.1){for(let i=0;i<2;i++){const y=h*(493+i*44)/640,hh=37*h/640,bw=w*.53;BMUIMenuRenderer.row(c,{x:cx-bw/2,y,w:bw,h:hh},m.choice===i);text((m.choice===i?'›  ':'')+(m.adventure?['Reiniciar sala experimental','Voltar à seleção de modos'][i]:labels[i]),512+i*44,18,m.choice===i?ui.selected:ui.text);}
         text(m.error||menuHint(),603,14,ui.muted,'Arial');}
     }finally{c.restore();}}
@@ -807,7 +807,9 @@ const BMGameOver = (() => {
         }
         if(resultsActive()){
             const g=preferredPad();neutralize();pauseLast=pausePad(g);
-            if(BMAdventureBossRuntime.resultsStep(scene,delta,{pad:BMControls.menuPad(g),focused:!focusLost})){BMAdventureMode.stepPhase(scene);return;}
+            const over=BMAdventureBossRuntime.resultsStep(scene,delta,{pad:BMControls.menuPad(g),focused:!focusLost});
+            if(over==='end'){BMAdventureMode.returnToSelection(scene);entryFade=null;resumeBlocked=false;openTitle(scene);return;} // 15M.3: fim do conteúdo, sem vitória
+            if(over){BMAdventureMode.stepPhase(scene);return;}
             scene.bmRenderFrame();BMAdventureDamageNumbers.beginFrame(scene);BMAdventurePhaseResults.draw(scene);return;
         }
         if(!pausedMenu&&!pauseRelease&&talkActive()){

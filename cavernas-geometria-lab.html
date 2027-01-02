@@ -4,7 +4,7 @@
 #controles{background:#221f29;padding:14px;overflow:auto;height:100vh;position:sticky;top:0}main{padding:14px 18px;min-width:0}h1{font-size:19px;margin:0 0 10px}h2{font-size:15px;margin:0 0 6px}
 .grupo{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #3a3542}label{display:grid;grid-template-columns:1fr;gap:2px;margin-bottom:8px}.linha{display:flex;flex-wrap:wrap;gap:6px}.marca{grid-template-columns:auto 1fr;align-items:center;gap:8px}.marca input{width:auto}.faixa{display:grid;grid-template-columns:1fr 40px;gap:8px;align-items:center}output{text-align:right;font-variant-numeric:tabular-nums}.nota{margin:2px 0 10px;color:#c9bfae}
 input,select,button{font:inherit;color:inherit;background:#322d3b;border:1px solid #544c61;border-radius:5px;padding:5px 8px;min-width:0;width:100%}input[type=range]{padding:0;accent-color:#d9a441}button{width:auto;cursor:pointer}button:hover{background:#443d50}button[aria-pressed=true]{background:#d9a441;border-color:#d9a441;color:#17151c}:focus-visible{outline:2px solid #fff;outline-offset:1px}
-#vistas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#unico{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}canvas{display:block;max-width:100%;image-rendering:pixelated}#andar{border:0;width:880px;max-width:100%;height:720px;background:#000}#legenda{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px}#legenda span{display:inline-flex;align-items:center;gap:6px}#legenda i{width:13px;height:13px;border:1px solid #000}
+#vistas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#unico{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}canvas{display:block;max-width:100%;image-rendering:pixelated}#andar{border:0;width:880px;max-width:100%;height:720px;background:#000}#legenda,.legenda{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px}#legenda span,.legenda span{display:inline-flex;align-items:center;gap:6px}#legenda i,.legenda i{width:13px;height:13px;border:1px solid #000}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;font-weight:400;padding:3px 0;border-bottom:1px solid #322d3b;vertical-align:top}td{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#aviso{min-height:1.4em;margin:0 0 6px;color:#f2c14e;overflow-wrap:anywhere}#grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:22px}#grade a{color:#f2c14e}[hidden]{display:none!important}article canvas{margin-bottom:8px}
 @media(max-width:1000px){body{grid-template-columns:1fr}#controles{height:auto;position:static}#unico{grid-template-columns:1fr}}
 </style></head><body>
@@ -23,7 +23,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;font-weight:400;
 <script src="model/AdventureMapDimensions.js"></script>
 <script src="model/AdventurePortalPlacement.js"></script>
 <script src="model/AdventureNaturalShapes.js"></script>
-<script src="model/AdventureNaturalTerrain.js"></script>
+<script src="model/AdventureNaturalTerrain.js?v=10"></script>
 <script src="model/AdventureNaturalIdentities.js"></script>
 <script src="model/AdventureNaturalStructure.js"></script>
 <script src="model/AdventureNaturalCarving.js"></script>
@@ -38,5 +38,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;font-weight:400;
 <script src="model/AdventureNaturalEnvironmentCertificate.js"></script>
 <script src="model/AdventureNaturalReservation.js"></script>
 <script src="model/AdventureNaturalEnvironment.js"></script>
-<script src="labs/cavernas/options.js?v=7"></script><script src="labs/cavernas/paint.js?v=7"></script><script src="labs/cavernas/page.js?v=7"></script>
+<script src="model/AdventureCavernAmbiences.js"></script>
+<script src="model/AdventureAmbientRegions.js"></script>
+<script src="labs/cavernas/options.js?v=9"></script><script src="labs/cavernas/regions.js?v=9"></script><script src="labs/cavernas/paint.js?v=10"></script><script src="labs/cavernas/page.js?v=9"></script>
 </body></html>

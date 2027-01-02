@@ -25,13 +25,15 @@ function create({img,dragonImg,fort}){
  function pyramid(c,m){a.pyramid.tiers.forEach(t=>tier(c,t,m,a.pyramid.tiers.length));}
  /* Things that stand on the still drawing, with the feet at (x,y). */
  const stand=(c,k,x,y)=>{const p=piece(k);c.drawImage(p,Math.round(x-p.width/2),Math.round(y-p.height));};
- function still(theme){const T=themes[theme],m=T.pyramid,W=S.COLUMNS,H=S.LINES,o=canvas(W*48,H*48),c=o.getContext('2d'),solid=(x,y)=>y<=0||x<3||x>=24||y>=15&&(x<12||x>14);
+ /* bare: only what stands on the ground; the rock and the floor are already painted (AdventureCavernRuntime). */
+ function still(theme,bare=false){const T=themes[theme],m=T.pyramid,W=S.COLUMNS,H=S.LINES,o=canvas(W*48,H*48),c=o.getContext('2d'),solid=(x,y)=>y<=0||x<3||x>=24||y>=15&&(x<12||x>14);
+  if(!bare){
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=chance(x,y),k=T.floor[Math.floor(r*T.floor.length)];put(c,k==='native'?k:'floor_'+k,x*48,y*48,48,48);}
   top(c,T.walls,solid,0,0,W,H);c.fillStyle=`rgba(8,9,16,${T.dim})`;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(solid(x,y))c.fillRect(x*48,y*48,48,48);
   face(c,T.walls,3*48,48,42,4);const h=up(S.hall),e=up(S.entrance);
   // Shade of the walls over the floor.
   let g=c.createLinearGradient(0,h.y,0,h.y+30);g.addColorStop(0,'rgba(6,8,16,.55)');g.addColorStop(1,'rgba(6,8,16,0)');c.fillStyle=g;c.fillRect(h.x,h.y,h.w,30);g=c.createLinearGradient(h.x,0,h.x+22,0);g.addColorStop(0,'rgba(6,8,16,.5)');g.addColorStop(1,'rgba(6,8,16,0)');c.fillStyle=g;c.fillRect(h.x,h.y,22,h.h);c.fillStyle=g=c.createLinearGradient(h.x+h.w,0,h.x+h.w-22,0);g.addColorStop(0,'rgba(6,8,16,.35)');g.addColorStop(1,'rgba(6,8,16,0)');c.fillRect(h.x+h.w-22,h.y,22,h.h);
-  g=c.createLinearGradient(0,e.y,0,e.y+e.h);g.addColorStop(0,'rgba(6,8,16,.1)');g.addColorStop(1,'rgba(6,8,16,.8)');c.fillStyle=g;c.fillRect(e.x,e.y,e.w,e.h);
+  g=c.createLinearGradient(0,e.y,0,e.y+e.h);g.addColorStop(0,'rgba(6,8,16,.1)');g.addColorStop(1,'rgba(6,8,16,.8)');c.fillStyle=g;c.fillRect(e.x,e.y,e.w,e.h);}
   // Relief slab: where the stairs meet the ground, seen even when they are shut.
   const [sx,sy]=A.relief;c.globalAlpha=.8;c.drawImage(img(),sx,sy,96,96,S.CX*U-48,(a.pyramid.front+4)*U,96,96);c.globalAlpha=1;pyramid(c,m);
   const out=canvas(W*Z,H*Z),d=smooth(out.getContext('2d'));d.drawImage(o,0,0,out.width,out.height);

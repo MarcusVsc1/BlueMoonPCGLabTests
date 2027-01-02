@@ -16,7 +16,7 @@ const {createLoader}=require('../core/game-loader'),load=createLoader(root,{prep
  const face=layer.fronts.find(f=>f.y===gate.y&&f.x0<=gate.x);assert.equal(face.half,8);assert.notDeepEqual(A.classify(m).kind,layer.kind);
 }
 { // Por fase mudam só os recursos: cada tema dá um elemento por função e o seu portão.
- const theme=C.forPhase(0),{roles,gate:g}=theme.antechamber,K=D.prepare(theme);for(const p of pieces)assert(K.volume.get(roles[p.role]));for(const o of ornaments)assert(K.wall.get(roles[o.role]).min<=o.half);
+ const theme=C.get(C.FIRST),{roles,gate:g}=theme.antechamber,K=D.prepare(theme);for(const p of pieces)assert(K.volume.get(roles[p.role]));for(const o of ornaments)assert(K.wall.get(roles[o.role]).min<=o.half);
  assert(theme.flights.carpets[theme.antechamber.carpet]&&theme.flights.stone[theme.antechamber.stone]);assert.deepEqual(g.stages.map(s=>s[1]),[0,1,2,3]);
 }
 const boot=(seed=3,query='',mode='sync')=>{const c=load(seed,12,false,`bmAdventurePlanning=${mode}&bmAdventureIntro=0&bmAdventureTheme=fortaleza${query}`),s=c.cena1,sounds=[],play=s.assets.play;s.assets.play=function(k,...a){sounds.push(k);return play?.call(this,k,...a);};s.pc.direcao=0;c.BMAdventureMode.start(s);

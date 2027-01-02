@@ -2,42 +2,43 @@
  * when the phase is ready. The composition comes from AdventurePreparation and the art from the theme, so another phase only needs
  * an `antechamber` entry in its theme. Reads no seed, no density and no RNG. */
 (function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(root,common?require('../model/AdventurePreparation'):root.BMAdventurePreparation,common?require('../model/AdventureDecorationCatalog'):root.BMAdventureDecorationCatalog);if(common)module.exports=api;else root.BMAdventureAntechamberRuntime=api;})(globalThis,function(root,R,C){'use strict';
+const Campaign=()=>root.BMAdventureCampaign;
 const Z=32,SCALE=Z/48,WALL=6,{gate}=R.layout,{shown:SHOWN,opening:OPENING}=R.timing,ROOM=R.descriptor().id;
 const light=new URLSearchParams(root.location?.search||'').get('bmAdventureAntechamberLight')!=='0';
 const inside=s=>s?._bmMode==='adventure'&&s._bmAdventure?.preparationFlow===true&&s._bmAdventure.roomId===ROOM;
 // A phase without its own theme yet borrows the first one.
-const themeOf=s=>[C.forPhase(s._bmAdventure.phaseIndex),C.forPhase(0)].find(t=>t?.antechamber);
-if(root.assetsMng)for(const id of new Set(C.phaseThemes)){const g=C.get(id).antechamber?.gate;if(g&&!root.assetsMng.img(g.asset))root.assetsMng.loadImage(g.asset,g.src);}
+const themeOf=s=>C.room(Campaign()?.themeOf(s._bmAdventure))??C.room(C.FIRST);
+if(root.assetsMng)for(const theme of [...Object.values(C.themes),...Object.values(C.rooms)])for(const g of [theme.antechamber?.gate,...Object.values(theme.sheets)])if(g&&!root.assetsMng.img(g.asset))root.assetsMng.loadImage(g.asset,g.src);
 
 /* ---- fixed rooms ---- composition and drawing of any room given as a matrix and a layout of roles. gateOf(scene) gives
  * {phase,t,error} of its gate; closed: cells that read as wall once the room shuts them. */
 const canvas=(w,h)=>{const o=root.document.createElement('canvas');o.width=w;o.height=h;return o;};
 const usable=i=>i&&i.complete!==false&&i.naturalWidth>0;
 const halos=new Map(); // one per colour
-function fixture({matrix,layout,index,gateOf,shut=null}){
+function fixture({matrix,layout,index,gateOf,shut=null,role='antechamber'}){
 const {gate,stairs,carpet,tall,pieces,ornaments,light:own}=layout,columns=matrix[0].length,lines=matrix.length;
 const occupancy=extra=>{const w=new Uint8Array(columns*lines);for(let x=0,i=0;x<columns;x++)for(let y=0;y<lines;y++,i++)w[i]=matrix[y][x]===WALL||extra?.some(c=>c.x===x&&c.y===y)?1:0;return w;};
 const walls=occupancy(),masonry=Object.freeze({walls,tall,endless:true}),sealed=shut&&Object.freeze({walls:occupancy(shut),tall,endless:true});
 const area=({x,y,w,h})=>Array.from({length:w*h},(_,i)=>(y+(i/w|0))*columns+x+i%w);
 const sources=new Map();
 function source(s){const theme=themeOf(s);let o=sources.get(theme);if(o)return o;
- const {roles,stone}=theme.antechamber,style=own?.carpet??theme.antechamber.carpet,place=({role,...p})=>Object.freeze({...p,element:roles[role]??role}),items=pieces.map(place),floor=[...Array(columns*lines).keys()].filter(i=>!walls[i]);
- const plan=Object.freeze({theme:theme.id,width:columns,height:lines,regions:[{kind:'entrance',id:0,cells:floor,hall:null,volumes:items.length,floor:{type:'runner',style,cells:area(carpet)}}],region:matrix.flat().map(v=>v===WALL?-1:0),blocked:new Uint8Array(columns*lines),items,hidden:[],
-  walls:ornaments.map(place),flights:stairs?[{...stairs,stone,carpet:{style,x:carpet.x,w:carpet.w},runner:null,kinds:['entrance'],cells:area(stairs)}]:[]});
+ const {stone}=theme.antechamber,roles={...theme.antechamber.roles,...theme.antechamber[role]},style=own?.carpet??theme.antechamber.carpet,place=({role,...p})=>Object.freeze({...p,element:roles[role]??role}),items=pieces.map(place),floor=[...Array(columns*lines).keys()].filter(i=>!walls[i]);
+ const plan=Object.freeze({theme:theme.id,width:columns,height:lines,regions:[{kind:'entrance',id:0,cells:floor,hall:null,volumes:items.length,floor:style?{type:'runner',style,cells:area(carpet)}:null}],region:matrix.flat().map(v=>v===WALL?-1:0),blocked:new Uint8Array(columns*lines),items,hidden:[],
+  walls:ornaments.filter(o=>roles[o.role]!==null).map(place),flights:stairs&&stone?[{...stairs,stone,carpet:{style,x:carpet.x,w:carpet.w},runner:null,kinds:['entrance'],cells:area(stairs)}]:[]});
  sources.set(theme,o=Object.freeze({published:plan,mapId:index,matrix,theme,plan,volumes:Object.freeze({items}),effects}));return o;}
 
 /* ---- drawing ---- between the cached floor and everything that stands on it. */
 let frame=null;
-const TOP=G=>(gate.y+1)*Z-(G.h-G.from)*SCALE;
+const size=G=>G.scale??SCALE,TOP=G=>(gate.y+1)*Z-(G.h-G.from)*size(G);
 /* Jambs and lintel: the pale stones of the wall closure laid around the opening. */
 function surround(s,G){const mat=root.BMAdventureArchitectureRuntime?.themes[themeOf(s).id],img=mat&&s.assets.img(mat.sheet);if(!usable(img))return null;if(frame?.img===img)return frame;
  const h=Math.ceil((G.h-G.from)*SCALE)+16,n=gate.w*2+2,o=canvas(n*16,h),c=o.getContext('2d'),stone=(x,y)=>c.drawImage(img,mat.top[0]+24,mat.top[1]+48,24,24,x,y,16,16);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  for(let y=h-16;y>0;y-=16){stone(0,y);stone((n-1)*16,y);}for(let i=0;i<n;i++)stone(i*16,0);
  return frame={img,canvas:o,x:gate.x*Z-16,y:(gate.y+1)*Z-h};}
-function drawGate(s,c,x,y){const G=themeOf(s).antechamber.gate,img=s.assets.img(G.asset),g=gateOf(s),w=G.w*SCALE,h=(G.h-G.from)*SCALE,left=gate.x*Z+(gate.w*Z-w)/2-x,top=TOP(G)-y,last=G.stages.length-1;
+function drawGate(s,c,x,y){const G=themeOf(s).antechamber.gate,img=s.assets.img(G.asset),g=gateOf(s),w=G.w*size(G),h=(G.h-G.from)*size(G),left=gate.x*Z+(gate.w*Z-w)/2-x,top=TOP(G)-y,last=G.stages.length-1;
  const f=surround(s,G);if(f)c.drawImage(f.canvas,f.x-x,f.y-y);
  if(!usable(img)){if(g.phase!=='closed'){c.fillStyle='#000';c.fillRect(left,top,w,h);}return;}
- const stage=(i,a)=>{const [col,row]=G.stages[i];c.globalAlpha=a;c.drawImage(img,col*G.w,row*G.h+G.from,G.w,G.h-G.from,left,top,w,h);};
+ const stage=(i,a)=>{const [first,row]=G.stages[i],col=first+(role==='antechamber'&&themeOf(s).antechamber.camp||0);c.globalAlpha=a;c.drawImage(img,col*G.w,row*G.h+G.from,G.w,G.h-G.from,left,top,w,h);};
  // Few stages: each one holds and then melts into the next.
  const p=g.phase==='open'?last:g.phase==='opening'?g.t/OPENING*last:0,i=Math.min(last,Math.floor(p)),q=Math.max(0,(p-i-.5)/.5);
  stage(i,1);if(i<last&&q>0)stage(i+1,q*q*(3-2*q));c.globalAlpha=1;

@@ -30,7 +30,7 @@ function region(map,seed){
     return {rect:{...rect},door:{x:door.x,y:door.y},changes};
 }
 // Same species costs and per-map limits as the conventional encounter; species may repeat.
-function roster(target,difficulty,tactical,seed){
+function roster(target,{difficulty,phase},tactical,seed){
     const C=get('AdventureEnemyCatalog'),ids=C.ids(tactical?'expanded':'classic'),choices=[];
     (function visit(i,spent,list){
         if(i===ids.length){if(list.length>=config.minEnemies)choices.push({spent,list});return;}
@@ -41,21 +41,29 @@ function roster(target,difficulty,tactical,seed){
     const max=Math.max(...choices.map(c=>c.spent)),pool=choices.filter(c=>c.spent>=max-1),draw=hash(seed);
     // Same tactical preference as an optional compact map, over the same candidates.
     const pick=tactical?get('AdventureEncounterTactics').choose(pool.map(c=>({...c,roster:c.list})),{size:'compact',role:'optional'},draw).p:pool[draw%pool.length];
-    return {spent:pick.spent,enemies:pick.list.map(kind=>({...C.stats(kind,difficulty)}))};
+    return {spent:pick.spent,enemies:pick.list.map(kind=>({...C.stats(kind,difficulty,phase)}))};
 }
-function place(pkg,cfg){
-    const seed=`${pkg.seed}:${pkg.phaseId}:arena`,used=get('AdventurePhaseTopology').obstacleMaps(pkg);
+const seedOf=pkg=>`${pkg.seed}:${pkg.phaseId}:arena`;
+// Maps that no obstacle or puzzle took, in the order of the draw.
+function candidates(pkg){
+    const seed=seedOf(pkg),used=get('AdventurePhaseTopology').obstacleMaps(pkg);
     for(const e of pkg.puzzles.registry.entries)used.add(e.mapId);
     if(pkg.extraPuzzle?.entry)used.add(pkg.extraPuzzle.entry.mapId);
     used.add(pkg.graph.entry);
-    const free=pkg.maps.filter(m=>!used.has(m.mapId)&&m.placement?.budget)
+    return pkg.maps.filter(m=>!used.has(m.mapId)&&m.placement?.budget)
         .sort((a,b)=>hash(`${seed}:${a.mapId}`)-hash(`${seed}:${b.mapId}`));
-    for(const map of free){
-        const spot=region(map,seed);if(!spot)continue;
-        const reference=map.placement.budget.target,target=Math.ceil(reference*config.budgetRatio);
-        const fight=roster(target,cfg.difficulty,cfg.budgetMode==='tactical',`${seed}:${map.mapId}:roster`);
-        if(!fight)continue;
-        return Object.freeze({mapId:map.mapId,...spot,budget:{reference,target,spent:fight.spent},enemies:fight.enemies});
+}
+// Who fights there, and for how much.
+function lineup(pkg,map,cfg){
+    const reference=map.placement.budget.target,target=Math.ceil(reference*config.budgetRatio);
+    const fight=roster(target,cfg,cfg.budgetMode==='tactical',`${seedOf(pkg)}:${map.mapId}:roster`);
+    return fight&&{budget:{reference,target,spent:fight.spent},enemies:fight.enemies};
+}
+function place(pkg,cfg){
+    for(const map of candidates(pkg)){
+        const spot=region(map,seedOf(pkg));if(!spot)continue;
+        const fight=lineup(pkg,map,cfg);
+        if(fight)return Object.freeze({mapId:map.mapId,...spot,...fight});
     }
     return null;
 }
@@ -77,5 +85,5 @@ function compose(core,cfg,finish){
     if(natural.environment?.status==='planned'&&reserved.environment?.status!=='planned')return natural;
     return Object.freeze({...reserved,arena});
 }
-return Object.freeze({config,place,append,compose});
+return Object.freeze({config,candidates,lineup,place,append,compose});
 });

@@ -30,6 +30,6 @@ for(const geometry of ['fortaleza','ruinas','santuario','cavernas']){
  t.src='assets/gameover.ogg';t.play();c.BMAdventureMusic.reset(s);c.BMAdventureMusic.step(s,1);assert.equal(t.src,'assets/gameover.ogg');assert.equal(t.paused,false);
 }
 {// Temática sem trilha: nenhuma lógica extra, só não toca.
- const M=require('../../utils/AdventureMusic');assert.equal(M.trackOf(0).src,SRC);assert.equal(M.trackOf(1),null);
+ const M=require('../../utils/AdventureMusic');assert.equal(M.trackOf({phaseIndex:0}).src,SRC);assert.equal(M.trackOf({phaseIndex:1}),null);assert.equal(M.trackOf({phaseIndex:1,journey:{themes:['fortaleza','fortaleza']}}).src,SRC);
 }
 console.log('OK phase-music');

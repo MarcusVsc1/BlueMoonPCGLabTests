@@ -19,7 +19,7 @@ const title=i=>Number.isInteger(i.level)?`${i.name} +${i.level}`:i.name;
 function details(c,s,slot){const x=450,right=755,now=Up.worn(s,slot),next=Up.offer(s,slot),why=Up.refusal(s,slot),n=Gear.number;Gear.icon(c,s,slot,x,140,60,!now);
  txt(c,now?title(now):E.labels[slot],x+74,158,19,color.gold,'left',true,right-x-74);txt(c,now?(now.rarity?E.rarities[now.rarity]+'  •  ':'')+E.labels[slot]:'Slot vazio',x+74,183,14,color.muted);if(!now)return;
  let y=224;txt(c,'BÔNUS DO EQUIPAMENTO',x,y,12,color.muted,'left',true);if(next)txt(c,`+${now.level} → +${next.item.level}`,right,y,14,color.gold,'right',true);y+=24;
- for(const [k,v] of Object.entries(now.bonuses)){const u=E.percent.includes(k)?'%':'',col=next?.item.bonuses[k]===v?color.muted:color.text;txt(c,E.stats[k],x,y,15,col);txt(c,`+${n(v)}${u}`+(next?`  →  +${n(next.item.bonuses[k])}${u}`:''),right,y,15,col,'right',true);y+=24;}
+ for(const [k,v] of Object.entries(now.bonuses)){const col=Gear.tone(v,next?.item.bonuses[k]===v?color.muted:color.text);txt(c,E.stats[k],x,y,15,col);txt(c,Gear.signed(k,v)+(next&&v>0?`  →  ${Gear.signed(k,next.item.bonuses[k])}`:''),right,y,15,col,'right',true);y+=24;}
  if(now.traits?.lavaImmune===true){txt(c,'Imunidade à lava',x,y,15,color.green);y+=24;}
  const cmp=next&&E.compare(s,next);if(cmp){y+=12;txt(c,'ATRIBUTOS DE LYRA',x,y,12,color.muted,'left',true);y+=24;
   for(const d of cmp.changes){const u=d.percent?'%':'';txt(c,d.label,x,y,14,color.muted);txt(c,`${n(d.before)}${u} → ${n(d.after)}${u}`,right-82,y,14,color.muted,'right');txt(c,signed(d),right,y,14,d.delta>0?color.green:d.delta<0?color.red:color.muted,'right',true);y+=24;}}

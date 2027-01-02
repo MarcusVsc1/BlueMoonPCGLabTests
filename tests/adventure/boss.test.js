@@ -1,12 +1,14 @@
 'use strict';
 // 15J — infraestrutura de chefes e Talos: plano, salas, geometria, política, fluxo, combate, derrota e recompensas.
 const assert=require('node:assert/strict'),path=require('node:path'),vm=require('node:vm'),root=path.resolve(__dirname,'../..');
-const C=require('../../model/AdventureBossCatalog'),R=require('../../model/AdventureBossRooms'),G=require('../../model/AdventureBossAttacks'),AI=require('../../model/AdventureBossAI'),Fx=require('../../utils/AdventureEffects'),Texts=require('../../model/AdventureBossDialogues');
+const Campaign=require('../../model/AdventureCampaign'),C=require('../../model/AdventureBossCatalog'),R=require('../../model/AdventureBossRooms'),G=require('../../model/AdventureBossAttacks'),AI=require('../../model/AdventureBossAI'),Fx=require('../../utils/AdventureEffects'),Texts=require('../../model/AdventureBossDialogues');
 const {createLoader}=require('../core/game-loader'),load=createLoader(root,{preparation:'current'}),plain=o=>JSON.parse(JSON.stringify(o)),near=(a,b,e=1e-6)=>assert(Math.abs(a-b)<=e,`${a} != ${b}`);
 const talos=C.get('talos'),DT=1/60,only=process.argv[2],section=(name,fn)=>{if(only&&!name.includes(only))return;fn();console.log('  ok',name);};
 
 section('sorteio',()=>{
- const f1={phase:0,theme:'fortaleza'};assert.deepEqual(C.eligible(f1).map(b=>b.id).sort(),['balthor','behemoth','talos','vesper']);for(const theme of ['cavernas','ruinas','santuario'])assert.deepEqual(C.eligible({phase:0,theme}).map(b=>b.id).sort(),['balthor','behemoth']);assert.equal(C.draw('3',{phase:1,theme:'fortaleza'}),null);
+ const f1={phase:0,theme:'fortaleza'};assert.deepEqual(C.eligible(f1).map(b=>b.id).sort(),['balthor','behemoth','talos','vesper']);// 15M.3: os quatro convencionais valem em F1, F2, F4 e F5, qualquer que seja a temática, e nenhum se repete na partida.
+ for(const theme of ['fortaleza','cavernas','ruinas'])for(let phase=0;phase<9;phase++)assert.deepEqual(C.eligible({phase,theme}).map(b=>b.id).sort(),[0,1,3,4].includes(phase)?['balthor','behemoth','talos','vesper']:[]);assert.equal(C.draw('3',{phase:2,theme:'fortaleza'}),null);
+ for(let i=0;i<40;i++){const a=C.draw(i,f1).id,b=C.draw(i,{phase:1,theme:'cavernas',defeated:[a]}).id;assert.notEqual(a,b);}for(const theme of Object.keys(Campaign.themes))for(const b of Object.values(C.bosses))assert(R.arenas[b.arenas[theme]],b.id+' em '+theme);
  const fake=(id,eligibility={})=>({id,arenas:{fortaleza:'x'},eligibility}),list={a:fake('a'),b:fake('b'),c:fake('c',{minimumLevel:9}),d:fake('d',{excludes:['a']})},seen=new Set();
  for(let i=0;i<60;i++){const x=C.draw(i,f1,list);assert.equal(x,C.draw(String(i),{...f1},list));seen.add(x.id);assert(['talos','vesper','balthor','behemoth'].includes(C.draw(i,f1).id));}
  assert.deepEqual([...seen].sort(),['a','b','d']);assert(!C.eligible({...f1,defeated:['a']},list).some(b=>b.id==='d'));assert(C.eligible({...f1,level:9},list).some(b=>b.id==='c'));assert.throws(()=>C.eligible(f1,{z:fake('z',{typo:1})}));
@@ -77,7 +79,7 @@ const boot=(query='',seed=3)=>{if(!query.includes('bmBossId'))query+='&bmBossId=
  const b={c,s,sounds,B:c.BMAdventureBossRuntime,M:c.BMAdventureMode,P:c.BMAdventurePhases,V:vm.runInContext('CollisionSystem',c),input:vm.runInContext('input',c),run:()=>s._bmAdventure,st:()=>c.BMAdventureBossRuntime.status(s),
   step(n=1,f){for(let i=0;i<n;i++){f?.(i);if(!b.manualTalk&&b.B.talking(s))b.B.feed(s,DT,{held:new Set((b.n=!b.n)?['back']:[]),any:false,focused:true});if(c.BMAdventurePhaseResults.active()){c.BMAdventurePhaseResults.latch('confirm');if(b.B.resultsStep(s,DT,{focused:true}))b.M.stepPhase(s);continue;}if(b.M.transitionActive(s))b.M.tickTransition(s,DT);else s.passo(DT);}},
   until(f,max=1200,each){let i=0;while(!f()&&i++<max)b.step(1,each);assert(f(),'tempo esgotado: '+f);return i;},
-  gate(i){b.step(2);if(b.run().mapIndex===R.INDEX.interlude){const p=b.P.status(s).portals[0];Object.assign(s.pc,{x:p.x,y:p.y});b.until(()=>b.run().mapIndex===i&&!b.M.transitionActive(s));return;}const g=b.run().mapIndex<-1?R.room(R.byIndex(b.run().mapIndex),'talos-fortaleza').gate:c.BMAdventurePreparation.layout.gate;Object.assign(s.pc,{x:(g.x+g.w/2)*32,y:(g.y+.6)*32});b.until(()=>b.run().mapIndex===i&&!b.M.transitionActive(s));}};
+  gate(i){b.step(2);if(b.run().mapIndex===R.INDEX.interlude){assert(c.BMTestCrossRefuge(s));b.until(()=>b.run().mapIndex===-1&&!b.M.transitionActive(s));return;}const g=b.run().mapIndex<-1?R.room(R.byIndex(b.run().mapIndex),'talos-fortaleza').gate:c.BMAdventurePreparation.layout.gate;Object.assign(s.pc,{x:(g.x+g.w/2)*32,y:(g.y+.6)*32});b.until(()=>b.run().mapIndex===i&&!b.M.transitionActive(s));}};
  return b;};
 const arena=(query='')=>{const b=boot('&bmBoss=arena'+query);b.until(()=>b.c.BMAdventureAntechamberRuntime.status(b.s)?.phase==='open');b.gate(-3);return b;};
 const combat=(query='')=>{const b=arena(query);b.s.pc.y=340;b.until(()=>b.st().stage==='combat');b.brain=b.B.brain(b.s);return b;};
