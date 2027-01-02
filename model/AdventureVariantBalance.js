@@ -2,7 +2,7 @@
 (function(root,factory){const common=typeof module==='object'&&module.exports;const api=factory(common?require('./AdventureElitePlan'):root.BMAdventureElitePlan);if(common)module.exports=api;else root.BMAdventureVariantBalance=api;})(globalThis,function(Policy){
 'use strict';
 const config=Object.freeze({hp:2,damage:1.5,defense:1.5});
-const firstGeneration=new Set(['caveira-retorno','morcego-aceleracao','diabinho-investida','ogro-impacto','escudeiro-contraataque','necromante-reanimacao']);
+const firstGeneration=new Set(['caveira-retorno','morcego-aceleracao','diabinho-investida','ogro-impacto','escudeiro-contraataque','necromante-reanimacao','slime-gosma']);
 const rules=Object.freeze(Object.fromEntries(Policy.catalog.filter(v=>firstGeneration.has(v.id)).map(v=>[v.id,Object.freeze({kind:v.kind,...config})])));
 const fields=['hp','damage','defense'];
 function project(p){if(!p?.variantId||!Object.hasOwn(rules,p.variantId))return null;const r=rules[p.variantId];if(p.kind!==r.kind||!['elite','common'].includes(p.variantClassification)||!fields.every(k=>Number.isSafeInteger(p[k])&&p[k]>=0)||p.hp<1)throw new Error('Plano de atributos da variante inválido: '+p.variantId);return Object.freeze(Object.fromEntries(fields.map(k=>[k,Math.round(p[k]*r[k])])));}

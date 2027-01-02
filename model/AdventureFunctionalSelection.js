@@ -5,7 +5,7 @@
     if(common)module.exports=api;else root.BMAdventureFunctionalSelection=api;
 })(globalThis,function(get){
     'use strict';
-    const version='functional-selection-v3', maxAttempts=40;
+    const version='functional-selection-v3', maxAttempts=40, maxSkip=1;
     const priority=['key-door','lever','lava'];
     const fields={'key-door':'keyDoor',lever:'lever',lava:'environment'};
     const drainModes={spikes:'reward-lever',sokoban:'reward-lever-sokoban',
@@ -65,7 +65,9 @@
         return get('AdventureLavaPhasePlan').create(base,mode,undefined,undefined,{sourceId:source,excludedMaps});
     }
 
-    function select(input,base){
+    // skip: how many valid compositions to pass over, for a phase that needs its elements somewhere else (AdventurePhasePuzzles.fulfil).
+    function select(input,base,skip=0){
+        let left=skip;
         const policy=requests(input);
         const registry=get('AdventureObstacleBudgetPlan').checkBase(base,policy.seed,policy.budget);
         const skillOffers=get('AdventureSkillOfferPolicy');
@@ -113,6 +115,7 @@
                 }
                 if(!skillOffers.canMeetMinimum(policy.phaseId,materialEntries,result.proof.functional.bindings))
                     return reject(request,choices,'skill-offer-minimum');
+                if(left>0){left--;return reject(request,result.selected,'redistributed');}
                 attempts.push({request,choices:result.selected,status:'planned',reason:null,issues:[]});
                 return result;
             }
@@ -143,7 +146,7 @@
                 const slots=registry.entries.map(e=>({id:e.id,family:e.family,source:'local',mapId:e.mapId}));
                 const ledger={total:policy.budget,localLimit:policy.budget,localSpent:slots.length,
                     obstacleSpent:0,spent:slots.length,unused:policy.budget-slots.length,slots};
-                return {policy,attempts,ledger,...result};
+                return {policy,attempts,ledger,...(skip?{skip}:{}),...result};
             }
             if(attempts.length>=maxAttempts)break;
         }
@@ -151,7 +154,9 @@
     }
 
     function validate(input,base,pkg){
-        const result=select(input,base);
+        const skip=pkg.joint?.skip??0;
+        requireValid(Number.isInteger(skip)&&skip>=0&&skip<=maxSkip&&(!skip||input.phaseId>0),'redistribution');
+        const result=select(input,base,skip);
         const {overlays,...joint}=result;
         requireValid(overlays&&same(pkg.joint,joint),'selection replay mismatch');
         const received=Object.fromEntries(overlayFields.filter(k=>Object.hasOwn(pkg,k)).map(k=>[k,pkg[k]]));
@@ -167,5 +172,5 @@
                 policy.order.some(request=>same(request,row.request))&&Array.isArray(row.choices)&&Array.isArray(row.issues));
     }
 
-    return Object.freeze({version,select,validate,validateFallback});
+    return Object.freeze({version,maxSkip,select,validate,validateFallback});
 });

@@ -46,7 +46,7 @@ function content(original,m,opts){if(!current||!opts?.id||!current.has(opts.id))
  const next={...opts,excludedCells:[...(opts.excludedCells??[]),...more],puzzlePlacement:{room:room(c,m,opts),inner:opts.puzzlePlacement??null}},out=original(m,next);if(planning)placed.push({id:opts.id,m,next,original,out});return out;}
 /* What the placement of the game does not see: corners, little floor around, necks, shores and ends of bridges. A preference between the cells it already
  * accepts, by species, that stops counting where there is space enough: nobody is called to the middle. A chest never stands where the floor would part. */
-const CARE=Object.freeze({morcego:1,caveira:1,diabinho:1,ogro:1.2,escudeiro:1.2,necromante:1}),SPACE=30;
+const CARE=Object.freeze({morcego:1,caveira:1,diabinho:1,ogro:1.2,escudeiro:1.2,necromante:1,slime:1.2}),SPACE=30;
 function room(c,m,{id,seed}){const S=get('AdventureNaturalShapes'),T=get('AdventureNaturalTerrain'),h=m.length,w=m[0].length,t=hold(c),walk=(x,y)=>m[y]?.[x]===0,clear=S.clearance(w,h,walk),neck=new Set(S.thin(w,h,walk,3).map(p=>key(p.x,p.y))),bridge=[],shore=new Set();
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){if(t[y][x]===T.CROSSING)bridge.push({x,y});if(walk(x,y)&&S.RING.some(([a,b])=>T.impassable(c.map.terrain[y+b][x+a])))shore.add(key(x,y));}
  const near=S.distances(w,h,walk,bridge),space=new Map(),around=p=>{const k=key(p.x,p.y);if(!space.has(k)){const d=new Map([[k,0]]),q=[p];for(const v of q){const n=d.get(key(v.x,v.y));if(n<6&&d.size<SPACE)for(const [a,b] of NEAR)if(walk(v.x+a,v.y+b)&&!d.has(key(v.x+a,v.y+b))){d.set(key(v.x+a,v.y+b),n+1);q.push({x:v.x+a,y:v.y+b});}}space.set(k,Math.min(SPACE,d.size));}return space.get(k);};

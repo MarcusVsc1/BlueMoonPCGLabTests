@@ -108,7 +108,7 @@ const vesper={
   cage:{type:'cage',nature:'arcane',name:'Cárcere Profano',radius:3.5,count:25,opening:56,close:2,until:.5,flame:14,prepare:1,recover:.8,cooldown:11,damage:20,prepareSound:'fire'},
   prophecy:{type:'prophecy',nature:'arcane',name:'Falsa Profecia',count:6,real:3,radius:1.35,gap:3.2,prepare:1.3,recover:1,cooldown:9,damage:28,prepareSound:'summon',sound:'cast',clip:'pillar'},
   crossing:{type:'crossing',nature:'physical',name:'Travessia dos Condenados',rows:1,gaps:2,speed:1.5,body:{w:36,h:24},prepare:1.1,again:.9,recover:1,cooldown:11,damage:22,prepareSound:'summon',sound:'wing'},
-  farce:{type:'farce',nature:'arcane',name:'Grande Farsa',count:8,radius:4.1,swaps:[12,14],interval:.1,gather:.6,prepare:.6,waves:{count:2,shots:7,interval:1},spiral:{prepare:.35,duration:2.6,interval:.2,arms:5,turn:17},collapse:{pause:.3,interval:.16,shots:5,last:16},tail:.8,speed:.8,damage:9,sound:'burst',projectile:'orb'}},
+  farce:{type:'farce',nature:'arcane',name:'Grande Farsa',count:8,radius:4.1,swaps:[12,14],interval:.1,gather:.6,prepare:.6,waves:{count:2,shots:7,interval:1},spiral:{prepare:.35,duration:2.6,interval:.2,arms:5,turn:17},collapse:{pause:.3,interval:.16,shots:5,last:16},tail:.8,speed:.8,damage:18,sound:'burst',projectile:'orb'}},
  stages:[
   {id:'jester',pause:[.7,1.3],speed:.8,attacks:{fangs:{weight:2.4},cortege:{weight:2.6,repeat:false,when:c=>!c.echoes},shuffle:{weight:1.8,repeat:false},swoop:{weight:1.7,repeat:false,when:c=>!c.echoes},crossing:{weight:1.4,repeat:false,when:c=>!c.echoes}}},
   {id:'fury',skin:'fury',enter:{hp:.5},transition:{duration:1.2,sound:'cast',clips:['ritual','aura']},pause:[.45,.95],speed:1.05,

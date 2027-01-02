@@ -84,7 +84,8 @@ Sprite.prototype.desenhar = function (ctx) {
     var picY = this.imgY;
 
     // BLUEMOON_LAVA_TERRAIN_V1: expressao de dano sem parar a movimentacao nem alterar imune.
-    if ((!held && this.atingido > 0 && this.imune > 0) || (this.props.tipo === "pc" && this._bmLavaHit > 0)) {
+    const jelly = this.props.modelo === "slime" ? globalThis.BMAdventureSlimeView : null; // BM_SLIME_VIEW_V1
+    if ((!held && !jelly && this.atingido > 0 && this.imune > 0) || (this.props.tipo === "pc" && this._bmLavaHit > 0)) {
         d = 0;
         img = "expressoes";
         picX = 0;
@@ -100,7 +101,7 @@ Sprite.prototype.desenhar = function (ctx) {
     // Na trava comum a velocidade e zero; so a Maestria da espada anda (e anima o passo) durante o golpe.
     if (this.charStop > 0 && !(this.props.tipo == "pc" && (this.vx || this.vy))) { F = 0; }
     // LYRA_HD_RECORTE: escala do arquivo, nao do mundo.
-    const sheet = this.scene.assets.img(img);
+    let sheet = this.scene.assets.img(img);
     const ratio = sheet.naturalWidth / 576;
     const hd = img === "hero" && Number.isInteger(ratio) && ratio > 1 && sheet.naturalHeight === 384 * ratio;
     const sourceScale = hd ? ratio : 1;
@@ -119,6 +120,8 @@ Sprite.prototype.desenhar = function (ctx) {
     if(bmOgreTint)ctx.filter='hue-rotate(325deg) saturate(1.6)';
     if(bmImpTint)ctx.filter='hue-rotate(335deg) saturate(1.8)';
     if(bmBatTint)ctx.filter='hue-rotate(155deg) saturate(1.65)';
+    const slime = jelly?.begin(ctx, this), size = this.renderSize ?? 30;
+    if (slime) { F = slime.frame; if (slime.sheet) { sheet = slime.sheet; picX = picY = 0; } }
     ctx.drawImage(
         sheet,
         (144 * picX + (F % 3) * 48) * sourceScale,
@@ -127,17 +130,19 @@ Sprite.prototype.desenhar = function (ctx) {
         48 * sourceScale,
         this.renderOffset.x,
         this.renderOffset.y,
-        30,
-        30
+        size,
+        size
     );
     if(bmSkeletonTint||bmNecroTint||bmOgreTint||bmImpTint||bmBatTint)ctx.filter=bmPreviousFilter||'none';
     if(bmNecroTint)globalThis.BMAdventureNecromancer?.drawBond(this,ctx);
     if(this.props.tipo == "npc") globalThis.BMAdventureFlames?.enemy(ctx,this); // Lamina flamejante: sobre o corpo, sob a barra de vida
+    if (slime) jelly.end(ctx);
     if(this.props.tipo == "npc" && this.maxVidas > 1){
+        const bar = slime?.bar ?? { x: -this.w, y: -this.h * 2.5 };
         ctx.fillStyle = "white";
-        ctx.fillRect(-this.w,-this.h * 2.5,this.lifebar,5);
+        ctx.fillRect(bar.x,bar.y,this.lifebar,5);
         ctx.fillStyle = "red";
-        ctx.fillRect(-this.w,-this.h * 2.5,(this.lifebar*this.vidas)/this.maxVidas,5);
+        ctx.fillRect(bar.x,bar.y,(this.lifebar*this.vidas)/this.maxVidas,5);
     }
 
     ctx.restore();

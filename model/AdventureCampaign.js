@@ -22,8 +22,11 @@ const growthOf=i=>growth[Math.min(i,growth.length-1)];
  * at every second map beyond them, as far as there are maps: the first and the last of a phase never hold one. What goes past the core comes in
  * corners, with a reward; a phase where they do not fit keeps what does. */
 const puzzleCore=difficulty=>difficulty>=3?3:2;
+// puzzleMinimum: the approved floor, the core of the first phase in proportion to the fewest maps (3 in difficulties 1-2 and 5 from 3 on, in the second).
+// puzzleGoal asks for more, by the size of the phase; what is published may fall short of either when the geometry certifies no other.
 // The draw of the graph spans three sizes: `maps` and the two below it (AdventureMapGraph).
 const fewestMaps=i=>rule(i).maps-2;
+const puzzleMinimum=(i,difficulty)=>Math.ceil(puzzleCore(difficulty)*fewestMaps(i)/fewestMaps(0));
 const puzzleGoal=(i,difficulty,maps=fewestMaps(i))=>{const first=puzzleCore(difficulty)+1;return i?Math.min(maps-2,Math.ceil(first*fewestMaps(i)/fewestMaps(0))+Math.floor((maps-fewestMaps(i))/2)):first;};
 
 /* Themes that a partida may visit. portal: colour of its portal in the Refuge; about: what the confirmation says, never what waits inside. */
@@ -54,4 +57,4 @@ function choose(run,theme){const o=offer(run);if(!o?.shown.includes(theme))retur
 function direct(run,phase,theme){for(run.phaseIndex=0;run.phaseIndex<phase;run.phaseIndex++){const asked=run.phaseIndex===phase-1&&Object.hasOwn(themes,theme??'')?[theme]:undefined;choose(run,offer(run,asked).shown[0]);}}
 /* How the pages name where Lyra is, as the map of the HUD does. */
 const label=run=>run&&themes[themeOf(run)]?`${themes[themeOf(run)].name} · Fase ${run.phaseIndex+1}`:null;
-return Object.freeze({label,phases,PLAYABLE,themes,growth,FIRST,rule,growthOf,puzzleCore,fewestMaps,puzzleGoal,journey,themeOf,planningSeed,destinations,offer,choose,direct,last:run=>run.phaseIndex+1>=PLAYABLE});});
+return Object.freeze({label,phases,PLAYABLE,themes,growth,FIRST,rule,growthOf,puzzleCore,fewestMaps,puzzleMinimum,puzzleGoal,journey,themeOf,planningSeed,destinations,offer,choose,direct,last:run=>run.phaseIndex+1>=PLAYABLE});});

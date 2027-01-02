@@ -23,10 +23,10 @@ function boot(seed=3,extra='',enter=true){
   retry(){const K=run('BMControls'),native=K.menuPad,old=s._bmAdventure;let on=false;K.menuPad=()=>new Set(on?['confirm']:[]);for(let i=0;i<60;i++)G.tick(s,DT);on=true;G.tick(s,DT);on=false;for(let i=0;i<200&&(s._bmAdventure===old||G.active());i++)G.tick(s,DT);K.menuPad=native;assert(s._bmAdventure!==old&&!G.active(),'reiniciou');}};
  return b;}
 
-section('inimigos',()=>{const b=boot(),{s,c}=b,names={morcego:'Morcego',diabinho:'Diabinho',caveira:'Caveira',ogro:'Ogro',escudeiro:'Escudeiro',necromante:'Necromante'};let first=true;
+section('inimigos',()=>{const b=boot(),{s,c}=b,names={morcego:'Morcego',diabinho:'Diabinho',caveira:'Caveira',ogro:'Ogro',escudeiro:'Escudeiro',necromante:'Necromante',slime:'Slime'};let first=true;
  const fresh=()=>{if(!first){b.M.restart(s);b.c.BMTestEnterDungeon(s);}first=false;b.calm();assert.equal(b.cause(),null,'Partida nova sem causa');};
  for(const [kind,name] of Object.entries(names)){fresh();b.weak();b.enemy(kind);b.until(()=>!(s.pc.vidas>0),300);assert.equal(b.cause().name,name);assert.deepEqual([b.cause().type,b.cause().id,b.cause().elite],['enemy',kind,false]);}
- // As seis variantes: elite leva o título; como inimigo comum de fases futuras, só o nome.
+ // As variantes: elite leva o título; como inimigo comum de fases futuras, só o nome.
  for(const v of c.BMAdventureElitePlan.catalog)for(const variantClassification of ['elite','common']){fresh();b.weak();b.enemy(v.kind,{variantId:v.id,variantClassification});b.until(()=>!(s.pc.vidas>0),300,()=>{if(v.kind!=='escudeiro')for(const e of s.spritesE)Object.assign(e,{x:s.pc.x,y:s.pc.y});});
   assert.equal(b.cause().name,names[v.kind]+(variantClassification==='elite'?' Elite':''));assert.equal(b.cause().variant,v.id);}
  // Impacto em área do ogro elite, sem contato.

@@ -36,12 +36,12 @@ function install(s,d,m){if(!selected(s)||record(s))return false;const geometry=d
 function canPush(s,puzzle,box,dir){if(!puzzle?._bmAdventureSokoban)return true;const r=record(s);if(!r||r.puzzle!==puzzle||r.map!==s.map||r.status!=='active')return false;const x=box.posX,y=box.posY,P=root.BMAdventureSokobanPlan;const ok=P.inRect(r.plan.rect,{x:x-dir.x,y:y-dir.y})&&P.inRect(r.plan.rect,{x:x+dir.x,y:y+dir.y});if(!ok)r.rejectedPushes++;return ok;}
 // The original completion animation is retained. If leaving after the last logical
 // push, finish the normal sequence at black, before the outgoing arrays are cached.
-function leave(s){const r=record(s);if(!r||r.map!==s.map||r.status!=='active')return;const p=r.puzzle;if(!s.sokobans.includes(p)){r.status='completed';root.BMAdventurePuzzleCombatIsolation.complete(s.map);return;}const all=p.boxes.every(b=>p.goals.some(g=>b.posX===g.posX&&b.posY===g.posY));if(all||p._bmRuneComplete){for(const b of p.boxes)delete b._bmRuneSlide;comportarSokoban(p,0);comportarSokoban(p,1.5);r.status='completed';root.BMAdventurePuzzleCombatIsolation.complete(s.map);return;}
+function leave(s){const r=record(s);if(!r||r.map!==s.map||r.status!=='active')return;const p=r.puzzle;if(!s.sokobans.includes(p)){r.status='completed';root.BMAdventurePuzzleCombatIsolation.complete(s.map,'sokoban');return;}const all=p.boxes.every(b=>p.goals.some(g=>b.posX===g.posX&&b.posY===g.posY));if(all||p._bmRuneComplete){for(const b of p.boxes)delete b._bmRuneSlide;comportarSokoban(p,0);comportarSokoban(p,1.5);r.status='completed';root.BMAdventurePuzzleCombatIsolation.complete(s.map,'sokoban');return;}
  // Same native reset logic, without moving Lyra or resetting other entities.
  if(!CollisionSystem.restorePuzzleBoxes(p,s))throw Error('Sokoban: reset incompatível');r.resets++;}
  function completed(s,p){
   const r=record(s);if(r?.puzzle!==p||r.status==='completed')return;
-  r.status='completed';root.BMAdventurePuzzleCombatIsolation.complete(r.map);
+  r.status='completed';root.BMAdventurePuzzleCombatIsolation.complete(r.map,'sokoban');
   if(!p.collectible){root.BMAdventureFunctionalRewardRuntime?.complete(s,'sokoban');return;}
   root.BMAdventureRewardRuntime?.complete(s,p.collectible);
   for(const item of p.rewardItems??[p.collectible])if(!s.estagio.sprites.includes(item))s.estagio.sprites.push(item);

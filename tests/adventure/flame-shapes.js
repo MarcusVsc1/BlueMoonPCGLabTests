@@ -17,7 +17,7 @@ function build(Art){const sword=png('object.png'),blade=[0,1,2,3].map(dir=>{cons
   return {axis:m.axis,from:m.from,to:m.to,runs:runs.join(' ')};});
  const bodies={},add=(key,sheet,x0,y0,n)=>{const runs=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(sheet(x0+x,y0+y)[3]>=64){const from=x;while(x<n&&sheet(x0+x,y0+y)[3]>=64)x++;runs.push({x:from,y,w:x-from,h:1});}
   const s=Art.shapeOf(runs),lines=[];for(let y=s.y0;y<s.y1;y++)lines.push(s.rows.get(y)?.runs.map(r=>two(Math.round(r.x))+two(Math.round(r.w))).join('')||'-');bodies[key]=s.y0+' '+lines.join(' ');};
- const monster=png('monster.png');for(const [i,j] of [[0,0],[0,1],[1,1],[2,0],[3,1]])for(let d=0;d<4;d++)add(`monster:${i}:${j}:${d}`,monster,144*i+48,192*j+48*d+1,48); // the native drawing starts one line below
+ const monster=png('monster.png');for(const [i,j] of [[0,0],[0,1],[1,0],[1,1],[2,0],[3,1]])for(let d=0;d<4;d++)add(`monster:${i}:${j}:${d}`,monster,144*i+48,192*j+48*d+1,48); // the native drawing starts one line below
  for(const [n,file] of [['boss1','boss1.png'],['demon','winged_demon.png']]){const sheet=png(file);for(let d=0;d<4;d++)add(`${n}:${d}`,sheet,96,96*d,96);}
  return {blade,bodies};}
 module.exports=build;

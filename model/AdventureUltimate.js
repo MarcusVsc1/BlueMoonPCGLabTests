@@ -30,7 +30,9 @@
  function acquire(scene,id){const s=state(scene);if(!s||!s.unlocked||s.acquired||!alive(scene)||!s.offer?.includes(id))return false;s.acquired=id;s.offer=null;return true;}
  function award(s,amount,source){if(!s.unlocked||s.remaining>0||source?.origin==='ultimate'||source?.ultimate===true)return 0;const before=s.energy;s.energy=Math.min(config.capacity,s.energy+amount);return s.energy-before;}
  function enemyKind(enemy){if(enemy?.props?.tipo!=='npc'||enemy.props.summoned)return null;if(enemy.props.bmMimic||enemy.props.bmPuzzleMimic)return null;const declared=enemy._bmAdventureUltimateKind;if(declared==='boss'||declared==='elite'||declared==='enemy')return declared;return 'enemy';}
- function awardEnemy(scene,enemy,source){const s=state(scene);if(!s||!alive(scene)||source?.owner!=='player'||enemy?.vidas!==0||!enemyKind(enemy)||s.claimedEnemies.has(enemy))return 0;const id=enemy._bmAdventureUltimateRewardId;const key=typeof id==='string'&&id.trim()?'enemy:'+id:null;if(key&&s.claimedIds.has(key))return 0;s.claimedEnemies.add(enemy);if(key)s.claimedIds.add(key);const delta=award(s,enemyKind(enemy)==='boss'?config.boss:(enemy._bmAdventureVariantReward?.ultimate??config[enemyKind(enemy)]),source);globalThis.BMAdventureCombatTelemetry?.add(scene,'ultimateCharge',delta);return delta;}
+ // The charge of a defeat; half of a slime has its share of the one of the family.
+ function worth(enemy){return enemy?._bmFamilyShare?.charge??(enemyKind(enemy)==='boss'?config.boss:(enemy?._bmAdventureVariantReward?.ultimate??config[enemyKind(enemy)]??0));}
+ function awardEnemy(scene,enemy,source){const s=state(scene);if(!s||!alive(scene)||source?.owner!=='player'||enemy?.vidas!==0||!enemyKind(enemy)||s.claimedEnemies.has(enemy))return 0;const id=enemy._bmAdventureUltimateRewardId;const key=typeof id==='string'&&id.trim()?'enemy:'+id:null;if(key&&s.claimedIds.has(key))return 0;s.claimedEnemies.add(enemy);if(key)s.claimedIds.add(key);const delta=award(s,worth(enemy),source);globalThis.BMAdventureCombatTelemetry?.add(scene,'ultimateCharge',delta);return delta;}
  // Só o agente/solver deve chamar isto após uma conclusão real. ID estável por run.
  function awardPuzzle(scene,id){const s=state(scene);if(!s||!alive(scene)||typeof id!=='string'||!id.trim())return 0;const key='puzzle:'+id;if(s.claimedIds.has(key))return 0;s.claimedIds.add(key);const delta=award(s,config.puzzle);globalThis.BMAdventureCombatTelemetry?.add(scene,'ultimateCharge',delta);return delta;}
  // API de ciclo de vida. Na 11A nenhum controle chama activate/tick e nenhum efeito é aplicado.
@@ -38,5 +40,5 @@
  // dt em segundos de simulação ativa (não usar tempo de parede; menus não devem chamar tick).
  function clearForPhase(scene,preserveCharge=false){const run=scene?._bmAdventure,s=run&&sessions.get(run);if(!s)return false;if(!preserveCharge||s.remaining>0)s.energy=0;s.remaining=0;return true;}
  function tick(scene,dt){if(!Number.isFinite(dt)||dt<0)throw new RangeError('Delta de tempo inválido');const s=state(scene);if(!s||!alive(scene))return false;const was=s.remaining>0;s.remaining=Math.max(0,s.remaining-dt);if(s.remaining<1e-9)s.remaining=0;return was&&s.remaining===0;}
- return Object.freeze({config,catalog,active,globallyUnlocked,unlockAfterVictory,initialize,snapshot,offer,acquire,awardEnemy,awardPuzzle,activate,tick,clearForPhase,arcaneActive,suspended});
+ return Object.freeze({config,catalog,active,globallyUnlocked,unlockAfterVictory,initialize,snapshot,offer,acquire,worth,awardEnemy,awardPuzzle,activate,tick,clearForPhase,arcaneActive,suspended});
 });

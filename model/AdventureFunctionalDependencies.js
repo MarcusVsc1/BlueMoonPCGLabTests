@@ -7,7 +7,8 @@ function bindings(pkg){
  const out=[],sources=new Set(),targets=new Set(),maps=new Set();
  const add=(mapId,kind,id,targetMap,source,adapter)=>{
   const list=pkg.puzzleIndex?.byMap(mapId)??pkg.puzzles?.registry?.entries.filter(e=>e.mapId===mapId)??[];
-  const e=list.length===1?list[0]:null;
+  // A map may hold a second puzzle (AdventurePuzzleSharing); the source is always one of the core.
+  const core=pkg.puzzles?.registry?.entries,e=(list.length>1?list.filter(e=>core?.includes(e)):list).find((_,i,l)=>l.length===1)??null;
   ck(eligible(e,kind)&&(!source||e.id===source)&&e.mapId===mapId&&mapId!==pkg.graph.entry&&mapId!==pkg.graph.exit&&targetMap!==pkg.graph.entry,'invalid source '+String(source));
   ck(typeof id==='string'&&id.length&&!sources.has(e.id)&&!maps.has(mapId)&&!targets.has(kind+':'+id),'duplicate binding');
   sources.add(e.id);maps.add(mapId);targets.add(kind+':'+id);

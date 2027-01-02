@@ -7,7 +7,8 @@ const catalog=Object.freeze([
  {id:'diabinho-investida',kind:'diabinho',eliteFrom:1,commonFrom:3,mechanic:'telegraphed-charge'},
  {id:'ogro-impacto',kind:'ogro',eliteFrom:2,commonFrom:4,mechanic:'area-impact'},
  {id:'escudeiro-contraataque',kind:'escudeiro',eliteFrom:2,commonFrom:4,mechanic:'block-counter'},
- {id:'necromante-reanimacao',kind:'necromante',eliteFrom:3,commonFrom:5,mechanic:'corpse-reanimation'}
+ {id:'necromante-reanimacao',kind:'necromante',eliteFrom:3,commonFrom:5,mechanic:'corpse-reanimation'},
+ {id:'slime-gosma',kind:'slime',eliteFrom:3,commonFrom:5,mechanic:'hop-shot'}
 ].map(Object.freeze));
 const config=Object.freeze({maxEliteMaps:1,corpseLifetime:8,maxReanimationsPerCorpse:1,maxSelfReassemblies:1,reanimatedRewards:false,summonedRewards:false});
 const phaseValid=phase=>Number.isInteger(phase)&&phase>=1;

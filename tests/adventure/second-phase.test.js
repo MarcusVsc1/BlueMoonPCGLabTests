@@ -11,19 +11,23 @@ const entries=p=>[...p.puzzles.registry.entries,...[p.extraPuzzle,...(p.morePuzz
 const G=at('model/AdventureCampaign');assert.deepEqual([0,1,2].map(G.fewestMaps),[5,7,9]);assert.deepEqual([1,3].map(d=>[5,6,7].map(m=>G.puzzleGoal(0,d,m))),[[3,3,3],[4,4,4]]);assert.deepEqual([2,5].map(d=>[7,8,9].map(m=>G.puzzleGoal(1,d,m))),[[5,5,6],[5,6,7]]);assert(G.puzzleGoal(2,1)>G.puzzleGoal(1,1));
 // O protocolo confere cada canto adicional: fora do lugar, sem ele ou a mais, o pacote é recusado.
 vm.runInContext(`globalThis.forge=()=>{const P=BMAdventurePlanningProtocol,cfg=P.configuration(JSON.parse(input)),bad=[q=>{q.morePuzzles.pop();},q=>{delete q.morePuzzles;},q=>{q.morePuzzles[0].entry.mapId=q.graph.entry;},q=>{q.morePuzzles[0].entry.slot++;}];P.validatePackage(structuredClone(last),cfg,1);return bad.map(f=>{const q=structuredClone(last);f(q);try{P.validatePackage(q,cfg,1);return 'aceito';}catch(e){return 'recusado';}});};`,c);
+// 15N: o piso aprovado (proporcional ao mínimo de mapas) é outro número, que a meta nunca baixa.
+assert.deepEqual([1,2,3,4,5].map(d=>[G.puzzleMinimum(0,d),G.puzzleMinimum(1,d)]),[[2,3],[2,3],[3,5],[3,5],[3,5]]);for(let d=1;d<=5;d++)for(const m of [7,8,9])assert(G.puzzleGoal(1,d,m)>=G.puzzleMinimum(1,d));
 // 110: a lava espacial escolhida pelo planejamento conjunto era tomada pela ambiental e a fase era recusada na conferência.
 // Com o mínimo de habilidade da F2 (15M.3.1) a 110 escolhe outro obstáculo: aqui ela é planejada sem ele, só para repetir o caminho.
+// 15N: e também como sai de verdade, com o mínimo.
 const free=f=>{vm.runInContext('globalThis.SP=BMAdventureSkillOfferPolicy;globalThis.BMAdventureSkillOfferPolicy={...SP,minimumFor:()=>0,canMeetMinimum:()=>true};',c);try{return f();}finally{vm.runInContext('globalThis.BMAdventureSkillOfferPolicy=SP;',c);}};
-for(const [seed,theme] of [[110,'cavernas'],[5,'cavernas'],[4,'fortaleza']]){const text=seed===110?free(()=>plan(seed,theme)):plan(seed,theme),{p,errors}=JSON.parse(text),g=p.graph;assert.deepEqual(errors,[]);if(seed===5)assert.equal(plan(seed,theme),text,'determinístico');
+for(const [seed,theme,rare] of [[110,'cavernas',true],[110,'cavernas'],[5,'cavernas'],[4,'fortaleza']]){const text=rare?free(()=>plan(seed,theme)):plan(seed,theme),{p,errors}=JSON.parse(text),g=p.graph;assert.deepEqual(errors,[]);if(seed===5)assert.equal(plan(seed,theme),text,'determinístico');
  assert(g.count>=5&&g.count<=9);assert.equal(p.phaseId,1);assert(!entries(p).some(e=>e.mapId===g.entry)&&p.arena?.mapId!==g.entry,'primeiro mapa só de combate');assert(entries(p).every(e=>e.level===1||e.level===2));
  const elites=p.variantDeployment.deployments.filter(d=>d.classification==='elite');assert(elites.length<=2&&new Set(elites.map(e=>e.mapId)).size===elites.length);for(const e of elites){assert.equal(g.nodes.find(n=>n.id===e.mapId).role,'optional');assert(!/necromante/.test(e.variantId),'necromante elite só na F3');}
  const more=p.morePuzzles,total=entries(p),goal=G.puzzleGoal(1,1+seed%5,g.count);assert(Array.isArray(more)&&(total.length>=goal||more.at(-1)?.status==='refused'),'só fica abaixo da meta quando o próximo não coube');
  assert(more.every(x=>x.status==='refused'||!/passage/.test(x.entry.family)),'os adicionais são de canto, com recompensa');assert.equal(new Set([...total.map(e=>e.mapId),...(p.arena?[p.arena.mapId]:[])]).size,total.length+(p.arena?1:0),'um por mapa');assert(!total.some(e=>e.mapId===g.exit));
- if(seed===110)assert.deepEqual([...p.joint.selected],['lava:spatial'],'a seed segue no caminho que falhava');}
+ if(rare)assert.deepEqual([...p.joint.selected],['lava:spatial'],'a seed segue no caminho que falhava');
+ else if(seed===110){assert.notDeepEqual([...p.joint.selected],['lava:spatial']);assert(vm.runInContext(`BMAdventureSkillOfferPolicy.canMeetMinimum(1,last.puzzles.registry.entries,BMAdventureFunctionalDependencies.bindings(last))`,c),'mínimo de habilidade');assert.equal(plan(seed,theme),text,'determinístico');}}
 {const {p}=JSON.parse(plan(5,'cavernas'));assert(p.morePuzzles.some(x=>x.entry));assert.deepEqual([...vm.runInContext('forge()',c)],Array(4).fill('recusado'));}
 /* ---- números ---- */
 const E=at('model/AdventureEnemyCatalog'),B=at('model/AdventureEnemyBudget'),R=at('model/AdventureRewardSelection');
-for(const kind of E.ids('expanded'))for(let d=1;d<=5;d++){const a=E.stats(kind,d,0),b=E.stats(kind,d,1),fixed=E.entries[kind].fixedHp;assert.equal(b.hp,fixed?a.hp:Math.round(a.hp*1.35),kind);assert.equal(b.damage,Math.round(a.damage*1.35));assert.equal(b.xp,Math.round(a.xp*1.2));assert.equal(b.defense,fixed?a.defense:Math.round(a.defense*1.1));}
+for(const kind of E.ids('expanded',1))for(let d=1;d<=5;d++){const a=E.stats(kind,d,0),b=E.stats(kind,d,1),fixed=E.entries[kind].fixedHp;assert.equal(b.hp,fixed?a.hp:Math.round(a.hp*1.35),kind);assert.equal(b.damage,Math.round(a.damage*1.35));assert.equal(b.xp,Math.round(a.xp*1.2));assert.equal(b.defense,fixed?a.defense:Math.round(a.defense*1.1));}
 assert.deepEqual(R.equipmentBudgets[1],{minimum:1,extraChance:.4,convert:true,rarity:{rare:.1,uncommon:.45,common:.45}});
 const seen={};for(let i=0;i<4000;i++){const r=R.rarityOf(R.equipmentBudgets[1].rarity,i/4000);seen[r]=(seen[r]??0)+1;}for(const [r,v] of Object.entries({rare:.1,uncommon:.45,common:.45}))assert(Math.abs(seen[r]/4000-v)<.001,r+' '+seen[r]);
 /* ---- chefes ---- */

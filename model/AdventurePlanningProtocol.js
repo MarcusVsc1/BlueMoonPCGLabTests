@@ -115,7 +115,11 @@ function validatePackage(pkg,cfg,phaseId){
 function validateMore(pkg,cfg,phaseId){
  const goal=own2('AdventureCampaign','BMAdventureCampaign').puzzleGoal(phaseId,cfg.difficulty,pkg.graph?.count),more=pkg.morePuzzles;
  require(Array.isArray(more)&&Array.isArray(pkg.maps)&&plain(pkg.puzzles?.registry),'more puzzles');const first=pkg.puzzles.registry.entries.length+(pkg.extraPuzzle?.status==='planned'?1:0),full=first+more.length;
- require(more.every((x,i)=>plain(x)&&(x.status==='planned'||x.status==='refused'&&i===more.length-1))&&(more.at(-1)?.status==='refused'?full<=goal:full===Math.max(first,goal)),'more puzzles goal');
+ const C=own2('AdventureCampaign','BMAdventureCampaign'),steps=['',...own2('AdventurePuzzleSharing','BMAdventurePuzzleSharing').steps],minimum=C.puzzleMinimum(phaseId,cfg.difficulty),order=more.map(x=>steps.indexOf(x?.step??'')),refused=more.at(-1)?.status==='refused';
+ require(more.every((x,i)=>plain(x)&&(x.status==='planned'||x.status==='refused'&&i===more.length-1&&!order[i])),'more puzzles status');
+ // The steps come in their order, and the sharing stops as soon as the minimum is there.
+ require(order.every((n,i)=>n>=0&&(!i||n>=order[i-1]))&&(order.at(-1)?full===minimum:refused?full<=goal:full===Math.max(first,goal)),'more puzzles goal');
+ require(full-(refused?1:0)>=minimum,'puzzle minimum');
  for(let n=more.length-1;n>=0;n--){const x=more[n],{morePuzzles,...rest}=pkg,before={...rest,morePuzzles:more.slice(0,n)},key='extra:'+(n+2);
   if(x.status==='refused'){refusedCorner(cfg,key,x);pkg=before;continue;}
   before.maps=pkg.maps.map(m=>m.mapId===x.entry?.mapId?x.replaced:m);require(x.entry?.mapId!==pkg.arena?.mapId,'arena map taken');
@@ -133,10 +137,11 @@ function validatePlanned(pkg,cfg,phaseId){
 }
 // One corner puzzle x of pkg, over the plan `base` that it was added to.
 function plannedCorner(pkg,base,cfg,key,x){
- exact(x,['status','entry','replaced','attempts',...retryField(x)]);const e=x.entry,old=x.replaced;exact(e,['id','slot','family','model','level','mapId','plan']);
+ exact(x,['status','entry','replaced','attempts',...retryField(x),...(x.step?['step']:[])]);const e=x.entry,old=x.replaced;exact(e,['id','slot','family','model','level','mapId','plan']);
  require(plain(old)&&old.mapId===e.mapId&&Array.isArray(pkg.maps),'extra puzzle map');
  const m=pkg.maps.find(m=>m.mapId===e.mapId),entries=[...base.puzzles.registry.entries,...getTopology().corners(base)],taken=getTopology().obstacleMaps(base);
- require(m&&e.mapId!==pkg.graph.entry&&!taken.has(e.mapId)&&entries.every(o=>o.mapId!==e.mapId&&(key!=='extra'||registryTicket(o.family)!==e.family)),'extra puzzle site');
+ if(x.step)require(own2('AdventurePuzzleSharing','BMAdventurePuzzleSharing').certify(base,m,e,x.step)===null,'shared puzzle certificate');
+ else require(m&&e.mapId!==pkg.graph.entry&&!taken.has(e.mapId)&&entries.every(o=>o.mapId!==e.mapId&&(key!=='extra'||registryTicket(o.family)!==e.family)),'extra puzzle site');
  require(['sokoban','mirrors','mimic','maze','spikes','barriers','projectiles','abyss'].includes(e.family)&&e.slot===base.puzzles.registry.budget+getTopology().corners(base).length+1&&e.level===slotLevel(cfg,key,x)&&e.id==='phase:'+pkg.phaseId+':map:'+e.mapId+':'+e.family,'extra puzzle identity');
  const p=e.plan,field=registryFields[e.family];require(plain(p)&&p.mapId===e.mapId&&p.status===(e.family==='sokoban'?'committed':'planned')&&m.descriptor[field]===p&&old.descriptor[field]==null,'extra puzzle certificate link');
  require(e.model===(e.family==='spikes'?p.model:'native')&&(e.family!=='maze'||p.kind==='maze-corner')&&(e.family!=='abyss'||!cfg.abyss&&p.kind==='abyss'),'extra puzzle model');if(e.family==='abyss')requireAbyss(cfg,p,e.level);require(p.level===e.level,'extra puzzle level');if(levelled.includes(e.family))requireLevel(e.family,p,e.level);

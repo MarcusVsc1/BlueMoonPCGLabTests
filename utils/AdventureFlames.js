@@ -16,7 +16,7 @@ function step(s,dt){safe(f=>{if(map!==s.map){map=s.map;f.clear();}const n=root.B
 const under=(c,s)=>safe(f=>f.under(c,s.cameraX,s.cameraY)),over=(c,w)=>safe(f=>f.over(c,w,w.scene.cameraX,w.scene.cameraY)),loose=(c,s)=>safe(f=>f.loose(c,s.cameraX,s.cameraY));
 const fire=(c,e,key,x,y,k)=>{const n=root.BMAdventureCombatEffects.burnStacks(e.scene,e);if(n)safe(f=>f.burning(c,root.BMAdventureFlameArt.place(root.BMAdventureFlameArt.body(key),x,y,k),{level:n,style:BURN,seed:seed(e)}));};
 // Called inside the native drawing, with the origin at the enemy: over the body, under the life bar.
-const enemy=(c,e)=>fire(c,e,`${e.imagem}:${e.imgX}:${e.imgY}:${e.direcao}`,e.renderOffset.x,e.renderOffset.y,30/48);
+const enemy=(c,e)=>fire(c,e,`${e.imagem}:${e.imgX}:${e.imgY}:${e.direcao}`,e.renderOffset.x,e.renderOffset.y,(e.renderSize??30)/48);
 // Only the fighter himself has applications: his illusions never burn. lift: how high he flies.
 const boss=(c,b,lift=0)=>{const s=b.scene,p=b.e,sp=b.boss.sprite;fire(c,p,`${sp.asset}:${p.direcao}`,p.x-s.cameraX-sp.size/2,p.y-s.cameraY+sp.base-sp.size-lift,sp.size/sp.cell);};
 return Object.freeze({warm,step,under,over,loose,enemy,boss,on:()=>!off,status:()=>({off,ready,...fx?.status()})});});

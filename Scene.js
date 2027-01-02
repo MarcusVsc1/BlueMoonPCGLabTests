@@ -144,6 +144,7 @@ Scene.prototype.desenhar = function () {
     // BM_RUNE_COMPLETE_V4: renderiza o puzzle e a previa da recompensa, sem registrar objeto coletavel.
     for (var sokoban of this.sokobans) BMRuneComplete.draw(this,sokoban);
     globalThis.BMAdventureSkeleton?.draw(this);
+    if (this._bmMode === 'adventure') globalThis.BMAdventureSlimeView?.draw(this);
     globalThis.BMAdventureOgreImpact?.draw(this);
     globalThis.BMAdventurePursuitVariants?.draw(this);
     globalThis.BMAdventureMoney?.draw(this,false);
@@ -383,13 +384,21 @@ Scene.prototype.mover = function (dt) {
     bmNavigation?.beginFrame(this);
     globalThis.BMAdventureSkeleton?.tick(this,dt,(enemy,source)=>{if(BMAdventureCombat.settleSkeletonDeath(this,enemy,source))this.bmResolveEnemyDeath(enemy);});
     globalThis.BMAdventureNecromancer?.tick(this,dt);
+    if (this._bmMode === 'adventure') globalThis.BMAdventureSlime?.tick(this,dt);
     const bmMovedEnemies = new Set();
     for (var i = 0; i < this.spritesE.length; i++) {
         const enemy = this.spritesE[i];
         if (!CombatArena.canContact(this, enemy)) {
             // Outside a sealed Adventure arena only the idle clock runs; no timers or behaviour.
             if (CombatArena.suspended(this, enemy)) enemy.frame = (enemy.frame || 0) + 8 * dt;
+            if (globalThis.BMAdventureSlime?.is(enemy)) globalThis.BMAdventureSlime.settle(enemy);
             bmNavigation?.forget(enemy); continue;
+        }
+        // BM_SLIME_V1: so anda aos saltos, provocado ou nao, e ninguem o empurra: o salto e reto.
+        if (globalThis.BMAdventureSlime?.is(enemy)) {
+            const acts = this.bmEnemyShouldAct(enemy), pace = this._bmAdventure?.firstVisitSlow ? .5 : 1;
+            globalThis.BMAdventureSlime.step(this, enemy, BMAdventureTemporal.delta(this, enemy, "enemy", dt), dt, acts, pace);
+            continue;
         }
         if (globalThis.BMAdventurePuzzleCombatIsolation?.inside(this)) { bmNavigation?.forget(enemy); this.bmEnemyWait(enemy,BMAdventureTemporal.delta(this,enemy,"enemy",dt),dt); globalThis.BMAdventurePuzzleCombatIsolation.retreat(this,enemy,dt,CollisionSystem); continue; }
         if (this.bmEnemyAggroExempt(enemy) || this.bmEnemyShouldAct(enemy)) {
@@ -529,7 +538,8 @@ Scene.prototype.limpar = function () {
 // Shared native death path for direct hits and timed Adventure effects.
 Scene.prototype.bmResolveEnemyDeath = function (enemy) {
     if (BMAdventureCombat.active(this) && (enemy.vidas > 0 || this.toRemove.includes(enemy))) return false;
-    if (BMAdventureCombat.active(this) && enemy._bmSkeletonPending) { this.toRemove.push(enemy); return true; }
+    if (BMAdventureCombat.active(this) && (enemy._bmSkeletonPending || enemy._bmSplitPending)) { this.toRemove.push(enemy); return true; }
+    if (globalThis.BMAdventureSlime?.concludes(enemy) === false) { this.toRemove.push(enemy); return true; } // BM_SLIME_V1: a família ainda vive
     if (enemy._bmBoss && globalThis.BMAdventureBossRuntime?.lastStand(this,enemy)) { this.toRemove.push(enemy); return true; } // 15L: sem HP, mas ainda nao derrotado
     globalThis.BMAdventureSkeleton?.corpse(this,enemy);
     BMGameOver.kill(this);
@@ -656,6 +666,7 @@ Scene.prototype.checaColisao = function (dt = 1/60) {
                 BMAdventureCombat.projectile(this, this.spritesTE[i]);
                 // BM_WITCH_IMPACT_V1: somente o disparo da Bruxa que realmente causa dano.
                 const projectile = this.spritesTE[i];
+                if (projectile.props.modelo === 'goo') BMAdventureSlime.burst(projectile);
                 if (projectile._bmBossShot) { if (BMAdventureBossRuntime.impactShot(projectile) !== 'through') this.toRemove.push(projectile); }
                 const witchImpact = projectile.props.bmDamageOrigin === 'witchFireball' && projectile.props.modelo === 'fireball';
                 /* BM_HOSTILE_PROJECTILE_IMPACT_1B */

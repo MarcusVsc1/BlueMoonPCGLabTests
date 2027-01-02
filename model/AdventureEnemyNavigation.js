@@ -23,7 +23,7 @@
  if(Math.abs(dx)+Math.abs(dy)<eps)return null;const clamp=x=>Math.max(-e.vm,Math.min(e.vm,x));return {vx:clamp(vx+dx),vy:clamp(vy+dy)};}
  function view(s){let f=frames.get(s);if(!f||f.map!==s.map){f={map:s.map,view:null};frames.set(s,f);}const domain=api.domain?.(s)??null;if(!f.view||f.domain!==domain){f.view=api.snapshot(s);f.domain=domain;metrics(s).scans++;}return f.view;}
  // In a sealed arena only its members navigate: the closed gates are walls of the live terrain, whatever the shape of the room.
- function eligible(s,e){return mode!=='legacy'&&api.active(s)&&!s.paused&&!(s.theEnd>0)&&s.pc?.vidas>0&&e?.scene===s&&e.vidas>0&&e.props?.tipo==='npc'&&e.props.hostile!==false&&(!e.props.summoned||e.props.bmNecromancerSummon===true)&&!e.props.bmAbyssEnemy&&!e.props.bmProjectileGuard&&!e.props.bmMimic&&!e.props.bmPuzzleMimic&&!e.props.boss&&e!==s.boss&&e!==s.bruxa&&e.atravessa!=1&&e.ortogonal==0&&e.imagem==='monster'&&['0,0','0,1','1,1','2,0'].includes(`${e.imgX},${e.imgY}`)&&e.comportar?._bmAdventurePursuitTarget===s.pc&&!s.toRemove?.includes(e)&&!api.arena?.(s,e)&&!!e.provocou&&Number.isFinite(e.vm)&&e.vm>0;}
+ function eligible(s,e){return mode!=='legacy'&&api.active(s)&&!s.paused&&!(s.theEnd>0)&&s.pc?.vidas>0&&e?.scene===s&&e.vidas>0&&e.props?.tipo==='npc'&&e.props.hostile!==false&&(!e.props.summoned||e.props.bmNecromancerSummon===true)&&!e.props.bmAbyssEnemy&&!e.props.bmProjectileGuard&&!e.props.bmMimic&&!e.props.bmPuzzleMimic&&!e.props.boss&&e!==s.boss&&e!==s.bruxa&&e.atravessa!=1&&e.ortogonal==0&&e.imagem==='monster'&&['0,0','0,1','1,0','1,1','2,0'].includes(`${e.imgX},${e.imgY}`)&&e.comportar?._bmAdventurePursuitTarget===s.pc&&!s.toRemove?.includes(e)&&!api.arena?.(s,e)&&!!e.provocou&&Number.isFinite(e.vm)&&e.vm>0;}
  function forget(e){states.delete(e);}
  // In a sealed arena a clear chase stays the native one, step and facing alike; the navigation only takes over while it goes around something.
  function plain(s,e){return !!api.sealed?.(s)&&!states.get(e)?.routing;}
@@ -135,6 +135,30 @@
   if(!goal){if(!far(own))return null;goal=own;}
   detours.set(e,{...goal,view:v,tx,ty});return to(goal);
  }
+/* How far this body goes in a straight line, up to max, before the floor of the chase ends. Who already stands where it does is left to the collision. */
+ function reach(s,e,ux,uy,max){const v=view(s),z=s.map.SIZE||32,b=api.box(e);if(!v||!clearSegment(v,z,b,b.x,b.y))return max;
+  let far=0;while(far<max){const d=Math.min(max,far+2),x=b.x+ux*d,y=b.y+uy*d;if(!clearSegment(v,z,{...b,x,y},x,y))break;far=d;}return far;}
+ /* One hop towards Lyra, along one axis and never longer than max. The longer side leads, and the axis of the last hop (last) is kept until the other
+  * side is a whole hop longer, so that the heading does not alternate. Around an obstacle it takes the cells of the shortest way, first lining up
+  * with its own cell when a corner is in the way. Without a floor to gain it stays (distance 0), still facing her. busy: a landing spot to avoid. */
+ function hop(s,e,max,last,busy=()=>false){const useful=8,b=api.box(e),p=api.box(s.pc),z=s.map.SIZE||32,v=view(s);
+  const side=(x,y,d,gap=0)=>({x:x*(d<0?-1:1),y:y*(d<0?-1:1),n:Math.max(0,Math.abs(d)-gap)}),gx=(b.w+p.w)/2-1,gy=(b.h+p.h)/2-1,dx=p.x-b.x,dy=p.y-b.y;
+  // It ends where the bodies touch: one pixel more, which the collision takes back.
+  const h=side(1,0,dx,Math.abs(dy)<gy+1?gx:0),w=side(0,1,dy,Math.abs(dx)<gx+1?gy:0),far=Math.abs(dx)>=Math.abs(dy)?h:w;
+  const kept=last?.x?h:last?.y?w:far,other=kept===h?w:h,order=(kept.n<useful&&other.n>kept.n||other.n>kept.n+max?[other,kept]:[kept,other]).filter(o=>o.n>1+eps);
+  const face=Math.abs(dx)+Math.abs(dy)>eps?far:{x:last?.x||0,y:last?.x?0:last?.y||1},stay={x:face.x,y:face.y,distance:0},take=(o,n)=>({x:o.x,y:o.y,distance:Math.min(max,n)});
+  const end=o=>({x:b.x+o.x*o.distance,y:b.y+o.y*o.distance}),clear=o=>{const q=end(o);return clearSegment(v,z,b,q.x,q.y);};
+  const choose=list=>list.find(o=>{const q=end(o);return !busy(q.x,q.y);})??(list.length&&Math.hypot(p.x-b.x,p.y-b.y)>2*z?list[0]:null);
+  if(mode!=='legacy'&&v){
+   const corner=o=>o.x?{x:p.x,y:b.y}:{x:b.x,y:p.y},direct=order.filter(o=>{const q=corner(o);return clearSegment(v,z,b,q.x,q.y)&&clearSegment(v,z,{...b,...q},p.x,p.y);});
+   if(direct.length)return choose(direct.map(o=>take(o,o.n)))??stay;
+   const {x:tx,y:ty}=lyraCell(s,z),x=Math.floor(b.x/z),y=Math.floor(b.y/z),d=shared(s,v,tx,ty),at=(i,j)=>walk(v,i,j)?d[j*v.columns+i]:-1,here=at(x,y);
+   if(here>0){const ox=(x+.5)*z-b.x,oy=(y+.5)*z-b.y,same=(i,j)=>last&&last.x===i&&last.y===j?0:i===far.x&&j===far.y?1:2;
+    const ways=directions.filter(([i,j])=>at(x+i,y+j)===here-1).sort((a,c)=>same(...a)-same(...c)).map(([i,j])=>take({x:i,y:j},z+ox*i+oy*j));
+    const open=ways.filter(clear);if(open.length)return choose(open)??stay;
+    if(ways.length){const off=ways[0].x?side(0,1,oy):side(1,0,ox);if(off.n>eps)return take(off,off.n);}
+    return stay;}}
+  return choose(order.map(o=>take(o,reach(s,e,o.x,o.y,Math.min(max,o.n)))).filter(o=>o.distance>=z/2))??stay;}
  function diagnostics(s){const {run,...m}=metrics(s);return {mode,blockedDelay:delay,...m};}
- return Object.freeze({beginFrame,move,forget,diagnostics,field,eligible,facesMove,crowdAxis,detour});
+ return Object.freeze({beginFrame,move,forget,diagnostics,field,eligible,facesMove,crowdAxis,detour,reach,hop});
 });

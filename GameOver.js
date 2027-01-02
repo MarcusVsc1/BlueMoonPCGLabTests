@@ -41,12 +41,13 @@ const BMGameOver = (() => {
         if(e?.imagem==='monster'){
             // Compatibilidade com invocacoes antigas sem metadado explicito.
             if(e.imgX===2&&e.imgY===1&&e.props?.summoned)return 'Invocação da Bruxa';
-            return ({'0,0':'Morcego','0,1':'Diabinho','1,1':'Caveira','2,0':'Ogro','3,0':'Touro','3,1':'Necromante'})[`${e.imgX},${e.imgY}`]||'Inimigo';
+            return ({'0,0':'Morcego','0,1':'Diabinho','1,0':'Slime','1,1':'Caveira','2,0':'Ogro','3,0':'Touro','3,1':'Necromante'})[`${e.imgX},${e.imgY}`]||'Inimigo';
         }
         return 'Inimigo';
     }
     function projectileName(e){
         if(e?.props?.bmDamageOrigin==='witchFireball')return 'Bola de fogo da Bruxa';
+        if(e?.props?.modelo==='goo')return 'Gosma do Slime';
         return e?.props?.modelo==='rocha'?'Rocha':'Projétil / armadilha de fogo';
     }
     function fatal(scene,cause){if(scene.pc.vidas>0)return false;globalThis.BMAdventureCombatTelemetry?.finish(scene,'defeat');if(scene._bmRun&&!scene._bmRun.cause)scene._bmRun.cause=cause;return true;}

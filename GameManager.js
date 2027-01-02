@@ -309,6 +309,10 @@ GameManager.prototype.criarInimigo = function (tipo, posX, posY, options) {
                 vidas: 2, maxVidas: 2, imagem: "monster", comportar: persegue(this.pc), props: { tipo: "npc" }
             });
             break;
+        //slime (BM_SLIME_V1, só no modo Aventura)
+        case "slime":
+            inimigo = BMAdventureSlime.body(posX, posY, this.pc);
+            break;
         //touro a esquerda
         case 4:
             inimigo = new Sprite({

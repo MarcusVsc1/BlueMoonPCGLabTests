@@ -34,6 +34,9 @@ var assetsMng = new AssetsManager();
         assetsMng.loadImage("adventureLavaOverlay", "assets/adventure-lava-overlay.png");
         assetsMng.loadImage("monster", "assets/monster.png");
         assetsMng.loadImage("adventureSkeletonFallen", "assets/adventure-skeleton-fallen.png");
+        // BM_SLIME_VIEW_V1: o slime de monster.png em violeta, com o olho original (tests/adventure/slime.test.js confere).
+        assetsMng.loadImage("adventureSlimeViolet", "assets/adventure-slime-violet.png");
+        for (const [k, n] of [["Hop", "Jump1"], ["Split", "Poison"], ["Goo", "Water1"]]) assetsMng.loadAudio("slime" + k, `assets/${n}.ogg`);
         assetsMng.loadAudio("bones", "assets/bones.wav");
         assetsMng.loadImage("expressoes", "assets/expressoes.png");
         assetsMng.loadImage("explosion", "assets/explosion.png");

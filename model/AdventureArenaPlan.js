@@ -30,11 +30,12 @@ function region(map,seed){
     return {rect:{...rect},door:{x:door.x,y:door.y},changes};
 }
 // Same species costs and per-map limits as the conventional encounter; species may repeat.
-function roster(target,{difficulty,phase},tactical,seed){
-    const C=get('AdventureEnemyCatalog'),ids=C.ids(tactical?'expanded':'classic'),choices=[];
+function roster(target,{difficulty,phase},tactical,seed,present=[]){
+    const C=get('AdventureEnemyCatalog'),ids=C.ids(tactical?'expanded':'classic',phase),choices=[];
     (function visit(i,spent,list){
         if(i===ids.length){if(list.length>=config.minEnemies)choices.push({spent,list});return;}
-        const {cost,maxPerMap}=C.entries[ids[i]];
+        // A slime is a family of its own: its limit is of the whole map, arena included.
+        const {cost,maxPerMap:most}=C.entries[ids[i]],maxPerMap=ids[i]==='slime'?most-present.filter(e=>e.kind==='slime').length:most;
         for(let n=0;n<=maxPerMap&&list.length+n<=config.maxEnemies&&spent+n*cost<=target;n++)visit(i+1,spent+n*cost,[...list,...Array(n).fill(ids[i])]);
     })(0,0,[]);
     if(!choices.length)return null;
@@ -56,7 +57,7 @@ function candidates(pkg){
 // Who fights there, and for how much.
 function lineup(pkg,map,cfg){
     const reference=map.placement.budget.target,target=Math.ceil(reference*config.budgetRatio);
-    const fight=roster(target,cfg,cfg.budgetMode==='tactical',`${seedOf(pkg)}:${map.mapId}:roster`);
+    const fight=roster(target,cfg,cfg.budgetMode==='tactical',`${seedOf(pkg)}:${map.mapId}:roster`,map.encounter?.enemies??map.placement.enemies);
     return fight&&{budget:{reference,target,spent:fight.spent},enemies:fight.enemies};
 }
 function place(pkg,cfg){

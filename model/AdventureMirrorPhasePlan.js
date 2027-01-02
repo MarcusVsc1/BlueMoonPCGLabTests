@@ -29,7 +29,7 @@ function create({maps,seed,level,optionsFor,maxChecks=8,maxAttempts=350,dependen
   if(p.difficulty?.level!==level||!verifyLayout(d,p)||!D.Solver.verify(p.layout,p.result))throw Error('Certificado optico divergente');
   const opts=optionsFor(map),fields=D.I.structural(prepared.matrix,opts.sources),base=D.Placement.plan(prepared.matrix,{...opts,fields,excludedCells:prepared.excludedCells});
   let placement=base,interest=null,results=spatial.results;
-  if(withInterest){const A=root.BMAdventureMirrorPlacement||(typeof module==='object'&&module.exports?require('./AdventureMirrorPlacement'):null),contract=A.contract(prepared.matrix,candidate.rect,candidate.door,p.worldLayout,level),control=A.contract(prepared.matrix,candidate.rect,candidate.door,p.worldLayout,level,0);
+  if(withInterest&&!map.shared){const A=root.BMAdventureMirrorPlacement||(typeof module==='object'&&module.exports?require('./AdventureMirrorPlacement'):null),contract=A.contract(prepared.matrix,candidate.rect,candidate.door,p.worldLayout,level),control=A.contract(prepared.matrix,candidate.rect,candidate.door,p.worldLayout,level,0);
    const neutral=D.Placement.plan(prepared.matrix,{...opts,fields,puzzlePlacement:control});
    placement=D.Placement.plan(prepared.matrix,{...opts,fields,puzzlePlacement:contract});
    const comparison=D.C.compare(base,placement);if(comparison.missing.length||comparison.afterSpent<comparison.baselineSpent||!comparison.retainedRewards)return {ok:false,reason:'optical-content-loss',components:spatial.components};

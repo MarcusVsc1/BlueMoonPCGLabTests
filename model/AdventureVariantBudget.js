@@ -1,7 +1,7 @@
 /* Variant-aware encounter cost and deterministic selection over safe, placed slots. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureVariantBudget=api;})(globalThis,function(){
 'use strict';
-const costs=Object.freeze({'morcego-aceleracao':6,'diabinho-investida':8,'caveira-retorno':11,'ogro-impacto':14,'escudeiro-contraataque':8,'necromante-reanimacao':13});
+const costs=Object.freeze({'morcego-aceleracao':6,'diabinho-investida':8,'caveira-retorno':11,'ogro-impacto':14,'escudeiro-contraataque':8,'necromante-reanimacao':13,'slime-gosma':12});
 const config=Object.freeze({eliteOptionalAllowance:2,costs});
 function limit(plan,classification){const t=plan?.budget?.target;if(!Number.isSafeInteger(t)||t<0)return null;return t+(classification==='elite'?config.eliteOptionalAllowance:0);}
 function eligible(plan,variant){const max=limit(plan,variant?.classification),cost=costs[variant?.id??variant?.variantId];return max!==null&&Number.isSafeInteger(cost)&&cost<=max;}

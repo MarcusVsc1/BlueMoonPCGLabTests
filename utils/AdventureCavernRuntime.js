@@ -25,8 +25,8 @@ const ready=(s,to,phase)=>{if(!themed(s,phase))return true;const q=scenery(s,to,
 /* ---- shallow water ---- the picture of 15M.1A around the own drawing of Lyra and of each ground enemy. Bats and little devils fly; who stands on the base of a barrier is above the water. */
 const FLIES=new Set(['morcego','diabinho']);let pool=null,wading=false;
 const water=(s,q)=>(x,y)=>q.gates.has(Math.floor(x/Z)+','+Math.floor(y/Z))?null:T.of(T.at(q.ground,x,y))?.submersion||null;
-function soak(s,q,dt){if(pool?.scenery!==q)pool=q?{scenery:q,field:root.BMAdventureSubmersion.create({surface:water(s,q)})}:null;if(pool&&dt>0)pool.field.step(Math.min(dt,.05),[s.pc,...s.spritesE].filter(p=>p&&!p.morto).map(p=>({id:p,x:p.x,y:p.y+5.9,width:18,flies:FLIES.has(p._bmAdventureEnemyKind)})));}
-function wade(p,c){if(!pool||wading||!pool.field.level(p))return false;const s=p.scene,pc=p.props?.tipo==='pc',o=p.renderOffset,at=(v,size,camera)=>pc?size/2+Math.round(v-size/2)-camera:v-camera,box={x:at(p.x,s.w,s.cameraX)+o.x,y:at(p.y,s.h,s.cameraY)+o.y,w:30,h:30};
+function soak(s,q,dt){if(pool?.scenery!==q)pool=q?{scenery:q,field:root.BMAdventureSubmersion.create({surface:water(s,q)})}:null;if(pool&&dt>0)pool.field.step(Math.min(dt,.05),[s.pc,...s.spritesE].filter(p=>p&&!p.morto).map(p=>({id:p,x:p.x,y:p.y+(p.renderSize?p.h/2-.1:5.9),width:.6*(p.renderSize??30),flies:FLIES.has(p._bmAdventureEnemyKind),airborne:!!root.BMAdventureSlime?.airborne(p)})));}
+function wade(p,c){if(!pool||wading||!pool.field.level(p))return false;const s=p.scene,pc=p.props?.tipo==='pc',o=p.renderOffset,at=(v,size,camera)=>pc?size/2+Math.round(v-size/2)-camera:v-camera,box={x:at(p.x,s.w,s.cameraX)+o.x,y:at(p.y,s.h,s.cameraY)+o.y,w:p.renderSize??30,h:p.renderSize??30,...(p.renderSize?{body:p.renderSize*.54}:{})};
  wading=true;try{c.save();c.beginPath();c.rect(box.x-40,box.y-60,box.w+80,60);c.clip();p.desenhar(c);c.restore();pool.field.draw(c,p,box,k=>p.desenhar(k));}finally{wading=false;}return true;}
 const under=s=>{if(pool&&holds(s))pool.field.ground(s.ctx,s.cameraX,s.cameraY);},over=s=>{if(pool&&holds(s))pool.field.front(s.ctx,s.cameraX,s.cameraY);};
 

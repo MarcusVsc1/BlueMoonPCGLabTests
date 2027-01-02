@@ -10,12 +10,14 @@ const overlayFields=['environment','keyDoor','lever'],baseFields=['phaseId','see
    return get('AdventureSkillOfferPolicy').canMeetMinimum(pkg.phaseId,pkg.puzzles.registry.entries,D.bindings(pkg));
  }
  function input(cfg){ck(['policy','functional'].includes(cfg.jointMode)&&[2,3].includes(cfg.puzzleBudget)&&!cfg.lavaMode&&!cfg.keyDoorMode&&!cfg.leverMode,'mode');return {seed:cfg.seed,budget:cfg.puzzleBudget,phaseId:cfg.phase??0};}
- function create(cfg,baseFor){
+ // skip: another valid distribution of the functional elements over the same base; null when there is none left.
+ function create(cfg,baseFor,skip=0){
   const q=input(cfg),bases=new Map(),base=n=>{if(!bases.has(n))bases.set(n,baseFor(n));return bases.get(n);};
   let fallback=null;
   if(cfg.jointMode==='functional'){
-   const native=base(q.budget),{overlays,...joint}=get('AdventureFunctionalSelection').select(q,native);
+   const native=base(q.budget),{overlays,...joint}=get('AdventureFunctionalSelection').select(q,native,skip);
    if(overlays)return Object.freeze({...native,...overlays,joint:Object.freeze(joint)});
+   if(skip)return null;
    fallback={policy:joint.policy,attempts:joint.attempts};
   }
    const {policy,draft:d}=get('AdventureObstacleSelectionPolicy').select(q,base,skillMinimum);

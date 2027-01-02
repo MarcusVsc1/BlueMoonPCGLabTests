@@ -127,7 +127,7 @@ class CollisionSystem {
     // BM_OPEN_GAP_V1: agua profunda e abismo. Solido para quem anda, como todo tipo >= 6; sem parede no ar.
     // O 14 fica de fora: e a base das pecas macicas. Disparador de puzzle mantem o alcance certificado.
     static OPEN_GAP = 15;
-    static fliesOverGap(s) { return s?.props?.modelo==='fireball' && s.props.bmDamageOrigin!=='hostileProjectileLab'; }
+    static fliesOverGap(s) { return s?.props?.modelo==='goo' || s?.props?.modelo==='fireball' && s.props.bmDamageOrigin!=='hostileProjectileLab'; }
     // Dissipacao exclusivamente visual, em segundos e pixels de mundo.
     static projectileFadeSeconds = 0.35;
         static moveProjectile(s,dt) {

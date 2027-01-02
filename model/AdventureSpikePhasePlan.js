@@ -62,6 +62,7 @@ function contract(r,L,level){const all=cells(r),near=p=>Math.abs((p.x+.5)*z-L.re
     cert=Solver.solve(prepared.matrix,r,map.anchors,L,L.timing,speed);if(cert.ok)break;
    }
    if(!cert.ok)return cert;
+   if(map.shared)return {ok:true,L,cert,placement:null,placementContract:contract(r,L,level),summary:null,insideEnemies:0};
    let base=bases.get(map);
    if(!base){const opts=optionsFor(map),fields=I.structural(map.matrix,opts.sources);base={opts,fields,placement:Placement.plan(map.matrix,{...opts,fields})};bases.set(map,base);}
    const placementContract=contract(r,L,level),placement=Placement.plan(prepared.matrix,{...base.opts,fields:base.fields,puzzlePlacement:placementContract}),summary=C.compare(base.placement,placement);

@@ -179,8 +179,8 @@ class CombatArena {
         const live=new Set(this.live(scene));
         // Anything that stands up inside the sealed room (summon, reassembly) is part of the fight.
         if(a.adventure)for(const e of live)if(e.props?.tipo==='npc'&&this.fullInside(a,e)){a.members.add(e);e._bmCombatArena=a;}
-        // A fallen Adventure skeleton that will reassemble is not defeated yet.
-        for(const e of a.members)if(!live.has(e)&&!(a.adventure&&e._bmSkeletonPending))a.members.delete(e);
+        // A fallen Adventure skeleton that will reassemble is not defeated yet, nor a slime that is splitting.
+        for(const e of a.members)if(!live.has(e)&&!(a.adventure&&(e._bmSkeletonPending||e._bmSplitPending)))a.members.delete(e);
         if(!a.members.size){this.finish(a);a.adventure?.cleared(scene);}
     }
     static draw(scene){
