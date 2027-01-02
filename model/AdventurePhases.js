@@ -95,15 +95,24 @@
         return {...g,...(distributed?{puzzleBudget:budget}:naturalJoint?{puzzleBudget:naturalBudget}:{}),...(lavaMode?{lavaMode}:{}),...(keyDoorMode?{keyDoorMode}:{}),...(leverMode?{leverMode}:{}),...(jointMode||naturalJoint?{jointMode:jointMode||'functional'}:{}),...(naturalJoint&&q.get('bmAdventureArena')==='1'?{arena:true}:{}),...(naturalJoint&&globalThis.BMAdventureDecorationRuntime?.config.volumes&&BMAdventureDecorationCatalog.get(Campaign.themeOf(s._bmAdventure))?.compositions?{volumes:BMAdventureDecorationRuntime.config.density}:{}),...((naturalJoint||distributed)&&q.get('bmAdventureAbyss')==='1'?{abyss:true}:{}),...((naturalJoint||distributed)&&q.get('bmAdventureAbyss')==='passage'?{abyss:'passage'}:{}),...((naturalJoint||distributed)&&abyssBand!==null&&['1','passage'].includes(q.get('bmAdventureAbyss'))?{abyssBand:Number(abyssBand)}:{}),...((naturalJoint||distributed)&&surfaceWidth!==null&&['1','passage'].includes(q.get('bmAdventureAbyss'))?{abyssWidth:surfaceWidth}:{}),get sokoban(){return globalThis.BMAdventureSokoban?.enabled();},get mirrorLevel(){return globalThis.BMAdventureMirrorRuntime?.level();},get mimicLevel(){return globalThis.BMAdventureMimicRuntime?.level();},get maze(){return globalThis.BMAdventureMazeRuntime?.enabled();},get passage(){return globalThis.BMAdventureMazeRuntime?.passageEnabled();},get spike(){return globalThis.BMAdventureSpikeRuntime?.config();},get natural(){return defaultNatural||distributed||mode==='natural'||mode==='multifamily';},get naturalFamilies(){return defaultNatural||distributed||mode==='multifamily';},get naturalLevel(){return Number(q.get('bmAdventurePuzzleLevel')||(naturalJoint?0:1));},get empty(){return api.empty?.();},get body(){return Inputs.actorBody(s.pc);},get skeletonMode(){return api.skeletonMode?.();},get variantBudgetMode(){return api.variantBudgetMode?.();}};}
     const puzzleDeps=Native.dependencies();
     // E.2B: actual native inputs, resolved once from the same base and puzzle switches.
-    function effectiveConfiguration(s,t){const base=baseConfig(s,t.seed),p=puzzleConfig(s);return globalThis.BMAdventurePlanningProtocol.configuration({...base,...p,requested:t.profile.id,difficulty:t.difficulty,budgetMode:t.budgetMode,graphMode:base.graphMode||'procedural'});}
-    // Local fallback is a complete validated phase, not a sequence of legacy ensure calls.
-    function prepareDistributed(s,t){
+    function effectiveConfiguration(s,t){const base=baseConfig(s,t.seed),p=puzzleConfig(s);return globalThis.BMAdventurePlanningProtocol.configuration({...base,...p,requested:t.profile.id,difficulty:t.difficulty,budgetMode:t.budgetMode,graphMode:base.graphMode||'procedural',...(t.round?{round:t.round}:{})});}
+    // The gate was touched after every attempt of a round was refused: the next round, in the Worker when there is one. The partida is not touched.
+    function nextRound(s,t){
+        t.refused=Object.freeze([...(t.refused??[]),Object.freeze({seed:t.seed,round:t.round??0,reason:t.workerFailure})]);t.round=(t.round??0)+1;t.workerFailure=null;
+        if(!workerRequested(s))return;
+        t.workerState='pending';const L=globalThis.BMAdventurePlanningLifecycle;L.stop(s,'new-round');
+        if(!L.start(s))planningFallback(s,t.workerFailure??'planning-unavailable');
+    }
+    // Local fallback is a complete validated phase, not a sequence of legacy ensure calls. again: the player asked for it after a failure.
+    // False: the phase is being planned in the Worker.
+    function prepareDistributed(s,t,again=false){
         if(t.published||!isPreparation(s)||phaseOf(s,index(s))!==0||!puzzleConfig(s).puzzleBudget)return t;
         if(pending(s))throw Error('Fase ainda em planejamento');
-        const run=s._bmAdventure,cfg=effectiveConfiguration(s,t);
-        // The same inputs always end the same way: once every attempt was refused, in the Worker or here, none is repeated.
+        // The same inputs always end the same way: once every attempt was refused, in the Worker or here, only another round may do it. Any other
+        // failure keeps the round: a broken transport or program is not a reason to draw another phase.
         const Recovery=globalThis.BMAdventurePlanningRecovery;
-        if(Recovery.exhausted(t.workerFailure))throw Error(t.workerFailure);
+        if(Recovery.exhausted(t.workerFailure)){if(!again)throw Error(t.workerFailure);nextRound(s,t);if(pending(s))return false;}
+        const run=s._bmAdventure,cfg=effectiveConfiguration(s,t);
         let pkg;try{pkg=Puzzles.planPhase(cfg,puzzleDeps);}catch(error){if(Recovery.exhausted(error.message))t.workerFailure=error.message;throw error;}
         const current=()=>s._bmAdventure===run&&sessions.get(run)===t;
         const candidate=globalThis.BMAdventurePhaseMaterialization.prepareLocal(pkg,cfg,current);
@@ -133,7 +142,7 @@
         sessions.set(run,next);
         record?.();
     }
-    function planningStatus(s){if(!api.active(s))return null;const t=state(s);return Object.freeze({state:t.workerState,reason:t.workerFailure??null,identity:t.published?.identity??null,maps:t.published?.mapIds.length??0,...(t.published?.joint?{joint:t.published.joint}: {}),...(t.published?.recovery?{recovery:t.published.recovery}:{})});}
+    function planningStatus(s){if(!api.active(s))return null;const t=state(s);return Object.freeze({state:t.workerState,reason:t.workerFailure??null,identity:t.published?.identity??null,maps:t.published?.mapIds.length??0,...(t.published?.joint?{joint:t.published.joint}: {}),...(t.published?.recovery?{recovery:t.published.recovery}:{}),...(t.round?{round:t.round,refused:t.refused}:{})});}
     const published=s=>api.active(s)&&s._bmAdventure?state(s).published??null:null;
     const certified=(s,i=index(s))=>{const t=state(s);return t.published&&i>=0&&i<t.graph.count?t.published.record(i):null;};
     // Read-only view of the published phase for the cosmetic layer; null in the antechamber and uncertified maps.
@@ -242,7 +251,7 @@
     // The planner says 0 and 6. Deep water and abysses of a cavern are the native open gap: it stops feet and lets magic over.
     const native=(phase,id)=>{const m=phase.matrix(id),ground=phase.record(id).descriptor.cavern&&globalThis.BMAdventureCavernResult?.picture(phase.record(id)).map.terrain;return ground?m.map((row,y)=>row.map((v,x)=>v===6?globalThis.BMAdventureNaturalTerrain.of(ground[y][x]).tile:v)):m;};
     function advance(s,createMap){if(!api.active(s)||!api.combat(s)||api.blocked(s)||!(s.pc?.vidas>0)||api.falling(s.pc))return false;
-        let t=state(s);if(t.transition)return false;if(isPreparation(s)){globalThis.BMAdventureAntechamberRuntime?.step(s,s._bmTimingStep,pending(s)||!rawPortals(s).length,()=>prepareDistributed(s,state(s)));t=state(s);}
+        let t=state(s);if(t.transition)return false;if(isPreparation(s)){globalThis.BMAdventureAntechamberRuntime?.step(s,s._bmTimingStep,pending(s)||!rawPortals(s).length,again=>prepareDistributed(s,state(s),again));t=state(s);}
         const near=portals(s).find(p=>isBossRoom(s)?Boss().atGate(s,p):p.kind==='enter'?Preparation.inEntrance(s.pc):Math.hypot(s.pc.x-p.x,s.pc.y-p.y)<=15);
         if(!near){t.latch=false;return false;}if(t.latch||!near.open)return false;
         if(near.kind==='enter')t=prepareDistributed(s,t);

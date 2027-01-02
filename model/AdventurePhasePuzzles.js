@@ -4,6 +4,8 @@
  else root.BMAdventurePhasePuzzles=factory(root.BMAdventurePhasePlanner,root.BMAdventurePhaseInputs,root.BMAdventureMapGenerator,root.BMAdventureSpatialContract,root.BMAdventureElitePlan,root.BMAdventureEliteDeployment,root.BMAdventurePhaseTopology,()=>root.BMAdventureLavaPhasePlan);
 })(globalThis,function(Planner,Inputs,G,Spatial,ElitePlan,EliteDeployment,Topology,getLava){'use strict';
     const phaseOf=(t,i)=>i<(t.graph?.count??3)?0:1;
+    // What every family asks to put the enemies of a map around its puzzle.
+    const encounters=(t,cfg)=>Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,phase:t.phase,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}));
     function assertPuzzleClearance(t,d,p){
         if(!t.spatialLayout||!d.spatial)return;
         const m=p.boardPlan?p.matrix.map(row=>row.slice()):p.matrix;
@@ -19,7 +21,7 @@
         if(cfg.placementMode==='fixed'){t.sokobanPlan=Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});return;}
         const SokobanPlanner=deps.BMAdventureSokobanPhasePlan,Policy=deps.BMAdventurePuzzleSpatialPolicy.sokoban;
         const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>Policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
-        const selected=SokobanPlanner.create({maps,seed:t.seed,level:levelOf(cfg),generateBoard:deps.generateBoard,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        const selected=SokobanPlanner.create({maps,seed:t.seed,level:levelOf(cfg),generateBoard:deps.generateBoard,optionsFor:encounters(t,cfg)});
         if(selected.status==='committed'){const d=t.descriptors.get(selected.mapId);assertPuzzleClearance(t,d,selected);const walls=deps.BMAdventureGeometry.rectangles(selected.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(selected.mapId,Object.freeze({...d,walls,puzzleGeometry:selected,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(selected.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null),puzzleGeometry:Object.freeze({id:'sokoban',rect:selected.rect,margin:selected.margin,tier:selected.tier,edits:selected.edits.length})})}));}
         t.sokobanPlan=selected;
     }
@@ -34,7 +36,7 @@
         if(!A)throw Error('Planejador de Espelhos ausente');
         const cacheKey=level+":"+Number(withInterest);t.mirrorPlans??=new Map();if(t.mirrorPlans.has(cacheKey))return t.mirrorPlans.get(cacheKey);
         const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
-        const result=A.create({maps,seed:t.seed,level,withInterest,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        const result=A.create({maps,seed:t.seed,level,withInterest,optionsFor:encounters(t,cfg)});
         t.mirrorPlans.set(cacheKey,result);return result;
     }
     // Read-only diagnostic; no descriptor commits, no new enemies or sprites.
@@ -49,7 +51,7 @@
         const body=cfg.body,cacheKey=level+':'+!!cfg.mimicPassage+':'+JSON.stringify(body);
         t.mimicPlans??=new Map();if(t.mimicPlans.has(cacheKey))return t.mimicPlans.get(cacheKey);
         const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>cfg.mimicPassage?n.role==='main':A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg),projection:cfg.mimicPassage?'passage':'corner'});
-        const result=A.create({graph:t.graph,maps,seed:t.seed,level,body,collision:deps.collision,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        const result=A.create({graph:t.graph,maps,seed:t.seed,level,body,collision:deps.collision,optionsFor:encounters(t,cfg)});
         t.mimicPlans.set(cacheKey,result);return result;
     }
     // Corner maze plan; diagnostic calls remain pure when not enabled.
@@ -62,7 +64,7 @@
         if(t.mazeCornerPlan)return t.mazeCornerPlan;
         if(!A||!deps.mazeAvailable())throw Error('Planejador de labirinto ausente');
         const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>A.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
-        const agent=deps.makeMazeAgent();t.mazeCornerPlan=A.create({maps,seed:t.seed,level:levelOf(cfg),generateMaze:(h,w,entry,rng)=>agent.generateMaze(h,w,entry,rng),optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        const agent=deps.makeMazeAgent();t.mazeCornerPlan=A.create({maps,seed:t.seed,level:levelOf(cfg),generateMaze:(h,w,entry,rng)=>agent.generateMaze(h,w,entry,rng),optionsFor:encounters(t,cfg)});
         return t.mazeCornerPlan;
     }
     // Passage maze diagnostic only: no descriptor or runtime mutation.
@@ -74,7 +76,7 @@
         if(cfg.placementMode==='fixed')return Object.freeze({status:'refused',reason:'fixed-placement-incompatible'});
         if(t.mazePassagePlan)return t.mazePassagePlan;
         const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>n.role==='main',descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg),projection:'passage'});
-        const agent=deps.makeMazeAgent();t.mazePassagePlan=A.create({graph:t.graph,maps,seed:t.seed,level:levelOf(cfg),generatePassage:(h,w,terminals,rng)=>A.generateNative(agent,h,w,terminals,rng),optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});return t.mazePassagePlan;
+        const agent=deps.makeMazeAgent();t.mazePassagePlan=A.create({graph:t.graph,maps,seed:t.seed,level:levelOf(cfg),generatePassage:(h,w,terminals,rng)=>A.generateNative(agent,h,w,terminals,rng),optionsFor:encounters(t,cfg)});return t.mazePassagePlan;
     }
     // Spikes: diagnostic planning only, no descriptor or runtime mutation.
     function spikePlan(t,i,cfg,deps,level=1,speed=99,model=level<3?'cross':'full'){
@@ -86,7 +88,7 @@
         if(!Number.isInteger(level)||level<1||level>4||!Number.isFinite(speed)||speed<=0)throw Error('Parametros de espinhos invalidos');
         const k=level+':'+speed+':'+model; t.spikePlans??=new Map();if(t.spikePlans.has(k))return t.spikePlans.get(k);
         const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>['main','optional'].includes(n.role),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg)});
-        const plan=A.create({maps,seed:t.seed,level,speed,model,difficulty:t.difficulty,nativeCross:deps.nativeCross,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});t.spikePlans.set(k,plan);return plan;
+        const plan=A.create({maps,seed:t.seed,level,speed,model,difficulty:t.difficulty,nativeCross:deps.nativeCross,optionsFor:encounters(t,cfg)});t.spikePlans.set(k,plan);return plan;
     }
     // Multi-family opt-in. Each candidate uses the same directed native path,
     // with its own descriptor map. Only the winning trial is committed.
@@ -156,7 +158,7 @@
         const level=cfg.barrierLevel,passage=!!cfg.barrierPassage;if(level==null||t.activeBarrierPlan||!t.graph||phaseOf(t,i)!==0)return;
         const A=deps.BMAdventureBarrierPlan;if(!A)throw Error('Planejador de barreiras ausente');
         const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>passage?n.role==='main':deps.BMAdventureMazePhasePlan.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg),projection:passage?'passage':'corner'});
-        const p=A.create({graph:t.graph,maps,seed:t.seed,level,passage,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        const p=A.create({graph:t.graph,maps,seed:t.seed,level,passage,optionsFor:encounters(t,cfg)});
         if(p.status==='planned'){const d=t.descriptors.get(p.mapId);assertPuzzleClearance(t,d,p);const walls=deps.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,barrierGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(p.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null),barrierGeometry:Object.freeze({level,rect:p.rect,edits:p.edits.length,internalEdits:p.internalEdits.length})})}));}t.activeBarrierPlan=p;
     }
     // Hostile shooters exist only in the published registry (no directed diagnostic mode).
@@ -164,7 +166,7 @@
         const level=cfg.projectileLevel,passage=!!cfg.projectilePassage;if(level==null||t.activeProjectilePlan||!t.graph||phaseOf(t,i)!==0)return;
         const A=deps.BMAdventureProjectilePlan;if(!A)throw Error('Planejador de disparadores ausente');
         const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>passage?n.role==='main':deps.BMAdventureMazePhasePlan.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg),projection:passage?'passage':'corner'});
-        const p=A.create({graph:t.graph,maps,seed:t.seed,level,passage,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        const p=A.create({graph:t.graph,maps,seed:t.seed,level,passage,optionsFor:encounters(t,cfg)});
         if(p.status==='planned'){const d=t.descriptors.get(p.mapId);assertPuzzleClearance(t,d,p);const walls=deps.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,projectileGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(p.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null)})}));}
         t.activeProjectilePlan=p;
     }
@@ -173,7 +175,7 @@
         const passage=!!cfg.abyssPassage;if(cfg.abyssLevel==null||t.activeAbyssPlan||!t.graph||phaseOf(t,i)!==0)return;
         const A=deps.BMAdventureAbyssPlan;if(!A)throw Error('Planejador de abismo ausente');
         const maps=Inputs.maps({nodes:t.graph.nodes,entryId:t.graph.entry,seed:t.seed,spatialLayout:t.spatialLayout,eligible:n=>passage?n.role==='main':deps.BMAdventureMazePhasePlan.policy.eligible(n),descriptorFor:id=>Planner.naturalDescriptor(t,id,cfg),projection:passage?'passage':'corner'});
-        const p=A.create({graph:t.graph,maps,seed:t.seed,level:cfg.abyssLevel,passage,band:cfg.abyssBand??null,width:cfg.abyssWidth??null,optionsFor:Inputs.optionsFor(Inputs.placementConfig({seed:t.seed,budgetMode:t.budgetMode,difficulty:t.difficulty,retryPlacement:Planner.useProceduralPortals(cfg)}))});
+        const p=A.create({graph:t.graph,maps,seed:t.seed,level:cfg.abyssLevel,passage,band:cfg.abyssBand??null,width:cfg.abyssWidth??null,optionsFor:encounters(t,cfg)});
         if(p.status==='planned'){const d=t.descriptors.get(p.mapId);assertPuzzleClearance(t,d,p);const walls=deps.BMAdventureGeometry.rectangles(p.matrix),wallTiles=walls.reduce((n,[x,y,a,b])=>n+(a-x+1)*(b-y+1),0);t.descriptors.set(p.mapId,Object.freeze({...d,walls,abyssGeometry:p,generation:Object.freeze({...d.generation,wallTiles,floorRatio:1-wallTiles/((d.columns-2)*(d.lines-2)),quality:deps.BMAdventureGeometryQuality.analyze(p.matrix,d.spatial?[d.spatial.reference.x,d.spatial.reference.y]:[1,1],d.exit?[d.exit.x,d.exit.y]:null)})}));}
         t.activeAbyssPlan=p;
     }
@@ -203,6 +205,19 @@
     const sharing=()=>typeof module==='object'&&module.exports?require('./AdventurePuzzleSharing'):globalThis.BMAdventurePuzzleSharing;
     const functional=()=>typeof module==='object'&&module.exports?require('./AdventureFunctionalSelection'):globalThis.BMAdventureFunctionalSelection;
     const skillOffers=()=>typeof module==='object'&&module.exports?require('./AdventureSkillOfferPolicy'):globalThis.BMAdventureSkillOfferPolicy;
+    /* What one attempt shares between its many trials: the bare phase, and each answer of a family planner. The same question comes back at every vacancy,
+     * budget and step; with one seed it has one answer, told by the maps and by the parameters. A map that already holds something is not the bare one. */
+    const fresh=(cfg,deps)=>deps.phase?Planner.branch(deps.phase):Planner.createBase(cfg);
+    const asked=['seed','level','model','passage','band','width','speed','difficulty','withInterest','body'];
+    function attemptDeps(cfg,deps){
+        const phase=Planner.createBase(cfg),answers=new Map(),own={};
+        for(const name of new Set([...Object.values(plannerModules),'BMAdventureMimicPassagePlan'])){const native=deps[name];if(!native)continue;own[name]={...native,create(args){
+            if(args.maps.some(m=>m.shared))return native.create(args);
+            const key=JSON.stringify([name,asked.map(k=>args[k]??null),args.maps.map(m=>m.id)]);
+            if(!answers.has(key))answers.set(key,native.create(args));return answers.get(key);
+        }};}
+        return {...deps,...own,phase};
+    }
     // extra: one more corner slot after the obstacles, outside the budget (see appendCorner).
     function distributePhase(t,i,cfg,deps,reserveSkillSources=0,extra=null){
         const budget=cfg.puzzleBudget,entries=[],slots=[],used=new Set(extra?.maps),familiesUsed=new Set(extra?.families),P=deps.BMAdventureSpikePatterns,S=deps.BMAdventurePuzzleFamilySelector;
@@ -223,7 +238,7 @@
                 const directed={...cfg,natural:false,naturalFamilies:false,naturalLevel:1,puzzleLevel:l,sokoban:id==='sokoban',mirrorLevel:id==='mirrors'?l:null,mimicLevel:id==='mimic'?l:null,mimicPassage,barrierLevel:id==='barriers'?l:null,barrierPassage,projectileLevel:id==='projectiles'?l:null,projectilePassage,abyssLevel:id==='abyss'?l:null,abyssPassage,maze:id==='maze',passage:id==='maze-passage',spike:id==='spikes'?{level:l,model}:null};delete directed.puzzleBudget;
                 // Natural abyss: the level is its geometric band and surface width. A directed one keeps its own parameters.
                 if(!cfg.abyss)Object.assign(directed,{abyssBand:l,abyssWidth:{1:32,2:24}[l]??null});
-                const trial=Planner.createBase(directed);for(const m of extra?.hosts??[])trial.descriptors.set(m.mapId,m.descriptor);
+                const trial=Planner.branch(t);for(const m of extra?.hosts??[])trial.descriptors.set(m.mapId,m.descriptor);
                 const name=mimicPassage?'BMAdventureMimicPassagePlan':plannerModules[id],nativePlanner=deps[name];
                 const restricted=slot===1&&!extra?deps:{...deps,[name]:{...nativePlanner,create(args){const maps=args.maps.filter(m=>!used.has(m.id)).flatMap(m=>extra?.host?extra.host(m,id,l):[m]);return maps.length?nativePlanner.create({...args,maps}):Object.freeze({status:'refused',reason:'no-unreserved-candidate-map'});}}};
                 const [key,ensure]=familyPlans[id];ensure(trial,i,directed,restricted);const native=trial[key];
@@ -252,10 +267,15 @@
         for(const s of slots){for(const list of [s.attempts,...(s.fallback?[s.fallback.attempts]:[])]){for(const a of list){a.variants.forEach(Object.freeze);Object.freeze(a.variants);Object.freeze(a);}Object.freeze(list);}if(s.fallback)Object.freeze(s.fallback);Object.freeze(s);}return Object.freeze({budget,entries:Object.freeze(entries.map(Object.freeze)),slots:Object.freeze(slots)});
     }
     function terrainOf(descriptor){const matrix=G.matrix(descriptor),board=descriptor.puzzleGeometry?.boardPlan;const permanentMatrix=board?matrix.map(row=>row.slice()):matrix;if(board)for(const q of board.walls)permanentMatrix[q.y][q.x]=6;return {matrix,permanentMatrix};}
-    function mapRecord(t,id,descriptor,cfg,deps,deployment,placementFor){
+    const enemies=()=>typeof module==='object'&&module.exports?require('./AdventureEnemyCertificate'):globalThis.BMAdventureEnemyCertificate;
+    const recovery=()=>typeof module==='object'&&module.exports?require('./AdventurePlanningRecovery'):globalThis.BMAdventurePlanningRecovery;
+    // puzzles: those of this map. Null when an enemy stands where it may not and there is no cell to move it to.
+    function mapRecord(t,id,descriptor,cfg,deps,deployment,placementFor,puzzles){
         const {matrix,permanentMatrix}=terrainOf(descriptor);
         const placement=placementFor(id),adjusted=variantBudget(t,id,cfg,deps,deployment,placementFor),forced=forcedModules.map((_,k)=>forcedDeployment(t,id,cfg,deps,k,placementFor));
-        return Object.freeze({mapId:id,descriptor,matrix,permanentMatrix,placement,variantBudget:adjusted,encounter:cfg.empty?null:encounterRecipe(placement,id,deps,forced,deployment,adjusted)});
+        const record=Object.freeze({mapId:id,descriptor,matrix,permanentMatrix,placement,variantBudget:adjusted,encounter:cfg.empty?null:encounterRecipe(placement,id,deps,forced,deployment,adjusted)}),own=placement&&Object.values(descriptor).some(v=>v?.placement===placement);
+        // A placement that came with its puzzle is part of that plan: taken as it is or not at all.
+        return own?enemies().places({graph:t.graph,puzzles},record).length?null:record:enemies().settle({graph:t.graph,puzzles},record);
     }
     // One corner puzzle on a free map, decided after lava, door and lever so it cannot
     // change them. The replaced record is kept so the original package can be revalidated.
@@ -283,11 +303,11 @@
             const d=pkg.variantDeployment?.deployments.find(v=>v.mapId===id),plan=d&&placementFor();
             if(d&&!(plan?.enemies.some(e=>e.slot===d.slot&&e.kind===d.kind)&&(cfg.variantBudgetMode!=='balanced'||deps.BMAdventureVariantBudget.eligible(plan,d))))return 'enemy-deployment';
             elitePlan(trial,i);
-            const next=mapRecord(trial,id,descriptor,cfg,deps,pkg.variantDeployment,placementFor);
+            const next=mapRecord(trial,id,descriptor,cfg,deps,pkg.variantDeployment,placementFor,{registry:{entries:[{family,level:native.level,mapId:id,plan:native}]}});if(!next)return 'enemy-place';
             if(rewards.supports(family)&&!rewards.planSite(next,{family,mapId:id,plan:native}))return 'no-reward-site';
             record=next;return null;
         };
-        const added=distributePhase(Planner.createBase(cfg),i,cfg,deps,0,{key,slot:registry.budget+Topology.corners(pkg).length+1,maps,families,accept,hosts,host});
+        const added=distributePhase(fresh(cfg,deps),i,cfg,deps,0,{key,slot:registry.budget+Topology.corners(pkg).length+1,maps,families,accept,hosts,host});
         const [entry]=added.entries,[{attempts,reason,fallback}]=added.slots,retry=fallback?{fallback}:{};
         if(!entry)return {maps:pkg.maps,puzzle:Object.freeze({status:'refused',reason,attempts,...retry})};
         return {maps:Object.freeze(pkg.maps.map(m=>m.mapId===entry.mapId?record:m)),
@@ -327,11 +347,10 @@
         const [shared,second]=sharing().steps,first=fill(pkg,shared);if(met(first))return first;
         for(let skip=1,other;skip<=functional().maxSkip&&(other=redraw(skip));skip++){if(!met(other))other=fill(other,shared);if(met(other))return other;}
         const last=fill(first,second);if(met(last))return last;
-        const R=typeof module==='object'&&module.exports?require('./AdventurePlanningRecovery'):globalThis.BMAdventurePlanningRecovery;
-        throw R.refusal(`Mínimo de puzzles não atendido: ${count(last)} de ${minimum} em ${last.graph.count} mapas (${[...new Set(causes)].join('; ')}), seed ${last.seed}`);
+        throw recovery().refusal(`Mínimo de puzzles não atendido: ${count(last)} de ${minimum} em ${last.graph.count} mapas (${[...new Set(causes)].join('; ')}), seed ${last.seed}`);
     }
     function buildPhase(cfg,deps,draftBudget=null){
-        let t=Planner.createBase(cfg);if(!t.graph)throw Error('Pacote de fase exige grafo procedural');
+        let t=fresh(cfg,deps);if(!t.graph)throw Error('Pacote de fase exige grafo procedural');
         const i=t.graph.entry;
         let registry=null;
         if(draftBudget!==null||cfg.puzzleBudget){
@@ -339,7 +358,7 @@
             const offers=skillOffers(), minimum=offers.minimumFor(t.phase);
             if(registry.budget>=minimum&&!offers.canMeetMinimum(t.phase,registry.entries)){
                 // Retry native selection within the same slots, before spending one on a passage.
-                t=Planner.createBase(cfg);
+                t=fresh(cfg,deps);
                 registry=distributePhase(t,i,cfg,deps,minimum);
             }
         }else ensureAll(t,i,cfg,deps);
@@ -347,9 +366,10 @@
         const byId=new Map(t.graph.nodes.map((n,k)=>[n.id,descriptors[k]]));
         const placementFor=id=>Planner.placement(t,byId.get(id),id,cfg);
         const deployment=variantDeployment(t,i,cfg,deps,placementFor);
-        const maps=t.graph.nodes.map(n=>mapRecord(t,n.id,byId.get(n.id),cfg,deps,deployment,placementFor));
-        if(registry)Topology.validateRegistry(t.graph,maps,registry.entries);
         const puzzles=registry?Object.freeze({registry}):Object.freeze({sokoban:t.sokobanPlan??null,mirrors:t.activeMirrorPlan??null,mimic:t.activeMimicPlan??null,maze:t.activeMazePlan??null,spikes:t.activeSpikePlan??null,natural:t.naturalPuzzleSelection??null});
+        const maps=t.graph.nodes.map(n=>mapRecord(t,n.id,byId.get(n.id),cfg,deps,deployment,placementFor,puzzles)),lost=maps.indexOf(null);
+        if(lost>=0)throw recovery().refusal(`Inimigo sem lugar válido no mapa ${t.graph.nodes[lost].id}, seed ${t.seed}`);
+        if(registry)Topology.validateRegistry(t.graph,maps,registry.entries);
         const base={phaseId:t.phase,seed:t.seed,graph:t.graph,identityPlan:t.identityPlan??null,spatialLayout:t.spatialLayout??null,puzzles,elitePlan:elitePlan(t,i),variantDeployment:deployment,maps:Object.freeze(maps)};
         const environmental=cfg.lavaMode?{...base,environment:getLava().create(base,cfg.lavaMode)}:base;
         const KD=typeof module==='object'&&module.exports?require('./AdventureKeyDoorPlan'):globalThis.BMAdventureKeyDoorPlan;
@@ -360,7 +380,8 @@
     }
     // The decoration bases come last and never take part in the functional search.
     function planOnce(cfg,deps){if(cfg.volumes){const {volumes,...core}=cfg;return (typeof module==='object'&&module.exports?require('./AdventureVolumePlan'):globalThis.BMAdventureVolumePlan).append(planOnce(core,deps),cfg);}if(cfg.jointMode){const J=typeof module==='object'&&module.exports?require('./AdventureObstaclePackage'):globalThis.BMAdventureObstaclePackage;const base={...cfg};delete base.jointMode;const drafts=new Map(),draft=n=>{if(!drafts.has(n))drafts.set(n,planBudgetCandidate(base,deps,n));return drafts.get(n);},pkg=J.create(cfg,draft);if(cfg.jointMode!=='functional')return pkg;const L=typeof module==='object'&&module.exports?require('./AdventureLavaPhasePlan'):globalThis.BMAdventureLavaPhasePlan;const A=typeof module==='object'&&module.exports?require('./AdventureArenaPlan'):globalThis.BMAdventureArenaPlan;const complete=pkg=>pkg&&appendMore(base,deps,A.compose(pkg,base,reserved=>L.appendAmbient(appendCorner(base,deps,pkg,reserved),reserved))),done=complete(pkg);return done.phaseId?fulfil(base,deps,done,skip=>complete(J.create(cfg,draft,skip))):done;}return buildPhase(cfg,deps);}
-    const planPhase=(cfg,deps)=>(typeof module==='object'&&module.exports?require('./AdventurePlanningRecovery'):globalThis.BMAdventurePlanningRecovery).plan(cfg,attempt=>planOnce(attempt,deps));
+    // Every attempt answers for its enemies, after all that came to the maps.
+    const planPhase=(cfg,deps)=>recovery().plan(cfg,attempt=>{const pkg=planOnce(attempt,attemptDeps(attempt,deps)),wrong=enemies().read(pkg,attempt);if(wrong.length)throw recovery().refusal(`Certificado dos inimigos: ${enemies().tell(wrong)}, seed ${pkg.seed}`);return pkg;});
     // Offline candidate only. Zero/one slot are not public protocol configurations.
     function planBudgetCandidate(cfg,deps,budget){
         if(![2,3].includes(cfg.puzzleBudget)||!Number.isInteger(budget)||budget<0||budget>cfg.puzzleBudget||!cfg.natural||!cfg.naturalFamilies||cfg.lavaMode||cfg.keyDoorMode||cfg.leverMode)throw Error("Invalid draft budget configuration");

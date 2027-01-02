@@ -62,11 +62,5 @@ const refuse=(c,times,seen=[])=>{const O=c.BMAdventureObstaclePackage;c.BMAdvent
  assert.throws(()=>{const {recovery,...bare}=pkg;P.validatePackage(bare,cfg,0);},/package identity/);
  const w=require('../../labs/cavernas/plan-node').load({lab:false});refuse(w,2);assert.equal(w.BMAdventurePlanningProtocol.encode(w.run(plain(cfg))),P.encode(pkg),'Worker and Sync');
 }
-// Every attempt refused: the gate stays shut with the reason, and nothing is planned again on the next touch.
-{
- let seen;const c=load(7,12,false,'bmAdventurePlanning=sync&bmAdventureTheme=fortaleza&bmAdventureDifficulty=3');seen=refuse(c,99);c.console={...console,error(){}};
- const steps=n=>vm.runInContext(`(()=>{for(let i=0;i<${n};i++){s._bmTimingStep=.1;BMAdventurePhases.advance(s,()=>{throw Error('mapa');});}return BMAdventureAntechamberRuntime.status(s);})()`,c);
- vm.runInContext('globalThis.s=cena1;BMAdventureMode.start(s);',c);const shut=steps(60);assert(Recovery.exhausted(shut.error),String(shut.error));assert.equal(shut.phase,'closed');assert.equal(seen.length,4);
- const {gate}=c.BMAdventurePreparation.layout;c.s.pc.x=(gate.x+gate.w/2)*32;for(const y of [gate.y+1.2,gate.y+4,gate.y+1.2]){c.s.pc.y=y*32;steps(2);}assert(Recovery.exhausted(steps(1).error));assert.equal(seen.length,4,'never planned again');
-}
+// 15N.2: what the gate does after a refused round, and the attempts that follow, are in planning-retry.test.js.
 console.log('phase guarantees: ok');

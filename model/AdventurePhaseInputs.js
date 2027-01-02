@@ -22,8 +22,8 @@
  }
  // Only data is captured here; callers reconstruct the lookup locally. Budget
  // computation remains lazy and uses the existing deterministic implementation.
- function placementConfig({seed,budgetMode,difficulty,retryPlacement}){return {seed,budgetMode,difficulty,retryPlacement};}
- function optionsFor(config){const {seed,budgetMode,difficulty,retryPlacement}=config;return map=>({seed,id:map.descriptorId,role:map.role,start:map.start,sources:map.sources,retryPlacement,encounter:budgetMode==='fixed'?null:Budget.plan({seed,id:map.descriptorId,role:map.role,size:map.size,difficulty,profile:budgetMode==='tactical'?'tactical':budgetMode==='expanded'?'expanded':'classic'})});}
+ function placementConfig({seed,phase,budgetMode,difficulty,retryPlacement}){return {seed,phase,budgetMode,difficulty,retryPlacement};}
+ function optionsFor(config){const {seed,phase,budgetMode,difficulty,retryPlacement}=config;return map=>({seed,id:map.descriptorId,role:map.role,start:map.start,sources:map.sources,retryPlacement,encounter:Budget.encounter({seed,id:map.descriptorId,role:map.role,size:map.size,difficulty,phase,mode:budgetMode})});}
  function actorBody(pc){return {w:pc.w,h:pc.h,standardSpd:pc.standardSpd||135,collisionBox:{...pc.collisionBox},hurtBox:{...pc.hurtBox}};}
  return Object.freeze({maps,placementConfig,optionsFor,actorBody});
 });

@@ -51,7 +51,8 @@ function room(c,m,{id,seed}){const S=get('AdventureNaturalShapes'),T=get('Advent
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){if(t[y][x]===T.CROSSING)bridge.push({x,y});if(walk(x,y)&&S.RING.some(([a,b])=>T.impassable(c.map.terrain[y+b][x+a])))shore.add(key(x,y));}
  const near=S.distances(w,h,walk,bridge),space=new Map(),around=p=>{const k=key(p.x,p.y);if(!space.has(k)){const d=new Map([[k,0]]),q=[p];for(const v of q){const n=d.get(key(v.x,v.y));if(n<6&&d.size<SPACE)for(const [a,b] of NEAR)if(walk(v.x+a,v.y+b)&&!d.has(key(v.x+a,v.y+b))){d.set(key(v.x+a,v.y+b),n+1);q.push({x:v.x+a,y:v.y+b});}}space.set(k,Math.min(SPACE,d.size));}return space.get(k);};
  const cuts=new Map(),parts=p=>{const k=key(p.x,p.y);if(!cuts.has(k)){const q=NEAR.map(([a,b])=>({x:p.x+a,y:p.y+b})).filter(v=>walk(v.x,v.y)),d=S.distances(w,h,(x,y)=>walk(x,y)&&!(x===p.x&&y===p.y),q.slice(0,1));cuts.set(k,q.some(v=>d(v.x,v.y)<0));}return cuts.get(k);};
- return {parts,cost:(kind,p)=>{const k=key(p.x,p.y),b=near(p.x,p.y),guard=chance(`${seed}:${id}:${kind}:guarda`)<.2;return (CARE[kind]??1)*((clear(p.x,p.y)<2?1.1:0)+(guard?0:neck.has(k)?.5:0)+1.5*(1-around(p)/SPACE)+(shore.has(k)?.4:0)+(b>=0&&b<=2?.4:0));}};}
+ const guards=new Map(),guarded=kind=>{let v=guards.get(kind);if(v===undefined)guards.set(kind,v=chance(`${seed}:${id}:${kind}:guarda`)<.2);return v;};
+ return {parts,cost:(kind,p)=>{const k=key(p.x,p.y),b=near(p.x,p.y),guard=guarded(kind);return (CARE[kind]??1)*((clear(p.x,p.y)<2?1.1:0)+(guard?0:neck.has(k)?.5:0)+1.5*(1-around(p)/SPACE)+(shore.has(k)?.4:0)+(b>=0&&b<=2?.4:0));}};}
 /* A key lies on `matrix` and the ways are read on `permanentMatrix`: only the first is told to be dry. */
 function keyed(pkg){const used=new Set(pkg.puzzles?.registry?.entries.map(e=>e.mapId));return {...pkg,maps:pkg.maps.map(m=>{const c=m.descriptor.cavern;if(!c||used.has(m.mapId))return m;const matrix=m.matrix.map(r=>r.slice()),door=new Set(m.descriptor.portals.map(p=>key(p.x,p.y)));for(const p of kept(c))if(!door.has(key(p.x,p.y)))matrix[p.y][p.x]=6;return {...m,matrix};})};}
 
@@ -64,7 +65,8 @@ const crowded=(map,q)=>{const s=new Set(taken(map,q).map(p=>key(p.x,p.y)));retur
 /* The enemies of the map as if the chamber had been known before them: the same placement of the game, the same roster, with the chamber out of the choice. */
 function resettle(map,q){const old=placed.find(p=>p.id===map.descriptor.id&&same(p.m,map.matrix)&&same(p.out.enemies,map.placement.enemies));if(!old)return null;const now=old.original(old.m,{...old.next,excludedCells:[...old.next.excludedCells,...taken(map,q).filter(p=>!old.next.excludedCells.some(e=>e.x===p.x&&e.y===p.y))]}),who=l=>l.map(e=>[e.slot,e.kind]);
  if(!same(who(now.enemies),who(map.placement.enemies))||now.rewards.length!==map.placement.rewards.length)return null;const at=new Map(now.enemies.map(e=>[e.slot,e])),move=e=>({...e,x:at.get(e.slot).x,y:at.get(e.slot).y});
- return {...map,placement:now,encounter:map.encounter&&{...map.encounter,enemies:map.encounter.enemies.map(move),rewards:now.rewards}};}
+ const v=map.variantBudget&&{...map.variantBudget,enemies:map.variantBudget.enemies.map(move)};
+ return {...map,placement:now,variantBudget:v,encounter:map.encounter&&{...map.encounter,enemies:map.encounter.enemies.map(move),rewards:now.rewards,budget:(v??now).budget}};}
 const natural=own=>({
  place(pkg,cfg){for(const map of own.candidates(pkg)){const q=chamber(own,pkg,map,cfg);if(q&&!crowded(map,q))return Object.freeze(q);}return null;},
  compose(core,cfg,finish){const first=finish(null);if(cfg.arena)return this.append(first,cfg);let pkg=core,moved=null;

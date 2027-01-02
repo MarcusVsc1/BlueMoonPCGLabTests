@@ -9,7 +9,9 @@ function random(seed){let n=hash(seed);return ()=>{n=(n+0x6D2B79F5)|0;let t=Math
 const between=(r,[a,b])=>a+(b-a)*r();
 /* Value noise in [-1,1]; scale: cells between two independent values. The same call with y=0 serves a path. */
 function noise(seed,scale){const base=hash(seed),v=(x,y)=>mix(base^Math.imul(x,374761393)^Math.imul(y,668265263))/2147483648-1,s=t=>t*t*(3-2*t);
- return (x,y=0)=>{x/=scale;y/=scale;const a=Math.floor(x),b=Math.floor(y),u=s(x-a),w=s(y-b),p=v(a,b)+(v(a+1,b)-v(a,b))*u,q=v(a,b+1)+(v(a+1,b+1)-v(a,b+1))*u;return p+(q-p)*w;};}
+ // Neighbouring points fall between the same four values.
+ let A=NaN,B=NaN,i=0,j=0,k=0,l=0;
+ return (x,y=0)=>{x/=scale;y/=scale;const a=Math.floor(x),b=Math.floor(y);if(a!==A||b!==B){A=a;B=b;i=v(a,b);j=v(a+1,b);k=v(a,b+1);l=v(a+1,b+1);}const u=s(x-a),w=s(y-b),p=i+(j-i)*u,q=k+(l-k)*u;return p+(q-p)*w;};}
 /* A curve through the points, sampled twice per cell. Between two points it leaves the straight line by up to `sway` of their distance. */
 function path(points,sway,r){const p=[points[0]];
  for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],d=Math.hypot(b.x-a.x,b.y-a.y),k=(r()*2-1)*sway,t=.35+r()*.3;if(d>3)p.push({x:a.x+(b.x-a.x)*t-(b.y-a.y)*k,y:a.y+(b.y-a.y)*t+(b.x-a.x)*k});p.push(b);}

@@ -39,7 +39,10 @@ function heat(m,points=[],radius=5){
  }
  return freeze(out);
 }
-function combine(m,terms){validate(m);for(const {field,weight} of terms){if(!Number.isFinite(weight)||!Array.isArray(field)||field.length!==m.length||field.some((r,y)=>!Array.isArray(r)||r.length!==m[y].length||r.some((v,x)=>floor(m,x,y)?!Number.isFinite(v):v!==null)))throw Error('Campo/peso incompatível');}return freeze(m.map((r,y)=>r.map((v,x)=>v===0?terms.reduce((sum,t)=>sum+t.field[y][x]*t.weight,0):null)));}
+function combine(m,terms){validate(m);const bad=()=>{throw Error('Campo/peso incompatível');},out=m.map(r=>r.map(v=>v===0?0:null)),w=m[0].length;
+ for(const {field,weight} of terms){if(!Number.isFinite(weight)||!Array.isArray(field)||field.length!==m.length)bad();
+  for(let y=0;y<m.length;y++){const r=field[y],o=out[y];if(!Array.isArray(r)||r.length!==w)bad();for(let x=0;x<w;x++){const v=r[x];if(o[x]===null){if(v!==null)bad();}else{if(!Number.isFinite(v))bad();o[x]+=v*weight;}}}}
+ return freeze(out);}
 function clearance(m){validate(m);const boundary=[];for(let y=0;y<m.length;y++)for(let x=0;x<m[0].length;x++)if(floor(m,x,y)&&DIR.some(([dx,dy])=>!floor(m,x+dx,y+dy)))boundary.push({x,y});const d=distance(m,boundary);return freeze(d.map(r=>r.map(v=>v===null?null:v+1)));}
 function normalized(m,d){let max=0;for(const r of d)for(const v of r)if(v!==null)max=Math.max(max,v);return freeze(m.map((r,y)=>r.map((v,x)=>v===0?(d[y][x]===null||max===0?0:d[y][x]/max):null)));}
 function structural(m,{entries=[],portals=[],exits=[]}={}){validate(m);const entryDistance=distance(m,entries),portalDistance=distance(m,portals),exitDistance=distance(m,exits);return Object.freeze({entryDistance,portalDistance,exitDistance,entry:heat(m,entries),portal:heat(m,portals),exit:heat(m,exits),isolation:normalized(m,entryDistance),clearance:clearance(m),degree:freeze(m.map((r,y)=>r.map((v,x)=>v===0?DIR.filter(([dx,dy])=>floor(m,x+dx,y+dy)).length:null)))});}

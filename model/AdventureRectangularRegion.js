@@ -21,7 +21,7 @@ function analyze(m, anchors, opts={}){
  const prefix=v=>{const p=Array.from({length:H+1},()=>new Float64Array(W+1));for(let y=0;y<H;y++)for(let x=0;x<W;x++)p[y+1][x+1]=v[idx(x,y)]+p[y][x+1]+p[y+1][x]-p[y][x];return p;};
  const F=prefix(floor),C=prefix(central),D=prefix(near),sum=(p,x,y,w,h)=>p[y+h][x+w]-p[y][x+w]-p[y+h][x]+p[y][x];
  const counts={rectangles:0,anchor:0,cost:0,access:0,disconnect:0,acceptedRectangles:0,acceptedDoors:0},byLimit=Object.fromEntries(limits.map(l=>[l,{rectangles:0,doors:0,bySize:{}}]));
- const inc=(o,k,n=1)=>o[k]=(o[k]||0)+n,hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+ const inc=(o,k,n=1)=>o[k]=(o[k]||0)+n,fnv=(s,h)=>{for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h;},start=2166136261,named=fnv(`${opts.seed}:${opts.id}:`,start),known=opts.seed!=null&&opts.id!=null,tieOf=(place,own)=>known?own:fnv(`${opts.seed??0}:${opts.id??''}:${place}`,start)>>>0; // the name of the map is read once
  for(const {w,h} of sizes)for(let y=1;y+h<=H-1;y++)for(let x=1;x+w<=W-1;x++){
   counts.rectangles++;const L=x-1,T=y-1,R=x+w,B=y+h,ow=w+2,oh=h+2,inside=i=>{const xx=i%W,yy=(i-xx)/W;return xx>=L&&xx<=R&&yy>=T&&yy<=B;};
   if(a.some(inside)){counts.anchor++;continue;}
@@ -42,10 +42,10 @@ function analyze(m, anchors, opts={}){
   const zxAnchor=a.some(i=>{const xx=i%W,yy=(i-xx)/W;return xx>=zx&&xx<=zr&&yy>=zy&&yy<=zb;});
   // Report overlap with anchors separately; native placement already excludes them.
   if(zxAnchor)counts.maskAnchor=(counts.maskAnchor||0)+1;
-  const make=door=>({rect:{x,y,w,h},door,edits:door.edits,editPercent:100*door.edits/area,carve,seal:door.seal,openDoor:door.open,wallReuse:(rimCount-1-door.seal)/(rimCount-1),naturalFloor:innerFloor/(w*h),anchorDistance,detour,maxDetour,pathExposure,originalFloor:total,exteriorFloor:ext.count,maskFloor,combatFloor:ext.count-maskFloor,combatLoss:zoneFloor/total,maskAnchor:zxAnchor,tie:hash(`${opts.seed??0}:${opts.id??''}:${x},${y},${w},${h},${door.x},${door.y}`)});
+  const make=door=>({rect:{x,y,w,h},door,edits:door.edits,editPercent:100*door.edits/area,carve,seal:door.seal,openDoor:door.open,wallReuse:(rimCount-1-door.seal)/(rimCount-1),naturalFloor:innerFloor/(w*h),anchorDistance,detour,maxDetour,pathExposure,originalFloor:total,exteriorFloor:ext.count,maskFloor,combatFloor:ext.count-maskFloor,combatLoss:zoneFloor/total,maskAnchor:zxAnchor,tie:tieOf(`${x},${y},${w},${h},${door.x},${door.y}`,bestTie)});
   // For these objectives all doors on a rectangle differ only in edits/reuse;
   // minimum cost dominates the other doors. Uniform control is sampled separately.
-  let best=null,bestTie=Infinity;for(const door of doors){if(best&&door.edits>best.edits)continue;const tie=hash(`${opts.seed}:${opts.id}:${x},${y},${w},${h},${door.x},${door.y}`);if(!best||door.edits<best.edits||tie<bestTie){best=door;bestTie=tie;}}
+  let best=null,bestTie=Infinity;for(const door of doors){if(best&&door.edits>best.edits)continue;const tie=fnv(`${x},${y},${w},${h},${door.x},${door.y}`,named)>>>0;if(!best||door.edits<best.edits||tie<bestTie){best=door;bestTie=tie;}}
   const q=make(best);
   for(const lim of limits){if(q.editPercent>lim)continue;const b=byLimit[lim];b.rectangles++;b.doors+=doors.filter(d=>100*d.edits<=lim*area).length;inc(b.bySize,`${w}x${h}`);}
   opts.onCandidate?.(q);

@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./AdventureInfluence'):root.BMAdventureInfluence,typeof module==='object'&&module.exports?require('./AdventureEnemyCatalog'):root.BMAdventureEnemyCatalog,typeof module==='object'&&module.exports?require('./AdventureEncounterPlacement'):root.BMAdventureEncounterPlacement);if(typeof module==='object'&&module.exports)module.exports=api;else root.BMAdventureContentPlacement=api;})(globalThis,function(I,C,S){
 'use strict';
 const recipes=Object.freeze({necromante:Object.freeze({isolation:1.3,clearance:1.5,degree:.45,entry:-3,portal:-3,enemy:-4,treasure:-1.5}),escudeiro:Object.freeze({isolation:.55,clearance:1.6,degree:.45,entry:-3,portal:-3,enemy:-4,treasure:-1.5}),recovery:Object.freeze({isolation:4,clearance:.35,degree:-.18,entry:-2,portal:-2}),morcego:Object.freeze({isolation:.7,clearance:.65,degree:.3,entry:-3,portal:-3,enemy:-4,treasure:-1.5}),caveira:Object.freeze({isolation:.85,clearance:.8,degree:.25,entry:-3,portal:-3,enemy:-4,treasure:-1.5}),diabinho:Object.freeze({isolation:.9,clearance:.5,degree:.22,entry:-3,portal:-3,enemy:-4,treasure:-1.5}),ogro:Object.freeze({isolation:.7,clearance:1.15,degree:.3,entry:-3,portal:-3,enemy:-4,treasure:-1.5}),slime:Object.freeze({isolation:.7,clearance:1.15,degree:.3,entry:-3,portal:-3,enemy:-4,treasure:-1.5})});
-function hash(s){let n=2166136261;for(const c of String(s)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}return (n>>>0)/4294967296;}
+const fnv=(s,n=2166136261)=>{for(const c of s){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}return n;},hash=(s,n)=>(fnv(s,n)>>>0)/4294967296;
 const key=p=>`${p.x},${p.y}`, manhattan=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const immutable=a=>Object.freeze(a.map(Object.freeze));
 function place(m,{seed='0',id='',role='main',fields,sources={entries:[],portals:[],exits:[]},start=null,encounter=null,spatial=false,excludedCells=[],puzzlePlacement=null,placementAttempt=0,enemyAllowed=null}={}){
@@ -26,8 +26,10 @@ function place(m,{seed='0',id='',role='main',fields,sources={entries:[],portals:
   if(!pool.length){refusals.push({kind,reason:'no-safe-cell'});return null;}
   const links=spatial&&kind!=='recovery'?S.partners(m,kind,enemies,encounter):[];
   const candidates=links.length?pool.map(p=>({...p,link:S.preference(links,p)})):pool;
+  // The same text for every cell but the cell itself.
+  const named=fnv(`${seed}:${id}:placement:${kind}:${encounter&&kind!=="recovery"?slot+":" : ""}`),retry=placementAttempt?`:retry:${placementAttempt}`:'';
   const near=links.length?candidates.filter(p=>p.link.nearby>0):[];
-  const ranked=(near.length?near:candidates).map(p=>({...p,score:score[p.y][p.x],rank:score[p.y][p.x]+(puzzleRules?.bonus(kind,p)??0)+(p.link?.bonus??0)*1.3+.6*hash(`${seed}:${id}:placement:${kind}:${encounter&&kind!=="recovery"?slot+":" : ""}${key(p)}${placementAttempt?`:retry:${placementAttempt}`:''}`)})).reduce((best,p)=>!best||(best.rank-p.rank||p.y-best.y||p.x-best.x)<0?p:best,null);
+  const ranked=(near.length?near:candidates).map(p=>({...p,score:score[p.y][p.x],rank:score[p.y][p.x]+(puzzleRules?.bonus(kind,p)??0)+(p.link?.bonus??0)*1.3+.6*hash(key(p)+retry,named)})).reduce((best,p)=>!best||(best.rank-p.rank||p.y-best.y||p.x-best.x)<0?p:best,null);
   const {x,y,score:raw}=ranked;decisions.push({kind,x,y,score:raw,candidates:eligible.length,preferred:preferred.length,clearance:structural.clearance[y][x],arrivalDistance:arrival[y][x],spacing:spacing[y][x],...(links.length?{spatial:{preferredCandidates:near.length,nearestPartner:ranked.link.nearest,partnersInBand:ranked.link.nearby}}:{})});return {x,y};
  }
  // Optional branches get one native recovery pickup. No new economy or guardian mechanics.

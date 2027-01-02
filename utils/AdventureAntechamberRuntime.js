@@ -49,7 +49,7 @@ function glow(s,c,x,y){const l=own??themeOf(s).antechamber.glow,now=(root.perfor
  c.globalCompositeOperation='source-over';c.globalAlpha=1;}
 function effects(s){const c=s.ctx,x=s.cameraX||0,y=s.cameraY||0;c.save();try{c.beginPath();c.rect(-x,-2*Z-y,columns*Z,(lines+2)*Z);c.clip();drawGate(s,c,x,y);
   if(light){const {ambient}=own??themeOf(s).antechamber;if(ambient){c.globalCompositeOperation='multiply';c.fillStyle=ambient;c.fillRect(-x,-2*Z-y,columns*Z,(lines+2)*Z);c.globalCompositeOperation='source-over';}glow(s,c,x,y);}
-  if(gateOf(s).error){c.font='bold 12px Arial';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#18121d';c.fillStyle='#ffdf87';const text='A fase não pôde ser preparada. Toque no portão para tentar de novo.',at=[(gate.x+gate.w/2)*Z-x,(gate.y+2)*Z-y];c.strokeText(text,...at);c.fillText(text,...at);}
+  const {error,again}=gateOf(s);if(error||again){c.font='bold 12px Arial';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#18121d';c.fillStyle='#ffdf87';const text=again?'Preparando a fase novamente'+'.'.repeat(1+Math.floor((root.performance?.now?.()??0)/400)%3):'A fase não pôde ser preparada. Toque no portão para tentar de novo.',at=[(gate.x+gate.w/2)*Z-x,(gate.y+2)*Z-y];c.strokeText(text,...at);c.fillText(text,...at);}
  }finally{c.restore();}}
 return Object.freeze({masonry,sealed,source});}
 
@@ -58,19 +58,20 @@ const room=s=>inside(s)?antechamber.masonry:null,source=s=>inside(s)?antechamber
 
 /* ---- gate ---- closed -> opening -> open, once per map of the room: a restart brings a new map and a closed gate. */
 const gates=new WeakMap();
-function state(s){let g=gates.get(s.map);if(!g)gates.set(s.map,g={phase:'closed',shown:0,t:0,error:null,near:false});return g;}
+function state(s){let g=gates.get(s.map);if(!g)gates.set(s.map,g={phase:'closed',shown:0,t:0,error:null,again:false,near:false});return g;}
 const isOpen=s=>state(s).phase==='open';
 /* One step of simulated time. `pending`: the planning is still running. `prepare`: leaves the phase published, or throws.
+ * It is told when the player asks again after a failure, and says false when that goes on in the background.
  * Paused, covered and hidden frames never get here, so `shown` counts only what the player saw. */
 function step(s,dt,pending,prepare){const g=state(s);dt=Number.isFinite(dt)?Math.max(0,Math.min(dt,.1)):0;
  if(g.phase==='open')return;
  if(g.phase==='opening'){g.t+=dt;if(g.t>=OPENING-1e-9){g.phase='open';for(const {x,y} of gate.cells)s.map.cells[x][y].tipo=0;}return;}
  g.shown+=dt;if(pending||g.shown<SHOWN-1e-9)return;
  // A failed preparation keeps the gate shut; touching it tries again.
- const near=s.pc.y<(gate.y+1.5)*Z&&s.pc.x>=gate.x*Z&&s.pc.x<(gate.x+gate.w)*Z,again=near&&!g.near;g.near=near;if(g.error&&!again)return;
- try{prepare();g.error=null;}catch(error){g.error=String(error?.message||error);root.console?.error?.('[Blue Moon] Fase não preparada:',error);return;}
+ const near=s.pc.y<(gate.y+1.5)*Z&&s.pc.x>=gate.x*Z&&s.pc.x<(gate.x+gate.w)*Z,again=!!g.error&&near&&!g.near;g.near=near;if(g.error&&!again)return;
+ try{g.again=prepare(again)===false;g.error=null;if(g.again)return;}catch(error){g.again=false;g.error=String(error?.message||error);root.console?.error?.('[Blue Moon] Fase não preparada:',error);return;}
  g.phase='opening';g.t=0;const {sound}=themeOf(s).antechamber.gate;
  try{if(sound)s.assets.play(sound);}catch(error){root.console?.warn?.('[Blue Moon] som do portão',error);}}
 
-const status=s=>{if(!inside(s))return null;const {phase,shown,t,error}=state(s);return {phase,shown,t,error};};
+const status=s=>{if(!inside(s))return null;const {phase,shown,t,error,again}=state(s);return {phase,shown,t,error,again};};
 return Object.freeze({fixture,OPENING,room,source,step,isOpen,status});});
